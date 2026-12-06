@@ -40,7 +40,7 @@ Nothing to create. The preview already has the project's variables if Vercel's P
 4. The domain stays on the default branch (production, v1.0) until v2 is ready. Other branches keep their random Vercel preview links.
 
 ### 3. Email: Resend
-1. Resend, Domains, add `mtfbwyrpg.com` (or `mail.mtfbwyrpg.com`, which keeps it apart from anything else on the domain). Resend lists the records.
+1. Resend, Domains, add `mtfbwyrpg.com`, in the EU region (Ireland) since the players are in the UK and EU. The domain has no mailboxes, so nothing clashes at the root; Resend puts its SPF and return-path `MX` records on a `send` subdomain. Because nobody can receive mail at the domain, set Reply-To on outgoing email to a real inbox. Resend lists the records.
 2. At 123-reg, add the SPF and DKIM records Resend lists (and the return-path record if it asks for one). **A `_dmarc` TXT record already exists on this domain** (policy `quarantine`, reports to 123-reg's own address), so do not add another: two DMARC records invalidate both. Leave it, or edit its `rua=` to an address you read.
 3. Wait for Resend to show the domain as verified.
 4. In the v2 Supabase project, Authentication, SMTP settings: enable custom SMTP with host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Set the sender to an address on the verified domain.
@@ -56,6 +56,10 @@ My recommendation: launch **B** (it is what `robots.txt` and `noindex` already d
 
 ### 5. Contact address
 Set `NEXT_PUBLIC_CONTACT_EMAIL` in Vercel. It appears in the footer as the contact and takedown address.
+
+## Before going public (parked on purpose)
+- Add `robots.txt` disallow and `noindex` to the production branch (they are on `claude/v2` only). Production, v1.0, is live at mtfbwyrpg.com without them, so search engines may index it. Parked while v2 is still being built.
+- The domain has no mailboxes. A contact and takedown address needs a real inbox: use a personal address, or set up forwarding at 123-reg later (that adds `MX` records at the root, which does not clash with Resend's records on its `send` subdomain).
 
 ## What phase 0 does not do
 No accounts, schema changes or new screens. Phase 1 starts with Supabase Auth, profiles and claiming existing Heroes with the old passcode, in the existing Supabase project (step 1).
