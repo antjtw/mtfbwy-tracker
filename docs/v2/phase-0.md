@@ -12,7 +12,7 @@ Branch: `claude/v2`. Production stays on v1.0 (tag `v1.0`, the default branch) u
 | `robots.txt` and `noindex` | Done. Everything is disallowed until parts are cleared as public (`app/robots.ts`, `app/layout.tsx`) |
 | Contact and takedown line | Done in the footer, shown when `NEXT_PUBLIC_CONTACT_EMAIL` is set. **Needs you: the address** |
 | Vercel project | Exists. Preview env vars for v2 are yours to set (below) |
-| Supabase project for v2 | **Needs you** |
+| Supabase | Existing project, v2 kept additive in its own schema (step 1). **Needs you: a backup before the first v2 migration** |
 | Domain and DNS at 123-reg | **Needs you** |
 | Resend domain and Supabase SMTP | **Needs you** |
 | IP and legal decision | **Needs you** |
@@ -22,11 +22,16 @@ Settled: "Verso" in the spec means Vercel (the project already deploys there). T
 
 ## Steps for you
 
-### 1. A separate Supabase project for v2
-Do not point v2 previews at the production database: v2 changes the schema.
-1. Create a new Supabase project (for example `mtfbwy-v2`).
-2. In Vercel, Project, Settings, Environment Variables, add these for the **Preview** environment only (branch `claude/v2` if you want to scope it): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `PLAYER_CODES`, `GM_CODE`, and `DATABASE_URL` (Supabase, Project Settings, Database, Connection string, URI, Session pooler).
-3. Open the preview deployment, sign in as GM and press **Update the database** on `/admin/setup`. It runs every migration against the empty project.
+### 1. Supabase: the existing project, with v2 kept additive
+v2 uses the existing Supabase project, so v2 previews and production share one database. That is fine as long as v2 only ever adds:
+- v2 tables live in their own Postgres schema (`v2`), never in `public` beside the v1 tables, and no migration alters or drops a v1 table, so v1 keeps working untouched. (Supabase's API exposes only `public` unless a schema is added to its exposed list; v2 reaches its schema through the server, which is how v1 already works.)
+- Every migration is idempotent and additive, as the runner already requires.
+- Enabling Supabase Auth changes nothing for v1, which signs people in with passcodes and does not use Supabase Auth.
+- Claiming a v1 Hero copies it into the v2 tables and leaves the original in place, so there is always a way back.
+- Before the first v2 migration, turn on point-in-time recovery or take a manual backup in Supabase (Database, Backups).
+- Auth email settings (SMTP, templates, link lifetime) are project-wide. v1 sends no auth email, so changing them is safe.
+
+Nothing to create. The preview already has the project's variables if Vercel's Preview environment shares them with Production; if not, copy `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `PLAYER_CODES`, `GM_CODE` and `DATABASE_URL` into Vercel's Preview environment. Press **Update the database** on `/admin/setup` from a v2 preview only when a v2 migration exists, and only after the backup.
 
 ### 2. Domain: mtfbwy.com on Vercel
 1. Vercel, Project, Settings, Domains: add `mtfbwy.com` and `www.mtfbwy.com`. Vercel shows the exact DNS records it wants.
@@ -53,4 +58,4 @@ My recommendation: launch **B** (it is what `robots.txt` and `noindex` already d
 Set `NEXT_PUBLIC_CONTACT_EMAIL` in Vercel. It appears in the footer as the contact and takedown address.
 
 ## What phase 0 does not do
-No accounts, schema changes or new screens. Phase 1 starts with Supabase Auth, profiles and claiming existing Heroes with the old passcode, on top of the Supabase project from step 1.
+No accounts, schema changes or new screens. Phase 1 starts with Supabase Auth, profiles and claiming existing Heroes with the old passcode, in the existing Supabase project (step 1).
