@@ -13,7 +13,7 @@ Branch: `claude/v2`. Production stays on v1.0 (tag `v1.0`, the default branch) u
 | Contact and takedown line | Done in the footer, shown when `NEXT_PUBLIC_CONTACT_EMAIL` is set. **Needs you: the address** |
 | Vercel project | Exists. Preview env vars for v2 are yours to set (below) |
 | Supabase | Existing project, v2 kept additive in its own schema (step 1). **Needs you: a backup before the first v2 migration** |
-| Domain and DNS at 123-reg | **Needs you** |
+| Domain and DNS at 123-reg | Done. mtfbwyrpg.com points at Vercel (production, v1.0) |
 | Resend domain and Supabase SMTP | **Needs you** |
 | IP and legal decision | **Needs you** |
 | Sentry | Not started. Wait until there is something worth watching (phase 1) |
