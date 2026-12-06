@@ -41,7 +41,7 @@ Nothing to create. The preview already has the project's variables if Vercel's P
 
 ### 3. Email: Resend
 1. Resend, Domains, add `mtfbwyrpg.com` (or `mail.mtfbwyrpg.com`, which keeps it apart from anything else on the domain). Resend lists the records.
-2. At 123-reg, add the SPF, DKIM and return-path records Resend lists, then add a DMARC record: a `TXT` on `_dmarc` with `v=DMARC1; p=none; rua=mailto:<an address you read>`. Tighten `p=` later.
+2. At 123-reg, add the SPF and DKIM records Resend lists (and the return-path record if it asks for one). **A `_dmarc` TXT record already exists on this domain** (policy `quarantine`, reports to 123-reg's own address), so do not add another: two DMARC records invalidate both. Leave it, or edit its `rua=` to an address you read.
 3. Wait for Resend to show the domain as verified.
 4. In the v2 Supabase project, Authentication, SMTP settings: enable custom SMTP with host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Set the sender to an address on the verified domain.
 5. Set the password-reset link lifetime to 30 minutes, to match the design (Authentication, settings; check the plan allows it).
