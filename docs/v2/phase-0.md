@@ -1,0 +1,56 @@
+# v2 Phase 0: foundations
+
+Branch: `claude/v2`. Production stays on v1.0 (tag `v1.0`, the default branch) until v2 is ready. Vercel builds every other branch as a preview, so v2 gets its own preview URL without touching production.
+
+## Status
+
+| Item | State |
+|---|---|
+| Branch for v2 | Done. `claude/v2`, from the v1.0 commit |
+| CI | Done. `.github/workflows/ci.yml` runs typecheck, tests and a build on every push and pull request |
+| Design tokens from Figma | Done. `design/tokens.json` holds the Luminous variables the Beta screens use; `lib/tokens.test.ts` fails if `app/globals.css` drifts. The Balance (blue) colours and the 24px Tiny token still have no Figma variable |
+| `robots.txt` and `noindex` | Done. Everything is disallowed until parts are cleared as public (`app/robots.ts`, `app/layout.tsx`) |
+| Contact and takedown line | Done in the footer, shown when `NEXT_PUBLIC_CONTACT_EMAIL` is set. **Needs you: the address** |
+| Vercel project | Exists. Preview env vars for v2 are yours to set (below) |
+| Supabase project for v2 | **Needs you** |
+| Domain and DNS at 123-reg | **Needs you** |
+| Resend domain and Supabase SMTP | **Needs you** |
+| IP and legal decision | **Needs you** |
+| Sentry | Not started. Wait until there is something worth watching (phase 1) |
+
+Settled: "Verso" in the spec means Vercel (the project already deploys there). The spec's Tailwind is not used: the app is hand-written CSS on the token layer, and that stays.
+
+## Steps for you
+
+### 1. A separate Supabase project for v2
+Do not point v2 previews at the production database: v2 changes the schema.
+1. Create a new Supabase project (for example `mtfbwy-v2`).
+2. In Vercel, Project, Settings, Environment Variables, add these for the **Preview** environment only (branch `claude/v2` if you want to scope it): `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `PLAYER_CODES`, `GM_CODE`, and `DATABASE_URL` (Supabase, Project Settings, Database, Connection string, URI, Session pooler).
+3. Open the preview deployment, sign in as GM and press **Update the database** on `/admin/setup`. It runs every migration against the empty project.
+
+### 2. Domain: mtfbwy.com on Vercel
+1. Vercel, Project, Settings, Domains: add `mtfbwy.com` and `www.mtfbwy.com`. Vercel shows the exact DNS records it wants.
+2. At 123-reg, DNS settings for mtfbwy.com: add those records. Typically an `A` record for the apex and a `CNAME` for `www`; use the values Vercel shows, not remembered ones.
+3. Set `www` to redirect to the apex (or the reverse) in Vercel.
+4. Keep the production domain on the default branch until v2 is ready. A v2 preview can use a subdomain such as `v2.mtfbwy.com`.
+
+### 3. Email: Resend
+1. Resend, Domains, add `mtfbwy.com` (or `mail.mtfbwy.com`, which keeps it apart from anything else on the domain). Resend lists the records.
+2. At 123-reg, add the SPF, DKIM and return-path records Resend lists, then add a DMARC record: a `TXT` on `_dmarc` with `v=DMARC1; p=none; rua=mailto:<an address you read>`. Tighten `p=` later.
+3. Wait for Resend to show the domain as verified.
+4. In the v2 Supabase project, Authentication, SMTP settings: enable custom SMTP with host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Set the sender to an address on the verified domain.
+5. Set the password-reset link lifetime to 30 minutes, to match the design (Authentication, settings; check the plan allows it).
+
+### 4. The IP and legal decision (spec section 3)
+The decision is yours, and a short consult with an IP solicitor is worth having first. The options:
+- **A. Lexicon layer.** Every IP-bearing name lives in one table or file with a public and a private display name. The most flexible, and the most work.
+- **B. Gated access.** Everything behind login and invite codes; no public rules pages; no indexing.
+- **C. Hybrid.** Public pages use neutral names; signed-in invited users see the original names.
+
+My recommendation: launch **B** (it is what `robots.txt` and `noindex` already do) and build the lexicon (A) as part of the rules site in phase 3, so a public rules site can go live later without a rewrite. Whatever you choose, the footer notice and the contact address apply, and the legal text should be updated to say what is true: the v1.2.0 rules say "distributed privately", which a public site contradicts.
+
+### 5. Contact address
+Set `NEXT_PUBLIC_CONTACT_EMAIL` in Vercel. It appears in the footer as the contact and takedown address.
+
+## What phase 0 does not do
+No accounts, schema changes or new screens. Phase 1 starts with Supabase Auth, profiles and claiming existing Heroes with the old passcode, on top of the Supabase project from step 1.

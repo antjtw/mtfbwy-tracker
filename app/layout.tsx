@@ -5,7 +5,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "MTFBWY Tracker",
   description: "Slot tracker for the MTFBWY RPG",
+  // Not cleared as public yet: see docs/v2/phase-0.md
+  robots: { index: false, follow: false },
 };
+
+const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#12171c" };
 
@@ -31,6 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Company. This game is a non-commercial, fan-driven project intended solely for entertainment and educational
             purposes.
           </p>
+          {CONTACT && (
+            <p>
+              Contact and takedown requests: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+            </p>
+          )}
         </footer>
       </body>
     </html>
