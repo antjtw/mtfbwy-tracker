@@ -33,14 +33,14 @@ v2 uses the existing Supabase project, so v2 previews and production share one d
 
 Nothing to create. The preview already has the project's variables if Vercel's Preview environment shares them with Production; if not, copy `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `PLAYER_CODES`, `GM_CODE` and `DATABASE_URL` into Vercel's Preview environment. Press **Update the database** on `/admin/setup` from a v2 preview only when a v2 migration exists, and only after the backup.
 
-### 2. Domain: mtfbwy.com on Vercel
-1. Vercel, Project, Settings, Domains: add `mtfbwy.com` and `www.mtfbwy.com`. Vercel shows the exact DNS records it wants.
-2. At 123-reg, DNS settings for mtfbwy.com: add those records. Typically an `A` record for the apex and a `CNAME` for `www`; use the values Vercel shows, not remembered ones.
+### 2. Domain: mtfbwyrpg.com on Vercel
+1. Vercel, Project, Settings, Domains: add `mtfbwyrpg.com` and `www.mtfbwyrpg.com`. Vercel shows the exact DNS records it wants.
+2. At 123-reg, DNS settings for mtfbwyrpg.com: add those records. Typically an `A` record for the apex and a `CNAME` for `www`; use the values Vercel shows, not remembered ones.
 3. Set `www` to redirect to the apex (or the reverse) in Vercel.
 4. The domain stays on the default branch (production, v1.0) until v2 is ready. Other branches keep their random Vercel preview links.
 
 ### 3. Email: Resend
-1. Resend, Domains, add `mtfbwy.com` (or `mail.mtfbwy.com`, which keeps it apart from anything else on the domain). Resend lists the records.
+1. Resend, Domains, add `mtfbwyrpg.com` (or `mail.mtfbwyrpg.com`, which keeps it apart from anything else on the domain). Resend lists the records.
 2. At 123-reg, add the SPF, DKIM and return-path records Resend lists, then add a DMARC record: a `TXT` on `_dmarc` with `v=DMARC1; p=none; rua=mailto:<an address you read>`. Tighten `p=` later.
 3. Wait for Resend to show the domain as verified.
 4. In the v2 Supabase project, Authentication, SMTP settings: enable custom SMTP with host `smtp.resend.com`, port `465`, username `resend`, password a Resend API key. Set the sender to an address on the verified domain.
