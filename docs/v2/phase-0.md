@@ -37,7 +37,7 @@ Nothing to create. The preview already has the project's variables if Vercel's P
 1. Vercel, Project, Settings, Domains: add `mtfbwy.com` and `www.mtfbwy.com`. Vercel shows the exact DNS records it wants.
 2. At 123-reg, DNS settings for mtfbwy.com: add those records. Typically an `A` record for the apex and a `CNAME` for `www`; use the values Vercel shows, not remembered ones.
 3. Set `www` to redirect to the apex (or the reverse) in Vercel.
-4. Keep the production domain on the default branch until v2 is ready. A v2 preview can use a subdomain such as `v2.mtfbwy.com`.
+4. The domain stays on the default branch (production, v1.0) until v2 is ready. Other branches keep their random Vercel preview links.
 
 ### 3. Email: Resend
 1. Resend, Domains, add `mtfbwy.com` (or `mail.mtfbwy.com`, which keeps it apart from anything else on the domain). Resend lists the records.
