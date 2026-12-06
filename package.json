@@ -10,7 +10,8 @@
     "test": "vitest run",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "seed:sql": "tsx scripts/seed-sql.ts",
-    "cards:ingest": "tsx scripts/cards-ingest.ts"
+    "cards:ingest": "tsx scripts/cards-ingest.ts",
+    "backup:restore": "tsx --env-file=.env.local scripts/restore-backup.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

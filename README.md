@@ -58,3 +58,7 @@ Once `DATABASE_URL` is set in Vercel (Supabase > Project Settings > Database > C
 ## Dice models
 
 The roller's dice live in `public/dice`. All the dice are built from the supplied STL files by `node scripts/build-dice.mjs <folder of .stl files>`. The Dyad d12 is split into a glass body and a numeral mesh (with a baked distance to each facet edge) for the frosted crystal material; the other dice keep their numerals in the body and mark them for flat colouring. g4, g8 and g10 are the d4, d8 and d10 in a form that rolls fairly, with each number on three faces. The script centres and scales each die, finds the flat faces, marks the engraved numerals so they can be coloured, and writes a collider. Which number is on which face is in `scripts/dice-values.json`, read from the models and checked against the rule that opposite faces add up to the same total. The supplied g10 has no numerals engraved on four of its faces; their values come from the faces opposite.
+
+## Backups
+
+The Supabase Free plan has no backups of its own. **Download a backup** on `/admin/setup` (GM only) saves every table (players, characters, Heroes, Despair, roll history and deleted characters; not the cards) as one JSON file. Take one before changing the database, and keep it private. To restore, run `npm run backup:restore -- path/to/file.json` to see what would be written, then add `--apply`. It writes rows back by key and never deletes rows added since the backup.

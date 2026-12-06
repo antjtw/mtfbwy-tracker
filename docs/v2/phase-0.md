@@ -12,7 +12,7 @@ Branch: `claude/v2`. Production stays on v1.0 (tag `v1.0`, the default branch) u
 | `robots.txt` and `noindex` | Done. Everything is disallowed until parts are cleared as public (`app/robots.ts`, `app/layout.tsx`) |
 | Contact and takedown line | Done. `NEXT_PUBLIC_CONTACT_EMAIL` is set to play@mtfbwyrpg.com (Config type, Preview) and forwards through ImprovMX |
 | Vercel project | Exists. Preview env vars for v2 are yours to set (below) |
-| Supabase | Existing project, v2 kept additive in its own schema (step 1). **Needs you: a backup before the first v2 migration** |
+| Supabase | Existing project, v2 kept additive in its own schema (step 1). Free plan has no Supabase backups, so use **Download a backup** on `/admin/setup` before the first v2 migration (restore with `npm run backup:restore`) |
 | Domain and DNS at 123-reg | Done. mtfbwyrpg.com points at Vercel (production, v1.0) |
 | Resend domain | Done and verified (EU region). ImprovMX forwards play@mtfbwyrpg.com. Resend key created and Supabase custom SMTP set up and tested with an invite (sender play@mtfbwyrpg.com) |
 | IP and legal decision | **Needs you** |
@@ -28,7 +28,7 @@ v2 uses the existing Supabase project, so v2 previews and production share one d
 - Every migration is idempotent and additive, as the runner already requires.
 - Enabling Supabase Auth changes nothing for v1, which signs people in with passcodes and does not use Supabase Auth.
 - Claiming a v1 Hero copies it into the v2 tables and leaves the original in place, so there is always a way back.
-- Before the first v2 migration, turn on point-in-time recovery or take a manual backup in Supabase (Database, Backups).
+- Before the first v2 migration, take a backup. The Supabase Free plan has none, so use the **Download a backup** button on `/admin/setup` (GM only): it saves every table as one JSON file. Restore with `npm run backup:restore -- <file>` (a dry run) and add `--apply` to write it; it replaces rows by key and never deletes rows added since.
 - Auth email settings (SMTP, templates, link lifetime) are project-wide. v1 sends no auth email, so changing them is safe.
 
 Nothing to create. The preview already has the project's variables if Vercel's Preview environment shares them with Production; if not, copy `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `PLAYER_CODES`, `GM_CODE` and `DATABASE_URL` into Vercel's Preview environment. Press **Update the database** on `/admin/setup` from a v2 preview only when a v2 migration exists, and only after the backup.

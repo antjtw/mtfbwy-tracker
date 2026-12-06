@@ -35,6 +35,47 @@ export interface Store {
   heroIds(): Promise<string[]>;
   /** Adds a Hero for an existing character, leaving any Hero already there alone */
   addHero(characterId: string, playerId: string, hero: Hero): Promise<void>;
+  /** Everything the tracker holds, as plain rows per table, for the GM to download as a backup */
+  exportAll(): Promise<Backup>;
+}
+
+/** A full copy of the data (not the cards, which are loaded from the Abilities sheet). Restore with scripts/restore-backup.ts. */
+export interface Backup {
+  format: "mtfbwy-backup";
+  version: 1;
+  exportedAt: string;
+  source: "supabase" | "file";
+  tables: Record<string, unknown[]>;
+  /** Tables the database doesn't have (yet), so an empty list here is not data loss */
+  missing: string[];
+}
+
+/** The tables in a backup, in the order they are put back (nothing refers to a table later in the list) */
+export const BACKUP_TABLES = ["players", "characters", "heroes", "despair", "roll_events", "deleted_characters"] as const;
+
+/** Turns the local file store's data into the same table rows the database holds */
+export function backupFromFile(data: { players: unknown[]; characters: { id: string; player_id: string }[]; despair?: Record<string, number>; rolls?: Record<string, unknown>; deleted?: unknown[]; heroes?: Record<string, unknown> }, at = new Date()): Backup {
+  return {
+    format: "mtfbwy-backup",
+    version: 1,
+    exportedAt: at.toISOString(),
+    source: "file",
+    tables: {
+      players: data.players,
+      characters: data.characters,
+      // The same columns as the database's heroes table: the character's id, its player, the rules version and the Hero itself
+      heroes: Object.entries(data.heroes ?? {}).map(([id, hero]) => ({
+        id,
+        player_id: data.characters.find((c) => c.id === id)?.player_id ?? null,
+        rules_version: (hero as { rulesVersion?: string }).rulesVersion ?? null,
+        data: hero,
+      })),
+      despair: Object.entries(data.despair ?? {}).map(([adventure, value]) => ({ adventure, value })),
+      roll_events: Object.values(data.rolls ?? {}),
+      deleted_characters: data.deleted ?? [],
+    },
+    missing: [],
+  };
 }
 
 /** Everything about a deleted character, enough to put it back exactly as it was */
@@ -67,6 +108,28 @@ export interface RollRecord {
 function supabaseStore(url: string, key: string): Store {
   const db = createClient(url, key, { auth: { persistSession: false } });
   return {
+    async exportAll() {
+      const tables: Record<string, unknown[]> = {};
+      const missing: string[] = [];
+      for (const t of BACKUP_TABLES) {
+        // Read in pages: the API returns at most 1000 rows at a time
+        const rows: unknown[] = [];
+        for (let from = 0; ; from += 1000) {
+          const { data, error } = await db.from(t).select("*").range(from, from + 999);
+          if (error) {
+            if (error.code === "42P01" || error.code === "PGRST205") {
+              missing.push(t);
+              break;
+            }
+            throw error;
+          }
+          rows.push(...(data ?? []));
+          if (!data || data.length < 1000) break;
+        }
+        tables[t] = rows;
+      }
+      return { format: "mtfbwy-backup" as const, version: 1 as const, exportedAt: new Date().toISOString(), source: "supabase" as const, tables, missing };
+    },
     async players() {
       const { data, error } = await db.from("players").select("*").order("sort");
       if (error) throw error;
@@ -270,6 +333,9 @@ function fileStore(): Store {
   // Serialise writes so concurrent taps don't clobber each other
   let queue: Promise<unknown> = Promise.resolve();
   return {
+    async exportAll() {
+      return backupFromFile(await load());
+    },
     async players() {
       return (await load()).players;
     },

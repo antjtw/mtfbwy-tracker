@@ -34,6 +34,11 @@ export function SetupPanel() {
   return (
     <div className="setup">
       <section className="track">
+        <h2>Backup</h2>
+        <p className="sub">Downloads everything as one file: players, characters, Heroes, Despair, roll history and deleted characters (not the cards, which reload from the sheet). Take one before any change to the database. Keep the file somewhere private, as it holds everyone’s characters.</p>
+        <p><a className="btn" href="/api/admin/backup" download>Download a backup</a></p>
+      </section>
+      <section className="track">
         <h2>Database updates</h2>
         <p className="sub">Applies any new database changes that came with the latest deploy, once each, and says which it ran. Safe to press any time.</p>
         <p><button className="btn" disabled={busy !== null} onClick={() => run("migrate")}>{busy === "migrate" ? "Updating…" : "Update the database"}</button></p>
