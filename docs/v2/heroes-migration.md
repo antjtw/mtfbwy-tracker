@@ -1,4 +1,7 @@
-# v2 Heroes migration: plan (not built yet)
+# v2 Heroes migration: plan (DEFERRED, not built)
+
+**Decision (7 December 2026):** parked. Production stays as it is and this branch does not touch the old players or Heroes. Heroes will be added by hand from the JSON backups once friends have profiles, and assigned to adventure groups later. The claim page (`/claim`) and My Heroes list (`/heroes`) exist but are not linked. The plan below is kept in case it is wanted later.
+
 
 ## Principle
 Copy, never move. The old tables (`characters`, `heroes`, `despair`, `roll_events`, `deleted_characters`) stay exactly as they are and stay the source of truth until the day v2 launches. The copy is a script that can be run any number of times. Rolling back means switching one setting back and, if wanted, dropping the new tables.

@@ -18,7 +18,12 @@ Branch `claude/v2`. Additive only: everything new lives in the `v2` schema and t
 ## Needs setting (Vercel, Production and Preview)
 `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` (publishable key), `DATABASE_URL` (Session pooler). Supabase: redirect URLs allow-listed, SMTP via Resend.
 
-## Still to build
+## Done since
+- Claim page and My Heroes list (built, deliberately unlinked: see `heroes-migration.md`, deferred).
+- Masthead account links, email templates in the game voice, 30-minute reset lifetime.
+- Account page: update-email choice, data export, account deletion.
+
+## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.
 - Email templates in the game's voice (verification, reset), with the 30-minute reset lifetime set in Supabase.

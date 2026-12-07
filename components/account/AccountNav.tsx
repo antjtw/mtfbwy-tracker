@@ -3,7 +3,7 @@ import { accountsConfigured } from "@/lib/accounts/clients";
 import { getAccount } from "@/lib/accounts/session";
 import { LogOutButton } from "./LogOutButton";
 
-/** Right-hand side of the masthead: log in or sign up, or Heroes and log out. Hidden until accounts are switched on. */
+/** Right-hand side of the masthead: log in or sign up, or Account and log out. Hidden until accounts are switched on. */
 export async function AccountNav() {
   if (!accountsConfigured()) return null;
   const account = await getAccount();
@@ -18,8 +18,7 @@ export async function AccountNav() {
     );
   }
   return (
-    <nav className="account-nav many" aria-label="Account">
-      <Link href="/heroes">Heroes</Link>
+    <nav className="account-nav" aria-label="Account">
       <Link href="/account">Account</Link>
       <LogOutButton />
     </nav>
