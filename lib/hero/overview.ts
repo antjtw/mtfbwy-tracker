@@ -1,20 +1,31 @@
 import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
-import { computeHero, TIER0_KEY } from "./engine";
+import { SPECIES_FEATURES, ORIGIN_FEATURES, CAREER_FEATURES } from "./data/features";
+import { grantTags } from "./describe";
+import { choiceKey, computeHero, pathKey, TIER0_KEY } from "./engine";
 import { type StepKey, stepProblems } from "./steps";
-import type { Hero } from "./types";
+import type { Grant, Hero } from "./types";
 
 export type State = "done" | "started" | "none";
 
 export interface Task {
   step: StepKey;
-  title: string;
   state: State;
+  /** What the row is called: the thing chosen once there is one, otherwise the call to choose */
+  title: string;
+  /** The title is the way in to the step (nothing chosen yet) */
+  titleIsLink: boolean;
+  /** Stats of what was chosen, or what is still to do */
   summary: string;
-  /** Tag wording when not done */
-  idle: string;
+  /** The link under a chosen row: "Select a different Species" */
+  linkText: string;
+  /** Tag wording */
+  tag: string;
 }
 
-/** What each task shows, worked out from the draft Hero */
+const featureNames = (grants: readonly Grant[]) => grants.flatMap((g) => (g.type === "feature" ? [g.name] : []));
+const unique = (xs: string[]) => [...new Set(xs.filter(Boolean))];
+
+/** What each task shows, worked out from the draft Hero. A chosen row reads like the Figma: the choice, its stats, then a link to change it. */
 export function tasksFor(hero: Hero): Task[] {
   const sp = SPECIES_BY_ID[hero.species.id];
   const sub = sp?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
@@ -22,36 +33,64 @@ export function tasksFor(hero: Hero): Task[] {
   const path = PATH_BY_ID[hero.path.id];
   const arch = path?.archetypes.find((a) => a.id === hero.path.archetypeId);
   const career = CAREER_BY_ID[hero.career.id];
-  const choice = (chosen: boolean, step: StepKey, summary: string) => ({
-    state: (stepProblems(hero, step).length === 0 ? "done" : chosen ? "started" : "none") as State,
-    summary: chosen ? summary : "None selected",
-  });
+
+  const row = (step: StepKey, noun: string, chosen: { title: string; summary: string } | null): Task => {
+    const done = stepProblems(hero, step).length === 0;
+    if (!chosen) return { step, state: "none", title: `Select a ${noun}`, titleIsLink: true, summary: "None selected", linkText: "", tag: "Not selected" };
+    return done
+      ? { step, state: "done", title: chosen.title, titleIsLink: false, summary: chosen.summary, linkText: `Select a different ${noun}`, tag: "Complete" }
+      : { step, state: "started", title: chosen.title, titleIsLink: false, summary: ((n) => `${n} ${n === 1 ? "choice" : "choices"} still to make`)(Math.max(1, stepProblems(hero, step).length)), linkText: `Finish choosing your ${noun}`, tag: "In progress" };
+  };
+
+  const traitsDone = stepProblems(hero, "traits").length === 0;
   const filled = Object.values(hero.traitArray).filter((v) => v !== null).length;
   const powersNeeded = computeHero(hero).powers.extraTier0Force;
   const powersHave = Array.isArray(hero.choices[TIER0_KEY]) ? hero.choices[TIER0_KEY].length : 0;
-  return [
-    { step: "species", title: "Select a Species", idle: "Not selected", ...choice(!!sp, "species", [sp?.name, sub?.name].filter(Boolean).join(", ")) },
-    { step: "origin", title: "Select an Origin", idle: "Not selected", ...choice(!!origin, "origin", origin?.name ?? "") },
-    { step: "path", title: "Select a Path", idle: "Not selected", ...choice(!!path, "path", [path?.name, arch?.name].filter(Boolean).join(", ")) },
-    { step: "career", title: "Select a Career", idle: "Not selected", ...choice(!!career, "career", career?.name ?? "") },
-    {
-      step: "traits",
-      title: "Configure traits and bonuses",
-      idle: "Not started",
-      state: stepProblems(hero, "traits").length === 0 ? "done" : filled ? "started" : "none",
-      summary: stepProblems(hero, "traits").length === 0 ? "Traits assigned" : filled ? `${filled} of 6 assigned` : "None selected",
-    },
-    ...(powersNeeded > 0
-      ? [
-          {
-            step: "powers" as StepKey,
-            title: "Select abilities",
-            idle: "Not started",
-            state: (stepProblems(hero, "powers").length === 0 ? "done" : powersHave ? "started" : "none") as State,
-            summary: powersHave ? `${powersHave} of ${powersNeeded} chosen` : "None selected",
-          },
-        ]
-      : []),
-  ];
-}
+  const chosenSkills = path ? ((hero.choices[choiceKey(pathKey(path.id), "skills")] as string[] | undefined) ?? []) : [];
 
+  const rows: Task[] = [
+    row(
+      "species",
+      "Species",
+      sp
+        ? {
+            title: sub && sp.subspeciesLabel === "Ancestral origin" ? `${sp.name} (${sub.name})` : sub ? `${sp.name} (${sub.name})` : sp.name,
+            summary: unique([...grantTags([...sp.grants, ...(sub?.grants ?? [])], true), `Damage ${sp.threshold}`, ...(SPECIES_FEATURES[sp.id] ?? []).map((f) => f.name)]).join(", "),
+          }
+        : null,
+    ),
+    row("origin", "Origin", origin ? { title: origin.name, summary: unique([...grantTags(origin.grants, true), ...featureNames(origin.grants), ...(ORIGIN_FEATURES[origin.id] ?? []).map((f) => f.name)]).join(", ") } : null),
+    row(
+      "path",
+      "Path",
+      path
+        ? {
+            title: arch ? `${path.name} (${arch.name})` : path.name,
+            summary: unique([...chosenSkills, path.casting?.kind ?? (path.resource.kind === "die" ? path.resource.name : path.resource.kind === "fury" ? "Fury" : path.resource.kind === "assess" ? "Assess" : "")]).join(", "),
+          }
+        : null,
+    ),
+    row("career", "Career", career ? { title: career.name, summary: unique([...grantTags(career.grants, true), `Tool: ${career.tool}`, ...(CAREER_FEATURES[career.id] ?? []).map((f) => f.name)]).join(", ") } : null),
+    traitsDone || filled
+      ? {
+          step: "traits",
+          state: traitsDone ? "done" : "started",
+          title: "Traits and bonuses",
+          titleIsLink: false,
+          summary: traitsDone ? "Traits assigned" : `${filled} of 6 assigned`,
+          linkText: traitsDone ? "Change traits and bonuses" : "Finish configuring traits and bonuses",
+          tag: traitsDone ? "Complete" : "In progress",
+        }
+      : { step: "traits", state: "none", title: "Configure traits and bonuses", titleIsLink: true, summary: "None selected", linkText: "", tag: "Not started" },
+  ];
+
+  if (powersNeeded > 0) {
+    const done = stepProblems(hero, "powers").length === 0;
+    rows.push(
+      powersHave
+        ? { step: "powers", state: done ? "done" : "started", title: "Abilities", titleIsLink: false, summary: `${powersHave} of ${powersNeeded} chosen`, linkText: done ? "Change abilities" : "Finish selecting abilities", tag: done ? "Complete" : "In progress" }
+        : { step: "powers", state: "none", title: "Select abilities", titleIsLink: true, summary: "None selected", linkText: "", tag: "Not started" },
+    );
+  }
+  return rows;
+}

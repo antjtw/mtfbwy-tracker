@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { cleanTraitArray, emptyHero } from "@/lib/hero/engine";
-import { type State, tasksFor } from "@/lib/hero/overview";
+import { tasksFor } from "@/lib/hero/overview";
 import type { Hero } from "@/lib/hero/types";
-
-const TAG: Record<State, (idle: string) => string> = { done: () => "Completed", started: () => "In progress", none: (i) => i };
 
 /** "Create your Hero": name it, then work through the build as a task list. Each task is a page of the builder; finishing one comes back here. */
 export function HeroOverview({ userId }: { userId: string }) {
@@ -77,7 +75,15 @@ export function HeroOverview({ userId }: { userId: string }) {
         <div className="field">
           <label htmlFor="hero-name">Name your Hero</label>
           <p className="hint">You can change this later</p>
-          <input id="hero-name" value={name} maxLength={80} autoComplete="off" onChange={(e) => setHero((h) => ({ ...h, identity: { ...h.identity, name: e.target.value } }))} />
+          <div className={`name-field ${name.trim() ? "ok" : ""}`}>
+            <input id="hero-name" value={name} maxLength={80} autoComplete="off" onChange={(e) => setHero((h) => ({ ...h, identity: { ...h.identity, name: e.target.value } }))} />
+            {name.trim() && (
+              <svg className="name-tick" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="12" fill="currentColor" />
+                <path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#161b20" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </div>
         </div>
 
         <section aria-labelledby="build-heading" className="task-section">
@@ -86,11 +92,20 @@ export function HeroOverview({ userId }: { userId: string }) {
           <ol className="task-list">
             {tasks.map((t) => (
               <li key={t.step}>
-                <Link href={`/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
-                  {t.title}
-                </Link>
-                <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{TAG[t.state](t.idle)}</span>
+                {t.titleIsLink ? (
+                  <Link href={`/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
+                    {t.title}
+                  </Link>
+                ) : (
+                  <span className="task-link plain">{t.title}</span>
+                )}
+                <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{t.tag}</span>
                 <span className="task-summary" id={`task-${t.step}`}>{t.summary}</span>
+                {!t.titleIsLink && (
+                  <Link href={`/heroes/new/build?step=${t.step}`} className="task-change">
+                    {t.linkText}
+                  </Link>
+                )}
               </li>
             ))}
             <li>

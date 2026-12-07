@@ -41,6 +41,7 @@ export function grantTags(grants: readonly Grant[], short = false): string[] {
   for (const g of grants) {
     if (g.type === "feature") continue;
     if (g.type === "trait_increase" && short) out.push(`${g.trait} ${signed(g.amount)}`);
+    else if (g.type === "skill_proficiency" && short) out.push(g.skill);
     else out.push(...describeGrants([g]));
   }
   return out;

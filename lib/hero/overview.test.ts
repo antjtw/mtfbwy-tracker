@@ -8,7 +8,7 @@ describe("Create your Hero task list", () => {
     const tasks = tasksFor(emptyHero());
     expect(tasks.map((t) => t.step)).toEqual(expect.arrayContaining(["species", "origin", "path", "career", "traits"]));
     for (const t of tasks) expect(t.state).toBe("none");
-    expect(tasks[0].summary).toBe("None selected");
+    expect(tasks[0]).toMatchObject({ summary: "None selected", title: "Select a Species", titleIsLink: true, tag: "Not selected" });
   });
 
   it("shows a chosen species with its name, and marks it done once it has nothing left to choose", () => {
@@ -18,6 +18,7 @@ describe("Create your Hero task list", () => {
     hero.species = { ...hero.species, id: plain.id };
     const species = tasksFor(hero).find((t) => t.step === "species")!;
     expect(species.state).toBe("done");
-    expect(species.summary).toBe(plain.name);
+    expect(species).toMatchObject({ title: plain.name, titleIsLink: false, tag: "Complete", linkText: "Select a different Species" });
+    expect(species.summary).toContain("Damage");
   });
 });

@@ -729,3 +729,8 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .pick-row .btn { margin-top: var(--pad-2xs); }
 .pick-row .chosen-btn { background: var(--surface-gold-darker); }
 .pick-row .species-open, .pick-row > .field, .pick-row > fieldset { align-self: stretch; }
+.task-change { grid-column: 1; justify-self: start; font-size: 16px; line-height: 24px; padding: 8px 0; }
+.name-field { position: relative; max-width: var(--input-max); }
+.name-field input { max-width: none; }
+.name-field.ok input { border-color: var(--outline-gold); padding-right: 48px; }
+.name-tick { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-gold); pointer-events: none; }
