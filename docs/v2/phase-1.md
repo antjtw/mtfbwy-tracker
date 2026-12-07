@@ -38,6 +38,9 @@ See `roles-and-packs.md`. Needs: migration `2026-12-07c-v2-admin.sql`, `ADMIN_EM
 ## Home page (slice 8)
 `/` is now a placeholder home page for everyone (hero, three feature blocks with image placeholders, and Heroes and Adventure groups tiles when signed in). The old players list (passcode) lives at `/players`, linked from the footer. The masthead links always show; log in, account and menu entries appear only when accounts are configured for that deployment.
 
+## Species, origin and career steps (slice 9)
+Species use the Figma "Select a species" card (`components/builder/PickLists.tsx`): portrait, name, a line of text, gold trait tags and "+ N features". The chosen card opens to show its features and anything it asks you to decide (kind, skills). Origins and careers are a plain list: name, description, tags, features in full, then a "Select this origin/career" button, with a line between each. Species group by source book. Origins group as Core rules (the first seven, per the data notes) and Source books; careers are ungrouped because neither has a book recorded yet (`lib/hero/data/pickInfo.ts`). Species portraits go in `SPECIES_IMAGE` in the same file. Path and the other steps still use the old cards.
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.

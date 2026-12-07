@@ -34,3 +34,14 @@ export function oneLine(source: Source | Species): string {
 
 /** Species notes written for the rules data (what hasn't been read or modelled yet) aren't for players */
 export const playerNotes = (notes: readonly string[] | undefined) => (notes ?? []).filter((n) => !/rules (data )?entry|the spec |offered as a choice|isn.t read|weren.t read/i.test(n));
+
+/** Short tags for a card or row: "STR +1" (short names) or "Resilience +1", "Proficient in Survival". Named features are shown in full elsewhere. */
+export function grantTags(grants: readonly Grant[], short = false): string[] {
+  const out: string[] = [];
+  for (const g of grants) {
+    if (g.type === "feature") continue;
+    if (g.type === "trait_increase" && short) out.push(`${g.trait} ${signed(g.amount)}`);
+    else out.push(...describeGrants([g]));
+  }
+  return out;
+}
