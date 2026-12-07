@@ -15,7 +15,13 @@ export async function POST(req: Request) {
   if (tooMany(clientKey(req, "login"), 10) || tooMany(`login-id:${identifier.toLowerCase()}`, 10)) return json(THROTTLED, 429);
   if (!identifier || !password) return json(BAD_LOGIN, 401);
 
-  const email = await emailFor(identifier);
+  let email: string | null;
+  try {
+    email = await emailFor(identifier);
+  } catch (e) {
+    console.error("login lookup failed", (e as Error).message);
+    return json({ error: "server", message: "Something went wrong on our side, not with your details. Try again in a moment." }, 500);
+  }
   if (!email) return json(BAD_LOGIN, 401); // same answer whether or not the account exists
   const sb = await authClient();
   const { error } = await sb.auth.signInWithPassword({ email, password });

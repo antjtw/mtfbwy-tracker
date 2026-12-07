@@ -44,6 +44,7 @@ export function LogInForm() {
       return setProblem({ title: "Activate your account", text: String(data.message ?? "Check your email and follow the link to activate your account."), resend: Boolean(email) });
     }
     if (status === 0) return setProblem({ title: NETWORK_NOTICE.title, text: NETWORK_NOTICE.text });
+    if (status >= 500) return setProblem({ title: "Something went wrong", text: String(data.message ?? "Something went wrong on our side, not with your details. Try again in a moment.") });
     if (status === 429) return setProblem({ title: "Slow down", text: String(data.message ?? "Too many tries. Wait a few minutes and try again.") });
     setProblem({ title: "We couldn’t log you in", text: "Check your details and try again." });
   }
