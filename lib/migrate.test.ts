@@ -51,4 +51,21 @@ describe("migration runner", () => {
     await db.exec("insert into players values ('p','P'); insert into characters values ('c','p','C');");
     await db.exec("insert into deleted_characters (id, player_id, name, character) values ('c','p','C','{}'::jsonb)");
   });
+
+  it("adds the v2 account tables: one profile per user, case-insensitive usernames, one claim per player slot", async () => {
+    const db = new PGlite();
+    await db.exec("create table players (id text primary key, name text); create table characters (id text primary key, player_id text references players(id) on delete cascade, name text); create table despair (adventure text primary key, value int not null default 0 check (value between 0 and 12), updated_at timestamptz not null default now());");
+    const files = await listMigrations();
+    await applyMigrations(executor(db), files);
+    await applyMigrations(executor(db), files); // twice over is safe
+    const u1 = "00000000-0000-0000-0000-000000000001";
+    const u2 = "00000000-0000-0000-0000-000000000002";
+    await db.exec(`insert into v2.profiles (user_id, username, username_lower) values ('${u1}', 'Ant_W', 'ant_w')`);
+    await expect(db.exec(`insert into v2.profiles (user_id, username, username_lower) values ('${u2}', 'ANT_W', 'ant_w')`)).rejects.toThrow(); // same name, any case
+    await expect(db.exec(`insert into v2.profiles (user_id, username, username_lower) values ('${u2}', 'No Spaces', 'no spaces')`)).rejects.toThrow();
+    await db.exec("insert into players values ('p1', 'Player One')");
+    await db.exec(`insert into v2.legacy_claims (player_id, user_id) values ('p1', '${u1}')`);
+    await expect(db.exec(`insert into v2.legacy_claims (player_id, user_id) values ('p1', '${u2}')`)).rejects.toThrow(); // already claimed
+    expect((await db.query("select count(*)::int n from public.players")).rows).toEqual([{ n: 1 }]); // public untouched
+  });
 });

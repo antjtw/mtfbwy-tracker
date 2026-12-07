@@ -1,0 +1,72 @@
+import { withDatabase } from "@/lib/pgExecutor";
+import { EMAIL_UPDATES_VERSION } from "./rules";
+
+export interface Profile {
+  user_id: string;
+  username: string;
+  display_name: string;
+  email_updates: boolean;
+}
+
+export async function usernameTaken(username: string): Promise<boolean> {
+  return withDatabase(async (x) => (await x.all("select 1 from v2.profiles where username_lower = $1", [username.toLowerCase()])).length > 0);
+}
+
+export async function userIdForUsername(username: string): Promise<string | null> {
+  return withDatabase(async (x) => ((await x.all("select user_id from v2.profiles where username_lower = $1", [username.toLowerCase()]))[0]?.user_id as string | undefined) ?? null);
+}
+
+export async function profileFor(userId: string): Promise<Profile | null> {
+  return withDatabase(async (x) => ((await x.all("select user_id, username, display_name, email_updates from v2.profiles where user_id = $1", [userId]))[0] as unknown as Profile | undefined) ?? null);
+}
+
+/** "created", "username_taken", or "no_user" (the user doesn't exist: Supabase hands back a stand-in for an address that already has an account) */
+export async function createProfile(userId: string, username: string, emailUpdates: boolean): Promise<"created" | "username_taken" | "no_user"> {
+  try {
+    await withDatabase((x) =>
+      x.all(
+        `insert into v2.profiles (user_id, username, username_lower, email_updates, email_updates_at, email_updates_version)
+         values ($1, $2, $3, $4, case when $4 then now() end, case when $4 then $5 end)
+         on conflict (user_id) do nothing`,
+        [userId, username, username.toLowerCase(), emailUpdates, EMAIL_UPDATES_VERSION],
+      ),
+    );
+    return "created";
+  } catch (e) {
+    const err = e as { code?: string; constraint?: string };
+    if (err.code === "23505") return "username_taken";
+    if (err.code === "23503") return "no_user";
+    throw e;
+  }
+}
+
+export interface ClaimablePlayer {
+  id: string;
+  name: string;
+}
+
+/** Player slots nobody has claimed yet */
+export async function unclaimedPlayers(): Promise<ClaimablePlayer[]> {
+  return withDatabase(async (x) =>
+    (await x.all("select p.id, p.name from public.players p left join v2.legacy_claims c on c.player_id = p.id where c.player_id is null order by p.name")) as unknown as ClaimablePlayer[],
+  );
+}
+
+export async function claimedBy(userId: string): Promise<ClaimablePlayer[]> {
+  return withDatabase(async (x) =>
+    (await x.all("select p.id, p.name from v2.legacy_claims c join public.players p on p.id = c.player_id where c.user_id = $1 order by p.name", [userId])) as unknown as ClaimablePlayer[],
+  );
+}
+
+/** One claim per slot, decided by the primary key, so two people racing for the same slot can't both win */
+export async function claimPlayer(userId: string, playerId: string): Promise<"claimed" | "already_claimed" | "no_such_player"> {
+  try {
+    const rows = await withDatabase((x) => x.all("insert into v2.legacy_claims (player_id, user_id) values ($1, $2) returning player_id", [playerId, userId]));
+    return rows.length ? "claimed" : "already_claimed";
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code === "23505") return "already_claimed";
+    if (code === "23503") return "no_such_player";
+    throw e;
+  }
+}
