@@ -832,3 +832,14 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .lang-other { display: flex; flex-direction: column; gap: var(--pad-xs); margin-top: var(--pad-xs); align-items: flex-start; }
 .lang-row .link-action { white-space: nowrap; align-self: center; }
 @media (max-width: 560px) { .lang-row .link-action { white-space: normal; } }
+
+/* Several languages: tick box on the left of each row */
+.lang-row.check-row { display: block; padding: 0; }
+.lang-row.check-row .check { display: flex; align-items: flex-start; gap: var(--pad-sm); width: 100%; padding: var(--pad-sm) 0; font-size: 19px; line-height: 28px; cursor: pointer; }
+.lang-row.check-row.chosen .check { padding-left: var(--pad-sm); }
+.lang-row.check-row.disabled { opacity: 0.55; }
+.lang-row.check-row.disabled .check { cursor: default; }
+.lang-row.check-row .lang-text { display: flex; flex-direction: column; min-width: 0; }
+.lang-summary { font-size: 16px; line-height: 24px; color: var(--text-subdued); margin: 0; }
+.lang-row.custom-row { align-items: end; }
+.link-action:disabled { color: var(--text-disabled); cursor: default; text-decoration: none; }

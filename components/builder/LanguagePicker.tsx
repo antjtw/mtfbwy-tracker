@@ -3,12 +3,13 @@
 import { useId, useRef, useState } from "react";
 import { LANGUAGE_BY_NAME, LANGUAGES, norm } from "@/lib/hero/data/languages";
 import { BOOKS } from "@/lib/hero/data/species";
+import { packOfBook } from "@/lib/hero/packs";
 
 /**
  * Add a language: what you already have, then the Vox Astrum as a list (name, a line about it, and a "Select this language" link on the right),
  * with "Other" at the bottom for a language of your own. Choosing one moves on; Other asks for a name first.
  */
-export function LanguagePicker({ value, onSelect, speaks, understands, taken }: { value: string; onSelect: (name: string) => void; speaks: readonly string[]; understands: readonly string[]; taken: readonly string[] }) {
+export function LanguagePicker({ value, onSelect, speaks, understands, taken, packs }: { value: string; onSelect: (name: string) => void; speaks: readonly string[]; understands: readonly string[]; taken: readonly string[]; packs?: readonly string[] }) {
   const base = useId();
   const known = LANGUAGE_BY_NAME[norm(value)];
   const [other, setOther] = useState<boolean>(() => !!value && !known);
@@ -16,7 +17,7 @@ export function LanguagePicker({ value, onSelect, speaks, understands, taken }: 
   const otherInput = useRef<HTMLInputElement>(null);
 
   const have = new Set([...speaks, ...understands, ...taken].map(norm));
-  const available = LANGUAGES.filter((l) => !have.has(norm(l.name)));
+  const available = LANGUAGES.filter((l) => !have.has(norm(l.name)) && (!packs || packs.includes(packOfBook(l.book))));
   const groups = [...new Set(available.map((l) => l.book))].sort((a, b) => BOOKS.indexOf(a) - BOOKS.indexOf(b));
 
   return (

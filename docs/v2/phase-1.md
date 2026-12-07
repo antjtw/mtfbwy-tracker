@@ -50,6 +50,11 @@ A species choice that is a single language ("One language", "First language", "S
 ## Select links, not radios (slice 12)
 A single choice is made with a text link ("Select this species / origin / career / language / skill / trait") that chooses and moves on, so those pages have no Continue button. Continue stays for multiple picks (two skills), typed answers (an instrument, a droid's five languages), and the other steps. Radios are not used for configuration. Species cards keep the Figma look with the features opening from "+ N features"; the chosen one is marked and offers "Keep this ...". Languages drop "Read more". "Other" opens a name box and an "Add this language" button.
 
+## Several languages, languages by pack, Path in pages (slice 13)
+- **Several languages on one page** (`components/builder/LanguageChecklist.tsx`): a Pantoran's first and second language, and a droid's "five extra languages", are one page each with a tick box on the left of every row, a "Chosen 2 of 5" count, the rest waiting at the limit, "Add your own" rows at the end, and Continue. Pantoran answers fill the two answers in turn; the droid's five are stored as a list. Fewer than the most is fine.
+- **Languages follow content packs:** only languages from books the account has are listed (the core rules always); "Add your own" is always there. Languages already held, or chosen on another page, are left out.
+- **Path in pages** (`lib/hero/parts.ts`): the path (Select this path), then the archetype (Select this archetype, showing its first feature), then the two skills (tick boxes, Continue).
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.

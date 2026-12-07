@@ -23,6 +23,37 @@ describe("languages", () => {
   });
 });
 
+describe("languages together and the path in pages", () => {
+  const speciesHero = (name: string) => {
+    const hero = emptyHero();
+    hero.species = { id: SPECIES.find((x) => x.name === name)!.id } as typeof hero.species;
+    return hero;
+  };
+
+  it("asks for a Pantoran's two languages on one page, and a droid's five on one page", () => {
+    const pantoran = partsFor(speciesHero("Pantoran"), "species");
+    const langs = pantoran.filter((p) => p.kind === "languages");
+    expect(langs).toHaveLength(1);
+    expect(langs[0]).toMatchObject({ kind: "languages", n: 2 });
+    const droid = partsFor(speciesHero("Droid, third class"), "species").find((p) => p.kind === "languages");
+    expect(droid).toMatchObject({ kind: "languages", n: 5 });
+    // A single language is still its own page with a select link
+    expect(partsFor(speciesHero("Pkorian"), "species").some((p) => p.kind === "choice")).toBe(true);
+  });
+
+  it("splits Path into the path, then the archetype, then its skills", () => {
+    expect(partsFor(emptyHero(), "path").map((p) => p.key)).toEqual(["pick"]);
+    const hero = emptyHero();
+    hero.path = { id: "devout", archetypeId: "" } as typeof hero.path;
+    const parts = partsFor(hero, "path");
+    expect(parts.map((p) => p.key)).toEqual(["pick", "archetype", "pathskills"]);
+    expect(partProblems(hero, "path", parts[1]).length).toBeGreaterThan(0);
+    expect(firstOpenPart(hero, "path").key).toBe("archetype");
+    expect(partCopy(parts[1], hero, "path")?.title).toBe("Select an archetype");
+    expect(partCopy(parts[2], hero, "path")?.title).toBe("Choose 2 skills");
+  });
+});
+
 describe("one decision per page", () => {
   it("has just the pick until something is chosen", () => {
     expect(partsFor(emptyHero(), "species").map((p) => p.key)).toEqual(["pick"]);

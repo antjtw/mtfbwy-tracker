@@ -18,6 +18,7 @@ import { partCopy, partProblems, partsFor } from "@/lib/hero/parts";
 import { ALL_SKILLS } from "@/lib/hero/steps";
 import { isLanguageChoice, SPECIES_LANGUAGES } from "@/lib/hero/data/languages";
 import { LanguagePicker } from "./LanguagePicker";
+import { LanguageChecklist } from "./LanguageChecklist";
 import { SKILL_TEXT, TRAIT_TEXT } from "@/lib/hero/data/skillInfo";
 import { type Card, type Hero, SKILLS, STEP_NAMES, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { CheckList, ChoiceFields, Gain, RadioList } from "./fields";
@@ -97,7 +98,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   const parts = useMemo(() => partsFor(hero, step), [hero, step]);
   const part = parts.find((p) => p.key === params.get("part")) ?? parts[0];
   const partIndex = parts.indexOf(part);
-  const problems = step === "species" || step === "origin" || step === "career" ? partProblems(hero, step, part) : stepProblems(hero, step);
+  const problems = step === "species" || step === "origin" || step === "career" || step === "path" ? partProblems(hero, step, part) : stepProblems(hero, step);
 
   const patch = useCallback((fn: (h: Hero) => Hero) => setHero((h) => fn(h)), []);
   const setChoice = (key: string, v: string | string[]) => patch((h) => ({ ...h, choices: { ...h.choices, [key]: v } }));
@@ -204,6 +205,20 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     review: edit ? "Check everything, then save. You can save a half-finished Hero and come back to it." : "Check everything, then create your Hero and start tracking.",
   };
 
+  /** Several languages on one page. Pantoran-style (two separate answers) fills each answer in turn; a list answer (a droid's five) is kept as a list. */
+  const languagesPage = (p: Extract<typeof part, { kind: "languages" }>) => {
+    const keys = p.choices.map((c) => choiceKey(p.sourceKey, c.id));
+    const mine = SPECIES_LANGUAGES[species?.name ?? ""] ?? { speaks: [] as string[] };
+    const values = keys.length > 1 ? keys.map((k) => hero.choices[k]).filter((v): v is string => typeof v === "string" && !!v) : ((v) => (Array.isArray(v) ? v : typeof v === "string" && v ? v.split(/\s*,\s*/) : []))(hero.choices[keys[0]]);
+    const taken = Object.entries(hero.choices).filter(([k, v]) => !keys.includes(k) && /language(-\d+)?$/.test(k) && typeof v === "string" && v).map(([, v]) => v as string);
+    const set = (names: string[]) =>
+      patch((h) => ({
+        ...h,
+        choices: keys.length > 1 ? { ...h.choices, ...Object.fromEntries(keys.map((k, i) => [k, names[i] ?? ""])) } : { ...h.choices, [keys[0]]: names },
+      }));
+    return <LanguageChecklist values={values} n={p.n} onChange={set} speaks={mine.speaks} understands={mine.understands ?? []} taken={taken} packs={packs} />;
+  };
+
   /** One choice on its own page. A single pick is a list with a "Select this ..." link; several picks, or typed answers, use fields and Continue. */
   const choicePage = (p: Extract<typeof part, { kind: "choice" }>) => {
     const key = choiceKey(p.sourceKey, p.choice.id);
@@ -214,7 +229,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     if (c.kind === "text" && isLanguageChoice(c.id)) {
       const mine = SPECIES_LANGUAGES[species?.name ?? ""] ?? { speaks: [] as string[] };
       const taken = Object.entries(hero.choices).filter(([k, v]) => k !== key && /language(-\d+)?$/.test(k) && typeof v === "string" && v).map(([, v]) => v as string);
-      return <LanguagePicker value={typeof current === "string" ? current : ""} onSelect={(name) => pick(name)} speaks={mine.speaks} understands={mine.understands ?? []} taken={taken} />;
+      return <LanguagePicker value={typeof current === "string" ? current : ""} onSelect={(name) => pick(name)} speaks={mine.speaks} understands={mine.understands ?? []} taken={taken} packs={packs} />;
     }
     if (c.kind === "skill" && c.n === 1) {
       return <PickRows legend={c.label} noun="skill" value={currentId} onSelect={(id) => pick([id])} items={(c.options ?? ALL_SKILLS).map((s) => ({ id: s, name: `${s} (${SKILLS.find((x) => x.name === s)?.trait ?? ""})`, blurb: SKILL_TEXT[s] }))} />;
@@ -230,10 +245,10 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
   /** Pages where picking an option is the whole decision: no Continue button, the link moves on */
   const autoAdvance =
-    (step === "species" || step === "origin" || step === "career") &&
-    (part.kind !== "choice" || (part.choice.kind === "skill" ? part.choice.n === 1 : part.choice.kind === "text" ? isLanguageChoice(part.choice.id) : true));
+    ((step === "species" || step === "origin" || step === "career") && part.kind !== "languages" && (part.kind !== "choice" || (part.choice.kind === "skill" ? part.choice.n === 1 : part.choice.kind === "text" ? isLanguageChoice(part.choice.id) : true))) ||
+    (step === "path" && part.kind !== "pathskills");
 
-  const copy = step === "species" || step === "origin" || step === "career" ? partCopy(part, hero, step) : null;
+  const copy = step === "species" || step === "origin" || step === "career" || step === "path" ? partCopy(part, hero, step) : null;
 
   return (
     <>
@@ -269,6 +284,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               onSelect={(id) => choose((h) => (id === h.species.subspeciesId ? h : { ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
               items={species.subspecies.map((s) => ({ id: s.id, name: s.name, blurb: s.summary, tags: grantTags(s.grants, true) }))}
             />
+          ) : part.kind === "languages" ? (
+            languagesPage(part)
           ) : part.kind === "choice" ? (
             choicePage(part)
           ) : (
@@ -295,7 +312,9 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
 
         {step === "origin" && (
-          part.kind === "choice" ? (
+          part.kind === "languages" ? (
+            languagesPage(part)
+          ) : part.kind === "choice" ? (
             choicePage(part)
           ) : (
             <PickRows
@@ -316,55 +335,47 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
 
         {step === "path" && (
-          <>
-            <RadioList
-              legend="Path"
-              name="path"
-              value={hero.path.id}
-              options={PATHS.map((p) => ({ id: p.id, label: p.name, hint: `${p.traits.map((t) => TRAIT_NAMES[t]).join(" and ")} · ${p.casting?.kind ?? (p.resource.kind === "fury" ? "Fury" : "")}`.replace(/ · $/, ""), more: pathMore(p) }))}
-              onChange={(id) => patch((h) => ({ ...h, path: { id, archetypeId: "" }, choices: dropChoices(h, "path:") }))}
+          part.kind === "archetype" && path ? (
+            <PickRows
+              legend="Archetype"
+              noun="archetype"
+              value={hero.path.archetypeId}
+              onSelect={(id) => choose((h) => ({ ...h, path: { ...h.path, archetypeId: id } }))}
+              items={path.archetypes.filter((a) => !a.locked).map((a) => ({
+                id: a.id,
+                name: a.name,
+                features: (ARCHETYPE_FEATURES[archetypeKey(path.id, a.id)] ?? []).filter((f) => f.level === 1).map((f) => ({ name: f.name, text: f.text })),
+              }))}
             />
-            {path && (
-              <>
-                <RadioList
-                  legend="Archetype"
-                  name="archetype"
-                  value={hero.path.archetypeId}
-                  options={path.archetypes.filter((a) => !a.locked).map((a) => ({ id: a.id, label: a.name }))}
-                  onChange={(id) => patch((h) => ({ ...h, path: { ...h.path, archetypeId: id } }))}
-                />
-                <CheckList
-                  legend="Two skills"
-                  name="path-skills"
-                  n={2}
-                  options={path.skillOptions.map((s) => ({ id: s, label: `${s} (${SKILLS.find((x) => x.name === s)?.trait ?? ""})`, blurb: SKILL_TEXT[s] }))}
-                  value={Array.isArray(hero.choices[choiceKey(pathKey(path.id), "skills")]) ? (hero.choices[choiceKey(pathKey(path.id), "skills")] as string[]) : []}
-                  onChange={(ids) => setChoice(choiceKey(pathKey(path.id), "skills"), ids)}
-                />
-                <Gain
-                  lines={[
-                    `Saving roll proficiency: ${path.saves.map((t) => TRAIT_NAMES[t]).join(" and ")}`,
-                    `Weapon proficiency: ${path.weaponProficiency}`,
-                    ...(path.casting ? [`${path.casting.kind} (${TRAIT_NAMES[path.casting.trait]} + proficiency)`] : []),
-                    ...(path.basicPowers ? [`Basic ${path.basicPowers === "force" ? "Force" : path.basicPowers === "magick" ? "Magick" : "Tech"} powers`] : []),
-                    ...(path.resource.kind === "die" ? [`${path.resource.name}: 1d4`] : path.resource.kind === "fury" ? ["Fury: +2 damage, 2 uses"] : path.resource.kind === "assess" ? ["Assess stances"] : []),
-                    ...(path.minorThresholdBonus ? [`Minor damage threshold +${path.minorThresholdBonus}`] : []),
-                    ...(archetypeFeature ? [`First feature: ${archetypeFeature.name}`] : []),
-                  ]}
-                />
-                {archetypeFeature && (
-                  <details className="read-more">
-                    <summary>Read {archetypeFeature.name}</summary>
-                    <p>{archetypeFeature.text}</p>
-                  </details>
-                )}
-              </>
-            )}
-          </>
+          ) : part.kind === "pathskills" && path ? (
+            <CheckList
+              legend="Two skills"
+              name="path-skills"
+              n={2}
+              options={path.skillOptions.map((s) => ({ id: s, label: `${s} (${SKILLS.find((x) => x.name === s)?.trait ?? ""})`, blurb: SKILL_TEXT[s] }))}
+              value={Array.isArray(hero.choices[choiceKey(pathKey(path.id), "skills")]) ? (hero.choices[choiceKey(pathKey(path.id), "skills")] as string[]) : []}
+              onChange={(ids) => setChoice(choiceKey(pathKey(path.id), "skills"), ids)}
+            />
+          ) : (
+            <PickRows
+              legend="Path"
+              noun="path"
+              value={hero.path.id}
+              onSelect={(id) => choose((h) => (id === h.path.id ? h : { ...h, path: { id, archetypeId: "" }, choices: dropChoices(h, "path:") }))}
+              items={PATHS.map((p) => ({
+                id: p.id,
+                name: p.name,
+                tags: [...p.traits, ...(p.casting ? [p.casting.kind] : p.resource.kind === "fury" ? ["Fury"] : [])],
+                details: pathMore(p),
+              }))}
+            />
+          )
         )}
 
         {step === "career" && (
-          part.kind === "choice" ? (
+          part.kind === "languages" ? (
+            languagesPage(part)
+          ) : part.kind === "choice" ? (
             choicePage(part)
           ) : (
             <PickRows
