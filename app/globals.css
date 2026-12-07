@@ -396,7 +396,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .field select { min-height: var(--target); }
 .field textarea { max-width: none; padding: var(--pad-xs); line-height: 28px; }
 /* Back and Continue stay in view at the bottom of the screen, so a long list (the species, say) doesn't have to be scrolled to the end first */
-.step-nav { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: space-between; gap: var(--pad-sm); margin-top: var(--pad-xs); padding: var(--pad-xs) 0 calc(var(--pad-xs) + env(safe-area-inset-bottom)); background: var(--page-bg); border-top: 1px solid var(--outline-navy-subdued); }
+.step-nav { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: space-between; gap: var(--pad-sm); margin-top: var(--pad-xs); padding: var(--pad-xs) 0 calc(var(--pad-xs) + env(safe-area-inset-bottom)); background: var(--page-bg); }
 .btn.quiet { color: var(--text-subdued); border-color: var(--outline-navy); }
 .btn.quiet:hover { background: rgba(168, 181, 194, 0.08); }
 .trait-grid { display: flex; flex-direction: column; gap: var(--pad-xs); }

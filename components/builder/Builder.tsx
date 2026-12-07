@@ -447,25 +447,31 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
           </div>
         )}
 
-        <div className="step-nav">
-          {partIndex > 0 ? <button type="button" className="btn quiet" onClick={() => go(step, parts[partIndex - 1].key)}>Back</button> : hub ? <button type="button" className="btn quiet" onClick={() => router.push("/heroes/new")}>Back to overview</button> : index > 0 ? <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button> : <span />}
-          {step === "review" && edit ? (
-            <button type="button" className="btn" disabled={busy || !hero.identity.name.trim()} onClick={saveEdit}>
-              {busy ? "Saving…" : "Save changes"}
-            </button>
-          ) : step === "review" ? (
-            <button type="button" className="btn" disabled={busy || d.issues.length > 0 || !hero.identity.name.trim()} onClick={create}>
-              {busy ? "Creating…" : "Create Hero"}
-            </button>
-          ) : autoAdvance ? (
-            <span />
-          ) : (
-            <button type="submit" className="btn">Continue</button>
-          )}
-        </div>
+        {(partIndex > 0 || (!hub && index > 0) || step === "review" || !autoAdvance) && (
+          <div className="step-nav">
+            {partIndex > 0 ? (
+              <button type="button" className="btn quiet" onClick={() => go(step, parts[partIndex - 1].key)}>Back</button>
+            ) : !hub && index > 0 ? (
+              <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button>
+            ) : (
+              <span />
+            )}
+            {step === "review" && edit ? (
+              <button type="button" className="btn" disabled={busy || !hero.identity.name.trim()} onClick={saveEdit}>
+                {busy ? "Saving…" : "Save changes"}
+              </button>
+            ) : step === "review" ? (
+              <button type="button" className="btn" disabled={busy || d.issues.length > 0 || !hero.identity.name.trim()} onClick={create}>
+                {busy ? "Creating…" : "Create Hero"}
+              </button>
+            ) : autoAdvance ? (
+              <span />
+            ) : (
+              <button type="submit" className="btn">Continue</button>
+            )}
+          </div>
+        )}
       </form>
-
-      {step !== "review" && <Ledger d={d} />}
 
       <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}` : hub ? "/heroes/new" : mine ? "/heroes" : `/p/${playerId}`}>{edit ? "Back to the tracker" : hub ? "Back to overview" : mine ? "Back to my Heroes" : "Back to characters"}</Link></p>
       {edit && !mine && !edit.characterId.startsWith("u-") && <p className="danger-zone"><Link className="danger-link" href={`/c/${edit.characterId}/delete`}>Delete this character</Link></p>}
