@@ -197,19 +197,8 @@ export function Tracker({
             <AbilitiesTab sheet={sheet} play={play} />
           ) : (
             <>
-          {/* Placeholder until the sheet is built: the animation, or its still frame for people who reduce motion */}
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcSet="/placeholders/tab-placeholder.jpg" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className="tab-placeholder"
-              src="/placeholders/tab-placeholder.gif"
-              width={500}
-              height={281}
-              loading="lazy"
-              alt="Placeholder: Anakin Skywalker standing in drifting smoke"
-            />
-          </picture>
+          {/* Placeholder until the sheet is built */}
+          <div className="tab-placeholder" role="note">Coming soon</div>
             </>
           )}
         </div>

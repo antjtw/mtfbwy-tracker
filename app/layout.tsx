@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { GAME_NAME, IS_DEFAULT_NAME, SHORT_DISCLAIMER } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "MTFBWY Tracker",
-  description: "Slot tracker for the MTFBWY RPG",
+  title: `${GAME_NAME} Tracker`,
+  description: `Slot tracker for the ${GAME_NAME} RPG`,
   // Not cleared as public yet: see docs/v2/phase-0.md
   robots: { index: false, follow: false },
 };
@@ -22,18 +23,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <header className="site-header">
-          <Link href="/" className="logo" aria-label="MTFBWY home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="MTFBWY" width={129} height={36} />
+          <Link href="/" className="logo" aria-label={`${GAME_NAME} home`}>
+            {IS_DEFAULT_NAME ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src="/logo.svg" alt={GAME_NAME} width={129} height={36} />
+            ) : (
+              <span className="logo-text">{GAME_NAME}</span>
+            )}
           </Link>
         </header>
         {children}
         <footer className="site-footer">
           <p>
-            <strong>Legal disclaimer:</strong> MTFBWY RPG is a fan-created roleplaying game inspired by the Star Wars
-            universe. All Star Wars material used within this game is the property of Lucasfilm Ltd. and The Walt Disney
-            Company. This game is a non-commercial, fan-driven project intended solely for entertainment and educational
-            purposes.
+            {SHORT_DISCLAIMER} <Link href="/legal">Legal</Link>
           </p>
           {CONTACT && (
             <p>

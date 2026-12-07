@@ -306,7 +306,12 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .despair-chip-value { width: 24px; font: 700 19px/28px var(--font-body); font-variant-numeric: tabular-nums; }
 @media (max-width: 768px) { .despair-chip { flex: 1 1 100%; } }
 @media (prefers-reduced-motion: reduce) { .despair-chip { transition: none; } }
-.tab-placeholder { display: block; width: 100%; height: auto; border-radius: 8px; margin-top: var(--pad-md); }
+.tab-placeholder { display: flex; align-items: center; justify-content: center; min-height: 160px; border: 1px dashed var(--outline-navy-subdued); border-radius: 8px; margin-top: var(--pad-md); color: var(--text-subdued); font: 500 16px/24px var(--font-body); }
+.logo-text { font: 700 22px/36px var(--font-body); color: var(--text-primary, inherit); }
+.legal { max-width: var(--container-max); margin: 0 auto; padding: var(--pad-2xl) var(--column-margin); }
+.legal h1 { margin-bottom: var(--pad-md); }
+.legal h2 { margin: var(--pad-xl, 32px) 0 var(--pad-xs); }
+.legal p { margin: 0 0 var(--pad-sm); }
 [role="tabpanel"][hidden] { display: none; }
 
 /* Damage thresholds (Figma "Damage thresholds"): four buttons, each marking hit point slots */
