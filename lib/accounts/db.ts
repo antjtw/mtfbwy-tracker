@@ -70,3 +70,25 @@ export async function claimPlayer(userId: string, playerId: string): Promise<"cl
     throw e;
   }
 }
+
+export interface ProfileFull extends Profile {
+  email_updates_at: string | null;
+  email_updates_version: string | null;
+  created_at: string;
+}
+
+export async function profileFull(userId: string): Promise<ProfileFull | null> {
+  return withDatabase(async (x) =>
+    ((await x.all("select user_id, username, display_name, email_updates, email_updates_at, email_updates_version, created_at from v2.profiles where user_id = $1", [userId]))[0] as unknown as ProfileFull | undefined) ?? null,
+  );
+}
+
+/** Opting in or out is recorded with when, and which wording they saw */
+export async function setEmailUpdates(userId: string, on: boolean): Promise<void> {
+  await withDatabase((x) =>
+    x.all(
+      `update v2.profiles set email_updates = $2, email_updates_at = now(), email_updates_version = $3, updated_at = now() where user_id = $1`,
+      [userId, on, EMAIL_UPDATES_VERSION],
+    ),
+  );
+}
