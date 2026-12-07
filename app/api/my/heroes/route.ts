@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { HERO_PREFIX, ownedHeroStore } from "@/lib/accounts/heroStore";
 import { notConfigured } from "@/lib/accounts/http";
+import { packsFor } from "@/lib/accounts/packsFor";
 import { getAccount } from "@/lib/accounts/session";
+import { speciesAllowed } from "@/lib/hero/packs";
 import { computeHero } from "@/lib/hero/engine";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHero } from "@/lib/hero/sanitize";
@@ -24,6 +26,7 @@ export async function POST(req: Request) {
   const clean = sanitizeHero(body.hero);
   const hero = clean && sanitizeTier0(clean, await getStore().cards());
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
+  if (!speciesAllowed(hero.species.id, await packsFor(account.userId))) return NextResponse.json({ error: "pack_not_enabled", issues: [{ message: "That species comes from a content pack your account doesn’t have yet" }] }, { status: 400 });
   const issues = computeHero(hero).issues;
   if (!hero.identity.name) issues.push({ code: "missing", message: "Give your Hero a name" });
   if (issues.length) return NextResponse.json({ error: "incomplete", issues }, { status: 400 });

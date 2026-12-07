@@ -13,10 +13,14 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const flow = url.searchParams.get("flow") === "reset" ? "reset" : "verify";
   const code = url.searchParams.get("code");
+  const tokenHash = url.searchParams.get("token_hash");
   const fail = NextResponse.redirect(new URL(flow === "reset" ? "/forgot-password?expired=1" : "/log-in?link=invalid", url.origin));
-  if (!accountsConfigured() || !code) return fail;
+  if (!accountsConfigured() || (!code && !tokenHash)) return fail;
   const sb = await authClient();
-  const { error } = await sb.auth.exchangeCodeForSession(code);
+  // The email link carries a token hash (works from any browser or device, and for resets an admin starts), or the older ?code= form
+  const { error } = tokenHash
+    ? await sb.auth.verifyOtp({ token_hash: tokenHash, type: flow === "reset" ? "recovery" : "signup" })
+    : await sb.auth.exchangeCodeForSession(code!);
   if (error) return fail;
   if (flow === "reset") return NextResponse.redirect(new URL("/new-password", url.origin));
   await sb.auth.signOut();

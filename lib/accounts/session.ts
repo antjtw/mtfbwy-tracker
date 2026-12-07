@@ -1,11 +1,13 @@
 import { unstable_rethrow } from "next/navigation";
 import { accountsConfigured, authClient } from "./clients";
 import { profileFor, type Profile } from "./db";
+import { isAdmin } from "./roles";
 
 export interface Account {
   userId: string;
   email: string;
   profile: Profile | null;
+  isAdmin: boolean;
 }
 
 /** The signed-in account, checked with Supabase (not just read from the cookie), or null */
@@ -20,10 +22,19 @@ export async function getAccount(): Promise<Account | null> {
       console.error("profile lookup failed", (e as Error).message);
       return null;
     });
-    return { userId: data.user.id, email: data.user.email ?? "", profile };
+    // A suspended account is treated as signed out everywhere, straight away
+    if (profile?.status === "suspended") return null;
+    const email = data.user.email ?? "";
+    return { userId: data.user.id, email, profile, isAdmin: isAdmin(profile, email) };
   } catch (e) {
     unstable_rethrow(e); // Next uses thrown signals (e.g. "this page reads cookies"); those must not be swallowed
     console.error("account lookup failed", (e as Error).message);
     return null;
   }
+}
+
+/** The signed-in account if it is an admin, otherwise null */
+export async function requireAdmin(): Promise<Account | null> {
+  const account = await getAccount();
+  return account?.isAdmin ? account : null;
 }

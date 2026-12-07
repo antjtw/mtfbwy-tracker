@@ -16,6 +16,7 @@ export async function SiteHeader() {
   const configured = accountsConfigured();
   const account = configured ? await getAccount() : null;
   const username = account ? (account.profile?.username ?? account.email) : undefined;
+  const items = account?.isAdmin ? [...ITEMS, { href: "/admin/users", label: "Admin" }] : ITEMS;
   return (
     <>
       <PhaseBanner />
@@ -32,7 +33,7 @@ export async function SiteHeader() {
           {configured && (
             <>
               <nav className="main-nav" aria-label="Main">
-                {ITEMS.map((i) => (
+                {items.map((i) => (
                   <Link key={i.href} href={i.href}>
                     {i.label}
                   </Link>
@@ -49,7 +50,7 @@ export async function SiteHeader() {
                   Login or sign up
                 </Link>
               )}
-              <MobileMenu items={ITEMS} signedIn={!!account} username={username} />
+              <MobileMenu items={items} signedIn={!!account} username={username} />
             </>
           )}
         </div>

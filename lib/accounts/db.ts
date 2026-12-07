@@ -6,6 +6,8 @@ export interface Profile {
   username: string;
   display_name: string;
   email_updates: boolean;
+  is_admin: boolean;
+  status: "active" | "suspended";
 }
 
 export async function usernameTaken(username: string): Promise<boolean> {
@@ -17,7 +19,7 @@ export async function userIdForUsername(username: string): Promise<string | null
 }
 
 export async function profileFor(userId: string): Promise<Profile | null> {
-  return withDatabase(async (x) => ((await x.all("select user_id, username, display_name, email_updates from v2.profiles where user_id = $1", [userId]))[0] as unknown as Profile | undefined) ?? null);
+  return withDatabase(async (x) => ((await x.all("select user_id, username, display_name, email_updates, is_admin, status from v2.profiles where user_id = $1", [userId]))[0] as unknown as Profile | undefined) ?? null);
 }
 
 /** "created", "username_taken", or "no_user" (the user doesn't exist: Supabase hands back a stand-in for an address that already has an account) */
@@ -79,7 +81,7 @@ export interface ProfileFull extends Profile {
 
 export async function profileFull(userId: string): Promise<ProfileFull | null> {
   return withDatabase(async (x) =>
-    ((await x.all("select user_id, username, display_name, email_updates, email_updates_at, email_updates_version, created_at from v2.profiles where user_id = $1", [userId]))[0] as unknown as ProfileFull | undefined) ?? null,
+    ((await x.all("select user_id, username, display_name, email_updates, is_admin, status, email_updates_at, email_updates_version, created_at from v2.profiles where user_id = $1", [userId]))[0] as unknown as ProfileFull | undefined) ?? null,
   );
 }
 

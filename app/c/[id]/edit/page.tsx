@@ -5,6 +5,7 @@ import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
 import { accessFor } from "@/lib/accounts/heroAccess";
 import { isOwnedHeroId } from "@/lib/accounts/heroStore";
+import { packsFor } from "@/lib/accounts/packsFor";
 import { ensureHero } from "@/lib/hero/ensure";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,8 @@ export default async function EditCharacterPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const access = await accessFor(id);
   if (!access) redirect(`${isOwnedHeroId(id) ? "/log-in" : "/code"}?next=${encodeURIComponent(`/c/${id}/edit`)}`);
-  const { store, ownerName } = access;
+  const { store, ownerName, userId } = access;
+  const packs = userId ? [...(await packsFor(userId))] : undefined;
   const [character, players, allCards] = await Promise.all([store.character(id), store.players(), store.cards()]);
   if (!character) notFound();
   // A character with no Hero yet gets one built from its recorded build
@@ -42,6 +44,7 @@ export default async function EditCharacterPage({ params }: { params: Promise<{ 
             adventures={[]}
             edit={{ characterId: id, hero }}
             mine={!!ownerName}
+            packs={packs}
           />
         </Suspense>
         </div>

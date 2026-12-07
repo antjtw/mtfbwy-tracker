@@ -24,6 +24,11 @@ export async function authClient() {
   });
 }
 
+/** A Supabase client with no cookies, for sending an email on someone else's behalf (an admin starting a password reset) */
+export function anonClient() {
+  return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
 /** Service role: server only, never sent to a browser. Used to look an email up from a username. */
 export function adminClient() {
   return createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });

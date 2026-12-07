@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
+import { packsFor } from "@/lib/accounts/packsFor";
+import { speciesAllowed } from "@/lib/hero/packs";
 import { computeHero } from "@/lib/hero/engine";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHeroEdit } from "@/lib/hero/sanitize";
@@ -23,6 +25,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const edited = sanitizeHeroEdit(body.hero, stored);
   const hero = edited && sanitizeTier0(edited, await store.cards());
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
+  // An account's Hero can keep a species whose pack was later switched off, but can't switch to one it doesn't have
+  if (access.userId && hero.species.id !== stored.species.id && !speciesAllowed(hero.species.id, await packsFor(access.userId))) {
+    return NextResponse.json({ error: "pack_not_enabled", issues: [{ message: "That species comes from a content pack your account doesn’t have yet" }] }, { status: 400 });
+  }
   if (!hero.identity.name) return NextResponse.json({ error: "incomplete", issues: [{ code: "missing", message: "Give your Hero a name" }] }, { status: 400 });
 
   const issues = computeHero(hero).issues;
