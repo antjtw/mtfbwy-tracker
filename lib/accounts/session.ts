@@ -10,8 +10,18 @@ export interface Account {
 /** The signed-in account, checked with Supabase (not just read from the cookie), or null */
 export async function getAccount(): Promise<Account | null> {
   if (!accountsConfigured()) return null;
-  const sb = await authClient();
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return null;
-  return { userId: data.user.id, email: data.user.email ?? "", profile: await profileFor(data.user.id) };
+  try {
+    const sb = await authClient();
+    const { data } = await sb.auth.getUser();
+    if (!data.user) return null;
+    // A profile that can't be read (database trouble) shouldn't sign someone out or break the page
+    const profile = await profileFor(data.user.id).catch((e) => {
+      console.error("profile lookup failed", (e as Error).message);
+      return null;
+    });
+    return { userId: data.user.id, email: data.user.email ?? "", profile };
+  } catch (e) {
+    console.error("account lookup failed", (e as Error).message);
+    return null;
+  }
 }

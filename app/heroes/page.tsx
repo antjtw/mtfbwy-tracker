@@ -12,13 +12,27 @@ export default async function MyHeroesPage() {
   if (!accountsConfigured()) redirect("/");
   const account = await getAccount();
   if (!account) redirect(`/log-in?next=${encodeURIComponent("/heroes")}`);
-  const heroes = await ownedHeroStore(account.userId).list();
+  let heroes: Awaited<ReturnType<ReturnType<typeof ownedHeroStore>["list"]>> = [];
+  let setupNeeded = false;
+  try {
+    heroes = await ownedHeroStore(account.userId).list();
+  } catch (e) {
+    // 42P01: the Heroes table isn't there yet because "Update the database" hasn't been pressed since it was added
+    setupNeeded = (e as { code?: string }).code === "42P01";
+    console.error("hero list failed", (e as Error).message);
+    if (!setupNeeded) throw e;
+  }
   return (
     <main>
       <div className="col">
         <PageHeading title="My Heroes">
           <p className="lede">{heroes.length ? "Your Heroes, ready for the next adventure." : "No Heroes yet. Every story starts somewhere."}</p>
         </PageHeading>
+        {setupNeeded && (
+          <p className="sub" role="alert">
+            Heroes aren’t switched on yet. The GM needs to press Update the database on the set-up page first.
+          </p>
+        )}
         {heroes.length > 0 && (
           <ul className="list">
             {heroes.map((h) => (

@@ -6,7 +6,7 @@ import { LogOutButton } from "./LogOutButton";
 /** Right-hand side of the masthead: log in or sign up, or Account and log out. Hidden until accounts are switched on. */
 export async function AccountNav() {
   if (!accountsConfigured()) return null;
-  const account = await getAccount();
+  const account = await getAccount().catch(() => null);
   if (!account) {
     return (
       <nav className="account-nav" aria-label="Account">
