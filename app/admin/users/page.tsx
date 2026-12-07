@@ -8,6 +8,20 @@ import { getAccount } from "@/lib/accounts/session";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin: people" };
 
+
+function NeedsUpdate() {
+  return (
+    <main>
+      <div className="col">
+        <PageHeading title="One more step" eyebrow="Admin">
+          <p className="lede">The admin tables aren’t in the database yet. Sign in as GM on the set-up page and press Update the database, then come back.</p>
+        </PageHeading>
+      </div>
+    </main>
+  );
+}
+const notSetUp = (e: unknown) => ["42703", "42P01"].includes((e as { code?: string }).code ?? "");
+
 const PAGE = 50;
 const date = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "never");
 
@@ -18,7 +32,14 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   if (!account.isAdmin) notFound();
   const { q = "", page = "1" } = await searchParams;
   const n = Math.max(1, Number(page) || 1);
-  const { users, total } = await listUsers(q, PAGE, (n - 1) * PAGE);
+  let result: Awaited<ReturnType<typeof listUsers>>;
+  try {
+    result = await listUsers(q, PAGE, (n - 1) * PAGE);
+  } catch (e) {
+    if (notSetUp(e)) return <NeedsUpdate />;
+    throw e;
+  }
+  const { users, total } = result;
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const link = (p: number) => `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
   return (

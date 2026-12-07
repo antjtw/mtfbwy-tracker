@@ -11,15 +11,35 @@ import { PACKS } from "@/lib/hero/packs";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin: person" };
 
+function NeedsUpdate() {
+  return (
+    <main>
+      <div className="col">
+        <PageHeading title="One more step" eyebrow="Admin">
+          <p className="lede">The admin tables aren’t in the database yet. Sign in as GM on the set-up page and press Update the database, then come back.</p>
+        </PageHeading>
+      </div>
+    </main>
+  );
+}
+const notSetUp = (e: unknown) => ["42703", "42P01"].includes((e as { code?: string }).code ?? "");
+
 export default async function AdminUserPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!accountsConfigured()) redirect("/");
   const account = await getAccount();
   if (!account) redirect(`/log-in?next=${encodeURIComponent(`/admin/users/${id}`)}`);
   if (!account.isAdmin) notFound();
-  const user = await getUser(id);
-  if (!user) notFound();
-  const overrides = await packOverrides(id);
+  let user: Awaited<ReturnType<typeof getUser>>;
+  let overrides: Record<string, boolean>;
+  try {
+    user = await getUser(id);
+    if (!user) notFound();
+    overrides = await packOverrides(id);
+  } catch (e) {
+    if (notSetUp(e)) return <NeedsUpdate />;
+    throw e;
+  }
   return (
     <main>
       <div className="col">

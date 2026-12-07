@@ -18,8 +18,20 @@ export async function userIdForUsername(username: string): Promise<string | null
   return withDatabase(async (x) => ((await x.all("select user_id from v2.profiles where username_lower = $1", [username.toLowerCase()]))[0]?.user_id as string | undefined) ?? null);
 }
 
+/** Postgres says a column doesn't exist: the database update that adds it hasn't been run yet */
+const missingColumn = (e: unknown) => (e as { code?: string }).code === "42703";
+
 export async function profileFor(userId: string): Promise<Profile | null> {
-  return withDatabase(async (x) => ((await x.all("select user_id, username, display_name, email_updates, is_admin, status from v2.profiles where user_id = $1", [userId]))[0] as unknown as Profile | undefined) ?? null);
+  try {
+    return await withDatabase(async (x) => ((await x.all("select user_id, username, display_name, email_updates, is_admin, status from v2.profiles where user_id = $1", [userId]))[0] as unknown as Profile | undefined) ?? null);
+  } catch (e) {
+    if (!missingColumn(e)) throw e;
+    // Before the admin update: everyone is an active player
+    return withDatabase(async (x) => {
+      const row = (await x.all("select user_id, username, display_name, email_updates from v2.profiles where user_id = $1", [userId]))[0];
+      return row ? ({ ...row, is_admin: false, status: "active" } as unknown as Profile) : null;
+    });
+  }
 }
 
 /** "created", "username_taken", or "no_user" (the user doesn't exist: Supabase hands back a stand-in for an address that already has an account) */
@@ -80,9 +92,17 @@ export interface ProfileFull extends Profile {
 }
 
 export async function profileFull(userId: string): Promise<ProfileFull | null> {
-  return withDatabase(async (x) =>
-    ((await x.all("select user_id, username, display_name, email_updates, is_admin, status, email_updates_at, email_updates_version, created_at from v2.profiles where user_id = $1", [userId]))[0] as unknown as ProfileFull | undefined) ?? null,
-  );
+  try {
+    return await withDatabase(async (x) =>
+      ((await x.all("select user_id, username, display_name, email_updates, is_admin, status, email_updates_at, email_updates_version, created_at from v2.profiles where user_id = $1", [userId]))[0] as unknown as ProfileFull | undefined) ?? null,
+    );
+  } catch (e) {
+    if (!missingColumn(e)) throw e;
+    return withDatabase(async (x) => {
+      const row = (await x.all("select user_id, username, display_name, email_updates, email_updates_at, email_updates_version, created_at from v2.profiles where user_id = $1", [userId]))[0];
+      return row ? ({ ...row, is_admin: false, status: "active" } as unknown as ProfileFull) : null;
+    });
+  }
 }
 
 /** Opting in or out is recorded with when, and which wording they saw */
