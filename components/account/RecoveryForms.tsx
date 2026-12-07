@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { identifierKind, passwordMessage } from "@/lib/accounts/rules";
+import { useEffect, useState } from "react";
+import { PageHeading } from "@/components/PageHeading";
+import { identifierKind, maskEmail, passwordMessage } from "@/lib/accounts/rules";
 import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
 
 export function ForgotForm() {
@@ -57,17 +57,26 @@ function useResend(send: () => Promise<{ status: number; data: Record<string, un
 
 export function ResetSent() {
   const { state, resend, busy } = useResend(() => postJson("/api/account/forgot", { identifier: pending.get().identifier ?? "" }));
+  // Only an address the person typed themselves is shown back (masked). A username is never turned into an address.
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    const id = pending.get().identifier ?? "";
+    setShown(identifierKind(id) === "email" ? maskEmail(id) : null);
+  }, []);
   return (
     <>
+      <PageHeading title="Password reset">
+        <p className="lede">{shown ? `Check your comms, we’ve sent a password reset email to ${shown}.` : "Check your comms, we’ve sent a password reset email."}</p>
+        <p className="lede">
+          If an account exists with {shown ? "that email address" : "those details"}, you’ll receive a password reset email shortly. Be sure to check your spam folder.
+        </p>
+      </PageHeading>
       {state && <Notice key={state.n} tone={state.ok ? "ok" : "error"} title={state.ok ? "Email sent" : "Couldn’t send"}>{state.text}</Notice>}
       <div className="actions-only">
         <button className="btn" type="button" onClick={resend} disabled={busy}>
           {busy ? "Sending…" : "Resend email"}
         </button>
       </div>
-      <p className="sub after">
-        <Link href="/log-in">Back to log in</Link>
-      </p>
     </>
   );
 }

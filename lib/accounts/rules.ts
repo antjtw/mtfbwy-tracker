@@ -58,9 +58,10 @@ export function safeNext(raw: string | null | undefined, fallback = "/"): string
   return raw;
 }
 
-/** j***@example.com: enough to recognise, not enough to give the address away */
+/** kk*****el@gmail.com: enough to recognise, not enough to give the address away */
 export function maskEmail(email: string): string {
   const [name, domain] = email.split("@");
   if (!name || !domain) return "";
-  return `${name[0]}${"*".repeat(Math.max(2, Math.min(name.length - 1, 6)))}@${domain}`;
+  if (name.length < 5) return `${name[0]}${"*".repeat(Math.max(2, name.length - 1))}@${domain}`;
+  return `${name.slice(0, 2)}${"*".repeat(Math.min(name.length - 4, 8))}${name.slice(-2)}@${domain}`;
 }
