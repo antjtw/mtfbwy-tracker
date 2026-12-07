@@ -15,9 +15,10 @@ import { arrayLeft, careerKey, choiceKey, cleanTraitArray, computeHero, emptyHer
 import { tier0Pool } from "@/lib/hero/powers";
 import { STEPS, type StepKey, stepProblems } from "@/lib/hero/steps";
 import { partCopy, partProblems, partsFor } from "@/lib/hero/parts";
+import { ALL_SKILLS } from "@/lib/hero/steps";
 import { isLanguageChoice, SPECIES_LANGUAGES } from "@/lib/hero/data/languages";
 import { LanguagePicker } from "./LanguagePicker";
-import { SKILL_TEXT } from "@/lib/hero/data/skillInfo";
+import { SKILL_TEXT, TRAIT_TEXT } from "@/lib/hero/data/skillInfo";
 import { type Card, type Hero, SKILLS, STEP_NAMES, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { CheckList, ChoiceFields, Gain, RadioList } from "./fields";
 import { PickRows, SpeciesCards } from "./PickLists";
@@ -103,6 +104,21 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   const dropChoices = (h: Hero, ...prefixes: string[]) => Object.fromEntries(Object.entries(h.choices).filter(([k]) => !prefixes.some((p) => k.startsWith(p))));
 
   const go = (key: StepKey, partKey?: string) => router.push(`?step=${key}${partKey && partKey !== "pick" ? `&part=${partKey}` : ""}`);
+  /** Move on from this page: the next page of the step, or the overview (or the next step) when that was the last */
+  const advanceFrom = (h: Hero) => {
+    const ps = partsFor(h, step);
+    const i = ps.findIndex((p) => p.key === part.key);
+    if (i >= 0 && i < ps.length - 1) return go(step, ps[i + 1].key);
+    if (hub && step !== "review") return router.push("/heroes/new");
+    go(steps[Math.min(index + 1, steps.length - 1)].key);
+  };
+  /** A choice made with a "Select this ..." link: make it, save the draft, and move on */
+  const choose = (fn: (h: Hero) => Hero) => {
+    const nh = fn(hero);
+    setHero(nh);
+    try { sessionStorage.setItem(storageKey, JSON.stringify({ hero: nh, adventure })); } catch { /* the draft just isn't kept */ }
+    advanceFrom(nh);
+  };
   const next = (e: React.FormEvent) => {
     e.preventDefault();
     if (problems.length) {
@@ -110,9 +126,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
       setTimeout(() => summaryRef.current?.focus(), 0);
       return;
     }
-    if (partIndex < parts.length - 1) return go(step, parts[partIndex + 1].key);
-    if (hub && step !== "review") return router.push("/heroes/new");
-    go(steps[Math.min(index + 1, steps.length - 1)].key);
+    advanceFrom(hero);
   };
 
   async function create() {
@@ -190,16 +204,34 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     review: edit ? "Check everything, then save. You can save a half-finished Hero and come back to it." : "Check everything, then create your Hero and start tracking.",
   };
 
-  /** One choice on its own page: the language list for a language, otherwise the plain fields */
+  /** One choice on its own page. A single pick is a list with a "Select this ..." link; several picks, or typed answers, use fields and Continue. */
   const choicePage = (p: Extract<typeof part, { kind: "choice" }>) => {
-    if (p.choice.kind === "text" && isLanguageChoice(p.choice.id)) {
-      const key = choiceKey(p.sourceKey, p.choice.id);
+    const key = choiceKey(p.sourceKey, p.choice.id);
+    const c = p.choice;
+    const current = hero.choices[key];
+    const currentId = Array.isArray(current) ? current[0] : current;
+    const pick = (id: string | string[]) => choose((h) => ({ ...h, choices: { ...h.choices, [key]: id } }));
+    if (c.kind === "text" && isLanguageChoice(c.id)) {
       const mine = SPECIES_LANGUAGES[species?.name ?? ""] ?? { speaks: [] as string[] };
       const taken = Object.entries(hero.choices).filter(([k, v]) => k !== key && /language(-\d+)?$/.test(k) && typeof v === "string" && v).map(([, v]) => v as string);
-      return <LanguagePicker value={typeof hero.choices[key] === "string" ? (hero.choices[key] as string) : ""} onChange={(v) => setChoice(key, v)} speaks={mine.speaks} understands={mine.understands ?? []} taken={taken} />;
+      return <LanguagePicker value={typeof current === "string" ? current : ""} onSelect={(name) => pick(name)} speaks={mine.speaks} understands={mine.understands ?? []} taken={taken} />;
     }
-    return <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={p.sourceKey} choices={[p.choice]} />;
+    if (c.kind === "skill" && c.n === 1) {
+      return <PickRows legend={c.label} noun="skill" value={currentId} onSelect={(id) => pick([id])} items={(c.options ?? ALL_SKILLS).map((s) => ({ id: s, name: `${s} (${SKILLS.find((x) => x.name === s)?.trait ?? ""})`, blurb: SKILL_TEXT[s] }))} />;
+    }
+    if (c.kind === "trait") {
+      return <PickRows legend={c.label} noun="trait" value={currentId} onSelect={(id) => pick(id)} items={(c.options ?? TRAITS).map((t) => ({ id: t, name: `${TRAIT_NAMES[t]} (${t})`, blurb: TRAIT_TEXT[t] }))} />;
+    }
+    if (c.kind === "bundle") {
+      return <PickRows legend={c.label} noun="option" value={currentId} onSelect={(id) => pick(id)} items={c.options.map((o) => ({ id: o.id, name: o.label, blurb: describeGrants(o.grants).join(". ") || undefined }))} />;
+    }
+    return <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={p.sourceKey} choices={[c]} />;
   };
+
+  /** Pages where picking an option is the whole decision: no Continue button, the link moves on */
+  const autoAdvance =
+    (step === "species" || step === "origin" || step === "career") &&
+    (part.kind !== "choice" || (part.choice.kind === "skill" ? part.choice.n === 1 : part.choice.kind === "text" ? isLanguageChoice(part.choice.id) : true));
 
   const copy = step === "species" || step === "origin" || step === "career" ? partCopy(part, hero, step) : null;
 
@@ -230,12 +262,12 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
         {step === "species" && (
           part.kind === "kind" && species?.subspecies ? (
-            <RadioList
+            <PickRows
               legend={species.subspeciesLabel ?? "Kind"}
-              name="subspecies"
+              noun={(species.subspeciesLabel ?? "kind").toLowerCase()}
               value={hero.species.subspeciesId}
-              options={species.subspecies.map((s) => ({ id: s.id, label: s.name, blurb: describeGrants(s.grants).join(". ") || s.summary }))}
-              onChange={(id) => patch((h) => ({ ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
+              onSelect={(id) => choose((h) => (id === h.species.subspeciesId ? h : { ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
+              items={species.subspecies.map((s) => ({ id: s.id, name: s.name, blurb: s.summary, tags: grantTags(s.grants, true) }))}
             />
           ) : part.kind === "choice" ? (
             choicePage(part)
@@ -257,7 +289,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
                   image: SPECIES_IMAGE[s.id],
                 };
               })}
-              onSelect={(id) => patch((h) => ({ ...h, species: { id }, choices: dropChoices(h, "species:", "subspecies:") }))}
+              onSelect={(id) => choose((h) => (id === h.species.id ? h : { ...h, species: { id }, choices: dropChoices(h, "species:", "subspecies:") }))}
             />
           )
         )}
@@ -278,7 +310,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
                 tags: grantTags(o.grants),
                 features: ORIGIN_FEATURES[o.id],
               }))}
-              onSelect={(id) => patch((h) => ({ ...h, origin: { id }, choices: dropChoices(h, "origin:") }))}
+              onSelect={(id) => choose((h) => (id === h.origin.id ? h : { ...h, origin: { id }, choices: dropChoices(h, "origin:") }))}
             />
           )
         )}
@@ -347,12 +379,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
                 features: CAREER_FEATURES[c.id],
                 details: [`Starting equipment: ${c.equipment}`, ...c.fixedKit, `${c.pack} pack`, ...(c.notes ? [c.notes] : [])],
               }))}
-              onSelect={(id) => patch((h) => ({ ...h, career: { id }, choices: dropChoices(h, "career:") }))}
-              extra={() =>
-                career && d.skills.some((s) => s.sources.includes(career.name) && s.step === 3) ? (
-                  <p className="note">You already have {d.skills.filter((s) => s.sources.includes(career.name) && s.step === 3).map((s) => s.skill).join(", ")}, so {career.name} makes it Expertise.</p>
-                ) : null
-              }
+              onSelect={(id) => choose((h) => (id === h.career.id ? h : { ...h, career: { id }, choices: dropChoices(h, "career:") }))}
+              note={<p className="note">A skill you already have becomes Expertise.</p>}
             />
           )
         )}
@@ -418,6 +446,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
             <button type="button" className="btn" disabled={busy || d.issues.length > 0 || !hero.identity.name.trim()} onClick={create}>
               {busy ? "Creating…" : "Create Hero"}
             </button>
+          ) : autoAdvance ? (
+            <span />
           ) : (
             <button type="submit" className="btn">Continue</button>
           )}

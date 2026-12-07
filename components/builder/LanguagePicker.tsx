@@ -1,27 +1,23 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { LANGUAGE_BY_NAME, LANGUAGES, norm, type Language } from "@/lib/hero/data/languages";
+import { LANGUAGE_BY_NAME, LANGUAGES, norm } from "@/lib/hero/data/languages";
 import { BOOKS } from "@/lib/hero/data/species";
 
 /**
- * Add a language: what you already have, then the Vox Astrum as a list (name, a line about it, and a button to choose it on the right),
- * with "Other" at the bottom for a language of your own. The answer is stored as the language's name, or the words typed for Other.
+ * Add a language: what you already have, then the Vox Astrum as a list (name, a line about it, and a "Select this language" link on the right),
+ * with "Other" at the bottom for a language of your own. Choosing one moves on; Other asks for a name first.
  */
-export function LanguagePicker({ value, onChange, speaks, understands, taken }: { value: string; onChange: (name: string) => void; speaks: readonly string[]; understands: readonly string[]; taken: readonly string[] }) {
+export function LanguagePicker({ value, onSelect, speaks, understands, taken }: { value: string; onSelect: (name: string) => void; speaks: readonly string[]; understands: readonly string[]; taken: readonly string[] }) {
   const base = useId();
   const known = LANGUAGE_BY_NAME[norm(value)];
   const [other, setOther] = useState<boolean>(() => !!value && !known);
+  const [custom, setCustom] = useState(known ? "" : value);
   const otherInput = useRef<HTMLInputElement>(null);
 
   const have = new Set([...speaks, ...understands, ...taken].map(norm));
   const available = LANGUAGES.filter((l) => !have.has(norm(l.name)));
   const groups = [...new Set(available.map((l) => l.book))].sort((a, b) => BOOKS.indexOf(a) - BOOKS.indexOf(b));
-
-  const choose = (l: Language) => {
-    setOther(false);
-    onChange(l.name);
-  };
 
   return (
     <div className="lang-picker">
@@ -47,15 +43,11 @@ export function LanguagePicker({ value, onChange, speaks, understands, taken }: 
                 return (
                   <li key={l.id} className={`lang-row ${chosen ? "chosen" : ""}`}>
                     <div className="lang-text">
-                      <strong id={`${base}-${l.id}`}>{l.name}</strong>
+                      <strong id={`${base}-${l.id}`}>{l.name}{chosen && <span className="species-picked"> (selected)</span>}</strong>
                       <p>{l.summary}</p>
-                      <details className="read-more">
-                        <summary>Read more<span className="sr-only"> about {l.name}</span></summary>
-                        <p>{l.text}</p>
-                      </details>
                     </div>
-                    <button type="button" className={`btn ${chosen ? "chosen-btn" : ""}`} aria-pressed={chosen} aria-describedby={`${base}-${l.id}`} onClick={() => choose(l)}>
-                      {chosen ? "Selected" : "Select this language"}
+                    <button type="button" className="link-action" aria-describedby={`${base}-${l.id}`} onClick={() => onSelect(l.name)}>
+                      {chosen ? "Keep this language" : "Select this language"}
                     </button>
                   </li>
                 );
@@ -72,25 +64,34 @@ export function LanguagePicker({ value, onChange, speaks, understands, taken }: 
                 <strong id={`${base}-other`}>Another language</strong>
                 <p>A language that isn’t listed. Add one of your own.</p>
                 {other && (
-                  <div className="field">
-                    <label htmlFor={`${base}-other-input`}>Name the language</label>
-                    <input id={`${base}-other-input`} ref={otherInput} value={known ? "" : value} maxLength={60} autoComplete="off" onChange={(e) => onChange(e.target.value)} />
-                  </div>
+                  <form
+                    className="lang-other"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (custom.trim()) onSelect(custom.trim());
+                    }}
+                  >
+                    <div className="field">
+                      <label htmlFor={`${base}-other-input`}>Name the language</label>
+                      <input id={`${base}-other-input`} ref={otherInput} value={custom} maxLength={60} autoComplete="off" onChange={(e) => setCustom(e.target.value)} />
+                    </div>
+                    <button className="btn" type="submit" disabled={!custom.trim()}>Add this language</button>
+                  </form>
                 )}
               </div>
-              <button
-                type="button"
-                className={`btn ${other ? "chosen-btn" : ""}`}
-                aria-pressed={other}
-                aria-describedby={`${base}-other`}
-                onClick={() => {
-                  setOther(true);
-                  if (known) onChange("");
-                  setTimeout(() => otherInput.current?.focus(), 0);
-                }}
-              >
-                {other ? "Selected" : "Select other"}
-              </button>
+              {!other && (
+                <button
+                  type="button"
+                  className="link-action"
+                  aria-describedby={`${base}-other`}
+                  onClick={() => {
+                    setOther(true);
+                    setTimeout(() => otherInput.current?.focus(), 0);
+                  }}
+                >
+                  Add your own
+                </button>
+              )}
             </li>
           </ul>
         </div>

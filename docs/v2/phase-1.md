@@ -47,6 +47,9 @@ Species, origin and career are each a short run of pages (`lib/hero/parts.ts`): 
 ## Languages (slice 11)
 A species choice that is a single language ("One language", "First language", "Second language", "understand only") opens a language page (`components/builder/LanguagePicker.tsx`): the languages the Hero already has, then the Vox Astrum (`lib/hero/data/languages.ts`, from the Notion page "The Vox Astrum", 18 entries) as rows with a summary, a "Read more" and a "Select this language" button on the right, grouped by source book, with "Other" at the bottom for a language of your own. Languages already held or already chosen on another page are left out. Starting languages are only recorded where the rulebook or Vox Astrum says so (Bith, Cerean, Human, Rodian, Twi'lek, Wookiee, Pooba, Tynnan, Vintian); other species show none. A droid's "five extra languages" is still one free-text box. The chosen language is stored with the other choices; it does not yet feed the sheet's free-text Languages field.
 
+## Select links, not radios (slice 12)
+A single choice is made with a text link ("Select this species / origin / career / language / skill / trait") that chooses and moves on, so those pages have no Continue button. Continue stays for multiple picks (two skills), typed answers (an instrument, a droid's five languages), and the other steps. Radios are not used for configuration. Species cards keep the Figma look with the features opening from "+ N features"; the chosen one is marked and offers "Keep this ...". Languages drop "Read more". "Other" opens a name box and an "Add this language" button.
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.

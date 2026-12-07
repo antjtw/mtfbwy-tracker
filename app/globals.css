@@ -702,16 +702,12 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .species-card { background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 8px; padding: var(--pad-xs); position: relative; }
 .species-card.chosen { border-color: var(--outline-gold); }
 @media (hover: hover) { .species-card:not(.chosen):hover { border-color: var(--outline-gold-subdued); } }
-.species-card:has(.species-select:focus-visible) { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
 .species-summary { display: flex; gap: var(--pad-sm); align-items: stretch; }
 .species-art { flex: none; width: 80px; border: 1px solid var(--outline-navy-subdued); border-radius: 4px; overflow: hidden; background: var(--surface-navy-darker); display: flex; align-items: center; justify-content: center; font: 850 28px/1 var(--font-heading); color: var(--text-subdued); min-height: 96px; }
 .species-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .species-text { flex: 1 1 0; min-width: 0; padding: var(--pad-2xs) 0; display: flex; flex-direction: column; gap: var(--pad-2xs); }
 .species-text p { font-size: 16px; line-height: 24px; margin: 0; }
 .species-name { margin: 0; font: 850 19px/28px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
-.species-select { all: unset; cursor: pointer; }
-.species-select::after { content: ""; position: absolute; inset: 0; border-radius: 8px; } /* the whole card is the click target */
-.species-select:focus-visible { outline: none; }
 .species-picked { color: var(--text-gold); font: 700 14px/20px var(--font-body); text-transform: none; letter-spacing: 0; }
 .species-tags { display: flex; flex-wrap: wrap; gap: var(--pad-2xs); align-items: center; }
 .gold-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--pad-2xs); background: var(--surface-gold-darker); color: var(--text-gold); border-radius: 4px; font: 700 12px/16px var(--font-body); }
@@ -827,3 +823,12 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .lang-text .field { margin-top: var(--pad-xs); }
 .lang-row .chosen-btn { background: var(--surface-gold-darker); }
 @media (max-width: 560px) { .lang-row { grid-template-columns: minmax(0, 1fr); } .lang-row .btn { justify-self: start; } }
+
+/* A text link that does something: chooses, then moves on */
+.link-action { background: none; border: 0; padding: 8px 0; margin: 0; font: inherit; font-size: 19px; line-height: 28px; color: var(--text-gold); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; text-align: left; min-height: var(--target); align-self: flex-start; }
+.link-action:hover { text-decoration-thickness: 2px; }
+.species-more-details summary { cursor: pointer; font-size: 16px; line-height: 24px; color: var(--text-default); }
+.species-more-details[open] summary { margin-bottom: var(--pad-2xs); }
+.lang-other { display: flex; flex-direction: column; gap: var(--pad-xs); margin-top: var(--pad-xs); align-items: flex-start; }
+.lang-row .link-action { white-space: nowrap; align-self: center; }
+@media (max-width: 560px) { .lang-row .link-action { white-space: normal; } }
