@@ -3,18 +3,19 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LevelUp } from "@/components/builder/LevelUp";
 import { PageHeading } from "@/components/PageHeading";
-import { getRole } from "@/lib/auth";
+import { accessFor } from "@/lib/accounts/heroAccess";
+import { isOwnedHeroId } from "@/lib/accounts/heroStore";
 import { ensureHero } from "@/lib/hero/ensure";
 import { creationIssues, levelInfo, levelToWorkOn } from "@/lib/hero/levelup";
-import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function LevelUpPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ level?: string }> }) {
   const { id } = await params;
   const { level: levelParam } = await searchParams;
-  if (!(await getRole())) redirect(`/code?next=${encodeURIComponent(`/c/${id}/level-up`)}`);
-  const store = getStore();
+  const access = await accessFor(id);
+  if (!access) redirect(`${isOwnedHeroId(id) ? "/log-in" : "/code"}?next=${encodeURIComponent(`/c/${id}/level-up`)}`);
+  const { store } = access;
   const character = await store.character(id);
   if (!character) notFound();
   const got = await ensureHero(store, character);

@@ -31,14 +31,14 @@ interface EditMode {
   hero: Hero;
 }
 
-export function Builder({ playerId, playerName, adventures, edit, cards }: { playerId: string; playerName: string; adventures: readonly string[]; edit?: EditMode; cards: Card[] }) {
+export function Builder({ playerId, playerName, adventures, edit, cards, mine }: { playerId: string; playerName: string; adventures: readonly string[]; edit?: EditMode; cards: Card[]; /** An account's own Hero: no player or adventure to choose, saved to the account */ mine?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const storageKey = edit ? `mtfbwy-edit-${edit.characterId}` : `mtfbwy-draft-${playerId}`;
   const [hero, setHero] = useState<Hero>(() => (edit ? { ...emptyHero(), ...edit.hero, traitArray: cleanTraitArray(edit.hero.traitArray) } : emptyHero()));
   // Editing an existing Hero skips the adventure, which the tracker already has; Powers only appears when there's a pick to make
   const extraPowers = useMemo(() => computeHero(hero).powers.extraTier0Force, [hero]);
-  const steps = useMemo(() => STEPS.filter((s) => !(edit && s.key === "adventure") && !(s.key === "powers" && extraPowers === 0)), [edit, extraPowers]);
+  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(s.key === "powers" && extraPowers === 0)), [edit, extraPowers]);
   const step: StepKey = steps.find((s) => s.key === params.get("step"))?.key ?? steps[0].key;
   const index = steps.findIndex((s) => s.key === step);
   const [saved, setSaved] = useState<string[] | null>(null);
@@ -104,7 +104,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards }: { pla
     setBusy(true);
     setSaveError(null);
     try {
-      const res = await fetch("/api/heroes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ playerId, hero, adventure }) });
+      const res = await fetch(mine ? "/api/my/heroes" : "/api/heroes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mine ? { hero } : { playerId, hero, adventure }) });
       if (res.status === 201) {
         const { id } = (await res.json()) as { id: string };
         try { sessionStorage.removeItem(storageKey); } catch { /* ignore */ }
@@ -362,7 +362,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards }: { pla
           </>
         )}
 
-        {step === "review" && <Review hero={hero} d={d} adventure={adventure} editing={!!edit} characterId={edit?.characterId} />}
+        {step === "review" && <Review hero={hero} d={d} adventure={adventure} editing={!!edit} characterId={edit?.characterId} hideAdventure={mine} />}
 
         {saveError && <p className="err-text" role="alert">{saveError}</p>}
         {saved && (
@@ -390,8 +390,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards }: { pla
 
       {step !== "review" && <Ledger d={d} />}
 
-      <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}` : `/p/${playerId}`}>{edit ? "Back to the tracker" : "Back to characters"}</Link></p>
-      {edit && <p className="danger-zone"><Link className="danger-link" href={`/c/${edit.characterId}/delete`}>Delete this character</Link></p>}
+      <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}` : mine ? "/heroes" : `/p/${playerId}`}>{edit ? "Back to the tracker" : mine ? "Back to my Heroes" : "Back to characters"}</Link></p>
+      {edit && !mine && !edit.characterId.startsWith("u-") && <p className="danger-zone"><Link className="danger-link" href={`/c/${edit.characterId}/delete`}>Delete this character</Link></p>}
     </>
   );
 }
@@ -428,7 +428,7 @@ function TraitStep({ hero, d, setHero }: { hero: Hero; d: ReturnType<typeof comp
   );
 }
 
-function Review({ hero, d, adventure, editing, characterId }: { hero: Hero; d: ReturnType<typeof computeHero>; adventure: string; editing: boolean; characterId?: string }) {
+function Review({ hero, d, adventure, editing, characterId, hideAdventure }: { hero: Hero; d: ReturnType<typeof computeHero>; adventure: string; hideAdventure?: boolean; editing: boolean; characterId?: string }) {
   const species = SPECIES_BY_ID[hero.species.id];
   const sub = species?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
   const path = PATH_BY_ID[hero.path.id];
@@ -438,7 +438,7 @@ function Review({ hero, d, adventure, editing, characterId }: { hero: Hero; d: R
       <p className="review-line">
         <strong>{hero.identity.name || "Unnamed Hero"}</strong>: {[sub ? `${species?.name} (${sub.name})` : species?.name, ORIGIN_BY_ID[hero.origin.id]?.name, `${path?.name} (${arch?.name} 1)`, CAREER_BY_ID[hero.career.id]?.name].filter(Boolean).join(" • ")}
       </p>
-      {!editing && <p className="note">Adventure: {adventure || "None yet, add later"}</p>}
+      {!editing && !hideAdventure && <p className="note">Adventure: {adventure || "None yet, add later"}</p>}
       {d.issues.length > 0 && (
         <div className="error-summary" role="alert">
           <strong>{editing ? "Still to sort" : "Not ready yet"}</strong>

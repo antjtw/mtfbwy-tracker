@@ -3,16 +3,17 @@ import { Suspense } from "react";
 import { Builder } from "@/components/builder/Builder";
 import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
-import { getRole } from "@/lib/auth";
+import { accessFor } from "@/lib/accounts/heroAccess";
+import { isOwnedHeroId } from "@/lib/accounts/heroStore";
 import { ensureHero } from "@/lib/hero/ensure";
-import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditCharacterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!(await getRole())) redirect(`/code?next=${encodeURIComponent(`/c/${id}/edit`)}`);
-  const store = getStore();
+  const access = await accessFor(id);
+  if (!access) redirect(`${isOwnedHeroId(id) ? "/log-in" : "/code"}?next=${encodeURIComponent(`/c/${id}/edit`)}`);
+  const { store, ownerName } = access;
   const [character, players, allCards] = await Promise.all([store.character(id), store.players(), store.cards()]);
   if (!character) notFound();
   // A character with no Hero yet gets one built from its recorded build
@@ -37,9 +38,10 @@ export default async function EditCharacterPage({ params }: { params: Promise<{ 
           <Builder
             cards={allCards.filter((c) => c.tier === 0)}
             playerId={character.player_id}
-            playerName={players.find((p) => p.id === character.player_id)?.name ?? ""}
+            playerName={ownerName ?? players.find((p) => p.id === character.player_id)?.name ?? ""}
             adventures={[]}
             edit={{ characterId: id, hero }}
+            mine={!!ownerName}
           />
         </Suspense>
         </div>

@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
-import { getRole } from "@/lib/auth";
+import { accessFor } from "@/lib/accounts/heroAccess";
 import { computeHero } from "@/lib/hero/engine";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHeroEdit } from "@/lib/hero/sanitize";
 import { trackerPatch } from "@/lib/hero/toCharacter";
-import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +12,10 @@ export const dynamic = "force-dynamic";
  * the tracker's slots and build line only follow the Hero once it has nothing left to sort.
  */
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await getRole())) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   const { id } = await params;
-  const store = getStore();
+  const access = await accessFor(id);
+  if (!access) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
+  const store = access.store;
   const [character, stored] = await Promise.all([store.character(id), store.hero(id)]);
   if (!character || !stored) return NextResponse.json({ error: "not_found" }, { status: 404 });
 

@@ -23,6 +23,9 @@ Branch `claude/v2`. Additive only: everything new lives in the `v2` schema and t
 - Masthead account links, email templates in the game voice, 30-minute reset lifetime.
 - Account page: update-email choice, data export, account deletion.
 
+## Account Heroes (slice 4)
+Heroes owned by an account live in `v2.heroes` (migration `2026-12-07b-v2-heroes.sql`), with ids starting `u-`. The builder and tracker are reused: routes pick the owner-scoped store (`lib/accounts/heroAccess.ts`) when an id starts `u-`, so another account's Hero reads as "not found". Pages: `/heroes` (list), `/heroes/new` (builder), `/c/u-...` (tracker, edit, level up). Rolls from these Heroes resolve but add no Despair, since there is no group yet. Not built: delete or archive, duplicate, sheet sharing.
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.

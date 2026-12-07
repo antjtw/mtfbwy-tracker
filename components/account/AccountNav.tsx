@@ -18,7 +18,8 @@ export async function AccountNav() {
     );
   }
   return (
-    <nav className="account-nav" aria-label="Account">
+    <nav className="account-nav many" aria-label="Account">
+      <Link href="/heroes">Heroes</Link>
       <Link href="/account">Account</Link>
       <LogOutButton />
     </nav>

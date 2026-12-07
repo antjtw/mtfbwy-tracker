@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { getRole } from "@/lib/auth";
-import { getStore } from "@/lib/store";
+import { accessFor } from "@/lib/accounts/heroAccess";
 import { MAX_SLOTS, type CharacterPatch } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -11,17 +10,19 @@ const USED = ["hp_used", "wp_used", "ar_used"] as const;
 const MAX = ["hp_max", "wp_max", "ar_max"] as const;
 
 export async function GET(_req: Request, { params }: Ctx) {
-  if (!(await getRole())) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
-  const ch = await getStore().character((await params).id);
+  const { id } = await params;
+  const access = await accessFor(id);
+  if (!access) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
+  const ch = await access.store.character(id);
   return ch ? NextResponse.json(ch) : NextResponse.json({ error: "not_found" }, { status: 404 });
 }
 
 export async function PATCH(req: Request, { params }: Ctx) {
-  const role = await getRole();
-  if (!role) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
-
-  const store = getStore();
-  const current = await store.character((await params).id);
+  const { id } = await params;
+  const access = await accessFor(id);
+  if (!access) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
+  const { role, store } = access;
+  const current = await store.character(id);
   if (!current) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;

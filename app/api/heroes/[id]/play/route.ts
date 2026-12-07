@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
-import { getRole } from "@/lib/auth";
+import { accessFor } from "@/lib/accounts/heroAccess";
 import { buildSheet, keysToClear } from "@/lib/hero/sheet";
-import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 /** Spends or restores a once-per ability or a use: { key, value }, or clears a rest's worth: { rest: "short" | "full" } */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await getRole())) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   const { id } = await params;
-  const store = getStore();
+  const access = await accessFor(id);
+  if (!access) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
+  const store = access.store;
   const hero = await store.hero(id);
   if (!hero) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const sheet = buildSheet(hero, await store.cards());
