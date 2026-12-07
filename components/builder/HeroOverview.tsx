@@ -1,0 +1,111 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { PageHeading } from "@/components/PageHeading";
+import { cleanTraitArray, emptyHero } from "@/lib/hero/engine";
+import { type State, tasksFor } from "@/lib/hero/overview";
+import type { Hero } from "@/lib/hero/types";
+
+const TAG: Record<State, (idle: string) => string> = { done: () => "Completed", started: () => "In progress", none: (i) => i };
+
+/** "Create your Hero": name it, then work through the build as a task list. Each task is a page of the builder; finishing one comes back here. */
+export function HeroOverview({ userId }: { userId: string }) {
+  const router = useRouter();
+  const storageKey = `mtfbwy-draft-${userId}`;
+  const [hero, setHero] = useState<Hero>(emptyHero());
+  const [adventure, setAdventure] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
+  const summary = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(storageKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as { hero?: Hero; adventure?: string };
+        if (saved.hero) setHero({ ...emptyHero(), ...saved.hero, traitArray: cleanTraitArray(saved.hero.traitArray) });
+        if (typeof saved.adventure === "string") setAdventure(saved.adventure);
+      }
+    } catch {
+      /* no saved draft */
+    }
+    setLoaded(true);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ hero, adventure }));
+    } catch {
+      /* private mode: the draft just isn't kept between pages */
+    }
+  }, [hero, adventure, loaded, storageKey]);
+
+  const tasks = useMemo(() => tasksFor(hero), [hero]);
+  const name = hero.identity.name;
+
+  function proceed(e: React.FormEvent) {
+    e.preventDefault();
+    const missing: string[] = [];
+    if (!name.trim()) missing.push("Give your Hero a name");
+    for (const t of tasks) if (t.state !== "done") missing.push(`${t.title} is not finished`);
+    setProblems(missing);
+    if (missing.length) return setTimeout(() => summary.current?.focus(), 0);
+    router.push("/heroes/new/build?step=review");
+  }
+
+  return (
+    <>
+      <PageHeading title="Create your Hero" eyebrow="Create your Hero">
+        <p className="lede">You’ve taken your first step into a larger world.</p>
+      </PageHeading>
+
+      {problems.length > 0 && (
+        <div className="error-summary" role="alert" tabIndex={-1} ref={summary}>
+          <strong>There’s something to sort first</strong>
+          <ul>
+            {problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <form onSubmit={proceed} noValidate className="stack">
+        <div className="field">
+          <label htmlFor="hero-name">Name your Hero</label>
+          <p className="hint">You can change this later</p>
+          <input id="hero-name" value={name} maxLength={80} autoComplete="off" onChange={(e) => setHero((h) => ({ ...h, identity: { ...h.identity, name: e.target.value } }))} />
+        </div>
+
+        <section aria-labelledby="build-heading" className="task-section">
+          <h2 id="build-heading" className="task-heading">Build your Hero</h2>
+          <p className="hint">Complete the steps below to build your Hero</p>
+          <ol className="task-list">
+            {tasks.map((t) => (
+              <li key={t.step}>
+                <Link href={`/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
+                  {t.title}
+                </Link>
+                <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{TAG[t.state](t.idle)}</span>
+                <span className="task-summary" id={`task-${t.step}`}>{t.summary}</span>
+              </li>
+            ))}
+            <li>
+              <span className="task-link plain">Progress your path (Optional)</span>
+              <span className="tag">After creation</span>
+              <span className="task-summary">Level up once your Hero is created</span>
+            </li>
+          </ol>
+        </section>
+
+        <div className="actions">
+          <button className="btn" type="submit">Continue</button>
+        </div>
+      </form>
+      <p className="section"><Link className="standalone" href="/heroes">Back to my Heroes</Link></p>
+    </>
+  );
+}

@@ -34,11 +34,13 @@ interface EditMode {
 export function Builder({ playerId, playerName, adventures, edit, cards, mine }: { playerId: string; playerName: string; adventures: readonly string[]; edit?: EditMode; cards: Card[]; /** An account's own Hero: no player or adventure to choose, saved to the account */ mine?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
+  /** Creating an account Hero: each step is a task from the overview, and finishing one returns there */
+  const hub = !!mine && !edit;
   const storageKey = edit ? `mtfbwy-edit-${edit.characterId}` : `mtfbwy-draft-${playerId}`;
   const [hero, setHero] = useState<Hero>(() => (edit ? { ...emptyHero(), ...edit.hero, traitArray: cleanTraitArray(edit.hero.traitArray) } : emptyHero()));
   // Editing an existing Hero skips the adventure, which the tracker already has; Powers only appears when there's a pick to make
   const extraPowers = useMemo(() => computeHero(hero).powers.extraTier0Force, [hero]);
-  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(s.key === "powers" && extraPowers === 0)), [edit, extraPowers]);
+  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(hub && s.key === "identity") && !(s.key === "powers" && extraPowers === 0)), [edit, mine, hub, extraPowers]);
   const step: StepKey = steps.find((s) => s.key === params.get("step"))?.key ?? steps[0].key;
   const index = steps.findIndex((s) => s.key === step);
   const [saved, setSaved] = useState<string[] | null>(null);
@@ -97,6 +99,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine }:
       setTimeout(() => summaryRef.current?.focus(), 0);
       return;
     }
+    if (hub && step !== "review") return router.push("/heroes/new");
     go(steps[Math.min(index + 1, steps.length - 1)].key);
   };
 
@@ -179,7 +182,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine }:
     <>
       <PageHeading title={titles[step]}>
         <p className="lede">{lede[step]}</p>
-        <p className="step-count">Step {index + 1} of {steps.length}: {steps[index].label} · {playerName}</p>
+        {!hub && <p className="step-count">Step {index + 1} of {steps.length}: {steps[index].label} · {playerName}</p>}
       </PageHeading>
 
       {showProblems && problems.length > 0 && (
@@ -373,7 +376,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine }:
         )}
 
         <div className="step-nav">
-          {index > 0 ? <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button> : <span />}
+          {hub ? <button type="button" className="btn quiet" onClick={() => router.push("/heroes/new")}>Back to overview</button> : index > 0 ? <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button> : <span />}
           {step === "review" && edit ? (
             <button type="button" className="btn" disabled={busy || !hero.identity.name.trim()} onClick={saveEdit}>
               {busy ? "Saving…" : "Save changes"}
@@ -390,7 +393,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine }:
 
       {step !== "review" && <Ledger d={d} />}
 
-      <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}` : mine ? "/heroes" : `/p/${playerId}`}>{edit ? "Back to the tracker" : mine ? "Back to my Heroes" : "Back to characters"}</Link></p>
+      <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}` : hub ? "/heroes/new" : mine ? "/heroes" : `/p/${playerId}`}>{edit ? "Back to the tracker" : hub ? "Back to overview" : mine ? "Back to my Heroes" : "Back to characters"}</Link></p>
       {edit && !mine && !edit.characterId.startsWith("u-") && <p className="danger-zone"><Link className="danger-link" href={`/c/${edit.characterId}/delete`}>Delete this character</Link></p>}
     </>
   );

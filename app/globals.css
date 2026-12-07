@@ -663,3 +663,16 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .tile span { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 .tile .go { margin-top: auto; color: var(--text-gold); text-decoration: underline; text-underline-offset: 4px; }
 .col.dash { max-width: 713px; }
+
+/* Create your Hero: the task list (GOV.UK task list pattern, in this system's colours) */
+.task-section { margin-top: var(--pad-lg); }
+.task-heading { font-size: 19px; line-height: 24px; font-weight: 500; font-family: var(--font-body); text-transform: none; letter-spacing: 0; margin: 0 0 var(--pad-3xs); }
+.task-list { list-style: none; margin: var(--pad-sm) 0 0; padding: 0; border-top: 1px solid var(--outline-navy-subdued); }
+.task-list li { display: grid; grid-template-columns: 1fr auto; gap: var(--pad-3xs) var(--pad-sm); padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy-subdued); align-items: start; }
+.task-link { font-size: 19px; line-height: 28px; justify-self: start; }
+.task-link.plain { color: var(--text-default); }
+.task-list .tag { grid-column: 2; grid-row: 1; align-self: center; }
+.task-summary { grid-column: 1; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+.task-section .hint { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.task-list .tag { color: var(--text-default); }
+.task-list .tag.gold { color: var(--text-gold); }

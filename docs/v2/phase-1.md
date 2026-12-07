@@ -29,6 +29,9 @@ Heroes owned by an account live in `v2.heroes` (migration `2026-12-07b-v2-heroes
 ## Shell and dashboard (slice 5)
 Beta banner and masthead from the Figma designs (`components/shell`): logo, Rules, Heroes, Adventure groups, then your username with an avatar or "Login or sign up"; a menu button on phones. Signed-in people land on a dashboard (`app/page.tsx`) with Heroes and Adventure groups tiles; signed-out visitors and passcode players still see the old home. Rules and Adventure groups are "coming soon" pages. Every page is now rendered per visitor (the header shows who is signed in).
 
+## Create your Hero (slice 6)
+`/heroes/new` is now an overview from the Figma "Create a character" screen, renamed Create your Hero: name field, then a task list (Species, Origin, Path, Career, Traits and bonuses, Abilities when there is a pick to make). Each task opens a builder step at `/heroes/new/build?step=...` and returns to the overview when finished; Continue goes to the review step once every task is done. The draft lives in the tab's session storage. "Progress your path (Optional)" shows as "After creation", because levelling needs a saved Hero. Not yet designed: the task pages themselves (the species screen design exists at Figma `2016:8305`).
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.
