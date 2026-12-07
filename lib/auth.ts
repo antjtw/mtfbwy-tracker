@@ -79,7 +79,9 @@ async function roleFromAccount(): Promise<Role | null> {
     const account = await getAccount();
     if (!account) return null;
     return (await claimedBy(account.userId)).length ? "player" : null;
-  } catch {
+  } catch (e) {
+    const { unstable_rethrow } = await import("next/navigation");
+    unstable_rethrow(e);
     return null;
   }
 }

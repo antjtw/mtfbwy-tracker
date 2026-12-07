@@ -26,6 +26,9 @@ Branch `claude/v2`. Additive only: everything new lives in the `v2` schema and t
 ## Account Heroes (slice 4)
 Heroes owned by an account live in `v2.heroes` (migration `2026-12-07b-v2-heroes.sql`), with ids starting `u-`. The builder and tracker are reused: routes pick the owner-scoped store (`lib/accounts/heroAccess.ts`) when an id starts `u-`, so another account's Hero reads as "not found". Pages: `/heroes` (list), `/heroes/new` (builder), `/c/u-...` (tracker, edit, level up). Rolls from these Heroes resolve but add no Despair, since there is no group yet. Not built: delete or archive, duplicate, sheet sharing.
 
+## Shell and dashboard (slice 5)
+Beta banner and masthead from the Figma designs (`components/shell`): logo, Rules, Heroes, Adventure groups, then your username with an avatar or "Login or sign up"; a menu button on phones. Signed-in people land on a dashboard (`app/page.tsx`) with Heroes and Adventure groups tiles; signed-out visitors and passcode players still see the old home. Rules and Adventure groups are "coming soon" pages. Every page is now rendered per visitor (the header shows who is signed in).
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.

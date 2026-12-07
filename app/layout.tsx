@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
-import { AccountNav } from "@/components/account/AccountNav";
-import { GAME_NAME, IS_DEFAULT_NAME, SHORT_DISCLAIMER } from "@/lib/brand";
+import { SiteHeader } from "@/components/shell/SiteHeader";
+import { GAME_NAME, SHORT_DISCLAIMER } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: `${GAME_NAME} Tracker`,
@@ -12,6 +12,9 @@ export const metadata: Metadata = {
 };
 
 const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+
+// The header shows who is signed in, so every page is rendered per visitor
+export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#12171c" };
 
@@ -23,17 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/FFDINVariable.ttf" as="font" type="font/ttf" crossOrigin="" />
       </head>
       <body>
-        <header className="site-header">
-          <Link href="/" className="logo" aria-label={`${GAME_NAME} home`}>
-            {IS_DEFAULT_NAME ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src="/logo.svg" alt={GAME_NAME} width={129} height={36} />
-            ) : (
-              <span className="logo-text">{GAME_NAME}</span>
-            )}
-          </Link>
-          <AccountNav />
-        </header>
+        <SiteHeader />
         {children}
         <footer className="site-footer">
           <p>
