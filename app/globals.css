@@ -811,3 +811,19 @@ select option { background: var(--page-bg); color: var(--input-value); }
   .rules-nav-tree.open { display: block; }
   .rules-nav-tree .eyebrow, .rules-nav-title { display: none; }
 }
+
+/* Add a language: a list with the choose button on the right, a line between each (like the task list) */
+.lang-picker > section + section { margin-top: var(--pad-xl); }
+.lang-have ul { margin: var(--pad-2xs) 0 0; padding: 0; list-style: none; }
+.lang-have li { font-size: 19px; line-height: 28px; }
+.lang-note { color: var(--text-subdued); font-size: 16px; }
+.lang-list { list-style: none; margin: var(--pad-2xs) 0 0; padding: 0; border-top: 1px solid var(--outline-navy-subdued); }
+.lang-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--pad-sm); align-items: start; padding: var(--pad-sm) 0; border-bottom: 1px solid var(--outline-navy-subdued); }
+.lang-row.chosen { border-left: 3px solid var(--outline-gold); padding-left: var(--pad-sm); }
+.lang-text strong { font-size: 19px; line-height: 28px; }
+.lang-text > p { font-size: 16px; line-height: 24px; color: var(--text-subdued); margin: 0; }
+.lang-text .read-more { margin-top: var(--pad-3xs); }
+.lang-text .read-more p { font-size: 16px; line-height: 24px; margin-top: var(--pad-2xs); }
+.lang-text .field { margin-top: var(--pad-xs); }
+.lang-row .chosen-btn { background: var(--surface-gold-darker); }
+@media (max-width: 560px) { .lang-row { grid-template-columns: minmax(0, 1fr); } .lang-row .btn { justify-self: start; } }

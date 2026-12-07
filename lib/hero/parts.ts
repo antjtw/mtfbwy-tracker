@@ -1,6 +1,7 @@
 import { CAREER_BY_ID, ORIGIN_BY_ID, SPECIES_BY_ID } from "./data";
 import { careerKey, originKey, speciesKey, subspeciesKey } from "./engine";
 import { choiceProblems, stepProblems, type StepKey } from "./steps";
+import { isLanguageChoice } from "./data/languages";
 import type { Choice, Hero } from "./types";
 
 /**
@@ -80,6 +81,10 @@ export function partCopy(part: Part, hero: Hero, step: StepKey): { title: string
     case "bundle":
       return { title: `Choose ${lower}`, lede: `${part.from} lets you pick one of these.` };
     case "text":
+      if (isLanguageChoice(c.id)) {
+        const title = /understand/i.test(c.label) ? "Add a language you understand" : /first/i.test(c.label) ? "Add your first language" : /second/i.test(c.label) ? "Add your second language" : "Add a language";
+        return { title, lede: `${part.from} lets you learn another language. Choose one from the list, or add your own.` };
+      }
       return { title: `Add ${lower}`, lede: `${part.from} asks for this. You can change it later.` };
   }
   void step;

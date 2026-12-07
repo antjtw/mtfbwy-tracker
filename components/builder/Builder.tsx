@@ -15,6 +15,8 @@ import { arrayLeft, careerKey, choiceKey, cleanTraitArray, computeHero, emptyHer
 import { tier0Pool } from "@/lib/hero/powers";
 import { STEPS, type StepKey, stepProblems } from "@/lib/hero/steps";
 import { partCopy, partProblems, partsFor } from "@/lib/hero/parts";
+import { isLanguageChoice, SPECIES_LANGUAGES } from "@/lib/hero/data/languages";
+import { LanguagePicker } from "./LanguagePicker";
 import { SKILL_TEXT } from "@/lib/hero/data/skillInfo";
 import { type Card, type Hero, SKILLS, STEP_NAMES, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { CheckList, ChoiceFields, Gain, RadioList } from "./fields";
@@ -188,6 +190,17 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     review: edit ? "Check everything, then save. You can save a half-finished Hero and come back to it." : "Check everything, then create your Hero and start tracking.",
   };
 
+  /** One choice on its own page: the language list for a language, otherwise the plain fields */
+  const choicePage = (p: Extract<typeof part, { kind: "choice" }>) => {
+    if (p.choice.kind === "text" && isLanguageChoice(p.choice.id)) {
+      const key = choiceKey(p.sourceKey, p.choice.id);
+      const mine = SPECIES_LANGUAGES[species?.name ?? ""] ?? { speaks: [] as string[] };
+      const taken = Object.entries(hero.choices).filter(([k, v]) => k !== key && /language(-\d+)?$/.test(k) && typeof v === "string" && v).map(([, v]) => v as string);
+      return <LanguagePicker value={typeof hero.choices[key] === "string" ? (hero.choices[key] as string) : ""} onChange={(v) => setChoice(key, v)} speaks={mine.speaks} understands={mine.understands ?? []} taken={taken} />;
+    }
+    return <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={p.sourceKey} choices={[p.choice]} />;
+  };
+
   const copy = step === "species" || step === "origin" || step === "career" ? partCopy(part, hero, step) : null;
 
   return (
@@ -225,7 +238,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               onChange={(id) => patch((h) => ({ ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
             />
           ) : part.kind === "choice" ? (
-            <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={part.sourceKey} choices={[part.choice]} />
+            choicePage(part)
           ) : (
             <SpeciesCards
               legend="Species"
@@ -251,7 +264,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
         {step === "origin" && (
           part.kind === "choice" ? (
-            <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={part.sourceKey} choices={[part.choice]} />
+            choicePage(part)
           ) : (
             <PickRows
               legend="Origin"
@@ -320,7 +333,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
         {step === "career" && (
           part.kind === "choice" ? (
-            <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={part.sourceKey} choices={[part.choice]} />
+            choicePage(part)
           ) : (
             <PickRows
               legend="Career"

@@ -5,6 +5,24 @@ import { SPECIES } from "./data";
 import { SKILL_TEXT, TRAIT_TEXT } from "./data/skillInfo";
 import { SKILLS, TRAITS } from "./types";
 
+describe("languages", () => {
+  it("lists the Vox Astrum with a summary and source for each, and starting languages for the species the rulebook is clear on", async () => {
+    const { LANGUAGES, SPECIES_LANGUAGES, isLanguageChoice } = await import("./data/languages");
+    expect(LANGUAGES.length).toBe(18);
+    for (const l of LANGUAGES) {
+      expect(l.summary.length).toBeGreaterThan(10);
+      expect(l.text.length).toBeGreaterThan(l.summary.length);
+    }
+    expect(new Set(LANGUAGES.map((l) => l.id)).size).toBe(LANGUAGES.length);
+    expect(SPECIES_LANGUAGES.Human.speaks).toEqual(["Galactic Basic"]);
+    expect(SPECIES_LANGUAGES.Wookiee).toEqual({ speaks: ["Shyriiwook"], understands: ["Galactic Basic"] });
+    expect(isLanguageChoice("language")).toBe(true);
+    expect(isLanguageChoice("language-2")).toBe(true);
+    expect(isLanguageChoice("languages")).toBe(false); // a droid's five extra languages stay free text
+    expect(isLanguageChoice("instrument")).toBe(false);
+  });
+});
+
 describe("one decision per page", () => {
   it("has just the pick until something is chosen", () => {
     expect(partsFor(emptyHero(), "species").map((p) => p.key)).toEqual(["pick"]);
