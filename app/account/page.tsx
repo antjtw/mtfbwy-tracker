@@ -19,6 +19,7 @@ export default async function AccountPage() {
         <PageHeading title="Account">
           <p className="lede">{profile ? profile.username : account.email}</p>
           <p className="sub">{account.email}</p>
+          <p className="sub">Admin access: {account.isAdmin ? "on" : "off"}</p>
         </PageHeading>
         <AccountActions emailUpdates={profile?.email_updates ?? false} />
       </div>
