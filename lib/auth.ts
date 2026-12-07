@@ -52,6 +52,10 @@ export async function clearSession() {
 
 /** Current role from the signed cookie, or null. The GM also counts as a player. */
 export async function getRole(): Promise<Role | null> {
+  return (await roleFromPasscode()) ?? (await roleFromAccount());
+}
+
+async function roleFromPasscode(): Promise<Role | null> {
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return null;
   const [role, exp, sig] = raw.split(".");
@@ -62,4 +66,20 @@ export async function getRole(): Promise<Role | null> {
   // Refuse cookies issued under the old 30-day lifetime (expiry further out than 8 hours allows)
   if (Number(exp) > now + MAX_AGE + 60) return null;
   return role === "gm" || role === "player" ? role : null;
+}
+
+/**
+ * A signed-in account that has claimed an old player slot counts as a player, as the passcode did.
+ * Once the passcode is retired this is the way in. (Per-Hero ownership comes with the v2 Hero tables.)
+ */
+async function roleFromAccount(): Promise<Role | null> {
+  try {
+    const { getAccount } = await import("@/lib/accounts/session");
+    const { claimedBy } = await import("@/lib/accounts/db");
+    const account = await getAccount();
+    if (!account) return null;
+    return (await claimedBy(account.userId)).length ? "player" : null;
+  } catch {
+    return null;
+  }
 }

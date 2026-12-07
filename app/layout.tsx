@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { AccountNav } from "@/components/account/AccountNav";
 import { GAME_NAME, IS_DEFAULT_NAME, SHORT_DISCLAIMER } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span className="logo-text">{GAME_NAME}</span>
             )}
           </Link>
+          <AccountNav />
         </header>
         {children}
         <footer className="site-footer">
