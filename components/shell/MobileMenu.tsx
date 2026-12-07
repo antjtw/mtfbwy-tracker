@@ -11,7 +11,7 @@ export interface NavItem {
 }
 
 /** The phone version of the masthead links: a menu button that opens a list under the bar */
-export function MobileMenu({ items, signedIn, username }: { items: NavItem[]; signedIn: boolean; username?: string }) {
+export function MobileMenu({ items, signedIn, username, accounts = true }: { items: NavItem[]; signedIn: boolean; username?: string; accounts?: boolean }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const first = useRef<HTMLAnchorElement>(null);
@@ -37,7 +37,7 @@ export function MobileMenu({ items, signedIn, username }: { items: NavItem[]; si
               {i.label}
             </Link>
           ))}
-          {signedIn ? (
+          {!accounts ? null : signedIn ? (
             <>
               <Link href="/account">{username ? `Account (${username})` : "Account"}</Link>
               <LogOutButton />

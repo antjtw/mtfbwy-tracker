@@ -681,3 +681,16 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .search-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--pad-sm); margin-bottom: var(--pad-lg); }
 .search-row .field { flex: 1 1 260px; }
 .pager { display: flex; gap: var(--pad-md); align-items: center; margin-top: var(--pad-md); color: var(--text-subdued); }
+
+/* Home page (placeholder content: images and richer sections come later) */
+.home { max-width: var(--container-max); margin: 0 auto; padding: var(--pad-2xl) var(--column-margin) var(--pad-3xl); }
+.home-hero { display: flex; flex-direction: column; gap: var(--pad-2xs); padding: var(--pad-2xl) 0 var(--pad-xl); max-width: 713px; }
+.home-hero h1 { margin: 0; font: var(--weight-title) var(--h-xl)/var(--h-xl-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
+.cta-row { display: flex; flex-wrap: wrap; gap: var(--pad-xs); margin-top: var(--pad-lg); }
+.home .tiles { margin-bottom: var(--pad-2xl); max-width: 713px; }
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--pad-lg); margin-top: var(--pad-lg); }
+.feature { display: flex; flex-direction: column; gap: var(--pad-2xs); color: var(--text-default); text-decoration: none; }
+.feature h2 { margin: 0; }
+.feature p { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.feature:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+.image-placeholder { aspect-ratio: 16 / 9; border: 1px dashed var(--outline-navy-subdued); border-radius: 8px; background: var(--surface-navy-lighter); }

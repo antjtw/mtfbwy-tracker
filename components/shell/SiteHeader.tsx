@@ -30,15 +30,15 @@ export async function SiteHeader() {
               <span className="logo-text">{GAME_NAME}</span>
             )}
           </Link>
+          <nav className="main-nav" aria-label="Main">
+            {items.map((i) => (
+              <Link key={i.href} href={i.href}>
+                {i.label}
+              </Link>
+            ))}
+          </nav>
           {configured && (
             <>
-              <nav className="main-nav" aria-label="Main">
-                {items.map((i) => (
-                  <Link key={i.href} href={i.href}>
-                    {i.label}
-                  </Link>
-                ))}
-              </nav>
               {account ? (
                 <Link href="/account" className="who">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -50,9 +50,9 @@ export async function SiteHeader() {
                   Login or sign up
                 </Link>
               )}
-              <MobileMenu items={items} signedIn={!!account} username={username} />
             </>
           )}
+          <MobileMenu items={items} signedIn={!!account} username={username} accounts={configured} />
         </div>
       </header>
     </>

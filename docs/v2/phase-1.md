@@ -35,6 +35,9 @@ Beta banner and masthead from the Figma designs (`components/shell`): logo, Rule
 ## Admin, roles and content packs (slice 7)
 See `roles-and-packs.md`. Needs: migration `2026-12-07c-v2-admin.sql`, `ADMIN_EMAILS` in Vercel, and the two email templates changed to the token-hash link form.
 
+## Home page (slice 8)
+`/` is now a placeholder home page for everyone (hero, three feature blocks with image placeholders, and Heroes and Adventure groups tiles when signed in). The old players list (passcode) lives at `/players`, linked from the footer. The masthead links always show; log in, account and menu entries appear only when accounts are configured for that deployment.
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.

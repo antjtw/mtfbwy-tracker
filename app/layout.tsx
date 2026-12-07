@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="site-footer">
           <p>
-            {SHORT_DISCLAIMER} <Link href="/legal">Legal</Link>
+            {SHORT_DISCLAIMER} <Link href="/legal">Legal</Link> · <Link href="/players">Players</Link>
           </p>
           {CONTACT && (
             <p>
