@@ -2,6 +2,7 @@ import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { SPECIES_FEATURES, ORIGIN_FEATURES, CAREER_FEATURES } from "./data/features";
 import { grantTags } from "./describe";
 import { choiceKey, computeHero, pathKey, TIER0_KEY } from "./engine";
+import { firstOpenPart } from "./parts";
 import { type StepKey, stepProblems } from "./steps";
 import type { Grant, Hero } from "./types";
 
@@ -20,6 +21,8 @@ export interface Task {
   linkText: string;
   /** Tag wording */
   tag: string;
+  /** Which page of the step to open: the first one that still needs an answer (empty for the first page) */
+  part?: string;
 }
 
 const featureNames = (grants: readonly Grant[]) => grants.flatMap((g) => (g.type === "feature" ? [g.name] : []));
@@ -39,7 +42,7 @@ export function tasksFor(hero: Hero): Task[] {
     if (!chosen) return { step, state: "none", title: `Select a ${noun}`, titleIsLink: true, summary: "None selected", linkText: "", tag: "Not selected" };
     return done
       ? { step, state: "done", title: chosen.title, titleIsLink: false, summary: chosen.summary, linkText: `Select a different ${noun}`, tag: "Complete" }
-      : { step, state: "started", title: chosen.title, titleIsLink: false, summary: ((n) => `${n} ${n === 1 ? "choice" : "choices"} still to make`)(Math.max(1, stepProblems(hero, step).length)), linkText: `Finish choosing your ${noun}`, tag: "In progress" };
+      : { step, state: "started", title: chosen.title, titleIsLink: false, summary: ((n) => `${n} ${n === 1 ? "choice" : "choices"} still to make`)(Math.max(1, stepProblems(hero, step).length)), linkText: `Finish choosing your ${noun}`, tag: "In progress", part: firstOpenPart(hero, step).key };
   };
 
   const traitsDone = stepProblems(hero, "traits").length === 0;

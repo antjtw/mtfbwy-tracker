@@ -14,6 +14,8 @@ import { ORIGIN_GROUP, SPECIES_IMAGE } from "@/lib/hero/data/pickInfo";
 import { arrayLeft, careerKey, choiceKey, cleanTraitArray, computeHero, emptyHero, originKey, pathKey, speciesKey, subspeciesKey, TIER0_KEY } from "@/lib/hero/engine";
 import { tier0Pool } from "@/lib/hero/powers";
 import { STEPS, type StepKey, stepProblems } from "@/lib/hero/steps";
+import { partCopy, partProblems, partsFor } from "@/lib/hero/parts";
+import { SKILL_TEXT } from "@/lib/hero/data/skillInfo";
 import { type Card, type Hero, SKILLS, STEP_NAMES, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { CheckList, ChoiceFields, Gain, RadioList } from "./fields";
 import { PickRows, SpeciesCards } from "./PickLists";
@@ -85,16 +87,20 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     h1?.setAttribute("tabindex", "-1");
     h1?.focus();
     window.scrollTo({ top: 0 });
-  }, [step]);
+  }, [step, params]);
 
   const d = useMemo(() => computeHero(hero), [hero]);
-  const problems = stepProblems(hero, step);
+  // One decision per page: a step can be several pages (the choice, its kind, then each further decision)
+  const parts = useMemo(() => partsFor(hero, step), [hero, step]);
+  const part = parts.find((p) => p.key === params.get("part")) ?? parts[0];
+  const partIndex = parts.indexOf(part);
+  const problems = step === "species" || step === "origin" || step === "career" ? partProblems(hero, step, part) : stepProblems(hero, step);
 
   const patch = useCallback((fn: (h: Hero) => Hero) => setHero((h) => fn(h)), []);
   const setChoice = (key: string, v: string | string[]) => patch((h) => ({ ...h, choices: { ...h.choices, [key]: v } }));
   const dropChoices = (h: Hero, ...prefixes: string[]) => Object.fromEntries(Object.entries(h.choices).filter(([k]) => !prefixes.some((p) => k.startsWith(p))));
 
-  const go = (key: StepKey) => router.push(`?step=${key}`);
+  const go = (key: StepKey, partKey?: string) => router.push(`?step=${key}${partKey && partKey !== "pick" ? `&part=${partKey}` : ""}`);
   const next = (e: React.FormEvent) => {
     e.preventDefault();
     if (problems.length) {
@@ -102,6 +108,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
       setTimeout(() => summaryRef.current?.focus(), 0);
       return;
     }
+    if (partIndex < parts.length - 1) return go(step, parts[partIndex + 1].key);
     if (hub && step !== "review") return router.push("/heroes/new");
     go(steps[Math.min(index + 1, steps.length - 1)].key);
   };
@@ -181,10 +188,12 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     review: edit ? "Check everything, then save. You can save a half-finished Hero and come back to it." : "Check everything, then create your Hero and start tracking.",
   };
 
+  const copy = step === "species" || step === "origin" || step === "career" ? partCopy(part, hero, step) : null;
+
   return (
     <>
-      <PageHeading title={titles[step]}>
-        <p className="lede">{lede[step]}</p>
+      <PageHeading title={copy?.title ?? titles[step]}>
+        <p className="lede">{copy?.lede ?? lede[step]}</p>
         {!hub && <p className="step-count">Step {index + 1} of {steps.length}: {steps[index].label} · {playerName}</p>}
       </PageHeading>
 
@@ -207,58 +216,58 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
 
         {step === "species" && (
-          <SpeciesCards
-            legend="Species"
-            value={hero.species.id}
-            items={SPECIES_BY_BOOK.filter((s) => !packs || packs.includes(packOfBook(bookOf(s))) || s.id === hero.species.id).map((s) => {
-              const features = SPECIES_FEATURES[s.id] ?? [];
-              const subTrait = !s.grants.some((g) => g.type === "trait_increase") && s.subspecies?.some((x) => x.grants.some((g) => g.type === "trait_increase"));
-              return {
-                id: s.id,
-                name: s.name,
-                group: bookOf(s),
-                blurb: SPECIES_BLURBS[s.id],
-                tags: [...grantTags(s.grants, true), ...(subTrait ? ["Trait depends on kind"] : [])],
-                features,
-                details: [`Species damage threshold ${s.threshold}`, ...playerNotes(s.notes).filter((n) => !features.some((f) => f.name.toLowerCase() === n.toLowerCase()))],
-                image: SPECIES_IMAGE[s.id],
-              };
-            })}
-            onSelect={(id) => patch((h) => ({ ...h, species: { id }, choices: dropChoices(h, "species:", "subspecies:") }))}
-            extra={() => (
-              <>
-                {species?.subspecies && (
-                  <RadioList
-                    legend={species.subspeciesLabel ?? "Kind"}
-                    name="subspecies"
-                    value={hero.species.subspeciesId}
-                    options={species.subspecies.map((s) => ({ id: s.id, label: s.name, hint: oneLine(s), more: describeGrants(s.grants) }))}
-                    onChange={(id) => patch((h) => ({ ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
-                  />
-                )}
-                {species && <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={speciesKey(species.id)} choices={species.choices} />}
-                {species && sub && <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={subspeciesKey(species.id, sub.id)} choices={sub.choices} />}
-              </>
-            )}
-          />
+          part.kind === "kind" && species?.subspecies ? (
+            <RadioList
+              legend={species.subspeciesLabel ?? "Kind"}
+              name="subspecies"
+              value={hero.species.subspeciesId}
+              options={species.subspecies.map((s) => ({ id: s.id, label: s.name, blurb: describeGrants(s.grants).join(". ") || s.summary }))}
+              onChange={(id) => patch((h) => ({ ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
+            />
+          ) : part.kind === "choice" ? (
+            <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={part.sourceKey} choices={[part.choice]} />
+          ) : (
+            <SpeciesCards
+              legend="Species"
+              value={hero.species.id}
+              items={SPECIES_BY_BOOK.filter((s) => !packs || packs.includes(packOfBook(bookOf(s))) || s.id === hero.species.id).map((s) => {
+                const features = SPECIES_FEATURES[s.id] ?? [];
+                const subTrait = !s.grants.some((g) => g.type === "trait_increase") && s.subspecies?.some((x) => x.grants.some((g) => g.type === "trait_increase"));
+                return {
+                  id: s.id,
+                  name: s.name,
+                  group: bookOf(s),
+                  blurb: SPECIES_BLURBS[s.id],
+                  tags: [...grantTags(s.grants, true), ...(subTrait ? ["Trait depends on kind"] : [])],
+                  features,
+                  details: [`Species damage threshold ${s.threshold}`, ...playerNotes(s.notes).filter((n) => !features.some((f) => f.name.toLowerCase() === n.toLowerCase()))],
+                  image: SPECIES_IMAGE[s.id],
+                };
+              })}
+              onSelect={(id) => patch((h) => ({ ...h, species: { id }, choices: dropChoices(h, "species:", "subspecies:") }))}
+            />
+          )
         )}
 
         {step === "origin" && (
-          <PickRows
-            legend="Origin"
-            noun="origin"
-            value={hero.origin.id}
-            items={[...ORIGINS].sort((a, b) => (ORIGIN_GROUP[a.id] === ORIGIN_GROUP[b.id] ? a.name.localeCompare(b.name) : ORIGIN_GROUP[a.id] === "Core rules" ? -1 : 1)).map((o) => ({
-              id: o.id,
-              name: o.name,
-              group: ORIGIN_GROUP[o.id],
-              blurb: ORIGIN_BLURBS[o.id],
-              tags: grantTags(o.grants),
-              features: ORIGIN_FEATURES[o.id],
-            }))}
-            onSelect={(id) => patch((h) => ({ ...h, origin: { id }, choices: dropChoices(h, "origin:") }))}
-            extra={() => origin && <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={originKey(origin.id)} choices={origin.choices} />}
-          />
+          part.kind === "choice" ? (
+            <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={part.sourceKey} choices={[part.choice]} />
+          ) : (
+            <PickRows
+              legend="Origin"
+              noun="origin"
+              value={hero.origin.id}
+              items={[...ORIGINS].sort((a, b) => (ORIGIN_GROUP[a.id] === ORIGIN_GROUP[b.id] ? a.name.localeCompare(b.name) : ORIGIN_GROUP[a.id] === "Core rules" ? -1 : 1)).map((o) => ({
+                id: o.id,
+                name: o.name,
+                group: ORIGIN_GROUP[o.id],
+                blurb: ORIGIN_BLURBS[o.id],
+                tags: grantTags(o.grants),
+                features: ORIGIN_FEATURES[o.id],
+              }))}
+              onSelect={(id) => patch((h) => ({ ...h, origin: { id }, choices: dropChoices(h, "origin:") }))}
+            />
+          )
         )}
 
         {step === "path" && (
@@ -283,7 +292,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
                   legend="Two skills"
                   name="path-skills"
                   n={2}
-                  options={path.skillOptions.map((s) => ({ id: s, label: s, hint: SKILLS.find((x) => x.name === s)?.trait }))}
+                  options={path.skillOptions.map((s) => ({ id: s, label: `${s} (${SKILLS.find((x) => x.name === s)?.trait ?? ""})`, blurb: SKILL_TEXT[s] }))}
                   value={Array.isArray(hero.choices[choiceKey(pathKey(path.id), "skills")]) ? (hero.choices[choiceKey(pathKey(path.id), "skills")] as string[]) : []}
                   onChange={(ids) => setChoice(choiceKey(pathKey(path.id), "skills"), ids)}
                 />
@@ -310,30 +319,29 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
 
         {step === "career" && (
-          <PickRows
-            legend="Career"
-            noun="career"
-            value={hero.career.id}
-            items={[...CAREERS].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({
-              id: c.id,
-              name: c.name,
-              blurb: CAREER_BLURBS[c.id],
-              tags: [...grantTags(c.grants), `Tool: ${c.tool}`],
-              features: CAREER_FEATURES[c.id],
-              details: [`Starting equipment: ${c.equipment}`, ...c.fixedKit, `${c.pack} pack`, ...(c.notes ? [c.notes] : [])],
-            }))}
-            onSelect={(id) => patch((h) => ({ ...h, career: { id }, choices: dropChoices(h, "career:") }))}
-            extra={() =>
-              career && (
-                <>
-                  <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={careerKey(career.id)} choices={career.choices} />
-                  {d.skills.some((s) => s.sources.includes(career.name) && s.step === 3) && (
-                    <p className="note">You already have {d.skills.filter((s) => s.sources.includes(career.name) && s.step === 3).map((s) => s.skill).join(", ")}, so {career.name} makes it Expertise.</p>
-                  )}
-                </>
-              )
-            }
-          />
+          part.kind === "choice" ? (
+            <ChoiceFields hero={hero} setChoice={setChoice} sourceKey={part.sourceKey} choices={[part.choice]} />
+          ) : (
+            <PickRows
+              legend="Career"
+              noun="career"
+              value={hero.career.id}
+              items={[...CAREERS].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({
+                id: c.id,
+                name: c.name,
+                blurb: CAREER_BLURBS[c.id],
+                tags: [...grantTags(c.grants), `Tool: ${c.tool}`],
+                features: CAREER_FEATURES[c.id],
+                details: [`Starting equipment: ${c.equipment}`, ...c.fixedKit, `${c.pack} pack`, ...(c.notes ? [c.notes] : [])],
+              }))}
+              onSelect={(id) => patch((h) => ({ ...h, career: { id }, choices: dropChoices(h, "career:") }))}
+              extra={() =>
+                career && d.skills.some((s) => s.sources.includes(career.name) && s.step === 3) ? (
+                  <p className="note">You already have {d.skills.filter((s) => s.sources.includes(career.name) && s.step === 3).map((s) => s.skill).join(", ")}, so {career.name} makes it Expertise.</p>
+                ) : null
+              }
+            />
+          )
         )}
 
         {step === "powers" && (
@@ -388,7 +396,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
 
         <div className="step-nav">
-          {hub ? <button type="button" className="btn quiet" onClick={() => router.push("/heroes/new")}>Back to overview</button> : index > 0 ? <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button> : <span />}
+          {partIndex > 0 ? <button type="button" className="btn quiet" onClick={() => go(step, parts[partIndex - 1].key)}>Back</button> : hub ? <button type="button" className="btn quiet" onClick={() => router.push("/heroes/new")}>Back to overview</button> : index > 0 ? <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button> : <span />}
           {step === "review" && edit ? (
             <button type="button" className="btn" disabled={busy || !hero.identity.name.trim()} onClick={saveEdit}>
               {busy ? "Saving…" : "Save changes"}

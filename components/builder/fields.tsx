@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { SKILL_TEXT, TRAIT_TEXT } from "@/lib/hero/data/skillInfo";
+import { describeGrants } from "@/lib/hero/describe";
 import { choiceKey } from "@/lib/hero/engine";
 import { ALL_SKILLS } from "@/lib/hero/steps";
-import { type Choice, type Hero, type SkillName, TRAIT_NAMES, TRAITS } from "@/lib/hero/types";
+import { type Choice, type Hero, type SkillName, SKILLS, TRAIT_NAMES, TRAITS } from "@/lib/hero/types";
 
 export interface Option {
   id: string;
@@ -155,7 +157,7 @@ export function ChoiceFields({ hero, setChoice, sourceKey, choices, skip }: { he
         }
         if (c.kind === "skill") {
           const list: readonly SkillName[] = c.options ?? ALL_SKILLS;
-          const opts = list.map((s) => ({ id: s, label: s }));
+          const opts = list.map((s) => ({ id: s, label: `${s} (${SKILLS.find((x) => x.name === s)?.trait ?? ""})`, blurb: SKILL_TEXT[s] }));
           return c.n === 1 ? (
             <RadioList key={key} legend={c.label} name={key} options={opts} value={typeof v === "string" ? v : Array.isArray(v) ? v[0] : undefined} onChange={(id) => setChoice(key, [id])} />
           ) : (
@@ -163,11 +165,11 @@ export function ChoiceFields({ hero, setChoice, sourceKey, choices, skip }: { he
           );
         }
         if (c.kind === "trait") {
-          const opts = (c.options ?? TRAITS).map((t) => ({ id: t, label: `${TRAIT_NAMES[t]} (${t})` }));
+          const opts = (c.options ?? TRAITS).map((t) => ({ id: t, label: `${TRAIT_NAMES[t]} (${t})`, blurb: TRAIT_TEXT[t] }));
           return <RadioList key={key} legend={c.label} name={key} options={opts} value={typeof v === "string" ? v : undefined} onChange={(id) => setChoice(key, id)} />;
         }
         return (
-          <RadioList key={key} legend={c.label} name={key} options={c.options.map((o) => ({ id: o.id, label: o.label }))} value={typeof v === "string" ? v : undefined} onChange={(id) => setChoice(key, id)} />
+          <RadioList key={key} legend={c.label} name={key} options={c.options.map((o) => ({ id: o.id, label: o.label, blurb: describeGrants(o.grants).join(". ") || undefined }))} value={typeof v === "string" ? v : undefined} onChange={(id) => setChoice(key, id)} />
         );
       })}
     </>

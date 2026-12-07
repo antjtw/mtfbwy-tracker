@@ -102,7 +102,7 @@ export function HeroOverview({ userId }: { userId: string }) {
                 <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{t.tag}</span>
                 <span className="task-summary" id={`task-${t.step}`}>{t.summary}</span>
                 {!t.titleIsLink && (
-                  <Link href={`/heroes/new/build?step=${t.step}`} className="task-change">
+                  <Link href={`/heroes/new/build?step=${t.step}${t.part && t.part !== "pick" ? `&part=${t.part}` : ""}`} className="task-change">
                     {t.linkText}
                   </Link>
                 )}

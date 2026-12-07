@@ -41,6 +41,9 @@ See `roles-and-packs.md`. Needs: migration `2026-12-07c-v2-admin.sql`, `ADMIN_EM
 ## Species, origin and career steps (slice 9)
 Species use the Figma "Select a species" card (`components/builder/PickLists.tsx`): portrait, name, a line of text, gold trait tags and "+ N features". The chosen card opens to show its features and anything it asks you to decide (kind, skills). Origins and careers are a plain list: name, description, tags, features in full, then a "Select this origin/career" button, with a line between each. Species group by source book. Origins group as Core rules (the first seven, per the data notes) and Source books; careers are ungrouped because neither has a book recorded yet (`lib/hero/data/pickInfo.ts`). Species portraits go in `SPECIES_IMAGE` in the same file. Path and the other steps still use the old cards.
 
+## One decision per page (slice 10)
+Species, origin and career are each a short run of pages (`lib/hero/parts.ts`): the choice itself, then its kind (if it has one, e.g. a Human's ancestral origin), then each further decision it asks for (a skill, a trait, a bundle, a language) on a page of its own. Skill, trait and bundle options are radios with the rulebook's own description under each (`lib/hero/data/skillInfo.ts`); picking several skills uses checkboxes. Continue won't move on until that page is answered (language and instrument answers are optional). The overview's "Finish choosing your ..." link opens the first page that still needs an answer. Path is still a single page (archetype and two skills together).
+
 ## Still to build (revised)
 - Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
 - Log in or sign up link and signed-in state in the header.
