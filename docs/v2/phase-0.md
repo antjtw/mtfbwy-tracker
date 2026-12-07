@@ -12,7 +12,7 @@ Branch: `claude/v2`. Production stays on v1.0 (tag `v1.0`, the default branch) u
 | `robots.txt` and `noindex` | Done. Everything is disallowed until parts are cleared as public (`app/robots.ts`, `app/layout.tsx`) |
 | Contact and takedown line | Done. `NEXT_PUBLIC_CONTACT_EMAIL` is set to play@mtfbwyrpg.com (Config type, Preview) and forwards through ImprovMX |
 | Vercel project | Exists. Preview env vars for v2 are yours to set (below) |
-| Supabase | Existing project, v2 kept additive in its own schema (step 1). Free plan has no Supabase backups, so use **Download a backup** on `/admin/setup` before the first v2 migration (restore with `npm run backup:restore`) |
+| Supabase | Existing project, v2 kept additive in its own schema (step 1). Free plan has no Supabase backups. **Download a backup** on `/admin/setup` works on the v2 preview and a first backup is taken; take another before the first v2 migration (restore with `npm run backup:restore`). Preview environment variables were the missing piece: tick Preview on each |
 | Domain and DNS at 123-reg | Done. mtfbwyrpg.com points at Vercel (production, v1.0) |
 | Resend domain | Done and verified (EU region). ImprovMX forwards play@mtfbwyrpg.com. Resend key created and Supabase custom SMTP set up and tested with an invite (sender play@mtfbwyrpg.com) |
 | IP and legal decision | **Needs you** |
