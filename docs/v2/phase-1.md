@@ -1,0 +1,26 @@
+# v2 Phase 1: accounts and Heroes
+
+Branch `claude/v2`. Additive only: everything new lives in the `v2` schema and the old passcode flow keeps working beside it.
+
+## Done
+| Item | Where |
+|---|---|
+| Migration: `v2.profiles`, `v2.legacy_claims` | `supabase/migrations/2026-12-07-v2-accounts.sql` (applied) |
+| Field rules (username, email, password, safe redirects) | `lib/accounts/rules.ts` |
+| Server routes: sign up, log in (username or email), log out, forgot, resend, new password, claim | `app/api/account/*`, `app/auth/callback` |
+| Screens from Figma: Sign up, Log in, Forgotten password, Password reset, Confirm email, New password | `app/sign-up`, `app/log-in`, `app/forgot-password`, `app/new-password`, `app/confirm-email` |
+
+## Design fixes made while building (flagged in the spec)
+- Forgotten password button now reads "Send reset email" (the design said "Log in").
+- New password button reads "Save new password" (the design said "Resend email").
+- The reset-sent screen no longer shows a masked address next to "if an account exists". Reset works by username too, so naming an address would reveal which accounts exist.
+
+## Needs setting (Vercel, Production and Preview)
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY` (publishable key), `DATABASE_URL` (Session pooler). Supabase: redirect URLs allow-listed, SMTP via Resend.
+
+## Still to build
+- Claim screen (old passcode, then pick your player) and a My Heroes page showing claimed Heroes.
+- Log in or sign up link and signed-in state in the header.
+- Email templates in the game's voice (verification, reset), with the 30-minute reset lifetime set in Supabase.
+- Not designed, so decided here: loading and failure states are inline notices; after log in people go to the page they asked for, or the home page.
+- Account deletion and data export.

@@ -10,6 +10,17 @@ export function passwordProblems(password: string): string[] {
   return out;
 }
 
+/** One sentence naming only what is missing: "You must enter a password with at least 8 characters and one number" */
+export function passwordMessage(password: string): string | null {
+  const parts: string[] = [];
+  if (password.length < 8) parts.push("at least 8 characters");
+  if (!/[0-9]/.test(password)) parts.push("one number");
+  if (!/[A-Z]/.test(password)) parts.push("one uppercase letter");
+  if (!parts.length) return null;
+  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return `You must enter a password with ${list}`;
+}
+
 export const USERNAME_HINT = "3 to 20 characters: letters, numbers and underscores";
 
 export function normaliseUsername(raw: string): string {

@@ -1,6 +1,6 @@
 import { authClient } from "@/lib/accounts/clients";
 import { json, notConfigured, readBody, str } from "@/lib/accounts/http";
-import { passwordProblems } from "@/lib/accounts/rules";
+import { passwordMessage } from "@/lib/accounts/rules";
 
 export const dynamic = "force-dynamic";
 
@@ -9,8 +9,8 @@ export async function POST(req: Request) {
   const off = notConfigured();
   if (off) return off;
   const password = str((await readBody(req)).password, 200);
-  const problems = passwordProblems(password);
-  if (problems.length) return json({ error: "validation", fields: { password: `Password needs: ${problems.join(", ").toLowerCase()}` } }, 400);
+  const problem = passwordMessage(password);
+  if (problem) return json({ error: "validation", fields: { password: problem } }, 400);
   const sb = await authClient();
   const { data } = await sb.auth.getUser();
   if (!data.user) return json({ error: "link_expired", message: "That link has expired. Ask for a new one." }, 401);

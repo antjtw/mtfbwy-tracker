@@ -2,7 +2,7 @@ import { authClient } from "@/lib/accounts/clients";
 import { createProfile, usernameTaken } from "@/lib/accounts/db";
 import { json, notConfigured, readBody, str, THROTTLED } from "@/lib/accounts/http";
 import { clientKey, tooMany } from "@/lib/accounts/rateLimit";
-import { emailProblem, normaliseUsername, passwordProblems, usernameProblem, maskEmail } from "@/lib/accounts/rules";
+import { emailProblem, normaliseUsername, passwordMessage, usernameProblem, maskEmail } from "@/lib/accounts/rules";
 
 export const dynamic = "force-dynamic";
 
@@ -22,8 +22,8 @@ export async function POST(req: Request) {
   if (u) fields.username = u;
   const e = emailProblem(email);
   if (e) fields.email = e;
-  const p = passwordProblems(password);
-  if (p.length) fields.password = `Password needs: ${p.join(", ").toLowerCase()}`;
+  const p = passwordMessage(password);
+  if (p) fields.password = p;
   if (!u && (await usernameTaken(username))) fields.username = "That username is taken";
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
 

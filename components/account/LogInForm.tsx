@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { identifierKind, maskEmail, safeNext } from "@/lib/accounts/rules";
+import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
+
+type Problem = null | { title: string; text: string; resend?: boolean };
+
+export function LogInForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({});
+  const [problem, setProblem] = useState<Problem>(null);
+  const [banner, setBanner] = useState<"verified" | "reset" | "invalid" | null>(
+    params.get("verified") ? "verified" : params.get("reset") ? "reset" : params.get("link") === "invalid" ? "invalid" : null,
+  );
+  const { busy, setBusy } = useBusy();
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const local: typeof errors = {};
+    if (identifierKind(identifier) === "empty") local.identifier = "You must enter your username or email address";
+    if (!password) local.password = "You must enter your password";
+    setErrors(local);
+    setProblem(null);
+    if (Object.keys(local).length) return;
+    setBusy(true);
+    const { status, data } = await postJson("/api/account/login", { identifier, password, next });
+    setBusy(false);
+    if (status === 200) {
+      router.replace(String(data.next ?? "/"));
+      return router.refresh();
+    }
+    setBanner(null);
+    if (status === 403 && data.error === "unverified") {
+      const email = identifierKind(identifier) === "email" ? identifier.trim() : undefined;
+      if (email) pending.set({ email });
+      return setProblem({ title: "Activate your account", text: String(data.message ?? "Check your email and follow the link to activate your account."), resend: Boolean(email) });
+    }
+    if (status === 0) return setProblem({ title: NETWORK_NOTICE.title, text: NETWORK_NOTICE.text });
+    if (status === 429) return setProblem({ title: "Slow down", text: String(data.message ?? "Too many tries. Wait a few minutes and try again.") });
+    setProblem({ title: "We couldn’t log you in", text: "Check your details and try again." });
+  }
+
+  return (
+    <>
+      {banner === "verified" && <Notice tone="ok" title="Email verified" onClose={() => setBanner(null)}>Your account is active. Log in to continue.</Notice>}
+      {banner === "reset" && <Notice tone="ok" title="Password changed" onClose={() => setBanner(null)}>Log in with your new password.</Notice>}
+      {banner === "invalid" && <Notice title="That link didn’t work" onClose={() => setBanner(null)}>It may have expired or already been used. Log in, or ask for a new email.</Notice>}
+      {problem && (
+        <Notice title={problem.title} onClose={() => setProblem(null)}>
+          {problem.text}
+          {problem.resend && (
+            <>
+              {" "}
+              <Link href={`/confirm-email?to=${encodeURIComponent(maskEmail(pending.get().email ?? ""))}`}>Send the email again</Link>.
+            </>
+          )}
+        </Notice>
+      )}
+      <form onSubmit={submit} noValidate className="stack">
+        <Field label="Username or email address" name="identifier" value={identifier} onChange={setIdentifier} error={errors.identifier} autoComplete="username" autoFocus />
+        <Field label="Password" name="password" type={show ? "text" : "password"} value={password} onChange={setPassword} error={errors.password} autoComplete="current-password" />
+        <ShowPassword checked={show} onChange={setShow} />
+        <p>
+          <Link className="standalone" href="/forgot-password">
+            I’ve forgotten my password
+          </Link>
+        </p>
+        <div className="actions">
+          <button className="btn" type="submit" disabled={busy}>
+            {busy ? "Logging in…" : "Log in"}
+          </button>
+        </div>
+      </form>
+    </>
+  );
+}

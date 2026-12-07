@@ -619,3 +619,15 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .roller-extras legend { padding: 0; font: 850 16px/24px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-gold); }
 .roller-check { display: flex; align-items: center; gap: var(--pad-xs); min-height: var(--target); font-size: 16px; line-height: 24px; cursor: pointer; }
 .roller-check input { width: 24px; height: 24px; accent-color: var(--text-gold); flex: none; }
+
+/* Account screens (Figma: Sign up, Log in, Forgotten password, Confirm email) */
+.field .hint { color: var(--text-subdued); font-size: 16px; line-height: 24px; margin: 0 0 var(--pad-2xs); max-width: var(--input-max); }
+.label-like { font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin: 0 0 var(--pad-3xs); }
+.field label.check, .check { display: flex; width: fit-content; margin-bottom: 0; font-weight: 400; align-items: flex-start; gap: var(--pad-sm); min-height: var(--target); padding: var(--pad-3xs) 0; font-size: 19px; line-height: 28px; cursor: pointer; }
+.field .check input, .check input { appearance: none; flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; margin: 0; border: 1px solid var(--outline-navy); border-radius: 4px; background: var(--surface-navy-darker); cursor: pointer; position: relative; }
+.field .check input:checked::after, .check input:checked::after { content: ""; position: absolute; left: 11px; top: 5px; width: 10px; height: 18px; border: solid var(--text-gold); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.banner.ok { background: var(--surface-navy-darker); border-color: var(--outline-gold); color: var(--text-default); }
+.banner.ok a, .banner.ok button { color: var(--text-gold); }
+.actions-only { margin-top: var(--pad-2xl); }
+.sub.after { margin-top: var(--pad-md); }
+.stack .field + .field { margin-top: var(--pad-md); }

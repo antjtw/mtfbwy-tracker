@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailProblem, identifierKind, passwordProblems, safeNext, usernameProblem } from "./rules";
+import { emailProblem, passwordMessage, identifierKind, passwordProblems, safeNext, usernameProblem } from "./rules";
 
 describe("password rules", () => {
   it("needs 8 characters, a number and an uppercase letter", () => {
@@ -8,6 +8,14 @@ describe("password rules", () => {
     expect(passwordProblems("Abcdefgh")).toEqual(["At least one number"]);
     expect(passwordProblems("Ab1")).toEqual(["At least 8 characters"]);
     expect(passwordProblems("")).toHaveLength(3);
+  });
+});
+
+describe("password message", () => {
+  it("names only what is missing", () => {
+    expect(passwordMessage("Abcdefg1")).toBeNull();
+    expect(passwordMessage("abc")).toBe("You must enter a password with at least 8 characters, one number and one uppercase letter");
+    expect(passwordMessage("abcdefgh1")).toBe("You must enter a password with one uppercase letter");
   });
 });
 
