@@ -246,7 +246,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   /** Pages where picking an option is the whole decision: no Continue button, the link moves on */
   const autoAdvance =
     ((step === "species" || step === "origin" || step === "career") && part.kind !== "languages" && (part.kind !== "choice" || (part.choice.kind === "skill" ? part.choice.n === 1 : part.choice.kind === "text" ? isLanguageChoice(part.choice.id) : true))) ||
-    (step === "path" && part.kind !== "pathskills");
+    (step === "path" && part.kind !== "pathskills") ||
+    step === "adventure";
 
   const copy = step === "species" || step === "origin" || step === "career" || step === "path" ? partCopy(part, hero, step) : null;
 
@@ -266,13 +267,18 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
       <form onSubmit={next} noValidate className="builder-form">
         {step === "adventure" && (
-          <div className="field">
-            <label htmlFor="adventure">Adventure</label>
-            <select id="adventure" value={adventure} onChange={(e) => setAdventure(e.target.value)}>
-              <option value="">None, add later</option>
-              {adventures.map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
-          </div>
+          <PickRows
+            legend="Adventure"
+            noun="adventure"
+            value={adventure || "__none"}
+            items={[{ id: "__none", name: "None for now", blurb: "You can add an adventure later." }, ...adventures.map((a) => ({ id: a, name: a }))]}
+            onSelect={(id) => {
+              const a = id === "__none" ? "" : id;
+              setAdventure(a);
+              try { sessionStorage.setItem(storageKey, JSON.stringify({ hero, adventure: a })); } catch { /* the draft just isn't kept */ }
+              advanceFrom(hero);
+            }}
+          />
         )}
 
         {step === "species" && (
@@ -437,7 +443,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
           </>
         )}
 
-        {step === "review" && <Review hero={hero} d={d} adventure={adventure} editing={!!edit} characterId={edit?.characterId} hideAdventure={mine} />}
+        {step === "review" && <Review hero={hero} d={d} adventure={adventure} onChange={(k) => go(k)} editing={!!edit} characterId={edit?.characterId} hideAdventure={mine} />}
 
         {saveError && <p className="err-text" role="alert">{saveError}</p>}
         {saved && (
@@ -511,17 +517,29 @@ function TraitStep({ hero, d, setHero }: { hero: Hero; d: ReturnType<typeof comp
   );
 }
 
-function Review({ hero, d, adventure, editing, characterId, hideAdventure }: { hero: Hero; d: ReturnType<typeof computeHero>; adventure: string; hideAdventure?: boolean; editing: boolean; characterId?: string }) {
+function Review({ hero, d, adventure, editing, characterId, hideAdventure, onChange }: { onChange: (step: StepKey) => void; hero: Hero; d: ReturnType<typeof computeHero>; adventure: string; hideAdventure?: boolean; editing: boolean; characterId?: string }) {
   const species = SPECIES_BY_ID[hero.species.id];
   const sub = species?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
   const path = PATH_BY_ID[hero.path.id];
   const arch = path?.archetypes.find((a) => a.id === hero.path.archetypeId);
   return (
     <>
-      <p className="review-line">
-        <strong>{hero.identity.name || "Unnamed Hero"}</strong>: {[sub ? `${species?.name} (${sub.name})` : species?.name, ORIGIN_BY_ID[hero.origin.id]?.name, `${path?.name} (${arch?.name} 1)`, CAREER_BY_ID[hero.career.id]?.name].filter(Boolean).join(" • ")}
-      </p>
-      {!editing && !hideAdventure && <p className="note">Adventure: {adventure || "None yet, add later"}</p>}
+      <h2 className="review-name">{hero.identity.name || "Unnamed Hero"}</h2>
+      <dl className="summary-list">
+        {([
+          ["species", "Species", sub ? `${species?.name} (${sub.name})` : species?.name],
+          ["origin", "Origin", ORIGIN_BY_ID[hero.origin.id]?.name],
+          ["path", "Path", path ? `${path.name} (${arch?.name ?? "no archetype"} 1)` : undefined],
+          ["career", "Career", CAREER_BY_ID[hero.career.id]?.name],
+          ...(!editing && !hideAdventure ? [["adventure", "Adventure", adventure || "None yet, add later"]] : []),
+        ] as [StepKey, string, string | undefined][]).map(([k, label, value]) => (
+          <div key={k}>
+            <dt>{label}</dt>
+            <dd>{value || "Not chosen"}</dd>
+            <dd className="summary-action"><button type="button" className="link-action" onClick={() => onChange(k)}>Change<span className="sr-only"> {label.toLowerCase()}</span></button></dd>
+          </div>
+        ))}
+      </dl>
       {d.issues.length > 0 && (
         <div className="error-summary" role="alert">
           <strong>{editing ? "Still to sort" : "Not ready yet"}</strong>

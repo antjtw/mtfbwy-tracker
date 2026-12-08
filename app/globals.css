@@ -850,3 +850,12 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .lang-summary { font-size: 16px; line-height: 24px; color: var(--text-subdued); margin: 0; }
 .lang-row.custom-row { align-items: end; }
 .link-action:disabled { color: var(--text-disabled); cursor: default; text-decoration: none; }
+
+/* Review: a summary list with a Change link on each row */
+.review-name { margin: 0 0 var(--pad-sm); }
+.summary-list { margin: 0 0 var(--pad-lg); }
+.summary-list > div { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--pad-md); padding: var(--pad-sm) 0; border-bottom: 1px solid var(--outline-navy-subdued); }
+.summary-list > div:first-child { border-top: 1px solid var(--outline-navy-subdued); }
+.summary-list dt { grid-column: 1 / -1; color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.summary-list dd { margin: 0; }
+.summary-list .summary-action { text-align: right; }
