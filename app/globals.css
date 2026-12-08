@@ -86,6 +86,10 @@
   --pad-3xl: 64px;
   --pad-4xl: 96px;
 
+  /* Space between paragraphs: 8px for 19px text, 4px for 16px text */
+  --para-md: 8px;
+  --para-sm: 4px;
+
   --container-max: 1120px;
   --column-margin: 20px;
   --column-full: 1080px;
@@ -310,7 +314,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .legal { max-width: var(--container-max); margin: 0 auto; padding: var(--pad-2xl) var(--column-margin); }
 .legal h1 { margin-bottom: var(--pad-md); }
 .legal h2 { margin: var(--pad-xl, 32px) 0 var(--pad-xs); }
-.legal p { margin: 0 0 var(--pad-sm); }
+.legal p { margin: 0 0 var(--para-md); }
 [role="tabpanel"][hidden] { display: none; }
 
 /* Damage thresholds (Figma "Damage thresholds"): four buttons, each marking hit point slots */
@@ -384,7 +388,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .gain h3 { margin: 0 0 var(--pad-2xs); font: 850 16px/24px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-gold); }
 .gain ul { margin: 0; padding-left: 20px; font-size: 16px; line-height: 24px; color: var(--text-default); }
 .read-more summary { cursor: pointer; color: var(--text-gold); font-size: 16px; line-height: 24px; padding: var(--pad-3xs) 0; }
-.read-more p { margin: var(--pad-2xs) 0 0; white-space: pre-line; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+.read-more p { margin: var(--para-sm) 0 0; white-space: pre-line; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .note { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .err-text { margin: 0; color: var(--text-error); font-size: 16px; line-height: 24px; }
 .error-summary { margin-bottom: var(--pad-lg); padding: var(--pad-xs) var(--pad-md); background: var(--danger-bg); border: 1px solid var(--outline-error); border-radius: 8px; color: var(--text-error); font-size: 16px; line-height: 24px; }
@@ -433,7 +437,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .card .card-name { margin: var(--pad-2xs) 0 var(--pad-xs); font-size: 24px; line-height: 32px; }
 .card .card-name a { color: inherit; text-decoration: none; }
 .card .card-name a:hover, .card .card-name a:focus-visible { text-decoration: underline; }
-.card-body p { margin: 0 0 var(--pad-2xs); font-size: 16px; line-height: 24px; color: var(--text-default); }
+.card-body p { margin: 0 0 var(--para-sm); font-size: 16px; line-height: 24px; color: var(--text-default); }
 .card-body strong { color: var(--text-gold); }
 .card-meta { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-md); margin: var(--pad-xs) 0 0; padding-top: var(--pad-xs); border-top: 1px solid var(--outline-navy-subdued); font-size: 14px; line-height: 20px; }
 .card-meta dt { color: var(--text-subdued); }
@@ -508,7 +512,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .adv-mark { display: inline-flex; line-height: 0; }
 .adv-mark.adv { color: var(--surface-game-advantage); }
 .adv-mark.dis { color: var(--surface-game-disadvantage); }
-.card-text { margin: var(--pad-2xs) 0 0; font-size: 16px; line-height: 24px; color: var(--text-default); }
+.card-text { margin: var(--para-sm) 0 0; font-size: 16px; line-height: 24px; color: var(--text-default); }
 
 /* Dyad Dice roller */
 .dice-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; opacity: 0; transition: opacity 400ms ease; }
@@ -765,6 +769,9 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-body { content-visibility: auto; contain-intrinsic-size: auto 600px; }
 .rules-body > * + * { margin-top: var(--pad-sm); }
 .rules-body p { font-size: 19px; line-height: 28px; }
+.rules-body p + p { margin-top: var(--para-md); } /* paragraphs of 19px text sit 8px apart, wherever they are (body, fold, callout, quote) */
+.rules-body td p, .rules-body th p { font-size: 16px; line-height: 24px; }
+.rules-body td p + p, .rules-body th p + p { margin-top: var(--para-sm); } /* 16px text: 4px */
 .rules-body ul, .rules-body ol { margin: 0; padding-left: 24px; }
 .rules-body li { margin: 0 0 var(--pad-3xs); }
 .rules-body li > ul, .rules-body li > ol { margin-top: var(--pad-3xs); }
@@ -783,6 +790,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-body details.fold > :not(summary) { margin-left: var(--pad-sm); margin-right: var(--pad-sm); }
 .rules-body details.fold > :nth-child(2) { margin-top: var(--pad-sm); }
 .rules-body details.fold > :last-child { margin-bottom: var(--pad-sm); }
+.rules-body details.fold > :not(p, summary) + *, .rules-body details.fold > * + :not(p, summary) { margin-top: var(--pad-sm); } /* between different blocks inside a fold; paragraph to paragraph stays 8px */
 .rules-body details.fold details.fold { background: var(--surface-navy-darker); }
 .rules-body .callout { display: flex; gap: var(--pad-xs); align-items: flex-start; padding: var(--pad-xs) var(--pad-sm); border-radius: 8px; border: 1px solid var(--outline-navy); background: var(--surface-navy-lighter); }
 .rules-body .callout-body { min-width: 0; flex: 1 1 0; }
@@ -819,7 +827,6 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .lang-text strong { font-size: 19px; line-height: 28px; }
 .lang-text > p { font-size: 16px; line-height: 24px; color: var(--text-subdued); margin: 0; }
 .lang-text .read-more { margin-top: var(--pad-3xs); }
-.lang-text .read-more p { font-size: 16px; line-height: 24px; margin-top: var(--pad-2xs); }
 .lang-text .field { margin-top: var(--pad-xs); }
 .lang-row .chosen-btn { background: var(--surface-gold-darker); }
 @media (max-width: 560px) { .lang-row { grid-template-columns: minmax(0, 1fr); } .lang-row .btn { justify-self: start; } }
