@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T20:53:52.488Z",
+ "generatedAt": "2026-12-08T20:56:21.675Z",
  "species": [
   {
    "id": "anomid",
@@ -538,8 +538,8 @@
    "book": "the Playtest manual",
    "blurb": "Bipedal, intelligent mammalians that are commonly encountered throughout the galaxy with a diverse set of skills and abilities.",
    "facts": {
-    "Ancestral origin": "Onderon. A jungle world engulfed in dangerous predators and civil wars",
-    "Trait increases": "Resilience (RES) +1",
+    "Ancestral origin": "Varies (select below)",
+    "Trait increases": "Any trait of choice +1, plus the increase from your ancestral origin. Both may go into the same trait",
     "Species Damage Threshold": "3",
     "Size": "Medium. You can squeeze through small spaces",
     "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",

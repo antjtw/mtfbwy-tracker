@@ -892,3 +892,12 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-nav-search input[type="search"]:focus, .rules-search-form input[type="search"]:focus { border-color: var(--outline-gold); }
 .rules-nav-search input[type="search"]::-webkit-search-cancel-button, .rules-search-form input[type="search"]::-webkit-search-cancel-button { filter: invert(0.8); cursor: pointer; }
 .rules-search-form input[type="search"] { flex: 1; }
+
+/* Species guide */
+.rules-nav-extra { margin: 0 0 var(--pad-sm); }
+.rules-nav-extra a { font-weight: 700; color: var(--text-gold); }
+.species-guide { max-width: 860px; }
+.species-jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-sm); padding: 0; margin: var(--pad-sm) 0 var(--pad-lg); }
+.species-entry { scroll-margin-top: var(--pad-lg); }
+.species-entry .feature-table th { color: var(--text-subdued); font-weight: 400; padding-right: var(--pad-md); white-space: nowrap; vertical-align: top; }
+.species-entry .feature-table td { vertical-align: top; }

@@ -77,7 +77,7 @@ function parseBlock(book, lines, start, end) {
   const statsInner = toggleAt(body, stats).inner;
 
   const facts = {};
-  for (const m of statsInner.matchAll(/<tr>\s*<td>\s*<b>([\s\S]*?)<\/b>\s*<\/td>\s*<td>\s*([\s\S]*?)\s*<\/td>/g)) facts[clean(m[1])] = clean(m[2]);
+  for (const m of statsInner.slice(0, statsInner.indexOf("</table>")).matchAll(/<tr>\s*<td>\s*<b>([\s\S]*?)<\/b>\s*<\/td>\s*<td>\s*([\s\S]*?)\s*<\/td>/g)) facts[clean(m[1])] = clean(m[2]);
 
   const afterTable = statsInner.slice(statsInner.indexOf("</table>") + 8);
   let kinds = null;

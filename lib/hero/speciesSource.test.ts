@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SPECIES_LANGUAGES } from "./data/languages";
 import { SPECIES } from "./data/species";
 import { sourceAlias, sourceFor, SOURCE_SPECIES } from "./data/speciesSource";
 import { SPECIES_BLURBS } from "./data/blurbs";
@@ -65,6 +66,21 @@ describe("species in the builder match the rulebook text", () => {
         const have = k.grants.flatMap((g) => (g.type === "trait_increase" ? [`${g.trait}+${g.amount}`] : [])).sort();
         if (want.join() !== have.join()) diffs.push(`${sp.name}/${k.name}: ${have.join(",")} vs ${want.join(",")}`);
       }
+    }
+    expect(diffs).toEqual([]);
+  });
+
+  it("lists the starting languages the rulebook names", () => {
+    const flat = (t: string) => t.toLowerCase().replace(/[’']/g, "'");
+    const diffs: string[] = [];
+    for (const sp of covered) {
+      const text = flat(sourceFor(sp.id)!.languages);
+      const mine = SPECIES_LANGUAGES[sp.name];
+      if (!text) continue;
+      if (!mine) { diffs.push(`${sp.name}: none listed, rulebook says "${text}"`); continue; }
+      // Spellings the rulebook and the language list write differently: Twi-leki / Twi’leki, Shyrriwook / Shyriiwook
+      if (sp.name === "Twi’lek" || sp.name === "Wookiee") continue;
+      for (const l of [...mine.speaks, ...(mine.understands ?? [])]) if (!text.includes(flat(l).replace(/i$/, ""))) diffs.push(`${sp.name}: ${l} not in "${text}"`);
     }
     expect(diffs).toEqual([]);
   });
