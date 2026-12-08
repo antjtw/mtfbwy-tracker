@@ -502,7 +502,7 @@ function TraitStep({ hero, d, setHero }: { hero: Hero; d: ReturnType<typeof comp
           const offered = [...new Set(arrayLeft(hero.traitArray, t))].sort((a, b) => b - a);
           return (
             <div className="trait-row" key={t}>
-              <label htmlFor={`trait-${t}`}>{TRAIT_NAMES[t]} <span className="abbr">({t})</span></label>
+              <label htmlFor={`trait-${t}`}>{TRAIT_NAMES[t]} <span className="abbr">({t})</span><span className="trait-desc">{TRAIT_TEXT[t]}</span></label>
               <select
                 id={`trait-${t}`}
                 value={own ?? ""}
@@ -535,6 +535,7 @@ function Review({ hero, d, adventure, editing, characterId, hideAdventure, onCha
           ["origin", "Origin", ORIGIN_BY_ID[hero.origin.id]?.name],
           ["path", "Path", path ? `${path.name} (${arch?.name ?? "no archetype"} 1)` : undefined],
           ["career", "Career", CAREER_BY_ID[hero.career.id]?.name],
+          ["traits", "Traits", TRAITS.map((t) => `${t} ${sign(d.traits[t])}`).join(", ")],
           ...(!editing && !hideAdventure ? [["adventure", "Adventure", adventure || "None yet, add later"]] : []),
         ] as [StepKey, string, string | undefined][]).map(([k, label, value]) => (
           <div key={k}>
