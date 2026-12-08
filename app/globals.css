@@ -144,7 +144,7 @@ main { flex: 1; width: 100%; padding: var(--pad-2xl) var(--column-margin); }
 .col.gm { max-width: var(--column-gm); }
 
 /* Page heading: caption, title, lead with an 8px gap; 64px (Lg) / 48px (Sm) below */
-.page-heading { display: flex; flex-direction: column; gap: var(--pad-2xs); margin-bottom: var(--pad-3xl); }
+.page-heading { display: flex; flex-direction: column; gap: var(--pad-2xs); margin-bottom: var(--pad-2xl); }
 .eyebrow { font-family: var(--font-caption); font-size: 12px; line-height: 16px; color: var(--text-subdued); }
 h1 { font-family: var(--font-heading); font-weight: var(--weight-title); text-transform: uppercase; font-size: var(--h-xl); line-height: var(--h-xl-lh); margin: 0; letter-spacing: 0.04em; color: var(--text-default); }
 h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-transform: uppercase; font-size: var(--h-sm); line-height: var(--h-sm-lh); margin: 0; letter-spacing: 0.04em; color: var(--text-default); }
@@ -350,7 +350,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .choice-hint { margin: var(--pad-3xs) 0 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .choice-list { display: flex; flex-direction: column; gap: var(--pad-xs); margin-top: var(--pad-xs); }
 .choice-group { margin-top: var(--pad-md); }
-.choice-letter { margin: 0; font: 850 24px/32px var(--font-heading); color: var(--text-gold); }
+.choice-letter { margin: 0 0 var(--pad-xs); font: 850 24px/32px var(--font-heading); color: var(--text-gold); } /* a heading sits close to what it heads */
 .choice-group .choice-list { margin-top: var(--pad-2xs); }
 /* A box you click: the radio underneath is still there for keyboards and screen readers, the box itself is the control */
 .choice-card { position: relative; background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; min-width: 0; }
@@ -701,6 +701,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 
 /* Species cards (Figma "Select a species") and origin/career rows */
 .pick-group { margin-top: var(--pad-md); }
+.pick-group + .pick-group { margin-top: var(--pad-3xl); } /* a book is its own block: more space between books than between rows */
 .pick-list { list-style: none; margin: var(--pad-2xs) 0 0; padding: 0; }
 .pick-list.cards > li + li { margin-top: var(--pad-xs); }
 .species-card { background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 8px; padding: var(--pad-xs); position: relative; }
@@ -902,15 +903,9 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .species-entry .feature-table th { color: var(--text-subdued); font-weight: 400; padding-right: var(--pad-md); white-space: nowrap; vertical-align: top; }
 .species-entry .feature-table td { vertical-align: top; }
 
-/* My Heroes: a centred two-thirds column of cards */
-.col.two-thirds { max-width: 720px; }
-.hero-grid { list-style: none; margin: var(--pad-md) 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-sm); }
-.hero-card { display: flex; flex-direction: column; gap: var(--pad-3xs); height: 100%; min-height: 160px; padding: var(--pad-md); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; color: var(--text-default); text-decoration: none; }
-.hero-card:hover { border-color: var(--outline-gold); }
-.hero-card strong { font: 850 var(--h-md)/var(--h-md-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere; }
-.hero-card-summary { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
-.hero-card .go { margin-top: auto; padding-top: var(--pad-xs); color: var(--text-gold); text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 600px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
-
 /* Traits: what each one means, under its name */
 .trait-desc { display: block; font-size: 16px; line-height: 24px; font-weight: 400; color: var(--text-subdued); }
+
+/* Powers: each is a card with its name, any prerequisite, then its text in full */
+.choice-inline { padding: 0 var(--pad-md) var(--pad-sm); display: flex; flex-direction: column; gap: var(--para-sm); }
+.choice-inline p { font-size: 16px; line-height: 24px; color: var(--text-subdued); }

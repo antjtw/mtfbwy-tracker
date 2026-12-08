@@ -19,6 +19,8 @@ export interface Option {
   more?: readonly string[];
   /** Longer plain text for the opened card (paragraphs split on new lines) */
   text?: string;
+  /** Show the text in full on the card instead of behind "What you get" */
+  inline?: boolean;
   /** Named abilities with rules text; each opens in place when pressed */
   features?: readonly { name: string; text: string }[];
 }
@@ -80,7 +82,10 @@ function ChoiceCard({ o, name, type = "radio", checked, onChange }: { o: Option;
         </span>
         <Tick />
       </label>
-      {(items.length > 0 || features.length > 0 || paragraphs.length > 0) && (
+      {o.inline && paragraphs.length > 0 && (
+        <div className="choice-inline">{paragraphs.map((t, i) => <p key={i}>{t}</p>)}</div>
+      )}
+      {!o.inline && (items.length > 0 || features.length > 0 || paragraphs.length > 0) && (
         <details className="choice-more" onToggle={(e) => !e.currentTarget.open && setOpen(null)}>
           <summary>What you get<span className="sr-only"> from {o.label}</span></summary>
           {paragraphs.map((t, i) => <p key={i} className="card-text">{t}</p>)}

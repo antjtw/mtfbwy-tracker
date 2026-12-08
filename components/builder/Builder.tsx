@@ -24,7 +24,6 @@ import { SKILL_TEXT, TRAIT_TEXT } from "@/lib/hero/data/skillInfo";
 import { type Card, type Hero, SKILLS, STEP_NAMES, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { CheckList, ChoiceFields, Gain, RadioList } from "./fields";
 import { PickRows, SpeciesCards } from "./PickLists";
-import { Ledger } from "./Ledger";
 
 const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
@@ -417,9 +416,9 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
             options={tier0Pool(hero, cards).map((c) => ({
               id: c.id,
               label: c.name,
-              hint: [c.willpowerCostText ? `Willpower ${c.willpowerCostText}` : "", c.actionRoll === "Yes" ? "Action roll" : "", c.sourceType === "tradition" ? "Force casting" : c.archetype || c.path].filter(Boolean).join(" · "),
-              blurb: c.content.split(/(?<=[.!?])\s/)[0],
+              hint: c.prerequisiteText ? `Requires ${c.prerequisiteText}` : undefined,
               text: c.content,
+              inline: true,
             }))}
           />
         )}
@@ -552,7 +551,6 @@ function Review({ hero, d, adventure, editing, characterId, hideAdventure, onCha
           {editing && characterId && d.issues.some((i) => i.level !== undefined) && <p><Link className="standalone" href={`/c/${characterId}/level-up`}>Fill in the missing levels</Link></p>}
         </div>
       )}
-      <Ledger d={d} />
       <section className="track">
         <h2>Saving rolls</h2>
         <ul className="plain-list">{d.saves.map((s) => <li key={s.trait}>{TRAIT_NAMES[s.trait]} {sign(s.modifier)}{s.proficient ? " (proficient)" : ""}</li>)}</ul>

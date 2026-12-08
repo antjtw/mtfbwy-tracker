@@ -24,7 +24,7 @@ export default async function MyHeroesPage() {
   }
   return (
     <main>
-      <div className="col two-thirds">
+      <div className="col">
         <PageHeading title="My Heroes">
           <p className="lede">{heroes.length ? "Your Heroes, ready for the next adventure." : "No Heroes yet. Every story starts somewhere."}</p>
         </PageHeading>
@@ -34,14 +34,13 @@ export default async function MyHeroesPage() {
           </p>
         )}
         {heroes.length > 0 && (
-          <ul className="hero-grid">
+          <ul className="list">
             {heroes.map((h) => (
               <li key={h.id}>
-                <Link href={`/c/${h.id}`} className="hero-card">
-                  <strong>{h.name}</strong>
-                  <span className="hero-card-summary">{h.description || "Not finished yet"}</span>
-                  <span className="go">Open</span>
+                <Link href={`/c/${h.id}`} className="name">
+                  {h.name}
                 </Link>
+                <span className="meta">{h.description || "Not finished yet"}</span>
               </li>
             ))}
           </ul>
