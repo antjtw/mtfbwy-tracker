@@ -115,6 +115,10 @@ export function RulesNav({ nav }: { nav: NavItem[] }) {
         <span aria-hidden="true">{menuOpen ? "−" : "+"}</span>
       </button>
       <div id="rules-nav-tree" className={`rules-nav-tree ${menuOpen ? "open" : ""}`}>
+        <form action="/rules/search" role="search" className="rules-nav-search">
+          <label htmlFor="rules-q" className="sr-only">Search the rules</label>
+          <input id="rules-q" name="q" type="search" placeholder="Search the rules" autoComplete="off" />
+        </form>
         <p className="eyebrow" aria-hidden="true">Sections</p>
         <p className="rules-nav-title">Sections</p>
         {render(nav)}

@@ -866,3 +866,15 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .pick-features dd li + li { margin-top: var(--pad-3xs, 2px); }
 .feature-table { border-collapse: collapse; margin: var(--para-sm) 0; }
 .feature-table th, .feature-table td { text-align: left; padding: var(--pad-3xs, 2px) var(--pad-sm) var(--pad-3xs, 2px) 0; border-bottom: 1px solid var(--outline-navy-subdued); }
+
+/* Rules search */
+.rules-nav-search { margin: 0 0 var(--pad-sm); }
+.rules-nav-search input, .rules-search-form input { width: 100%; }
+.rules-search { max-width: 760px; margin: 0 auto; padding: var(--pad-lg) var(--pad-md); }
+.rules-search-form { display: flex; gap: var(--pad-xs); align-items: stretch; margin: var(--pad-sm) 0; }
+.rules-hits { list-style: none; margin: var(--pad-sm) 0; padding: 0; }
+.rules-hits li { padding: var(--pad-sm) 0; border-bottom: 1px solid var(--outline-navy-subdued); }
+.rules-hit-title { font-weight: 700; font-size: 19px; }
+.rules-hit-trail { margin: 0; font-size: 16px; color: var(--text-subdued); }
+.rules-hit-snippet { margin: var(--para-sm) 0 0; font-size: 16px; line-height: 24px; }
+.rules-hit-snippet mark { background: var(--surface-gold-darker, #f3d36b); color: inherit; padding: 0 2px; }
