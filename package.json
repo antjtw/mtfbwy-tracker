@@ -13,6 +13,7 @@
     "cards:ingest": "tsx scripts/cards-ingest.ts",
     "rules:ingest": "node scripts/rules-ingest.mjs",
     "species:ingest": "node scripts/species-ingest.mjs",
+    "entries:ingest": "node scripts/entries-ingest.mjs",
     "backup:restore": "tsx --env-file=.env.local scripts/restore-backup.ts"
   },
   "dependencies": {

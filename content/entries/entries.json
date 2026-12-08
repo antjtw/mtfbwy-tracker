@@ -1,0 +1,969 @@
+{
+ "generatedAt": "2026-12-08T20:57:33.300Z",
+ "entries": [
+  {
+   "id": "ambassador",
+   "kind": "career",
+   "name": "Ambassador",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "You speak for a world, a system or a faction, and you know how to find common ground, or how to exploit it.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any blaster, fine clothes, a Streetwise pack, and Academic's tools"
+    },
+    {
+     "name": "Credentials",
+     "text": "Once per full rest, invoke your office to secure an audience, a parley or safe passage from anyone who recognises your authority"
+    },
+    {
+     "name": "Common Ground",
+     "text": "You have Advantage on Negotiation rolls to broker a deal or settle a dispute between two other parties"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Negotiation (Expertise if already proficient) and Academic's tools"
+    }
+   ],
+   "updated": "23 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "assassin",
+   "kind": "career",
+   "name": "Assassin",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "A silent killer, skilled in stealth, deception and precise strikes, working for syndicates, cults or your own vendettas.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any physical weapon and armour, a Streetwise pack, and Biotech's tools"
+    },
+    {
+     "name": "Silent Execution",
+     "text": "When you hit with an attack while Hidden, add 1d6 to the damage. You may then move within Near range without triggering trigger moves"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Stealth (Expertise if already proficient) and Biotech's tools"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "bounty-hunter",
+   "kind": "career",
+   "name": "Bounty hunter",
+   "book": "Core rules",
+   "blurb": "Feared across the galaxy, you are a predator of sentients — capturing, hunting, or eliminating for credits.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, an Advanced survival pack, and Torturer's tools"
+    },
+    {
+     "name": "Feared",
+     "text": "You have Advantage on Coercion rolls"
+    },
+    {
+     "name": "Resourceful Hunter",
+     "text": "Make a casting roll against a target to ensnare them in an energy snare. On a success, mark off 1 additional Willpower slot and immobilise your target. Your casting modifier is your Intelligence (INT) modifier + proficiency bonus"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Survival (Expertise if already proficient) and Torturer's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "crime-lord",
+   "kind": "career",
+   "name": "Crime Lord",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "You rose from thug to kingpin, feared and respected, pulling strings across the underworld.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any standard blaster, armour, a Streetwise pack, and Thieves' tools"
+    },
+    {
+     "name": "Ruthless Authority",
+     "text": "Once per full rest, make a Coercion roll against the Difficulty of an NPC or adversary within Near range. On a success, they carry out one order of your choosing. Your hold lasts until you release them, move beyond Far range, or fall Unconscious. At any time, the GM may spend 1 Despair to test your grip: repeat the Coercion roll, and on a failure the hold breaks. Commanders and Nemeses are unaffected"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Coercion (Expertise if already proficient) and Thieves' tools"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "criminal",
+   "kind": "career",
+   "name": "Criminal",
+   "book": "",
+   "blurb": "You came up inside the system — the other system. Gangs, syndicates, smuggling rings, the underworld networks that move credits and contraband through every starport and slum.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any blaster pistol or melee weapon, a Streetwise pack, and Thieves' tools"
+    },
+    {
+     "name": "Connected",
+     "text": "You have ties to a criminal organisation — gang, syndicate, or local crew, decided with the GM at character creation. Once per session, you may declare you know someone here — a fence, an enforcer, a contact who owes a favour. The GM works with you on the details. Treat them as a known figure within the underworld, with their own loyalties and demands"
+    },
+    {
+     "name": "Reading the Room",
+     "text": "You can spot trouble before it lands. You have Advantage on Insight rolls to detect lies, threats, or hidden weapons in social situations, and on Perception rolls to notice surveillance, marks, or tails"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Skullduggery (Expertise if already proficient) and Thieves' tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "dj",
+   "kind": "career",
+   "name": "DJ",
+   "book": "Luthen Rael’s antiques and objects of interest",
+   "blurb": "Not all heroes carry a blaster — some carry a beat. A DJ controls the mood, the rhythm, and the energy of a crowd.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any standard blaster, a Streetwise pack, a portable sound rig, and Slicer's tools"
+    },
+    {
+     "name": "Adept Controller",
+     "text": "You have Advantage on Technology or Coordination rolls made to operate, override, or improvise with physical interfaces — instrument panels, control rigs, instruments, vehicle controls"
+    },
+    {
+     "name": "Read the Crowd",
+     "text": "You can read the energy of a crowd, a cantina, or a tense room as easily as a track. Once per Full Rest, you may declare what the dominant mood is (fearful, hostile, eager, distracted, sympathetic) and the GM confirms or corrects you. You then gain Advantage on your next Influence roll that plays into that mood"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Coordination (Expertise if already proficient) and Slicer's tools"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "droidsmith",
+   "kind": "career",
+   "name": "Droidsmith",
+   "book": "Allies and adversaries",
+   "blurb": "Specialist in creation, repair, and modification. You know droids inside and out — to you, machines are companions, puzzles, and weapons alike.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, a Tradesperson's pack, and Droidsmith's tools"
+    },
+    {
+     "name": "Droid Saviour",
+     "text": "Mark off 1 Willpower slot to repair any droid within Close range by 1 Hit Point slot"
+    },
+    {
+     "name": "Droid Speaker",
+     "text": "You have Advantage on Negotiation rolls with droids and cybernetic beings. You can also understand the binary, beeps, and chitters of droids without a translator"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Technology (Expertise if already proficient) and Droidsmith's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "engineer",
+   "kind": "career",
+   "name": "Engineer",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Starships, generators, fortifications: if it's big and broken, you keep it alive.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, a Tradesperson's pack, and Mechanic's tools"
+    },
+    {
+     "name": "Structural Eye",
+     "text": "Study a vehicle, structure or machine for a moment and the GM names its weakest point. The next hit against it counts as one threshold higher"
+    },
+    {
+     "name": "Field Fix",
+     "text": "As a manoeuvre, mark 1 Willpower to take the Repair Armour downtime move during play, outside of downtime. Roll 1d4 and clear that many armour slots on yourself or an ally within Close range. You can do this a number of times per full rest equal to your Intelligence (INT) modifier (minimum once)"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Technology (Expertise if already proficient) and Mechanic's tools"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "force-scholar",
+   "kind": "career",
+   "name": "Force scholar",
+   "book": "Luthen Rael’s antiques and objects of interest",
+   "blurb": "You live for the mysteries of the Force — studying its past, preserving its secrets, and unearthing ancient truths.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any blaster, scholar's robes, a Devotee's pack, and Academic's tools. Scholar's robes provide no protection and grant +2 to Evasion"
+    },
+    {
+     "name": "Otherworldly Knowledge",
+     "text": "You have Advantage on Religion and History rolls relating to the Force, ancient orders, and Force-using cultures"
+    },
+    {
+     "name": "Echoes in the Dust",
+     "text": "When you spend time at a Force-touched site — a ruin, a relic, a place where the Force has gathered — you may make a History or Religion roll to glimpse what happened there. The GM tells you something true about its past on a success"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Religion or History (Expertise if already proficient) and Academic's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "freedom-fighter",
+   "kind": "career",
+   "name": "Freedom fighter",
+   "book": "Core rules",
+   "blurb": "You've fought against oppression, tyranny, and corruption — whether for your own people or for the galaxy itself.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, an Advanced survival pack, and Armourer's tools"
+    },
+    {
+     "name": "Bolstered Resolve",
+     "text": "Once per Full Rest, when you are reduced to 1 Willpower slot, you regain Willpower slots equal to your Presence (PRE) modifier"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Survival (Expertise if already proficient) and Armourer's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "gladiator",
+   "kind": "career",
+   "name": "Gladiator",
+   "book": "Luthen Rael’s antiques and objects of interest",
+   "blurb": "Raised in the pits, gladiators are brutal fighters who turn combat into spectacle.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any melee physical weapon, a shield or armour, a Streetwise pack, and Armourer's tools"
+    },
+    {
+     "name": "Blood and Sand",
+     "text": "When you reduce an adversary to 0 Hit Point slots with a Minor Critical Success, clear 2 Willpower slots as adrenaline and the roar of the crowd surge through you"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Coercion (Expertise if already proficient) and Armourer's tools"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "jedi-knight",
+   "kind": "career",
+   "name": "Jedi Knight",
+   "book": "Core rules",
+   "blurb": "A servant of the Order, trained in the ancient ways of the Jedi. Depending on your level, you may also be a Padawan or Master.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any kyber weapon, Jedi robes, a Devotee's pack, and Academic's tools. Jedi Robes provide no protection and grant +2 to Evasion"
+    },
+    {
+     "name": "Trained in the Jedi Arts",
+     "text": "Gain access to Basic Force Powers. You may select an additional Tier 0 Force Power if you gain this feature from your Origin or Path"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Religion (Expertise if already proficient) and Academic's tools"
+    }
+   ],
+   "updated": "18 Feb 2026",
+   "release": "v1.0",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "jedi-outcast",
+   "kind": "career",
+   "name": "Jedi Outcast",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Once of the Order, you now walk another path: exile, survivor or traitor.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any kyber weapon, traveller's robes, a Spacer's pack, and Cartographer's tools"
+    },
+    {
+     "name": "Trained in the Jedi Arts",
+     "text": "Gain access to Basic Force Powers. You may select an additional Tier 0 Force Power if you gain this feature from your Origin or Path"
+    },
+    {
+     "name": "Buried Light",
+     "text": "You have Advantage on rolls to hide who you are or who you were: passing a checkpoint, lying about your past, keeping your lightsaber out of sight. You also have Advantage on Force (FOR) saving rolls to avoid being sensed through the Force"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Insight (Expertise if already proficient) and Cartographer's tools"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "jedi-wayseeker",
+   "kind": "career",
+   "name": "Jedi Wayseeker",
+   "book": "Beyond the Stormwall",
+   "blurb": "Unlike other Jedi, you follow no council, only the Force itself. You travel freely, guided by instinct and purpose.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any kyber weapon, Jedi robes, comm link, an Advanced survival pack, and Cartographer's tools. Jedi Robes provide no protection and grant +2 to Evasion"
+    },
+    {
+     "name": "Trained in the Jedi Arts",
+     "text": "Gain access to Basic Force Powers. You may select an additional Tier 0 Force Power if you gain this feature from your Origin or Path"
+    },
+    {
+     "name": "Guided by the Force",
+     "text": "Whilst travelling unfamiliar terrain or making your way to a destination you have not visited before, you have Advantage on Survival rolls. Once per Full Rest, when you would fail an Insight or Survival roll whilst seeking a path, person, or truth, you may reroll and take the higher result"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Survival (Expertise if already proficient) and Cartographer's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "labourer",
+   "kind": "career",
+   "name": "Labourer",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Your strength and endurance were forged through toil in fields, factories, or mines.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any standard weapon, work clothes, a Tradesperson's pack, and a toolkit of your choice — Armourer's tools, Mechanic's tools, or Herbalist's tools"
+    },
+    {
+     "name": "Grit",
+     "text": "You gain +1 Hit Point slot (starting maximum 7 instead of 6)"
+    },
+    {
+     "name": "Hard Graft",
+     "text": "When working on a physical task that requires sustained effort over time — repairs, hauling, digging, building — you complete the work in half the time it would take an unskilled hand"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Athletics (Expertise if already proficient) and your chosen toolkit"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "meknek",
+   "kind": "career",
+   "name": "Meknek",
+   "book": "",
+   "blurb": "Hull-crawlers and vacuum-walkers, mekneks are mechanics who risk their lives repairing ships mid-flight or in deep space.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any armour, work clothes, gripton boots, a Spacer's pack, and Mechanic's tools"
+    },
+    {
+     "name": "Risk Averse",
+     "text": "Whilst in zero gravity, you ignore Disadvantage on all rolls — gripton boots and hard-earned instinct keep you anchored. You also have Advantage on saving rolls made to avoid falling, slipping, or being thrown clear of a surface"
+    },
+    {
+     "name": "Hull Sense",
+     "text": "When making a Technology roll to repair, diagnose, or jury-rig a starship — whether dockside or mid-flight — you may add your Resilience (RES) modifier to the roll instead of Intelligence"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Athletics (Expertise if already proficient) and Mechanic's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "outlaw",
+   "kind": "career",
+   "name": "Outlaw",
+   "book": "",
+   "blurb": "You're wanted across systems — for rebellion, for refusal, for crimes the powerful would rather forget. You ride alone or with the few who'd never sell you out.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any blaster, light armour, an Advanced survival pack, a forged identichip or false papers, and Thieves' tools"
+    },
+    {
+     "name": "Wanted",
+     "text": "You begin play with a bounty on your head. The GM and you decide together who placed it, why, and how big it is. When the bounty is active in a scene — agents are searching, posters are up, recognition is a real risk — you have Advantage on Stealth rolls to move unseen, and on Insight rolls to spot informers and tails"
+    },
+    {
+     "name": "Nothing Left to Lose",
+     "text": "Once per Full Rest, when you would mark off your last Willpower slot, you instead clear 1 Willpower slot and gain Advantage on your next action roll — you've been here before"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Stealth (Expertise if already proficient) and Thieves' tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "pathfinder",
+   "kind": "career",
+   "name": "Pathfinder",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "You served on a Pathfinder team, going ahead of everyone else to reach frontier worlds and bring them into the fold.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, an Advanced survival pack, and Cartographer's tools"
+    },
+    {
+     "name": "First Contact",
+     "text": "You have Advantage on your first Influence roll with a people meeting your faction, or any outsiders, for the first time. Even without a shared language, you can always get across basic intent: peace, danger, help, leave"
+    },
+    {
+     "name": "Forging the Route",
+     "text": "While you lead the party's travel through uncharted space or terrain, the group can move at a Fast pace without its usual penalty"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Astrogation (Expertise if already proficient) and Cartographer's tools"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "pilot",
+   "kind": "career",
+   "name": "Pilot",
+   "book": "Core rules",
+   "blurb": "From small freighters to starfighters, you know how to fly — and how to survive long enough to fly again.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, a Spacer's pack, and Cartographer's tools"
+    },
+    {
+     "name": "Skilled Pilot",
+     "text": "Add your Agility (AGI) modifier to your ship's Evasion during space combat"
+    },
+    {
+     "name": "Port Familiar",
+     "text": "You know someone in nearly every starport. Once per Full Rest, when you arrive somewhere new, you may declare a contact you know there — a mechanic, a smuggler, a dock officer, an old friend. The GM works with you on the details. Treat them as a Friendly NPC for one favour, after which their attitude is up to the GM"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Piloting (Expertise if already proficient) and Cartographer's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "pod-racer",
+   "kind": "career",
+   "name": "Pod Racer",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "You’ve threaded canyons at nine hundred kilometres an hour with two engines, a cockpit and a prayer. Pod racers live for speed, and most of them have the scars, and the debts, to prove it.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any standard blaster, a flight suit and goggles, a Tradesperson’s pack, and Mechanic’s tools"
+    },
+    {
+     "name": "Racer’s reflexes",
+     "text": "You have Advantage on rolls to avoid collisions, debris and hazards while piloting a vehicle at speed. Outside a cockpit, those same reflexes give you Advantage on Agility (AGI) saving rolls against falling, collapsing or exploding hazards"
+    },
+    {
+     "name": "Redline",
+     "text": "Once per Full Rest, mark off 1 WP to push a vehicle you’re piloting past its limits. For a Countdown (4), it moves at twice its top speed. When the Countdown ends, roll 1d6: on a 1, something burns out, and the vehicle can’t redline again until it’s repaired"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Piloting (Expertise if already proficient) and Mechanic’s tools"
+    }
+   ],
+   "updated": "27 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "scholar",
+   "kind": "career",
+   "name": "Scholar",
+   "book": "Core rules",
+   "blurb": "Knowledge is your weapon. From academia to fieldwork, you've spent your life in pursuit of understanding.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, a Advanced survival pack, and Academic's tools"
+    },
+    {
+     "name": "Sage Advice",
+     "text": "Offer advice to a number of allies who can hear you equal to your Intelligence (INT) modifier. Select a skill or tool you are proficient with. Once in the next hour, the next time an advised ally makes a roll using the chosen skill or tool, they may add your proficiency bonus to the roll if they are not already proficient"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "History (Expertise if already proficient) and Academic's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "slicer",
+   "kind": "career",
+   "name": "Slicer",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "The galaxy's networks are your playground. Firewalls and security grids are just puzzles waiting to be broken.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any standard blaster, armour, a Streetwise pack, and Slicer's tools"
+    },
+    {
+     "name": "Routine Job",
+     "text": "When you slice a system with a Target Score of 12 × your proficiency bonus or lower, you bypass it immediately, without rolling (24 at levels 1 to 4, 36 at 5 to 8, 48 at 9 to 12)"
+    },
+    {
+     "name": "Clean Exit",
+     "text": "You have Advantage on rolls to erase the traces of your slicing"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Technology (Expertise if already proficient) and Slicer's tools"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "smuggler",
+   "kind": "career",
+   "name": "Smuggler",
+   "book": "Core rules",
+   "blurb": "You thrive in the shadows of law and empire — dealing in secrets, contraband, and quick escapes.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, common clothes, a Spacer's pack, and Thieves' tools"
+    },
+    {
+     "name": "Hidden Compartments",
+     "text": "You have Advantage on Stealth or Skulduggery rolls when concealing items"
+    },
+    {
+     "name": "Deceptive Charm",
+     "text": "Once per Full Rest, you may reroll a failed Skulduggery roll and take the higher result"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Skulduggery (Expertise if already proficient) and Thieves' tools"
+    }
+   ],
+   "updated": "16 Feb 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "treasure-hunter",
+   "kind": "career",
+   "name": "Treasure Hunter",
+   "book": "",
+   "blurb": "Explorer of ruins, raider of tombs, finder of lost riches — fortune and glory are your goals.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any blaster pistol or physical weapon, light armour, an Advanced survival pack, and Cartographer's tools"
+    },
+    {
+     "name": "Fortune Favours the Bold",
+     "text": "Once per encounter, you may reroll a failed Agility or Perception roll and take the higher result — luck and instinct catching you when judgement doesn't"
+    },
+    {
+     "name": "Lore of the Lost",
+     "text": "When you encounter ruins, ancient sites, or relics of a forgotten civilisation, you may make a History roll to recall a useful detail — a layout, a hazard, a likely hiding place. The GM tells you something true and useful on a success"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Perception (Expertise if already proficient) and Cartographer's tools"
+    }
+   ],
+   "updated": "5 May 2026",
+   "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "abandoned",
+   "kind": "origin",
+   "name": "Abandoned",
+   "book": "Core rules",
+   "blurb": "Left behind to fend for yourself, you learned to survive where others failed.",
+   "features": [
+    {
+     "name": "Survivor’s Instinct",
+     "text": "Once per short rest, reroll a failed Survival or Perception check. Must use the new roll"
+    },
+    {
+     "name": "Trait increase",
+     "text": "Resilience (RES) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Survival"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "addict",
+   "kind": "origin",
+   "name": "Addict",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "You wrestled with spice, drink or worse, and lived through its grip.",
+   "features": [
+    {
+     "name": "Running on Empty",
+     "text": "Once per short rest, when you take the Focus, ignore Willpower penalties until the Focus passes. Your action rolls resolve as normal, and you still mark and clear Willpower slots as usual."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Resilience (RES) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Choose one — Medicine or Skulduggery"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "everyman",
+   "kind": "origin",
+   "name": "Everyman",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "No legacy, no destiny. Just grit, luck and common sense.",
+   "features": [
+    {
+     "name": "Resourceful",
+     "text": "Once per full rest, after you fail a Dyad roll, reroll both dice and use the new result."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Intelligence (INT) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "One skill of your choice"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "exile",
+   "kind": "origin",
+   "name": "Exile",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Cast out by your people, you forged survival from isolation.",
+   "features": [
+    {
+     "name": "Adaptable Survivor",
+     "text": "After each full rest, choose one skill or tool you aren't proficient with. You're proficient with it until your next full rest."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Agility (AGI) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Deception"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "force-sensitive",
+   "kind": "origin",
+   "name": "Force Sensitive",
+   "book": "Core rules",
+   "blurb": "The Force hums faintly within you, untaught but undeniable.",
+   "features": [
+    {
+     "name": "Force Abilities",
+     "text": "Gain access to Basic Force Powers"
+    },
+    {
+     "name": "Trait increase",
+     "text": "Force (FOR) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Insight"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "hardened",
+   "kind": "origin",
+   "name": "Hardened",
+   "book": "Core rules",
+   "blurb": "Life’s cruelties taught you strength, cunning, and unbreakable will.",
+   "features": [
+    {
+     "name": "Street Smarts",
+     "text": "Advantage on Insight rolls in urban or underworld environments."
+    },
+    {
+     "name": "Indomitable Spirit",
+     "text": "Once per short rest, you gain advantage on rolls to avoid being Influenced or Frightened."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Resilience (RES) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Investigation"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "jedi-initiate",
+   "kind": "origin",
+   "name": "Jedi Initiate",
+   "book": "Core rules",
+   "blurb": "Raised within the Jedi Temple, you know little life beyond its walls.",
+   "features": [
+    {
+     "name": "Force Abilities",
+     "text": "Gain access to Basic Force Powers"
+    },
+    {
+     "name": "Trait increase",
+     "text": "Force (FOR) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Negotiation"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "optimist",
+   "kind": "origin",
+   "name": "Optimist",
+   "book": "Allies and adversaries",
+   "blurb": "Sheltered beginnings left you hopeful, trusting, and perhaps naïve.",
+   "features": [
+    {
+     "name": "Optimistic Courage",
+     "text": "Once per short rest, add 1d4 to any action roll before the outcome is known"
+    },
+    {
+     "name": "Trait increase",
+     "text": "Presence (PRE) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Negotiation"
+    },
+    {
+     "name": "Drawback",
+     "text": "You have disadvantage on Insight rolls to detect deception or hostile intent. You read joy and sorrow easily, but you assume the best of those who would deceive you"
+    }
+   ],
+   "updated": "20 Mar 2026",
+   "release": "v1.0",
+   "page": "Allies and adversaries"
+  },
+  {
+   "id": "privileged",
+   "kind": "origin",
+   "name": "Privileged",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Raised among wealth, title or influence, you have rarely wanted for anything, though you may now be reckoning with what it cost others.",
+   "features": [
+    {
+     "name": "Name and means",
+     "text": "Once per full rest, invoke your family name, title or fortune to open a door: an audience, a favour, safe passage or a modest sum of credits, as fits the fiction."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Intelligence (INT) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Negotiation"
+    }
+   ],
+   "updated": "23 Oct 2026",
+   "release": "v1.2",
+   "page": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "prospect",
+   "kind": "origin",
+   "name": "Prospect",
+   "book": "Core rules",
+   "blurb": "Once a candidate or hopeful recruit, mercenary, cultist, guild member, you’ve trained but never fully proven yourself.",
+   "features": [
+    {
+     "name": "Eager initiate",
+     "text": "Once per short rest, gain advantage on one skill check or attack roll when acting under supervision or with allies nearby"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Athletics"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "survivor",
+   "kind": "origin",
+   "name": "Survivor",
+   "book": "Allies and adversaries",
+   "blurb": "Tragedy or disaster took everything, but not your will to live.",
+   "features": [
+    {
+     "name": "Tragic Resilience",
+     "text": "Once per full rest, when reduced to 0 hit point slots, drop to 1 hit point slot instead."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Resilience (RES) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Choose one — Insight or Perception"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "page": "Allies and adversaries"
+  },
+  {
+   "id": "tribal",
+   "kind": "origin",
+   "name": "Tribal",
+   "book": "Core rules",
+   "blurb": "Born into ancient customs, you thrive through community and tradition.",
+   "features": [
+    {
+     "name": "Tribal Connection",
+     "text": "Advantage on Negotiation rolls with those who are part of a tribal culture."
+    },
+    {
+     "name": "Trait increase",
+     "text": "Presence (PRE) +1"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Perception, and choose one — proficiency with one standard weapon, one tool, or one musical instrument used in your tribe's traditions."
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "witchborn",
+   "kind": "origin",
+   "name": "Witchborn",
+   "book": "Core rules",
+   "blurb": "Magick touched your birth, raised in cults or shaped by ichor.",
+   "features": [
+    {
+     "name": "Magick Abilities",
+     "text": "Gain access to the Basic Magick Powers"
+    },
+    {
+     "name": "Trait increase",
+     "text": "Force (FOR) +1"
+    },
+    {
+     "name": "Proficiency",
+     "text": "Survival"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.0",
+   "page": "MTFBWY Closed Beta Playtest v1.2.0"
+  }
+ ]
+}

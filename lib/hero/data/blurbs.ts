@@ -1,3 +1,4 @@
+import { careerSource, house, originSource } from "./entrySource";
 import { SOURCE_SPECIES, sourceFor } from "./speciesSource";
 
 /*
@@ -52,7 +53,7 @@ export const SPECIES_BLURBS: Record<string, string> = Object.fromEntries(
   }),
 );
 
-export const ORIGIN_BLURBS: Record<string, string> = {
+const HAND_ORIGIN_BLURBS: Record<string, string> = {
   "jedi-initiate": "Raised within the Jedi Temple, you know little life beyond its walls.",
   "force-sensitive": "The Force hums faintly within you, untaught but undeniable.",
   "abandoned": "Left behind to fend for yourself, you learned to survive where others failed.",
@@ -68,7 +69,7 @@ export const ORIGIN_BLURBS: Record<string, string> = {
   "privileged": "Raised among wealth, title or influence, you have rarely wanted for anything, though you may now be reckoning with what it cost others.",
 };
 
-export const CAREER_BLURBS: Record<string, string> = {
+const HAND_CAREER_BLURBS: Record<string, string> = {
   "bounty-hunter": "Feared across the galaxy, you are a predator of sentients, capturing, hunting, or eliminating for credits.",
   "droidsmith": "Specialist in creation, repair, and modification. You know droids inside and out. To you, machines are companions, puzzles, and weapons alike.",
   "force-scholar": "You live for the mysteries of the Force, studying its past, preserving its secrets, and unearthing ancient truths.",
@@ -94,3 +95,8 @@ export const CAREER_BLURBS: Record<string, string> = {
   "slicer": "The galaxy’s networks are your playground. Firewalls and security grids are just puzzles waiting to be broken.",
   "pod-racer": "You’ve threaded canyons at nine hundred kilometres an hour with two engines, a cockpit and a prayer. Pod racers live for speed, and most of them have the scars, and the debts, to prove it.",
 };
+
+const fromRulebook = (hand: Record<string, string>, find: (id: string) => { blurb: string } | undefined) =>
+  Object.fromEntries(Object.keys(hand).map((id) => [id, house(find(id)?.blurb || hand[id])]));
+export const ORIGIN_BLURBS: Record<string, string> = fromRulebook(HAND_ORIGIN_BLURBS, originSource);
+export const CAREER_BLURBS: Record<string, string> = fromRulebook(HAND_CAREER_BLURBS, careerSource);

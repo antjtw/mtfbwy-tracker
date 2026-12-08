@@ -2,6 +2,7 @@
  * Named abilities that come with a species, origin or career, with their rules text, for the builder to open up on demand.
  * From the rules entries; proficiencies and equipment are already shown as plain items.
  */
+import { careerSource, house, originSource, SHOWN_ELSEWHERE } from "./entrySource";
 import { SOURCE_SPECIES, sourceFor } from "./speciesSource";
 
 export interface FeatureText {
@@ -201,7 +202,7 @@ export const SPECIES_FEATURES: Record<string, FeatureText[]> = Object.fromEntrie
   }),
 );
 
-export const ORIGIN_FEATURES: Record<string, FeatureText[]> = {
+const HAND_ORIGIN_FEATURES: Record<string, FeatureText[]> = {
   "abandoned": [
     { name: "Survivor’s Instinct", text: "Once per short rest, reroll a failed Survival or Perception check. Must use the new roll" },
   ],
@@ -236,7 +237,7 @@ export const ORIGIN_FEATURES: Record<string, FeatureText[]> = {
   ],
 };
 
-export const CAREER_FEATURES: Record<string, FeatureText[]> = {
+const HAND_CAREER_FEATURES: Record<string, FeatureText[]> = {
   "bounty-hunter": [
     { name: "Feared", text: "You have Advantage on Coercion rolls" },
     { name: "Resourceful Hunter", text: "Make a casting roll against a target to ensnare them in an energy snare. On a success, mark off 1 additional Willpower slot and immobilise your target. Your casting modifier is your Intelligence (INT) modifier + proficiency bonus" },
@@ -328,3 +329,20 @@ export const CAREER_FEATURES: Record<string, FeatureText[]> = {
     { name: "Redline", text: "Once per Full Rest, mark off 1 WP to push a vehicle you’re piloting past its limits. For a Countdown (4), it moves at twice its top speed. When the Countdown ends, roll 1d6: on a 1, something burns out, and the vehicle can’t redline again until it’s repaired" },
   ],
 };
+
+/** Same rule as species: the hand list decides which are shown and in what order, the rulebook supplies the wording and any ability the list missed */
+function fromRulebook(hand: Record<string, FeatureText[]>, find: (id: string) => { features: FeatureText[] } | undefined): Record<string, FeatureText[]> {
+  return Object.fromEntries(
+    Object.keys(hand).map((id) => {
+      const src = find(id)?.features ?? [];
+      if (!src.length) return [id, hand[id]];
+      const by = new Map(src.map((f) => [norm(f.name), f]));
+      const kept = hand[id].map((h) => ({ name: h.name, text: house(by.get(norm(h.name))?.text ?? h.text) }));
+      const known = new Set(hand[id].map((h) => norm(h.name)));
+      const extra = src.filter((f) => !known.has(norm(f.name)) && !SHOWN_ELSEWHERE.test(f.name.trim())).map((f) => ({ name: f.name, text: house(f.text) }));
+      return [id, [...kept, ...extra]];
+    }),
+  );
+}
+export const ORIGIN_FEATURES: Record<string, FeatureText[]> = fromRulebook(HAND_ORIGIN_FEATURES, originSource);
+export const CAREER_FEATURES: Record<string, FeatureText[]> = fromRulebook(HAND_CAREER_FEATURES, careerSource);

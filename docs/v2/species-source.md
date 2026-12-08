@@ -27,3 +27,17 @@ text, read into structured data, and the builder reads from it.
 - Grants (trait increases, skills, choices) are still typed in `species.ts` and only checked, not generated.
 - Starting languages are still typed in `languages.ts`; the source has them as text ("Galactic Basic and one other of choice").
 - The rules site still shows species from the playtest page as before. Giving it species cards from this file is the next step.
+
+## Origins and careers
+
+Same idea, same folder of fetched pages: `npm run entries:ingest <folder>` writes `content/entries/entries.json` (13 origins,
+24 careers). Each entry has its blurb, its named lines (starting equipment, proficiencies, abilities), and the book it says it is
+"Included in". Add the Galactic Occupations page to the folder; it lists every career.
+
+- `lib/hero/data/entrySource.ts` looks entries up and holds the house typography (`house()`: curly apostrophes, no spaced dash).
+- Blurbs and ability wording come from it, the same hand-list-decides-what-is-shown rule as species.
+- The book groups on the origin and career lists (`pickInfo.ts`) come from the "Included in" line. "XX" means no book yet:
+  Meknek, Outlaw, Criminal and Treasure Hunter sit under the working title "Atlas Dahlia’s Meditations".
+- `entrySource.test.ts` checks every origin and career has an entry, the book groups, and the ability wording.
+
+Paths and archetypes are still typed in code (`paths.ts`, `archetypeFeatures.ts`); they are next.
