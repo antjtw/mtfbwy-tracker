@@ -924,3 +924,16 @@ select option { background: var(--page-bg); color: var(--input-value); }
   .species-entry .feature-table { table-layout: fixed; width: 100%; }
   .species-entry .feature-table td, .species-entry .feature-table th { overflow-wrap: anywhere; }
 }
+
+/* Adventure groups */
+.year-row { display: flex; gap: var(--pad-xs); align-items: stretch; max-width: var(--input-max); }
+.year-row input { flex: 1; min-width: 0; max-width: none; }
+.year-row select { flex: none; width: 96px; }
+.group-blurb { margin: 0 0 var(--pad-2xl); max-width: 72ch; color: var(--text-default); }
+.group-h { margin-bottom: var(--pad-2xs); }
+.track .hint { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.list li > .link-action { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.invite { display: flex; flex-direction: column; gap: var(--pad-2xs); margin-top: var(--pad-xs); }
+.invite-row { display: flex; gap: var(--pad-xs); align-items: stretch; flex-wrap: wrap; }
+.invite-row input { flex: 1; min-width: 240px; min-height: var(--target); background: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 16px; padding: 0 var(--pad-xs); }
+.hero-picker { margin-top: var(--pad-xs); }

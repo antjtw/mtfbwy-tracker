@@ -3,7 +3,7 @@ import { createProfile, usernameTaken } from "@/lib/accounts/db";
 import { inviteOk } from "@/lib/accounts/invite";
 import { json, notConfigured, readBody, str, THROTTLED } from "@/lib/accounts/http";
 import { clientKey, tooMany } from "@/lib/accounts/rateLimit";
-import { emailProblem, normaliseUsername, passwordMessage, usernameProblem, maskEmail } from "@/lib/accounts/rules";
+import { emailProblem, normaliseUsername, safeNext, passwordMessage, usernameProblem, maskEmail } from "@/lib/accounts/rules";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ export async function POST(req: Request) {
   const password = str(body.password, 200);
   const emailUpdates = body.emailUpdates === true;
   const invite = str(body.invite, 100);
+  const next = safeNext(str(body.next, 300), "");
 
   const fields: Record<string, string> = {};
   const u = usernameProblem(username);
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${new URL(req.url).origin}/auth/callback?flow=verify`, data: { username } },
+    options: { emailRedirectTo: `${new URL(req.url).origin}/auth/callback?flow=verify${next ? `&next=${encodeURIComponent(next)}` : ""}`, data: { username } },
   });
   if (error && !/already|registered/i.test(error.message)) {
     console.error("signup failed", error.status, error.message);

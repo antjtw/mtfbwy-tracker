@@ -7,7 +7,7 @@ import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy
 
 type Errors = { username?: string; email?: string; password?: string; invite?: string };
 
-export function SignUpForm({ inviteRequired = false }: { inviteRequired?: boolean }) {
+export function SignUpForm({ inviteRequired = false, next = "" }: { inviteRequired?: boolean; next?: string }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -33,7 +33,7 @@ export function SignUpForm({ inviteRequired = false }: { inviteRequired?: boolea
     setNotice(null);
     if (Object.keys(local).length) return;
     setBusy(true);
-    const { status, data } = await postJson("/api/account/signup", { username, email, password, emailUpdates: updates, invite });
+    const { status, data } = await postJson("/api/account/signup", { username, email, password, emailUpdates: updates, invite, next });
     setBusy(false);
     if (status === 200) {
       pending.set({ email: email.trim() });

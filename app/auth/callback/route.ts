@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authClient, accountsConfigured } from "@/lib/accounts/clients";
+import { safeNext } from "@/lib/accounts/rules";
 
 export const dynamic = "force-dynamic";
 
@@ -24,5 +25,6 @@ export async function GET(req: Request) {
   if (error) return fail;
   if (flow === "reset") return NextResponse.redirect(new URL("/new-password", url.origin));
   await sb.auth.signOut();
-  return NextResponse.redirect(new URL("/log-in?verified=1", url.origin));
+  const next = safeNext(url.searchParams.get("next"), "");
+  return NextResponse.redirect(new URL(`/log-in?verified=1${next ? `&next=${encodeURIComponent(next)}` : ""}`, url.origin));
 }

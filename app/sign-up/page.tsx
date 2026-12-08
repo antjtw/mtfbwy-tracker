@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { AuthPage } from "@/components/account/AuthPage";
+import { safeNext } from "@/lib/accounts/rules";
 import { inviteRequired } from "@/lib/accounts/invite";
 import { SignUpForm } from "@/components/account/SignUpForm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Sign up" };
 
-export default function SignUpPage() {
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const next = safeNext((await searchParams).next, "");
   return (
-    <AuthPage title="Sign up" lede="Begin your adventures in a galaxy far, far away…." sub={<>Already have an account? <Link href="/log-in">Log in instead</Link>.</>}>
-      <SignUpForm inviteRequired={inviteRequired()} />
+    <AuthPage title="Sign up" lede="Begin your adventures in a galaxy far, far away…." sub={<>Already have an account? <Link href={next ? `/log-in?next=${encodeURIComponent(next)}` : "/log-in"}>Log in instead</Link>.</>}>
+      <SignUpForm inviteRequired={inviteRequired()} next={next} />
     </AuthPage>
   );
 }

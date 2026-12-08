@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { newInviteCode } from "./invite";
+import { cleanGroup, formatYear, groupProblems, looksLikeInviteCode } from "./rules";
+
+describe("adventure group input", () => {
+  it("accepts a title, a canon year and an era", () => {
+    expect(groupProblems({ title: "The Hollow of Vael-Ketar", year: "19", era: "BBY", blurb: "" })).toEqual({});
+    expect(cleanGroup({ title: "  Hollow  ", year: "19", era: "BBY", blurb: " x " })).toEqual({ title: "Hollow", year: 19, era: "BBY", blurb: "x" });
+  });
+  it("says what is wrong in words", () => {
+    expect(groupProblems({ title: " ", year: "nineteen", era: "AD", blurb: "x".repeat(501) })).toEqual({
+      title: "Give your adventure group a title",
+      year: "Enter the year as a whole number, for example 19",
+      era: "Choose BBY (before the Battle of Yavin) or ABY (after it)",
+      blurb: "Keep the description to 500 characters or fewer",
+    });
+    expect(groupProblems({ title: "a", year: "100000", era: "ABY" }).year).toMatch(/between 0 and 99999/);
+  });
+  it("writes the year as canon does", () => {
+    expect(formatYear(19, "BBY")).toBe("19 BBY");
+    expect(formatYear(3, "ABY")).toBe("3 ABY");
+  });
+  it("makes readable, hard to guess invite codes", () => {
+    const a = newInviteCode();
+    expect(a).toHaveLength(12);
+    expect(looksLikeInviteCode(a)).toBe(true);
+    expect(a).not.toBe(newInviteCode());
+    expect(a).not.toMatch(/[01oil]/);
+  });
+});
