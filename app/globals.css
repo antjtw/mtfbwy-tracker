@@ -86,9 +86,9 @@
   --pad-3xl: 64px;
   --pad-4xl: 96px;
 
-  /* Space between paragraphs: 8px for 19px text, 4px for 16px text */
-  --para-md: 8px;
-  --para-sm: 4px;
+  /* Space between paragraphs: 12px for 19px text, 8px for 16px text */
+  --para-md: 12px;
+  --para-sm: 8px;
 
   --container-max: 1120px;
   --column-margin: 20px;
