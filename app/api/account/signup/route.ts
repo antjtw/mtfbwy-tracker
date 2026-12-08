@@ -1,5 +1,6 @@
 import { authClient } from "@/lib/accounts/clients";
 import { createProfile, usernameTaken } from "@/lib/accounts/db";
+import { inviteOk } from "@/lib/accounts/invite";
 import { json, notConfigured, readBody, str, THROTTLED } from "@/lib/accounts/http";
 import { clientKey, tooMany } from "@/lib/accounts/rateLimit";
 import { emailProblem, normaliseUsername, passwordMessage, usernameProblem, maskEmail } from "@/lib/accounts/rules";
@@ -16,6 +17,7 @@ export async function POST(req: Request) {
   const email = str(body.email, 300).trim();
   const password = str(body.password, 200);
   const emailUpdates = body.emailUpdates === true;
+  const invite = str(body.invite, 100);
 
   const fields: Record<string, string> = {};
   const u = usernameProblem(username);
@@ -24,6 +26,7 @@ export async function POST(req: Request) {
   if (e) fields.email = e;
   const p = passwordMessage(password);
   if (p) fields.password = p;
+  if (!inviteOk(invite)) fields.invite = invite.trim() ? "That invite code isn’t right" : "Enter your invite code";
   if (!u && (await usernameTaken(username))) fields.username = "That username is taken";
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
 

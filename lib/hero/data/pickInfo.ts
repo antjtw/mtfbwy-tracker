@@ -7,10 +7,10 @@ export const SPECIES_IMAGE: Record<string, string> = {};
 /**
  * Which book each origin and career comes from, from the "Included in ..." line under each entry in the source books.
  * Anything not listed here is in the core rules. Meknek, Outlaw, Criminal and Treasure Hunter are marked "XX" in the
- * source (no book chosen yet), so they sit in their own group until one is.
+ * source (no book chosen yet), so they sit in a book of their own under a working title.
  */
 const KHARGON = "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection";
-const NO_BOOK = "More careers (book to be decided)";
+const NO_BOOK = "Atlas Dahlia’s Meditations"; // working title for the book that holds these four
 
 const ORIGIN_BOOK: Record<string, string> = {
   optimist: "Allies and adversaries",

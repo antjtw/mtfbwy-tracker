@@ -5,13 +5,14 @@ import { useState } from "react";
 import { emailProblem, maskEmail, passwordMessage, usernameProblem, EMAIL_UPDATES_WORDING } from "@/lib/accounts/rules";
 import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
 
-type Errors = { username?: string; email?: string; password?: string };
+type Errors = { username?: string; email?: string; password?: string; invite?: string };
 
-export function SignUpForm() {
+export function SignUpForm({ inviteRequired = false }: { inviteRequired?: boolean }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [invite, setInvite] = useState("");
   const [show, setShow] = useState(false);
   const [updates, setUpdates] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -27,11 +28,12 @@ export function SignUpForm() {
     if (m) local.email = m;
     const p = passwordMessage(password);
     if (p) local.password = p;
+    if (inviteRequired && !invite.trim()) local.invite = "Enter your invite code";
     setErrors(local);
     setNotice(null);
     if (Object.keys(local).length) return;
     setBusy(true);
-    const { status, data } = await postJson("/api/account/signup", { username, email, password, emailUpdates: updates });
+    const { status, data } = await postJson("/api/account/signup", { username, email, password, emailUpdates: updates, invite });
     setBusy(false);
     if (status === 200) {
       pending.set({ email: email.trim() });
@@ -48,7 +50,8 @@ export function SignUpForm() {
           {notice}
         </Notice>
       )}
-      <Field label="Choose a username" name="username" value={username} onChange={setUsername} error={errors.username} autoComplete="username" autoFocus />
+      {inviteRequired && <Field label="Invite code" hint="The closed beta is invite only. Your code came with your invitation" name="invite" value={invite} onChange={setInvite} error={errors.invite} autoComplete="off" autoFocus />}
+      <Field label="Choose a username" name="username" value={username} onChange={setUsername} error={errors.username} autoComplete="username" autoFocus={!inviteRequired} />
       <Field label="Email address" name="email" type="email" inputMode="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" />
       <Field
         label="Create a password"
