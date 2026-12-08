@@ -40,4 +40,17 @@ Same idea, same folder of fetched pages: `npm run entries:ingest <folder>` write
   Meknek, Outlaw, Criminal and Treasure Hunter sit under the working title "Atlas Dahlia’s Meditations".
 - `entrySource.test.ts` checks every origin and career has an entry, the book groups, and the ability wording.
 
-Paths and archetypes are still typed in code (`paths.ts`, `archetypeFeatures.ts`); they are next.
+
+
+## Paths and archetypes
+
+`npm run paths:ingest <folder>` reads "Shadows & Light: A Book of Paths" into `content/paths/paths.json`: for each of the eight
+paths its blurb, its "Proficiencies and bonuses" lines, its resource sections, and each archetype with its blurb, whether it is
+"Unavailable for Beta Pre-Release", and its features at levels 1, 5 and 9.
+
+- `lib/hero/data/pathSource.ts` looks them up. Archetype feature text (`archetypeFeatures.ts`) now comes from it; the old hand
+  copy had gone stale (Choir of the unseen was missing two of its three stances, Cosmic flow had old wording).
+- The path list and the archetype list show the rulebook's blurbs.
+- `pathSource.test.ts` checks that the builder's paths have the same archetypes, the same ones locked, features at 1, 5 and 9,
+  and the same skill choices and saving roll proficiencies as the rulebook.
+- Still typed in `paths.ts`: trait pairs, casting, resource dice and weapon proficiency (checked only for skills and saves).

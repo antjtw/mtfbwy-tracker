@@ -10,6 +10,7 @@ import { bookOf, SPECIES_BY_BOOK } from "@/lib/hero/data/species";
 import { packOfBook } from "@/lib/hero/packs";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREERS, ORIGINS, PATHS, PATH_BY_ID, SPECIES_BY_ID, CAREER_BY_ID, ORIGIN_BY_ID } from "@/lib/hero/data";
 import { describeGrants, grantTags, oneLine, playerNotes } from "@/lib/hero/describe";
+import { archetypeSource, pathSource } from "@/lib/hero/data/pathSource";
 import { byBookThenName, CAREER_GROUP, ORIGIN_GROUP, SPECIES_IMAGE } from "@/lib/hero/data/pickInfo";
 import { arrayLeft, careerKey, choiceKey, cleanTraitArray, computeHero, emptyHero, originKey, pathKey, speciesKey, subspeciesKey, TIER0_KEY } from "@/lib/hero/engine";
 import { tier0Pool } from "@/lib/hero/powers";
@@ -350,6 +351,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               items={path.archetypes.filter((a) => !a.locked).map((a) => ({
                 id: a.id,
                 name: a.name,
+                blurb: archetypeSource(path.id, a.id)?.blurb || undefined,
                 features: (ARCHETYPE_FEATURES[archetypeKey(path.id, a.id)] ?? []).filter((f) => f.level === 1).map((f) => ({ name: f.name, text: f.text })),
               }))}
             />
@@ -371,6 +373,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               items={PATHS.map((p) => ({
                 id: p.id,
                 name: p.name,
+                blurb: pathSource(p.id)?.blurb || undefined,
                 tags: [...p.traits, ...(p.casting ? [p.casting.kind] : p.resource.kind === "fury" ? ["Fury"] : [])],
                 details: pathMore(p),
               }))}

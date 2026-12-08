@@ -1,0 +1,704 @@
+{
+ "generatedAt": "2026-12-08T21:11:20.042Z",
+ "paths": [
+  {
+   "id": "devout",
+   "name": "Devout",
+   "blurb": "Using Agility and Force, a Devout inspires allies and strikes with balance, embodying an unwavering belief in the Force in a chaotic galaxy.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Athletics, Coordination, Religion and Stealth",
+    "saving roll proficiencies: Agility and Force",
+    "weapon proficiencies: Standard physical weapons and standard blasters",
+    "increase your minor damage threshold by +1"
+   ],
+   "sections": [
+    {
+     "title": "Faith",
+     "text": "All on the Path of a Devout allow their unwavering belief in the Force to guide their abilities and achieve extraordinary feats.\nYour Faith roll modifier is your Force trait modifier + your proficiency bonus."
+    },
+    {
+     "title": "Devout Die",
+     "text": "Those who are Devout gain access to a unique die that grows in power as you progress further down this path, a Devout Die, which represents your faith in the Force through discipline, training or conviction.\n| Level 1 | Level 4 | Level 7 | Level 10\nDevout die maximum | 1d4 | +1d4 | +1d4 | +1d4\nYou can further grow your Devout Die through Path progression options."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "crusader",
+     "name": "Crusader",
+     "available": false,
+     "blurb": "A warrior devoted to a higher cause, blending martial skill with the Force. Crusaders charge headlong into danger, breaking adversary lines and inspiring allies through unshakable faith and unrelenting strength.",
+     "features": [],
+     "updated": "17 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "cultist",
+     "name": "Cultist",
+     "available": false,
+     "blurb": "A zealot devoted to a singular, unyielding truth. Cultists wield their belief Force and their martial prowess to purge all who defy their beliefs, spreading fear and domination through fanaticism.",
+     "features": [],
+     "updated": "17 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "guardian",
+     "name": "Guardian",
+     "available": true,
+     "blurb": "A protector who channels their belief in Force to shield allies and control the battlefield. Guardians stand firm against chaos, using agility and precision to defend rather than destroy.",
+     "features": [
+      {
+       "name": "Shon-Ju",
+       "level": 1,
+       "text": "You practiced in martial arts, emphasising non-lethal precision. You gain the following benefits:\n- unarmed attacks use your Faith modifier instead of Strength\n- you do not trigger opportunity attacks when you move away from danger\n- unarmed attack damage uses the Devout Die"
+      },
+      {
+       "name": "Aura of Protection",
+       "level": 5,
+       "text": "Allies, both Heroes and NPCs, benefit from your presence as you act as a conduit of the Force. Those within a 3m radius of you gain the following benefits:\n- allies gain a +2 bonus to Evasion\n- you may mark off Willpower to reduce incoming damage by one threshold for all allies in the area\n- once per Full Rest, you may roll your Devout Die and distribute the result as Willpower to those in range"
+      },
+      {
+       "name": "Devout intervention",
+       "level": 9,
+       "text": "When the galaxy hangs in the balance, a Guardian can intervene and act in the will of the Force. You gain the following benefits:\n- as a Trigger move, when an ally in Standard range takes damage you may swap places with them, absorbing the incoming damage in their place\n- when an ally in Standard range gains the Dying or Unconscious condition, you may mark off a Willpower to instantly stabilise them. They may clear a Hit Point or Willpower slot and get back up\n- you may mark off a Willpower to clear any condition from allies in Standard range"
+      }
+     ],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    }
+   ],
+   "book": "Core rules"
+  },
+  {
+   "id": "marauder",
+   "name": "Marauder",
+   "blurb": "With Strength and Resilience, a Marauder crushes foes and thrives in battle’s fury, unstoppable and unrelenting.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Athletics, Coercion, Perception and Stealth",
+    "saving roll proficiencies: Strength and Resilience",
+    "weapon proficiencies: All physical weapons",
+    "increase your minor damage threshold by +1"
+   ],
+   "sections": [
+    {
+     "title": "Fury",
+     "text": "All on the Marauder Path can utilise an ability known as Fury a physical and mental state that increases the effectiveness of your attacks.\nFury can be called upon by marking off 1 Willpower slot. The effectiveness of Fury grows the further you progress down your this Path.\n| Level 1 | Level 4 | Level 7 | Level 10\nDamage bonus | +2 | +3 | +4 | +5\nUsages | 2 | +1 | +1 | +1\nYou can further grow your Fury damage and usages through Path progression options."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "berserker",
+     "name": "Berserker",
+     "available": true,
+     "blurb": "A Berserker loses themselves in the heart of battle, transforming themselves into a force of reckoning as they push through sheer will to deliver punishment.",
+     "features": [
+      {
+       "name": "Frenzy Fury",
+       "level": 1,
+       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls\n2. add additional Fury Damage to damage rolls\n3. you may expend Willpower to use one attack roll against a number of targets in range equal to your Strength (STR) modifier\nFury lasts 1 minute, ending early if:\n- all Hit Point slots are expended\n- you fall unconscious or start dying\n- you fail to maintain Fury\nTo maintain Fury each turn, do one of the following:\n- Make an attack roll or another action roll against an Adversary\n- Mark off a Willpower to sustain it\nYou may use this feature a number of times as listed in the Fury section."
+      },
+      {
+       "name": "Savage Fury",
+       "level": 5,
+       "text": "While Furious, you gain an additional 1d6 damage on all melee attacks."
+      },
+      {
+       "name": "Deathless Fury",
+       "level": 9,
+       "text": "While Furious, you do not gain the dying condition at 0 Hit Points. You keep fighting until your Fury ends, then immediately gain the dying condition unless healed before then."
+      }
+     ]
+    },
+    {
+     "id": "tank",
+     "name": "Tank",
+     "available": true,
+     "blurb": "A Tank thrives in the heart of battle, soaking damage and holding the line. Absorbing punishment, protecting allies, battlefield control.",
+     "features": [
+      {
+       "name": "Tunnel Vision Fury",
+       "level": 1,
+       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. Advantage on Strength trait rolls\n2. Add additional Fury Damage to damage rolls\n3. Resistance to Energy and Physical damage\nFury lasts 1 minute, ending early if:\n- All Hit Point slots are expended\n- You fall unconscious or start dying\n- Or you fail to maintain Fury\nTo maintain Fury each turn, do one of the following:\n- Make an attack roll or another action roll against an Adversary\n- Mark off a Willpower to sustain it\nYou may use this feature a number of times as listed in the Fury section."
+      },
+      {
+       "name": "Stand firm",
+       "level": 5,
+       "text": "When you take Severe or Massive damage, you may expend a Willpower slot to reduce the damage by 1 threshold before using armour."
+      },
+      {
+       "name": "Juggernaut’s Resolve",
+       "level": 9,
+       "text": "When you drop to 0 Willpower while Furious, you may continue fighting until your Fury ends. Afterward, you immediately fall Unconscious unless you gain Willpower during this period."
+      }
+     ]
+    },
+    {
+     "id": "ravager",
+     "name": "Ravager",
+     "available": false,
+     "blurb": "A Ravager is a whirlwind of destruction, sacrificing defence and precision for chaos and raw devastation. Area control, wide arcs, intimidation.",
+     "features": []
+    }
+   ],
+   "book": "Core rules"
+  },
+  {
+   "id": "mystic",
+   "name": "Mystic",
+   "blurb": "Guided by Force and Resilience, a Mystic sees hidden truths and shapes destiny through visions and insight.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Athletics, Coordination, Insight, Negotiation and Religion",
+    "saving roll proficiencies: Force and Resilience",
+    "weapon proficiencies: Standard kyber weapons"
+   ],
+   "sections": [
+    {
+     "title": "Force casting",
+     "text": "All on the Mystic Path have the unique ability to listen to and call upon the Force. You immediately have access to Basic Force Powers.\nForce casting uses Willpower to cast powers, as detailed in the power description. Your Force casting roll modifier is your Force trait modifier + your proficiency bonus.\nYou may select an additional Tier 0 Force Power if you gain this feature from your Origin. The extra power can be any Tier 0 card from your Path, your Path archetype, or the path-agnostic Force casting Tier 0 cards. Extra picks from different sources stack."
+    },
+    {
+     "title": "Mystic Die",
+     "text": "Mystics gain access to a unique die that grows in power as you progress down this path, a Mystic Die. It represents your deep connection to the Living Force and how it flows through you.\n| Level 1 | Level 4 | Level 7 | Level 10\nMystic die maximum | 1d4 | +1d4 | +1d4 | +1d4\nYou can further grow your Mystic Die through Path progression options."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "cosmic",
+     "name": "Cosmic",
+     "available": true,
+     "blurb": "A Mystic who serves as a vessel for the cosmic will of the Force. By reading its currents, they subtly influence the battlefield and weave the threads of fate.",
+     "features": [
+      {
+       "name": "Guided Actions",
+       "level": 1,
+       "text": "Add your Mystic Die to any attack roll, ability check, or saving roll you make. If the roll is successful, beating the Difficulty, mark off 1 additional Willpower."
+      },
+      {
+       "name": "Cosmic intervention",
+       "level": 5,
+       "text": "Once per short or full rest, you can bend fate at a moment of crisis.\nAs a trigger move, when an ally within Near range would be reduced to 0 Hit Point slots, you can prevent the damage, leaving them with 1 remaining Hit Point slot."
+      },
+      {
+       "name": "Cosmic flow",
+       "level": 9,
+       "text": "When you or an ally within Far range regains hit point slots, you may channel the Force to bolster their recovery:\n- roll your Mystic Die and add the result to the number of hit point slots regained, without exceeding their maximum of 12\n- if the target is already at maximum hit point slots, they instead gain temporary hit point slots equal to the roll. These temporary slots:\n  - absorb damage first\n  - fade after a Countdown (8) or at your next rest, whichever comes first\nYou can use this feature a number of times per full rest equal to your Force trait modifier (minimum of once)."
+      }
+     ],
+     "updated": "23 Oct 2026",
+     "release": "v1.2"
+    },
+    {
+     "id": "wielder",
+     "name": "Wielder",
+     "available": false,
+     "blurb": "Mystics who bend the Force itself into an extension of their will, wielding raw power with unmatched precision.",
+     "features": [],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "weaver",
+     "name": "Weaver",
+     "available": false,
+     "blurb": "A master of the living Force who transfers vitality, heals allies, and protects life through spiritual harmony.",
+     "features": [],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    }
+   ],
+   "book": "Core rules"
+  },
+  {
+   "id": "sorcerer",
+   "name": "Sorcerer",
+   "blurb": "Harnessing Force and Presence, a Sorcerer bends Magick to their will, risking all for ultimate power.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Animal handling, Coercion, Medicine, Religion and Skulduggery",
+    "saving roll proficiencies: Force and Presence",
+    "weapon proficiencies: All ichor weapons"
+   ],
+   "sections": [
+    {
+     "title": "Magick casting",
+     "text": "All on the path of a Sorcerer have the unique ability to listen to and call upon the Magick. You immediately have access to Basic Magick Powers.\nMagick casting uses Willpower to cast powers, as detailed in the power description.\nYour Magick casting roll modifier is your Force trait modifier + your proficiency bonus."
+    },
+    {
+     "title": "Sorcerer Die",
+     "text": "Sorcerers gain access to a unique die that grows in power as you progress down this path, a Sorcerer Die. It represents how Magick flows through you, how ichor consumes you, and your ability to bend it to your will.\n| Level 1 | Level 4 | Level 7 | Level 10\nSorcerer die maximum | 1d4 | +1d4 | +1d4 | +1d4\nYou can further grow your Sorcerer Die through Path progression options."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "embalmed",
+     "name": "Embalmed",
+     "available": true,
+     "blurb": "Your body is a vessel of Magick. Rituals have been carved into your very being, letting you channel ichor through muscle and bone. You are a living weapon, sustained and strengthened by supernatural power.",
+     "features": [
+      {
+       "name": "Product of Magick",
+       "level": 1,
+       "text": "Your abilities are enhanced by magickal ichor coursing through you. Mark off 1 Willpower slot to add your Sorcerer Die to any action roll."
+      },
+      {
+       "name": "Transcendence",
+       "level": 5,
+       "text": "When you are reduced to 0 HP slots, you may mark off 3 Willpower slots to remain standing with 1 HP slot remaining."
+      },
+      {
+       "name": "Overflowing with Power",
+       "level": 9,
+       "text": "Your body brims with raw Magick, surging through you and your abilities:\n- when you deal damage with a melee attack or a Magical power, you may mark off a Willpower slot and add your Sorcerer Dice to the damage\n- when you score a minor critical hit, you may roll the damage dice three times instead of twice, and still double any flat bonus\n- you may add your Sorcerer Dice to Strength (STR) saving rolls."
+      }
+     ],
+     "updated": "24 Oct 2026",
+     "release": "v1.2"
+    },
+    {
+     "id": "ichor-shaper",
+     "name": "Ichor Shaper",
+     "available": false,
+     "blurb": "You shape magickal ichor into deadly weapons, fusing martial prowess with dark supernatural energy. Your summoned arms are unstable, terrifying, and endlessly adaptable.",
+     "features": [],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "harbinger",
+     "name": "Harbinger",
+     "available": false,
+     "blurb": "You are a prophet of doom, using Magick to manipulate fate and terrify your adversaries. Through visions and omens, you twist the threads of destiny, bringing ruin to those who oppose you.",
+     "features": [],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "shaman",
+     "name": "Shaman",
+     "available": true,
+     "blurb": "You wield ichor as both tool and ritual, a spiritual guide who commands spirits, curses, and necromantic energies to alter the battlefield.",
+     "features": [
+      {
+       "name": "Bolstered by Magick",
+       "level": 1,
+       "text": "Grant an allied Hero the use of your Sorcerer die on their next Dyad Dice roll. You may do this a number of times equal to your Force (FOR) Trait modifier per short rest"
+      },
+      {
+       "name": "Choir of the unseen",
+       "level": 5,
+       "text": "You no longer speak to spirits one at a time. You call the chorus.\nMark off 1 Willpower to summon a swirling host of spectral entities in Near range that lasts until the end of your next turn. The area around you becomes lightly obscured by green mist and whispering voices.\nWhile the Choir persists, choose one stance:\nDirge of Withering\nHostile creatures in the chorus take minor Force damage when they take the Focus. The first time each creature attempts to attack, it must succeed on a contested roll or suffer Disadvantage.\nWail of Revelation\nHidden creatures in the area are revealed in flickering outline. Allies in the chorus gain Advantage on their first roll each round against affected enemies.\nGrasping Tide\nThe ground writhes with spectral hands. The area counts as difficult terrain for your enemies. When a creature attempts to leave chorus, Make a casting roll, on success, the Adversaries’ movement ends."
+      },
+      {
+       "name": "Soul binding",
+       "level": 9,
+       "text": "You weave threads of Magick between living vessels, tying together vitality in a mystical bond.\nMark off 2 Willpower to link together up to three lifeforms within Far range (including yourself).\n- The connection lasts for Countdown 12 or until you fall unconscious, gain the dying condition, or die\n- When a linked vessel heals, you may distribute the healing among other linked allies as you wish\n- When a linked vessel expends a Willpower slot, another linked vessel may expend a Willpower slot instead\n- When a linked vessel takes damage, you may transfer up to half of that damage to another linked vessel instead, representing you partially absorbing their pain\nYou may only have one active bond at a time."
+      }
+     ],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    }
+   ],
+   "book": "Core rules"
+  },
+  {
+   "id": "sentinel",
+   "name": "Sentinel",
+   "blurb": "With Strength and Force, a Sentinel blends precise strikes and powerful defences at the heart of battle.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Athletics, Coordination, Insight, Negotiation and Religion",
+    "saving roll proficiencies: Strength and Force",
+    "weapon proficiencies: All kyber weapons and Standard physical melee weapons"
+   ],
+   "sections": [
+    {
+     "title": "Force casting",
+     "text": "The few who walk the Path of a Sentinel have the unique ability to listen to and call upon the Force. You immediately have access to Basic Force Powers.\nForce casting uses Willpower to cast powers, as detailed in the power description. Your Force casting roll modifier is your Force trait modifier + your proficiency bonus.\nYou may select an additional Tier 0 Force Power if you gain this feature from your Origin. The extra power can be any Tier 0 card from your Path, your Path archetype, or the path-agnostic Force casting Tier 0 cards. Extra picks from different sources stack."
+    },
+    {
+     "title": "Sentinel Die",
+     "text": "Sentinels gain access to a unique die that grows in power as you progress down this path, a Sentinel Die. It embodies how the Force flows through you, bolsters your actions and protects you.\n| Level 1 | Level 4 | Level 7 | Level 10\nSentinel die maximum | 1d4 | +1d4 | +1d4 | +1d4\nYou can further grow your Sentinel Die through Path progression options."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "blademaster",
+     "name": "Blademaster",
+     "available": true,
+     "blurb": "Blademasters are precision fighters who channel the Force through their lightsabers. They excel in duels, cutting through adversaries with skill and focus while controlling the battlefield through reactive defence.",
+     "features": [
+      {
+       "name": "Duelist",
+       "level": 1,
+       "text": "Gain access to Block and Parry trigger moves:\n- Block: Block an incoming melee or ranged energy attack. Add Strength or Force modifier to your Evasion score before the GM determines hit or miss\n- Parry: Reduce melee damage by rolling your Sentinel die. Surplus damage is deflected back onto the attacker"
+      },
+      {
+       "name": "Riposte mastery",
+       "level": 5,
+       "text": "If you successfully Parry an attack and reflect surplus damage back, you may immediately make a free melee attack against that target."
+      },
+      {
+       "name": "Form mastery",
+       "level": 9,
+       "text": "When taking the Focus and commencing your turn, select a combat form:\n- Aggressive: +2 attack rolls until end of your turn.\n- Defensive: +2 Evasion until end of your turn.\nTo switch forms mid-Focus, mark off a Willpower"
+      }
+     ],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "striker",
+     "name": "Striker",
+     "available": true,
+     "blurb": "Strikers channel the Force directly into their bodies, turning themselves into living weapons. They use speed and raw power to overwhelm foes without relying heavily on weapons.",
+     "features": [
+      {
+       "name": "Living Weapon",
+       "level": 1,
+       "text": "You channel the Force directly into your strikes, turning your body into a midi-chlorian-tipped storm.\n- you may use your Force (FOR) modifier in place of Strength (STR) for unarmed strikes and natural weapon attacks.\n- your unarmed strikes deal damage equal to 1d6 + your Force modifier\n- when you hit with an unarmed strike, you may mark off 1 Willpower to either knock the target Prone or impose Disadvantage on their next Attack move."
+      },
+      {
+       "name": "Concussive Wave",
+       "level": 5,
+       "text": "You slam fist or foot into the ground, releasing a ring of pure Force that hammers everything around you:\n- when you hold the Focus, mark off 1 Willpower and make a casting roll. Compare your result to the Difficulty of each adversary within Near range.\n- on a hit, that adversary takes damage equal to your Sentinel Dice + your Force modifier and is knocked Prone."
+      },
+      {
+       "name": "Storm of Echoes",
+       "level": 9,
+       "text": "You step into a moment of pure Force. Your every strike folds back on itself, each blow echoing into a dozen more before reality catches up:\n- when you hold the Focus, mark off 2 Willpower to enter a Storm of Echoes.\n- until you relinquish the Focus, you gain the following benefits:\n  - your Sentinel Die becomes a d6 for all rolls\n  - damage from your unarmed strikes ignores armour slots\n  - the first time each Focus you reduce an adversary to 0 Hit Point slots, you may immediately move up to your speed without making an action roll"
+      }
+     ],
+     "updated": "7 May 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "protector",
+     "name": "Protector",
+     "available": false,
+     "blurb": "Protectors are masters of defence, channeling the Force into protective barriers and controlling the battlefield.",
+     "features": [],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    }
+   ],
+   "book": "Core rules"
+  },
+  {
+   "id": "technologist",
+   "name": "Technologist",
+   "blurb": "Through Agility and Intelligence, a Techie commands machines and tech, turning innovation into survival.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Astrogation, Coercion, Coordination, Investigation, Piloting and Technology",
+    "saving roll proficiencies: Agility and Intelligence",
+    "weapon proficiencies: Standard blasters"
+   ],
+   "sections": [
+    {
+     "title": "Tech casting",
+     "text": "Those who delve into the Path of a Technologist develop a strong understanding of how technology might be used to serve and bolster your actions. You immediately have access to Basic Tech Powers.\nTech casting uses Willpower to cast powers, as detailed in the power description.\nYour Tech casting roll modifier is your Intelligence (INT) Trait modifier + your proficiency bonus."
+    },
+    {
+     "title": "Technologist Die",
+     "text": "Technologists gain access to a unique die that grows in power as you progress down this path, a Technologist Die. It represents your skill with technology and your ability to harness and manipulate it to achieve your goals.\n| Level 1 | Level 4 | Level 7 | Level 10\nTechnologist die maximum | 1d4 | +1d4 | +1d4 | +1d4\nYou can further grow your Technologist Die through Path progression options."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "artillerist",
+     "name": "Artillerist",
+     "available": true,
+     "blurb": "A battlefield controller who unleashes devastation with turrets, explosives, and area-denial weapons.",
+     "features": [
+      {
+       "name": "Deployable turret",
+       "level": 1,
+       "text": "While in Focus, you may deploy a small static turret, which acts as follows:\n- an attack triggers on a countdown of 6, against 1 target\n- use Dyad Dice + Intelligence (INT) Trait modifier for the attack roll\n- damage equal to your Technologist die\n- only one turret may be active at a time\n- turrets have a minor damage threshold equal to your Intelligence (INT) Trait modifier and 1 HP slot"
+      },
+      {
+       "name": "Minefield",
+       "level": 5,
+       "text": "You can deploy a number of mines equal to your Intelligence (INT) Trait modifier once per short rest:\n- a mine triggers when an adversary enters its space\n- when triggered, the mine deals Technologist dice × 2 damage\nMines remain in place until triggered or removed, at the GM’s discretion."
+      },
+      {
+       "name": "Siege Master",
+       "level": 9,
+       "text": "Your mastery of heavy weaponry allows you to devastate adversaries and fortify allies through overwhelming firepower:\n- Overcharge: When you hit with an attack or casting roll or turret attack, you may mark off 1 Willpower slot to deal additional damage equal to your Technologist die\n- Suppressive Fire: While in the Focus, you may designate a 15m cone or a 3m radius area within Standard range as a suppression zone:\n- make a casting roll against the adversaries in the zone\n- on a success, all adversaries have disadvantage on the attack until you move elsewhere\n- Blasting shield: Allies within the suppression zone gain advantage on attack rolls until you move elsewhere"
+      }
+     ],
+     "updated": "7 Apr 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "polestar",
+     "name": "Polestar",
+     "available": true,
+     "blurb": "A recon leader who guides their team across dangerous terrain, tracks adversaries, and provides tactical support in combat.",
+     "features": [
+      {
+       "name": "Targeted navigator",
+       "level": 1,
+       "text": "You carry a Tech Conduit — a wristpad, scanner, or similar device suited to your trade. It must be held or worn to cast Tech powers.\nWhen you take the Focus, select a target you can see and mark them as Tracked. You may add your Technologist die to the damage rolls against this target. You may use this damage bonus once per rest.\nYou continue to track your target until you select a new one, or until they leave your tracking range:\nTechnologist level | Tracking range\n1-3 | Same planet\n4-6 | Same system\n7-9 | Known galaxy\n10-12 | Uncharted space\nThe GM may spend Despair equal to your Technologist level to end the tracking — the signal cuts out, the trail goes cold, or the target slips somehow beyond your reach."
+      },
+      {
+       "name": "Coordinated Strike",
+       "level": 5,
+       "text": "When you hit a Tracked target with an attack, you may call the shot for an ally. As a trigger move, one ally within Standard range of the target may immediately make a single attack against that same Tracked target.\nYou may use Coordinated Strike a number of times per rest equal to your Intelligence (INT) modifier (minimum once)."
+      },
+      {
+       "name": "Adaptive Tactician",
+       "level": 9,
+       "text": "Your experience across countless worlds has honed your ability to read the field and react in an instant. You gain the following:\n- Terrain Mastery (Passive): You, and allies within Standard range of you, treat difficult terrain as normal terrain.\n- Battlefield Insight (Trigger): When an ally within Far range misses an attack roll, you may make a trigger move to grant them an immediate reroll. They must take the second result.\n- Coordinated Movement: When you take the Focus and move, you may choose one ally within Far range to immediately move up to their speed without triggering opportunity attacks."
+      }
+     ],
+     "updated": "5 May 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "safety-net",
+     "name": "Safety Net",
+     "available": true,
+     "blurb": "A jack-of-all-trades engineer who specialises in keeping allies alive and systems running during crises.",
+     "features": [
+      {
+       "name": "Bolstered by technology",
+       "level": 1,
+       "text": "When you take the Focus, mark off 1 Willpower and boost an ally’s actions:\n- choose one ally in standard range who can hear you\n- they may add your Technologist die maximum to their next action roll"
+      },
+      {
+       "name": "Failsafe override",
+       "level": 5,
+       "text": "When an ally makes a saving roll, as a trigger move, you may add your Technologist die to the total before the result is resolved."
+      },
+      {
+       "name": "Emergency field",
+       "level": 9,
+       "text": "You can rapidly reconfigure technology to solve critical problems on the fly. You gain the following trigger moves:\n- Shock revive: When an ally in standard range drops to 0 HP you can immediately clear 1 Hit Point slot and 1 Willpower slot\n- Barrier pulse: When an ally in standard range is targeted by an attack, you may project a temporary energy shield around them, reducing the incoming damage by one damage threshold\n- Redirect: Clear a condition from an ally in standard range"
+      }
+     ],
+     "updated": "20 Mar 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "skeleton-key",
+     "name": "Skeleton Key",
+     "available": true,
+     "blurb": "A master of stealth and sabotage, disabling adversary defences and systems while slipping away unseen. Think of them as a sci-fi rogue.",
+     "features": [
+      {
+       "name": "Security spike",
+       "level": 1,
+       "text": "You carry a Tech Conduit — a wristpad, slicer-rig, or similar device suited to your trade. It must be held or worn to cast Tech powers, and it doubles as your hacking tool.\nWhen you can physically access a system's interface — a terminal, panel, droid port, or exposed circuit — within Close range, you may begin a Security Spike Ritual against it. The system has a Target Score set by the GM based on its complexity, resolved using the standard Ritual rules.\n- Make a casting action roll, adding your casting modifier.\n- On completion: You gain temporary control over the system. The duration and scope are at the GM's discretion based on the fiction.\nThe GM may spend 3 Despair to end your control over a system early — a backup admin logs in, the network reroutes, or the system phones home."
+      },
+      {
+       "name": "Backstab protocol",
+       "level": 5,
+       "text": "When you have the Hidden condition and you hit an adversary with an attack or casting roll that would deal damage, you may mark off 1 Willpower to twist the strike into a calculated takedown.\n- You add your Technologist die to the damage roll.\n- You may immediately move away from the target without triggering an attack of opportunity."
+      },
+      {
+       "name": "Master of Shadows",
+       "level": 9,
+       "text": "At the pinnacle of infiltration, you manipulate both people and machines seamlessly. You gain the following:\n- Double Spike (Passive). You may run two Security Spike Rituals at once, holding control over both systems simultaneously. Whilst in Focus, you may make casting action rolls for each Ritual back-to-back, adding progress to either as you go.\n- Perfect Disguise (Trigger). When you take the Focus, you may project a holographic disguise from your Tech Conduit. You gain Advantage on Deception and Negotiation rolls whilst the disguise holds. The disguise drops the moment you make an attack, cast a Tech power, or take damage.\n- Silent Elimination (Trigger). When you hit a target with a melee weapon attack and you are undetected, you may make a trigger move to spike them through the gap in their armour or systems. Make a casting action roll against the target's Difficulty. On success, the target gains the Stunned condition until the start of your next turn."
+      }
+     ],
+     "updated": "5 May 2026",
+     "release": "v1.1"
+    }
+   ],
+   "book": "Core rules"
+  },
+  {
+   "id": "vanguard",
+   "name": "Vanguard",
+   "blurb": "Through Presence and Intelligence, a Vanguard turns a group of individuals into something greater than the sum of their parts.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Astrogation, Deception, History, Insight, Medicine and Negotiation",
+    "saving roll proficiencies: Intelligence and Presence",
+    "weapon proficiencies: Standard blasters and standard physical weapons"
+   ],
+   "sections": [
+    {
+     "title": "Assess",
+     "text": "All on the Vanguard Path can read any situation: the people in it, the pressures bearing down on it, and exactly where it is about to break.\nWhen you take the Focus, you may mark 1 Willpower and spend one use to Assess, choosing a stance. The stance lasts for a Countdown (4), or until you Assess again. It ends early if you take Severe or Massive damage. You have a number of uses equal to your Intelligence (INT) modifier (minimum 1), and regain them when you finish a short rest.\nAssess: Target\nDesignate one enemy you can see as the Priority Target. While active:\n- each ally adds your Presence (PRE) modifier to damage on their first hit against the Priority Target during the stance\n- the Priority Target cannot benefit from the Hidden condition against your allies while you can see it\nAssess: Threat\nIdentify the most dangerous element in the scene: an enemy, a hazard or a countdown. While active:\n- allies have advantage on saving rolls against the identified threat\n- allies who can hear you do not need to make Perception rolls to notice the identified threat\n- once per stance, when the identified threat would take the Focus, mark 2 Willpower to delay it. It loses its next action and the Focus passes to an ally of your choice instead\nAssess: Weakness\nIdentify an opening: a flanking angle, a gap in armour, a tell, a structural fault. While active:\n- the next ally to act has advantage on their roll if they exploit the weakness you have described aloud\n- if that roll succeeds with Balance, clear 1 Willpower slot\n- mark 1 Willpower to ask the GM one of the following questions, which they must answer honestly:\n  - What is this target's most significant vulnerability right now?\n  - What would make this target stop or hesitate?\n  - What is this target trying to hide?\n- when the weakness is successfully exploited, you may spend a use to Assess again without waiting for your next Focus\nYou may only hold one Assess stance at a time.\nYour Assess roll modifier is your Presence (PRE) modifier + your proficiency bonus, used by any feature that calls for an Assess roll."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "spearhead",
+     "name": "Spearhead",
+     "available": true,
+     "blurb": "A leader who goes in first and makes it look easy. Spearheads lift their squad by example, turning their own boldness into everyone else's advantage.",
+     "features": [
+      {
+       "name": "Lead by Example",
+       "level": 1,
+       "text": "While one of your Assess stances is active, when you succeed on an action roll, allies within Near range who attempt the same kind of task gain the following:\n- advantage on their first attempt before the stance ends\n- the same kind of task means the same skill, or an attack against the same target"
+      },
+      {
+       "name": "Step In",
+       "level": 5,
+       "text": "Once per short rest, as a Trigger move when an ally within Far range fails a roll, you may mark 1 additional Willpower:\n- the Focus passes to you instead of the GM, and you act immediately\n- your ally's failure stands; you catch the moment before it turns"
+      },
+      {
+       "name": "Hold the Line",
+       "level": 9,
+       "text": "Mark 2 Willpower to steady everyone around you. For a Countdown (4), allies within Near range gain the following:\n- they cannot be reduced below 1 hit point slot\n- they cannot gain the Frightened condition\nYou may do this a number of times per full rest equal to your Presence (PRE) modifier (minimum once)."
+      }
+     ],
+     "updated": "22 Oct 2026",
+     "release": "v1.2"
+    },
+    {
+     "id": "lifeline",
+     "name": "Lifeline",
+     "available": true,
+     "blurb": "A field medic who keeps the squad standing when everything goes wrong. No tech and no Force, just stims, bacta and nerve.",
+     "features": [
+      {
+       "name": "Patch Up",
+       "level": 1,
+       "text": "You are proficient in Medicine (Expertise if already proficient), and gain the following:\n- as a manoeuvre, mark 1 Willpower to clear 1 hit point slot or 1 condition from an ally within Close range\n- you may do this a number of times per short rest equal to your Intelligence (INT) modifier (minimum once)\n- during a rest, allies you Tend to Wounds clear one additional slot"
+      },
+      {
+       "name": "Not On My Watch",
+       "level": 5,
+       "text": "Once per short rest, as a Trigger move, when an ally within Near range would gain the Dying condition:\n- they are left on 1 hit point slot instead\n- you may move to their side without making an Athletics roll"
+      },
+      {
+       "name": "Miracle Worker",
+       "level": 9,
+       "text": "Once per full rest, as a Trigger move when an ally within Far range fails a death move, you may mark 1 additional Willpower to have them reroll it. If the reroll succeeds, you bring them back:\n- they no longer have the Dying condition\n- they clear 1 hit point slot and 1 Willpower slot"
+      }
+     ],
+     "updated": "22 Oct 2026",
+     "release": "v1.2"
+    },
+    {
+     "id": "spymaster",
+     "name": "Spymaster",
+     "available": true,
+     "blurb": "An intelligence operative who wins by knowing everything the enemy knows while revealing nothing. Spymasters don't react to situations; they construct them.",
+     "features": [
+      {
+       "name": "Nothing is hidden",
+       "level": 1,
+       "text": "You gain the following benefits:\n- when you use Assess: Weakness's honest question against a named NPC or enemy, you may instead ask: What secret are they keeping? What faction tie or loyalty aren't they showing? What physical or psychological vulnerability do they have?\n- when an NPC or adversary attempts to use Influence against you, or any ability that reads your intentions or motives, they must succeed on a contested roll against your Assess modifier or automatically fail"
+      },
+      {
+       "name": "I have friends everywhere",
+       "level": 5,
+       "text": "You gain the following benefits:\n- when any ally deals damage to a named adversary, mark off 1 Willpower to ask the GM one of the following, which they must answer honestly: What is this adversary's most significant weakness right now? Who or what are they protecting? What would make them stop fighting?\n- once per full rest, describe a piece of false or selectively true information you have arranged to reach a specific NPC or faction. The GM must have that NPC or faction act on it as true, until they have reason to doubt it"
+      },
+      {
+       "name": "The long game",
+       "level": 9,
+       "text": "Once per full rest, when you take the Focus, declare that you have been watching a named adversary or NPC closely. You gain the following benefits:\n- Assess: Weakness runs against that target without consuming your Assess stance; it operates alongside whichever stance you are holding\n- when any ally acts against that target, mark off 1 Willpower to give them advantage on the roll\n- when you hold Assess: Weakness, you may ask two honest questions rather than one, and they may target different people simultaneously"
+      }
+     ],
+     "updated": "22 Oct 2026",
+     "release": "v1.2"
+    },
+    {
+     "id": "academic",
+     "name": "Academic",
+     "available": true,
+     "blurb": "Knowledge is the sharpest tool in the galaxy. Academics have studied almost everything, and the rest they work out on the spot, turning field notes into an advantage for the whole crew.",
+     "features": [
+      {
+       "name": "Field Notes",
+       "level": 1,
+       "text": "When you finish a rest, brief your allies on what lies ahead. Choose one skill you are proficient in. Until your next rest, allies who heard the briefing gain the following:\n- if they are untrained or trained in that skill, they count as proficient\n- if they are already proficient, they gain Expertise instead"
+      },
+      {
+       "name": "Critical Analysis",
+       "level": 5,
+       "text": "As a Trigger move, when an ally within Near range makes an action roll or saving roll, add your Intelligence (INT) modifier to it:\n- you add it after the dice are rolled, but before the outcome is resolved\n- you may do this a number of times per short rest equal to your Intelligence (INT) modifier (minimum once)"
+      },
+      {
+       "name": "Master's Advice",
+       "level": 9,
+       "text": "Your briefings become the stuff of legend. You gain the following:\n- your Field Notes briefing covers two skills instead of one\n- each ally's first roll with a briefed skill after each rest is made with advantage"
+      }
+     ],
+     "updated": "23 Oct 2026",
+     "release": "v1.2"
+    }
+   ],
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "wayfarer",
+   "name": "Wayfarer",
+   "blurb": "Using Agility and Presence, a Wayfarer lives by wit and daring, a rogue who thrives among the galaxy’s stars.",
+   "bonuses": [
+    "skill proficiencies: Choose 2 from Deception, Negotiation, Skulduggery and Technology",
+    "saving roll proficiencies: Agility and Presence",
+    "weapon proficiencies: All blasters"
+   ],
+   "sections": [
+    {
+     "title": "Tech casting",
+     "text": "Anyone who walks the path of a Wayfarer will no doubt have a familiarly with technology and it might be used to serve and bolster your actions. You immediately have access to Basic Tech Powers.\nTech casting uses Willpower to cast powers, as detailed in the power description.\nYour Tech casting roll modifier is your Intelligence (INT) Trait modifier + your proficiency bonus."
+    }
+   ],
+   "archetypes": [
+    {
+     "id": "gunslinger",
+     "name": "Gunslinger",
+     "available": true,
+     "blurb": "The Gunslinger specialises in high-speed shootouts, overwhelming adversaries with sheer precision and firepower while staying mobile.",
+     "features": [
+      {
+       "name": "Quick fingered",
+       "level": 1,
+       "text": "Your reflexes let you act before most opponents can react.\nYou may immediately take a free ranged weapon attack as a trigger move when:\n- an adversary moves into or out of Close range of you, or\n- an adversary within Close range attacks an ally\nThis happens before the triggering action resolves."
+      },
+      {
+       "name": "Trick shot",
+       "level": 5,
+       "text": "You may declare a Trick Shot before rolling to hit, choosing the effect and then making an attack roll. On a hit, the target takes the weapon’s normal damage and suffers the effect. You may do this a number of times equal to your Presence (PRE) Trait modifier per short rest. Effects listed below:\n- Disarm: Knock a weapon from the target’s hands.\n- Pin: Reduce their speed to 0 until the start of your next turn.\n- Ricochet: Hit a second target within 3m for half damage."
+      },
+      {
+       "name": "High noon",
+       "level": 9,
+       "text": "Mark off a Willpower to enter a focused state until you lose the Focus. During this period, you gain the following benefits:\n- you gain advantage on all ranged weapon attacks\n- when you deal damage with a blaster, add 1d8 extra damage\n- you cannot provoke trigger moves"
+      }
+     ],
+     "updated": "7 Apr 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "voyager",
+     "name": "Voyager",
+     "available": false,
+     "blurb": "The Voyager is a pilot, scout, and survivalist, excelling in exploration, navigation, and ship-based combat.",
+     "features": [],
+     "updated": "22 Feb 2026",
+     "release": "v1.1"
+    },
+    {
+     "id": "operative",
+     "name": "Operative",
+     "available": true,
+     "blurb": "The Operative is a stealth and sabotage expert, striking from the shadows and relying on precision, wit, and guile.",
+     "features": [
+      {
+       "name": "Attack opportunist",
+       "level": 1,
+       "text": "When you have advantage on an attack action roll you may do the following:\n- deal additional damage by rolling a number of d6 equal to your Proficiency bonus and adding the result to the damage\n- the damage type remains the same as the original attack"
+      },
+      {
+       "name": "Distraction tactics",
+       "level": 5,
+       "text": "When you hit an adversary with an attack roll, you may grant one ally Advantage on their next attack roll against that adversary."
+      },
+      {
+       "name": "Ghost operative",
+       "level": 9,
+       "text": "When you hit an adversary with an attack action roll while Hidden, the attack is treated as a Minor Critical Success, regardless of your Dyad Dice result.\nIf the attack would already be a Minor Critical Success, it instead becomes a Major Critical Success."
+      }
+     ],
+     "updated": "7 Apr 2026",
+     "release": "v1.1"
+    }
+   ],
+   "book": "Core rules"
+  }
+ ]
+}

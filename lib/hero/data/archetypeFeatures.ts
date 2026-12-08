@@ -1,3 +1,5 @@
+import { SOURCE_PATHS } from "./pathSource";
+
 /** Archetype features, extracted from the v1.2.0 rules ("Path archetypes"). Each Archetype gains these at Archetype level 1, 5 and 9. */
 export interface ArchetypeFeature {
   name: string;
@@ -5,7 +7,7 @@ export interface ArchetypeFeature {
   text: string;
 }
 
-export const ARCHETYPE_FEATURES: Record<string, readonly ArchetypeFeature[]> = {
+const HAND_ARCHETYPE_FEATURES: Record<string, readonly ArchetypeFeature[]> = {
   "devout/guardian": [
     { name: "Shon-Ju", level: 1, text: "You practiced in martial arts, emphasising non-lethal precision. You gain the following benefits:\n- unarmed attacks use your Faith modifier instead of Strength\n- you do not trigger opportunity attacks when you move away from danger\n- unarmed attack damage uses the Devout Die" },
     { name: "Aura of Protection", level: 5, text: "Allies, both Heroes and NPCs, benefit from your presence as you act as a conduit of the Force. Those within a 3m radius of you gain the following benefits:\n- allies gain a +2 bonus to Evasion\n- you may mark off Willpower to reduce incoming damage by one threshold for all allies in the area\n- once per Full Rest, you may roll your Devout Die and distribute the result as Willpower to those in range" },
@@ -96,6 +98,14 @@ export const ARCHETYPE_FEATURES: Record<string, readonly ArchetypeFeature[]> = {
     { name: "Distraction tactics", level: 5, text: "When you hit an adversary with an attack roll, you may grant one ally Advantage on their next attack roll against that adversary." },
     { name: "Ghost operative", level: 9, text: "When you hit an adversary with an attack action roll while Hidden, the attack is treated as a Minor Critical Success, regardless of your Dyad Dice result.\nIf the attack would already be a Minor Critical Success, it instead becomes a Major Critical Success." },
   ],
+};
+
+/** The rulebook's own feature text (content/paths/paths.json); the hand-copied entries stay for any archetype the source lacks */
+export const ARCHETYPE_FEATURES: Record<string, readonly ArchetypeFeature[]> = {
+  ...HAND_ARCHETYPE_FEATURES,
+  ...Object.fromEntries(
+    SOURCE_PATHS.flatMap((p) => p.archetypes.filter((a) => a.available && a.features.length).map((a) => [`${p.id}/${a.id}`, a.features as ArchetypeFeature[]] as const)),
+  ),
 };
 
 export function archetypeKey(pathId: string, archetypeId: string) {
