@@ -17,7 +17,7 @@ export interface SourceSpecies {
   facts: Record<string, string>;
   languages: string;
   features: SourceFeature[];
-  kinds: { label: string; options: { id: string; name: string; summary: string; features: SourceFeature[] }[] } | null;
+  kinds: { label: string; options: { id: string; name: string; summary: string; facts?: Record<string, string>; features: SourceFeature[] }[] } | null;
   updated?: string;
   release?: string;
 }

@@ -89,8 +89,11 @@ function parseBlock(book, lines, start, end) {
     const subs = childToggles(t.inner.slice(t.inner.indexOf("</i>") + 4)).map((x) => {
       const nm = clean(x.split("\n").find((l) => /<b>/.test(l)) ?? "");
       const after = x.slice(x.indexOf("</b>") + 4);
-      const intro = clean(after.split("\n").filter((l) => l.trim() && !/<i><b>/.test(l)).join(" "));
-      return { id: slug(nm), name: nm, summary: intro, features: featuresIn(after) };
+      const facts = {};
+      for (const m of after.matchAll(/<tr>\s*<td>\s*<b>([\s\S]*?)<\/b>\s*<\/td>\s*<td>\s*([\s\S]*?)\s*<\/td>/g)) facts[clean(m[1])] = clean(m[2]);
+      const noTable = after.replace(/<table>[\s\S]*?<\/table>/g, "");
+      const intro = clean(noTable.split("\n").filter((l) => l.trim() && !/<i><b>/.test(l) && l.trim() !== "---").join(" "));
+      return { id: slug(nm), name: nm, summary: intro, facts, features: featuresIn(noTable) };
     });
     kinds = { label, options: subs };
     rest = afterTable.slice(0, sel) + afterTable.slice(t.end);
@@ -117,8 +120,16 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
     const start = heads[h];
     const next = heads[h + 1] ?? lines.length;
     if (!lines.slice(start, Math.min(next, start + 14)).some((l) => l.includes("Stats and features"))) continue;
-    const dash = lines.findIndex((l, i) => i > start && l.trim() === "---");
-    const end = Math.min(next, dash > 0 ? dash : lines.length);
+    // The block ends at the first rule that is not inside one of its toggles (subspecies carry their own), or at the next heading
+    let depth = 0;
+    let end = Math.min(next, lines.length);
+    for (let i = start + 1; i < end; i++) {
+      depth += (lines[i].match(/<toggle>/g) ?? []).length - (lines[i].match(/<\/toggle>/g) ?? []).length;
+      if (depth <= 0 && lines[i].trim() === "---") {
+        end = i;
+        break;
+      }
+    }
     const s = parseBlock(page.title, lines, start, end);
     // Companions and other stat blocks share the layout; species have a damage threshold
     if (s && s.facts["Species Damage Threshold"]) species.push(s);

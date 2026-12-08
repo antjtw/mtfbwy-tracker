@@ -11,9 +11,8 @@ const TRAIT = /(Strength|Agility|Resilience|Intelligence|Presence|Force)(?:\s*\(
 describe("species in the builder match the rulebook text", () => {
   const covered = SPECIES.filter((s) => sourceFor(s.id));
 
-  it("covers nearly every species", () => {
-    // Pantoran, Pkorian, Besalisk and Anzellan are not in the pages read so far
-    expect(SPECIES.filter((s) => !sourceFor(s.id)).map((s) => s.name).sort()).toEqual(["Anzellan", "Besalisk", "Pantoran", "Pkorian"]);
+  it("covers every species", () => {
+    expect(SPECIES.filter((s) => !sourceFor(s.id)).map((s) => s.name)).toEqual([]);
   });
 
   it("has every source species in the builder", () => {
@@ -46,5 +45,27 @@ describe("species in the builder match the rulebook text", () => {
         if (want) expect({ sp: sp.name, f: f.name, text: f.text }).toEqual({ sp: sp.name, f: f.name, text: want });
       }
     }
+  });
+
+  it("has the same kinds, and their trait increases, as the rulebook", () => {
+    const key = (n: string) => n.replace(/\(.*$/, "").toLowerCase().replace(/[^a-z]/g, "");
+    const traits = (text: string) => [...text.matchAll(TRAIT)].map((m) => `${CODES[m[1].toLowerCase()]}+${m[2]}`).sort();
+    const diffs: string[] = [];
+    for (const sp of covered) {
+      const kinds = sourceFor(sp.id)!.kinds;
+      if (!sp.subspecies || !kinds) continue;
+      const mine = sp.subspecies.map((k) => key(k.name));
+      const theirs = kinds.options.map((k) => key(k.name));
+      if (mine.join() !== theirs.join()) diffs.push(`${sp.name} kinds: ${mine.join("/")} vs ${theirs.join("/")}`);
+      for (const k of sp.subspecies) {
+        const o = kinds.options.find((x) => key(x.name) === key(k.name));
+        const text = o?.facts?.["Trait increases"] ?? o?.features.find((f) => /trait increase/i.test(f.name))?.text ?? "";
+        if (!o || !text || /choose|any/i.test(text)) continue;
+        const want = traits(text);
+        const have = k.grants.flatMap((g) => (g.type === "trait_increase" ? [`${g.trait}+${g.amount}`] : [])).sort();
+        if (want.join() !== have.join()) diffs.push(`${sp.name}/${k.name}: ${have.join(",")} vs ${want.join(",")}`);
+      }
+    }
+    expect(diffs).toEqual([]);
   });
 });

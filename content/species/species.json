@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T20:46:10.313Z",
+ "generatedAt": "2026-12-08T20:53:52.488Z",
  "species": [
   {
    "id": "anomid",
@@ -33,7 +33,49 @@
    ],
    "updated": "22 Oct 2026",
    "release": "v1.2",
-   "source": "Luthen Rael’s antiques and objects of interest"
+   "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "anzellan",
+   "name": "Anzellan",
+   "book": "Khargon’s Collection",
+   "blurb": "Tiny tinkerers no bigger than a newborn of most species, with floating micro-lenses in their eyes that pick out details nobody else can see. Anzellans end up in droid shops, slicing dens and starship guts, usually elbow-deep in something and talking the whole time.",
+   "facts": {
+    "Ancestral origin": "Anzell",
+    "Trait increases": "Intelligence (INT) +2",
+    "Species Damage Threshold": "2",
+    "Size": "Tiny. You can squeeze through tiny spaces",
+    "Height": "Around 0.25m in height on average",
+    "Movement": "You can cover from Standard to Close easily, around 7.5m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 180 years, reach adulthood in early teens and are considered venerable from 150"
+   },
+   "languages": "Galactic Basic (a bouncy dialect with a limited vocabulary), Anzellan and Binary",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Crafter ancestry",
+     "text": "You are proficient in Technology and Skulduggery"
+    },
+    {
+     "name": "Microlens eyes",
+     "text": "You have advantage on Investigation rolls that rely on sight"
+    },
+    {
+     "name": "Tiny physiology",
+     "text": "Choose one: +2 to Evasion, or advantage on Agility (AGI) saving rolls. You may swap your choice when you gain a level, but never have both"
+    },
+    {
+     "name": "Small and quiet",
+     "text": "You have advantage on Stealth rolls to hide or move quietly"
+    },
+    {
+     "name": "Undersized",
+     "text": "You cannot wield two-handed or heavy weapons or shields, and cannot wear armour heavier than light"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "aqualish",
@@ -57,6 +99,7 @@
       "id": "aquala",
       "name": "Aquala",
       "summary": "Aqualans are adapted to Ando’s coastal and aquatic regions.",
+      "facts": {},
       "features": [
        {
         "name": "Aquatic Movement",
@@ -72,6 +115,7 @@
       "id": "quara",
       "name": "Quara",
       "summary": "Quara Aqualish are known for their dexterous hands and aggressive social behaviour.",
+      "facts": {},
       "features": [
        {
         "name": "Technologically Adept",
@@ -87,6 +131,7 @@
       "id": "ualaq",
       "name": "Ualaq",
       "summary": "Ualaq Aqualish possess additional eyes and heightened environmental awareness.",
+      "facts": {},
       "features": [
        {
         "name": "Additional Eyes",
@@ -112,7 +157,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "Allies and adversaries"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "barabel",
@@ -150,7 +195,37 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "Allies and adversaries"
+   "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "besalisk",
+   "name": "Besalisk",
+   "book": "Khargon’s Collection",
+   "blurb": "Broad, four-armed giants with a bony three-pronged crest and an inflatable wattle at the throat. Besalisks live for centuries, and a Besalisk who runs a diner on Coruscant may well have been doing something else entirely four hundred years earlier.",
+   "facts": {
+    "Ancestral origin": "Ojom. A cold world of glaciers and ice-bound seas",
+    "Trait increases": "Resilience (RES) +1",
+    "Species Damage Threshold": "4",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 2.1m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 500 years, reach adulthood in early 30s and are considered venerable from 400"
+   },
+   "languages": "Galactic Basic, Besalisk and one other of choice",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Four arms",
+     "text": "You can hold two extra items, or one extra item that needs two hands. While you grapple with two hands, you can still attack with the other two"
+    },
+    {
+     "name": "Inflatable wattle",
+     "text": "You are proficient in Coercion"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "bith",
@@ -183,7 +258,7 @@
    ],
    "updated": "21 Jan 2026",
    "release": "v1.1",
-   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "cerean",
@@ -217,7 +292,7 @@
    ],
    "updated": "20 Jan 2026",
    "release": "v1.1",
-   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "chironian",
@@ -323,7 +398,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "evereni",
@@ -360,7 +435,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "Beyond the Stormwall"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "fourth-class-droids",
@@ -393,7 +468,7 @@
    ],
    "updated": "6 May 2026",
    "release": "v1.1",
-   "source": "The Essential Guide to Droids"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "gand",
@@ -417,6 +492,7 @@
       "id": "ammonia-breather",
       "name": "Ammonia-breather",
       "summary": "",
+      "facts": {},
       "features": [
        {
         "name": "Respirator",
@@ -428,6 +504,7 @@
       "id": "lungless",
       "name": "Lungless",
       "summary": "",
+      "facts": {},
       "features": [
        {
         "name": "Lungless",
@@ -453,40 +530,100 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "Allies and adversaries"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "human",
    "name": "Human",
-   "book": "MTFBWY Closed Beta Playtest v1.2.0",
+   "book": "the Playtest manual",
    "blurb": "Bipedal, intelligent mammalians that are commonly encountered throughout the galaxy with a diverse set of skills and abilities.",
    "facts": {
-    "Ancestral origin": "Alderaan. A terrestrial planet covered in mountains",
-    "Trait increases": "Presence (PRE) +1",
+    "Ancestral origin": "Onderon. A jungle world engulfed in dangerous predators and civil wars",
+    "Trait increases": "Resilience (RES) +1",
     "Species Damage Threshold": "3",
     "Size": "Medium. You can squeeze through small spaces",
     "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
     "Lifespan": "Around 85 years, reach adulthood in late teens and are considered venerable from 65"
    },
-   "languages": "",
+   "languages": "Galactic Basic and one other of choice",
    "kinds": {
     "label": "Select ancestral origin",
     "options": [
      {
       "id": "alderaanian",
       "name": "Alderaanian",
-      "summary": "A pacifist society, once devoted to the fine arts and to philosophy, and freely shared their knowledge with others. Ancestral origin Alderaan. A terrestrial planet covered in mountains Trait increases Presence (PRE) +1",
+      "summary": "A pacifist society, once devoted to the fine arts and to philosophy, and freely shared their knowledge with others.",
+      "facts": {
+       "Ancestral origin": "Alderaan. A terrestrial planet covered in mountains",
+       "Trait increases": "Presence (PRE) +1"
+      },
       "features": [
        {
         "name": "Seasoned diplomat",
         "text": "Proficiency in Negotiation"
        }
       ]
+     },
+     {
+      "id": "coruscanti",
+      "name": "Coruscanti",
+      "summary": "Theorised to be the true ancestral origin of the Human species, the Coruscanti range from distinguished socialites near the surface levels to impoverished beggars in the underworld slums.",
+      "facts": {
+       "Ancestral origin": "Coruscant. An ecumenopolis known as Jewel of the Core Worlds",
+       "Trait increases": "Presence (PRE) +1"
+      },
+      "features": [
+       {
+        "name": "Socially aware",
+        "text": "Proficiency in Insight"
+       }
+      ]
+     },
+     {
+      "id": "ghorman",
+      "name": "Ghorman",
+      "summary": "The Ghormans, or the Ghor for short, were a cultural group with much of the population working in the silk industry. The people of Ghor take pride in their language and culture.",
+      "facts": {
+       "Ancestral origin": "Ghorman",
+       "Trait increases": "Presence (PRE) +1"
+      },
+      "features": [
+       {
+        "name": "Skilled hands",
+        "text": "Proficiency in Coordination"
+       },
+       {
+        "name": "Ghor",
+        "text": "You speak Ghor as well as read and write in both scripts Ghorelle (High Ghor) and Dixian (Low Ghor)"
+       }
+      ]
+     },
+     {
+      "id": "onderonian",
+      "name": "Onderonian",
+      "summary": "Primitive humans from Onderon's jungles who reside in fortified cities. However, outcasts and insurgency groups remain in the jungles.",
+      "facts": {
+       "Ancestral origin": "Onderon. A jungle world engulfed in dangerous predators and civil wars",
+       "Trait increases": "Resilience (RES) +1"
+      },
+      "features": [
+       {
+        "name": "Militia ancestry",
+        "text": "Proficiency in Survival"
+       }
+      ]
      }
     ]
    },
-   "features": [],
-   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+   "features": [
+    {
+     "name": "Defiant",
+     "text": "Once per short rest, add 1d4 to any unsuccessful action roll"
+    }
+   ],
+   "updated": "20 Jan 2026",
+   "release": "v1.1",
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "ikkrukkian",
@@ -519,7 +656,7 @@
    ],
    "updated": "21 Mar 2026",
    "release": "v1.1",
-   "source": "Beyond the Stormwall"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "kalleran",
@@ -557,7 +694,7 @@
    ],
    "updated": "22 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "kiffar",
@@ -591,7 +728,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "lasat",
@@ -629,7 +766,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "mon-calamari",
@@ -667,7 +804,7 @@
    ],
    "updated": "22 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "mustafarian",
@@ -691,6 +828,7 @@
       "id": "northern",
       "name": "Northern",
       "summary": "Tall and thin, Northern Mustafarians serve as guards and expert lava flea riders. Around 2.3m in height. Medium; however, you cannot move through small spaces.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -706,6 +844,7 @@
       "id": "southern",
       "name": "Southern",
       "summary": "Short and stocky, Southern Mustafarians handle the heavy labour, and their tougher skin stands up to heat better than their northern kin. Around 1.5m in height. Medium; you can squeeze through small spaces.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -731,7 +870,7 @@
    ],
    "updated": "22 Oct 2026",
    "release": "v1.2",
-   "source": "Luthen Rael’s antiques and objects of interest"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "nautolan",
@@ -765,7 +904,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "nikto",
@@ -789,6 +928,7 @@
       "id": "red-kajainsanikto",
       "name": "Red (Kajain'sa'Nikto)",
       "summary": "The most common Nikto, desert-born and often found as Hutt enforcers.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -804,6 +944,7 @@
       "id": "green-kadassanikto",
       "name": "Green (Kadas'sa'Nikto)",
       "summary": "Thick-skinned desert dwellers, with a knack for keeping skiffs and swoops running.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -819,6 +960,7 @@
       "id": "mountain-esralsanikto",
       "name": "Mountain (Esral'sa'Nikto)",
       "summary": "Hornless, blue-grey Nikto with thermoregulating fins across the cheeks.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -844,7 +986,75 @@
    ],
    "updated": "22 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "pantoran",
+   "name": "Pantoran",
+   "book": "the Playtest manual",
+   "blurb": "Blue-skinned near-humans native to the icy moon of Pantora, recognisable by their golden facial markings and yellow eyes. Pantoran society treats politics as an art form — most Pantorans grow up debating, negotiating, and tracing family lineages with a passion that borders on sport.",
+   "facts": {
+    "Ancestral origin": "Pantora, the moon of the ice planet Orto Plutonia",
+    "Trait increases": "Presence (PRE) +1 and Intelligence (INT) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.75m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can climb at the same pace. Swimming takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in late teens and are considered venerable from 85"
+   },
+   "languages": "Galactic Basic and two others of choice",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Cold-adapted",
+     "text": "You ignore the effects of cold climates and have resistance to CLD damage."
+    },
+    {
+     "name": "Prideful",
+     "text": "You have advantage on saving rolls to resist being influenced"
+    },
+    {
+     "name": "Family markings (Optional)",
+     "text": "Some Pantorans wear simple golden facial tattoos to represent their clan or family, given in childhood and based on ancient Pantoran texts. The marks carry no mechanical effect, but they do speak loudly in any room of Pantorans."
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.1",
+   "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "pkorian",
+   "name": "Pkorian",
+   "book": "the Playtest manual",
+   "blurb": "Tall, slender humanoids with deep-red skin and long fingers, hailing from a hidden world in Wild Space. Most Pkorians have never seen a starship before leaving home. Within them beat two hearts.",
+   "facts": {
+    "Ancestral origin": "Pkori. A primitive, isolated world in Wild Space",
+    "Trait increases": "Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.8m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in early 20s and are considered venerable from 85"
+   },
+   "languages": "Galactic Basic, Pkorian and one other of choice",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Two hearts",
+     "text": "Once per full rest, when you expend your last hit point slot, you can clear 1 hit point slot and dodge the dying condition"
+    },
+    {
+     "name": "Keen senses",
+     "text": "You are proficient in Perception. Once per short rest, when you fail an Agility saving roll, you may reroll and use the new result — your senses warn you a heartbeat before danger strikes"
+    },
+    {
+     "name": "Long fingers",
+     "text": "You have advantage on Coordination rolls involving fine manipulation, and advantage on Strength rolls involving grip or holding power"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.1",
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "pooba",
@@ -878,7 +1088,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "Beyond the Stormwall"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "rodian",
@@ -911,7 +1121,7 @@
    ],
    "updated": "20 Jan 2026",
    "release": "v1.1",
-   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "second-class-droids",
@@ -948,7 +1158,7 @@
    ],
    "updated": "6 May 2026",
    "release": "v1.1",
-   "source": "The Essential Guide to Droids"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "third-class-droids",
@@ -981,7 +1191,7 @@
    ],
    "updated": "6 May 2026",
    "release": "v1.1",
-   "source": "The Essential Guide to Droids"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "tissshar",
@@ -1023,7 +1233,7 @@
    ],
    "updated": "22 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "togorian",
@@ -1061,7 +1271,7 @@
    ],
    "updated": "2 Oct 2026",
    "release": "v1.1",
-   "source": "Allies and adversaries"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "trandoshan",
@@ -1099,7 +1309,7 @@
    ],
    "updated": "23 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "tusken",
@@ -1137,7 +1347,7 @@
    ],
    "updated": "2 Oct 2026",
    "release": "v1.1",
-   "source": "Allies and adversaries"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "twi-lek",
@@ -1171,7 +1381,7 @@
    ],
    "updated": "21 Jan 2026",
    "release": "v1.1",
-   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "tynnan",
@@ -1209,7 +1419,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "Beyond the Stormwall"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "vintian",
@@ -1247,7 +1457,7 @@
    ],
    "updated": "23 Oct 2026",
    "release": "v1.2",
-   "source": "Beyond the Stormwall"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "wookiee",
@@ -1276,7 +1486,7 @@
    ],
    "updated": "21 Jan 2026",
    "release": "v1.1",
-   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+   "source": "Luminous Beings Collection"
   },
   {
    "id": "zabrak",
@@ -1300,6 +1510,7 @@
       "id": "iridonian",
       "name": "Iridonian",
       "summary": "Zabraks of Iridonia, a harsh world whose colonies send their young home for warrior training.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -1311,6 +1522,7 @@
       "id": "dathomirian",
       "name": "Dathomirian",
       "summary": "Zabraks native to Dathomir, with ancestral roots in Peridea. Female Dathomirians lack the cranial horns shared by the rest of the species.",
+      "facts": {},
       "features": [
        {
         "name": "Trait increases",
@@ -1332,7 +1544,7 @@
    ],
    "updated": "21 Oct 2026",
    "release": "v1.2",
-   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+   "source": "Luminous Beings Collection"
   }
  ]
 }
