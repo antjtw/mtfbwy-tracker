@@ -10,7 +10,7 @@ import { bookOf, SPECIES_BY_BOOK } from "@/lib/hero/data/species";
 import { packOfBook } from "@/lib/hero/packs";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREERS, ORIGINS, PATHS, PATH_BY_ID, SPECIES_BY_ID, CAREER_BY_ID, ORIGIN_BY_ID } from "@/lib/hero/data";
 import { describeGrants, grantTags, oneLine, playerNotes } from "@/lib/hero/describe";
-import { ORIGIN_GROUP, SPECIES_IMAGE } from "@/lib/hero/data/pickInfo";
+import { byBookThenName, CAREER_GROUP, ORIGIN_GROUP, SPECIES_IMAGE } from "@/lib/hero/data/pickInfo";
 import { arrayLeft, careerKey, choiceKey, cleanTraitArray, computeHero, emptyHero, originKey, pathKey, speciesKey, subspeciesKey, TIER0_KEY } from "@/lib/hero/engine";
 import { tier0Pool } from "@/lib/hero/powers";
 import { STEPS, type StepKey, stepProblems } from "@/lib/hero/steps";
@@ -327,7 +327,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               legend="Origin"
               noun="origin"
               value={hero.origin.id}
-              items={[...ORIGINS].sort((a, b) => (ORIGIN_GROUP[a.id] === ORIGIN_GROUP[b.id] ? a.name.localeCompare(b.name) : ORIGIN_GROUP[a.id] === "Core rules" ? -1 : 1)).map((o) => ({
+              items={[...ORIGINS].sort(byBookThenName(ORIGIN_GROUP)).map((o) => ({
                 id: o.id,
                 name: o.name,
                 group: ORIGIN_GROUP[o.id],
@@ -388,8 +388,9 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               legend="Career"
               noun="career"
               value={hero.career.id}
-              items={[...CAREERS].sort((a, b) => a.name.localeCompare(b.name)).map((c) => ({
+              items={[...CAREERS].sort(byBookThenName(CAREER_GROUP)).map((c) => ({
                 id: c.id,
+                group: CAREER_GROUP[c.id],
                 name: c.name,
                 blurb: CAREER_BLURBS[c.id],
                 tags: [...grantTags(c.grants), `Tool: ${c.tool}`],
