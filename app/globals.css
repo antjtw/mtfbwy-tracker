@@ -859,3 +859,10 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .summary-list dt { grid-column: 1 / -1; color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 .summary-list dd { margin: 0; }
 .summary-list .summary-action { text-align: right; }
+
+/* Feature text: paragraphs, lists and tables inside a feature */
+.pick-features dd > * + * { margin-top: var(--para-sm); }
+.pick-features dd ul, .pick-features dd ol { margin: 0; padding-left: var(--pad-md); }
+.pick-features dd li + li { margin-top: var(--pad-3xs, 2px); }
+.feature-table { border-collapse: collapse; margin: var(--para-sm) 0; }
+.feature-table th, .feature-table td { text-align: left; padding: var(--pad-3xs, 2px) var(--pad-sm) var(--pad-3xs, 2px) 0; border-bottom: 1px solid var(--outline-navy-subdued); }
