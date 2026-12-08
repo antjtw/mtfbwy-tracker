@@ -2,12 +2,14 @@
  * Named abilities that come with a species, origin or career, with their rules text, for the builder to open up on demand.
  * From the rules entries; proficiencies and equipment are already shown as plain items.
  */
+import { SOURCE_SPECIES, sourceFor } from "./speciesSource";
+
 export interface FeatureText {
   name: string;
   text: string;
 }
 
-export const SPECIES_FEATURES: Record<string, FeatureText[]> = {
+const HAND_SPECIES_FEATURES: Record<string, FeatureText[]> = {
   "aqualish": [
     { name: "Aquatic Movement", text: "When you take the Focus, you can swim up to Far range without making an Athletics roll" },
     { name: "Finned Hands", text: "You have disadvantage on Coordination rolls involving fine manual dexterity, and advantage on Strength rolls involving grip or holding power" },
@@ -174,6 +176,30 @@ export const SPECIES_FEATURES: Record<string, FeatureText[]> = {
     { name: "Scale markings (Optional)", text: "Tiss'shar lineages, such as the kal-ar, sil-ar and albino isk-ar, are told apart by the patterns on their scales. The markings carry no mechanical effect" },
   ],
 };
+
+const norm = (n: string) => n.replace(/\s*\(optional\)/i, "").trim().toLowerCase();
+/** A feature that only says "you are proficient in ...": shown already as a proficiency, so not repeated as an ability */
+const onlyProficiency = (text: string) => /^(you are |you're )?(proficient|proficiency)[^.]*\.?$/i.test(text.trim()) || /^you are proficient (in|with)[^.]*\.?$/i.test(text.trim());
+
+/**
+ * Named abilities. The wording comes from the rulebook (content/species/species.json); the hand-copied list decides which
+ * of them are shown as abilities and in what order, and the rulebook adds any real ability the hand list missed. Proficiency-only
+ * lines and cosmetic optional ones stay out, as before.
+ */
+export const SPECIES_FEATURES: Record<string, FeatureText[]> = Object.fromEntries(
+  [...new Set([...Object.keys(HAND_SPECIES_FEATURES), ...SOURCE_SPECIES.map((s) => s.id)])].map((id) => {
+    const hand = HAND_SPECIES_FEATURES[id] ?? [];
+    const src = sourceFor(id)?.features ?? [];
+    if (!src.length) return [id, hand];
+    const bySrc = new Map(src.map((f) => [norm(f.name), f]));
+    const kept = hand.map((h) => ({ name: h.name, text: bySrc.get(norm(h.name))?.text ?? h.text }));
+    const known = new Set(hand.map((h) => norm(h.name)));
+    const extra = src
+      .filter((f) => !known.has(norm(f.name)) && !/\(optional\)/i.test(f.name) && !onlyProficiency(f.text))
+      .map((f) => ({ name: f.name, text: f.text }));
+    return [id, [...kept, ...extra]];
+  }),
+);
 
 export const ORIGIN_FEATURES: Record<string, FeatureText[]> = {
   "abandoned": [

@@ -1,8 +1,10 @@
+import { SOURCE_SPECIES, sourceFor } from "./speciesSource";
+
 /*
  * The short flavour line shown on each choice in the builder, from the rules entries (Luminous Beings Collection,
  * Your First Steps Into A Larger World, Galactic Occupations). Not every option has one yet; the card falls back to what it gives.
  */
-export const SPECIES_BLURBS: Record<string, string> = {
+const HAND_SPECIES_BLURBS: Record<string, string> = {
   "aqualish": "Aqualish are sentient humanoids, recognisable by their dense fur, powerful builds, and distinctive black eyes. Cultural and biological divergence has produced several subspecies, each adapted to different environments and ways of life.",
   "barabel": "Imposing saurians that imposed prodigious physical strength, a mouth brimmed with needle-sharp teeth and thick, armoured scales.",
   "bith": "Large headed aliens with a knack for science and music, the Bith were a peaceful, intelligent race.",
@@ -41,6 +43,14 @@ export const SPECIES_BLURBS: Record<string, string> = {
   "mustafarian": "Insectoid miners from the caves beneath Mustafar's lava fields, armoured in the cast-off shells of lava fleas. Two subspecies share the work: tall Northerners who guard and ride, and squat Southerners who haul and scoop where the heat is worst.",
   "tissshar": "Lean, predatory reptiles who walk on two legs and close deals the way their ancestors closed on prey. Tiss'shar merchants work every major hyperlane, and the ones who tire of trade make patient, unhurried assassins.",
 };
+
+/** The rulebook's own line wins; the hand-copied one stays for species the source books don't cover yet */
+export const SPECIES_BLURBS: Record<string, string> = Object.fromEntries(
+  [...new Set([...Object.keys(HAND_SPECIES_BLURBS), ...SOURCE_SPECIES.map((s) => s.id)])].flatMap((id) => {
+    const text = sourceFor(id)?.blurb || HAND_SPECIES_BLURBS[id];
+    return text ? [[id, text]] : [];
+  }),
+);
 
 export const ORIGIN_BLURBS: Record<string, string> = {
   "jedi-initiate": "Raised within the Jedi Temple, you know little life beyond its walls.",

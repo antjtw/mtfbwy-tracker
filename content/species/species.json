@@ -1,0 +1,1338 @@
+{
+ "generatedAt": "2026-12-08T20:46:10.313Z",
+ "species": [
+  {
+   "id": "anomid",
+   "name": "Anomid",
+   "book": "Luthen Rael’s antiques and objects of interest",
+   "blurb": "Slight, quiet humanoids from Yablari who have no voices of their own. Anomids sign among themselves and wear vocoder masks to speak with everyone else, which made them a favourite target for Imperial checkpoints convinced the mask was hiding someone.",
+   "facts": {
+    "Ancestral origin": "Yablari, in the Outer Rim",
+    "Trait increases": "Intelligence (INT) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.6m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 95 years, reach adulthood at 18 and are considered venerable from 70"
+   },
+   "languages": "Anomid sign language. You understand Galactic Basic and one other language of choice, and can speak them through your vocoder mask",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Voiceless",
+     "text": "You have no vocal cords. You start with a vocoder mask; without it, you cannot speak aloud"
+    },
+    {
+     "name": "Technical aptitude",
+     "text": "You are proficient in Technology and Skulduggery"
+    },
+    {
+     "name": "Behind the mask",
+     "text": "You have advantage on rolls to hide your identity while masked"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "source": "Luthen Rael’s antiques and objects of interest"
+  },
+  {
+   "id": "aqualish",
+   "name": "Aqualish",
+   "book": "Allies and adversaries",
+   "blurb": "Aqualish are sentient humanoids, recognisable by their dense fur, powerful builds, and distinctive black eyes. Cultural and biological divergence has produced several subspecies, each adapted to different environments and ways of life.",
+   "facts": {
+    "Ancestral origin": "Ando",
+    "Trait increases": "Presence +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can move through Small spaces at half speed",
+    "Height": "Around 1.85m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can swim and climb at the same pace",
+    "Lifespan": "Around 80 years, reach adulthood in late teens and are considered venerable from 70"
+   },
+   "languages": "Galactic Basic, Aqualish and one other of choice",
+   "kinds": {
+    "label": "subspecies",
+    "options": [
+     {
+      "id": "aquala",
+      "name": "Aquala",
+      "summary": "Aqualans are adapted to Ando’s coastal and aquatic regions.",
+      "features": [
+       {
+        "name": "Aquatic Movement",
+        "text": "When you take the Focus, you can swim up to Far range without making an Athletics roll"
+       },
+       {
+        "name": "Finned Hands",
+        "text": "You have disadvantage on Coordination rolls involving fine manual dexterity, and advantage on Strength rolls involving grip or holding power"
+       }
+      ]
+     },
+     {
+      "id": "quara",
+      "name": "Quara",
+      "summary": "Quara Aqualish are known for their dexterous hands and aggressive social behaviour.",
+      "features": [
+       {
+        "name": "Technologically Adept",
+        "text": "You are proficient in Technology"
+       },
+       {
+        "name": "Fool Hardy",
+        "text": "You are proficient in Athletics."
+       }
+      ]
+     },
+     {
+      "id": "ualaq",
+      "name": "Ualaq",
+      "summary": "Ualaq Aqualish possess additional eyes and heightened environmental awareness.",
+      "features": [
+       {
+        "name": "Additional Eyes",
+        "text": "You are proficient in Perception"
+       },
+       {
+        "name": "Survivalist",
+        "text": "You are proficient in Survival"
+       }
+      ]
+     }
+    ]
+   },
+   "features": [
+    {
+     "name": "Light-sensitive vision",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Tusks",
+     "text": "Your tusks act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 PHY damage"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Allies and adversaries"
+  },
+  {
+   "id": "barabel",
+   "name": "Barabel",
+   "book": "Allies and adversaries",
+   "blurb": "Imposing saurians that imposed prodigious physical strength, a mouth brimmed with needle-sharp teeth and thick, armoured scales.",
+   "facts": {
+    "Ancestral origin": "Barab. An irradiated world on the edge of the Outer Rim",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 85 years, reach adulthood in late teens and are considered venerable from 65"
+   },
+   "languages": "Galactic Basic, Barabel",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Scaled hide",
+     "text": "While you wear no armour, you have an armour score equal to your Resilience (RES) modifier (minimum 1) that is effective against PHY damage. These slots are cleared with Tend to Wounds, not Repair Armour"
+    },
+    {
+     "name": "Prehensile tail",
+     "text": "You may use your tail to manipulate objects as well as your hands"
+    },
+    {
+     "name": "Needle-sharp teeth",
+     "text": "Your teeth act an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 phy damage"
+    },
+    {
+     "name": "Hunter",
+     "text": "Proficient in Athletics or Survival"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Allies and adversaries"
+  },
+  {
+   "id": "bith",
+   "name": "Bith",
+   "book": "the Playtest manual",
+   "blurb": "Large headed aliens with a knack for science and music, the Bith were a peaceful, intelligent race.",
+   "facts": {
+    "Ancestral origin": "Bith also known as Clak'dor VII. A planet ecological collapse as chemical and radioactive fallout ravage the environment. The inhabitants live in domed cities",
+    "Trait increases": "Intelligence (INT) +2",
+    "Species Damage Threshold": "3",
+    "Height and size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in late teens and are considered venerable from 85"
+   },
+   "languages": "Galactic Basic and Bith",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Musically adept",
+     "text": "Proficient with one musical instrument of choice and gain advantage when using your music instrument as part of a skill roll"
+    },
+    {
+     "name": "Analytical mind",
+     "text": "You are proficient in Investigation. Your culture's tradition of observation, calculation, and detail prizes the careful eye over the loud opinion."
+    },
+    {
+     "name": "Keen senses",
+     "text": "You have advantage on Perception or Investigation rolls that rely on hearing or smell"
+    }
+   ],
+   "updated": "21 Jan 2026",
+   "release": "v1.1",
+   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "cerean",
+   "name": "Cerean",
+   "book": "the Playtest manual",
+   "blurb": "Mammalian humanoids with massive coned craniums that contained complex binary brains.",
+   "facts": {
+    "Ancestral origin": "Cerea. A paradise unspoiled by the ravages of technology",
+    "Trait increases": "Intelligence (INT) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Falling between 1.6 and 2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 240 years, reach adulthood in early 20s and are considered venerable from 200"
+   },
+   "languages": "Galactic Basic and Cerean",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Binary Brains",
+     "text": "Proficiency in Negotiation"
+    },
+    {
+     "name": "Two hearts",
+     "text": "Once per full rest, when you expend your last hit point slot, you can clear 1 hit point slot and dodge the dying condition"
+    },
+    {
+     "name": "Trance",
+     "text": "You gain the benefits of a Full rest in 4 hours rather than 8"
+    }
+   ],
+   "updated": "20 Jan 2026",
+   "release": "v1.1",
+   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "chironian",
+   "name": "Chironian",
+   "book": "Myths and Fables",
+   "blurb": "Centaur-like beings with a humanoid torso set on a four-legged equine body, and a pair of clear horns that grow from the forehead each year. Chironians keep to themselves on a scarred world of the Ash Worlds, and the few who travel are hard to forget, and harder to outrun.",
+   "facts": {
+    "Ancestral origin": "Chiron. A world of the Ash Worlds in the Outer Rim, still marked by an ancient Hutt bombardment",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "4",
+    "Size": "Medium. However, you cannot move through small spaces",
+    "Height": "Around 2.2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming takes twice as long, and climbing takes three times as long",
+    "Lifespan": "Around 90 years, reach adulthood in late teens and are considered venerable from 70"
+   },
+   "languages": "Galactic Basic and Chironian",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Gallop",
+     "text": "When you take the Focus and move in a straight line, you can move up to Far range without making an Athletics roll"
+    },
+    {
+     "name": "Hind kick",
+     "text": "Your hind legs act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d8 PHY damage, and the target is pushed back to Near range"
+    },
+    {
+     "name": "Four-legged",
+     "text": "You have advantage on rolls to avoid being knocked Prone"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Myths and Fables"
+  },
+  {
+   "id": "clawdite",
+   "name": "Clawdite",
+   "book": "Khargon’s Collection",
+   "blurb": "Coarse-skinned reptilians, yellow to deep green, with slitted eyes and the knack of wearing almost any humanoid face. Zolan's scorched climate gave them the trick, and a long habit of trusting nobody gave them the rest: a Clawdite checks who you are by how you talk, never by how you look.",
+   "facts": {
+    "Ancestral origin": "Zolan. A warm, arid Mid Rim world, scorched by a surge of solar radiation that reshaped its people",
+    "Trait increases": "Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.7m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 70 years, reach adulthood around 15 and are considered venerable from 55"
+   },
+   "languages": "Galactic Basic and Zolanese. Clawdites rarely teach Zolanese to outsiders, and use it to quietly find one another off-world",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Shapeshifter",
+     "text": "As a manoeuvre, mark 1 Willpower to take the appearance of a humanoid of similar build to your own, or return to your natural form at no cost. To imitate a specific individual, you must first have studied them up close. Your size, traits and abilities do not change, and neither do your clothes, armour or gear. You cannot change form while wearing heavy armour. When someone scrutinises your borrowed form, make an Agility (Skulduggery) roll against their passive Insight (the GM sets a Difficulty for an NPC). You revert to your natural form when you gain the Dying or Unconscious condition"
+    },
+    {
+     "name": "Aching change",
+     "text": "Holding a borrowed form hurts. While you wear one, a short or full rest does not clear Willpower slots"
+    },
+    {
+     "name": "Many faces",
+     "text": "You are proficient in Skulduggery or Deception"
+    },
+    {
+     "name": "Trust no face",
+     "text": "You have advantage on Insight rolls to see through a disguise, an impersonation or another shapeshifter"
+    },
+    {
+     "name": "Shifting colours (Optional)",
+     "text": "Clawdite skin can ripple through almost any colour or pattern at will. The display carries no mechanical effect, but it is a Clawdite's best way of making a point"
+    }
+   ],
+   "updated": "18 Nov 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "dashade",
+   "name": "Dashade",
+   "book": "Khargon’s Collection",
+   "blurb": "Hulking reptilians with smooth dark skin, lamprey-like mouths and heavy claws. Few in number and rarely seen, Dashades turn up as pirates, enforcers and hired killers, and more than one Force user has learned the hard way that the Force slides off them.",
+   "facts": {
+    "Ancestral origin": "Urkupp. A world lost long ago; few Dashades remain",
+    "Trait increases": "Resilience (RES) +1",
+    "Species Damage Threshold": "4",
+    "Size": "Medium. However, you cannot move through small spaces",
+    "Height": "Around 2.2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 85 years, reach adulthood in mid-teens and are considered venerable from 70"
+   },
+   "languages": "Galactic Basic and Dashadi",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Claws",
+     "text": "Your claws act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 PHY damage"
+    },
+    {
+     "name": "Force-resistant",
+     "text": "You have advantage on saving rolls against Force powers"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "evereni",
+   "name": "Evereni",
+   "book": "Beyond the Stormwall",
+   "blurb": "A nomadic species of slate-grey humanoids with pitch-black eyes, scattered across the galaxy after the storms that destroyed their homeworld. Centuries of survival have honed them into masters of deception, but a quiet few still hold to the old name Evereni — caretakers.",
+   "facts": {
+    "Ancestral origin": "Everon. A storm-ravaged tempest world, abandoned five centuries ago",
+    "Trait increases": "Presence (PRE) +1",
+    "Species Damage Threshold": "3",
+    "Height and size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 90 years, reach adulthood in late teens and are considered venerable from 75"
+   },
+   "languages": "Galactic Basic and Evereni",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Read the room",
+     "text": "You are proficient in Insight. Your people learned long ago to spot the moment a deal turns."
+    },
+    {
+     "name": "Slippery tongue",
+     "text": "Once per short rest, when you fail a Deception or Negotiation roll, you may reroll and use the new result."
+    },
+    {
+     "name": "Sharpened teeth and nails",
+     "text": "Your teeth and nails act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 PHY damage."
+    },
+    {
+     "name": "Storm-dark eyes",
+     "text": "You have Enhanced vision"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Beyond the Stormwall"
+  },
+  {
+   "id": "fourth-class-droids",
+   "name": "Fourth class droids",
+   "book": "The Essential Guide to Droids",
+   "blurb": "Security droids stand where their owners would rather not — at the door of a sealed vault, on the deck of a contested freighter, in the line of fire. Built for combat and coercion, they wear factory-fitted plating across their chassis and carry a temperament shaped by their orders. Fourth class droids include enforcers, war droids, and the heavier variants used by Hutt cartels and Imperial garrisons.",
+   "facts": {
+    "Ancestral origin": "Varies, often the manufacturer’s location",
+    "Trait increases": "Strength (STR) +1 and Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Height and size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Climbing takes twice as long. You require specific utility modules to swim",
+    "Lifespan": "Around 100 years, and often begin to malfunction around 75 years unless upgraded or properly maintained"
+   },
+   "languages": "Binary. You can understand Galactic Basic but cannot speak it",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Combat plating (foundational module)",
+     "text": "You have an armour score of 2 that is effective against PHY damage. This plating is always equipped and does not count against your utility module slots. It cannot be removed, repaired, or replaced"
+    },
+    {
+     "name": "Non-organic",
+     "text": "You do not need to eat, drink, or breathe. You are immune to poison and disease, and resistant to psychic damage. You are vulnerable to ION damage and have disadvantage on saving rolls against ION or lightning damage. If you cast tech powers, you do not require a tech focus"
+    },
+    {
+     "name": "Utility modules",
+     "text": "You have 2 module slots to spend on modules from the Utility Modules list. See Utility Modules in The Essential Guide to Droids for the full list and their costs"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.1",
+   "source": "The Essential Guide to Droids"
+  },
+  {
+   "id": "gand",
+   "name": "Gand",
+   "book": "Allies and adversaries",
+   "blurb": "Insectoid findsmen from a mist-shrouded world, armoured in chitin and famously hard to surprise. Some Gand breathe ammonia and wear respirators off-world; others have no lungs at all.",
+   "facts": {
+    "Ancestral origin": "Gand. A mist-shrouded world with an ammonia atmosphere",
+    "Trait increases": "Resilience (RES) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.6m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in early teens and are considered venerable from 80"
+   },
+   "languages": "Galactic Basic and Gand",
+   "kinds": {
+    "label": "subspecies",
+    "options": [
+     {
+      "id": "ammonia-breather",
+      "name": "Ammonia-breather",
+      "summary": "",
+      "features": [
+       {
+        "name": "Respirator",
+        "text": "You breathe ammonia. Without your respirator, treat Type I atmospheres as Type III. While wearing it, you ignore atmosphere saving rolls and are immune to inhaled poisons"
+       }
+      ]
+     },
+     {
+      "id": "lungless",
+      "name": "Lungless",
+      "summary": "",
+      "features": [
+       {
+        "name": "Lungless",
+        "text": "You do not breathe, drawing sustenance from your food. You can't suffocate, you are immune to inhaled poisons, and you ignore an atmosphere's breathability (Types II–IV). Atmospheres that are hazardous in other ways, such as corrosive or toxic to the skin, crushing pressure, extreme cold or the vacuum of space, still affect you"
+       }
+      ]
+     }
+    ]
+   },
+   "features": [
+    {
+     "name": "Exoskeleton",
+     "text": "While you wear no armour, you have an armour score equal to your Resilience (RES) modifier (minimum 1) that is effective against PHY damage. These slots are cleared with Tend to Wounds, not Repair Armour"
+    },
+    {
+     "name": "Regenerative",
+     "text": "At any time, even outside your Focus, you may mark 2 Willpower to clear 1 hit point slot. You can do this a number of times per full rest equal to your Resilience (RES) modifier (minimum once). You can't use this while Dying"
+    },
+    {
+     "name": "Findsman's eyes",
+     "text": "You are proficient in Perception"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Allies and adversaries"
+  },
+  {
+   "id": "human",
+   "name": "Human",
+   "book": "MTFBWY Closed Beta Playtest v1.2.0",
+   "blurb": "Bipedal, intelligent mammalians that are commonly encountered throughout the galaxy with a diverse set of skills and abilities.",
+   "facts": {
+    "Ancestral origin": "Alderaan. A terrestrial planet covered in mountains",
+    "Trait increases": "Presence (PRE) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 85 years, reach adulthood in late teens and are considered venerable from 65"
+   },
+   "languages": "",
+   "kinds": {
+    "label": "Select ancestral origin",
+    "options": [
+     {
+      "id": "alderaanian",
+      "name": "Alderaanian",
+      "summary": "A pacifist society, once devoted to the fine arts and to philosophy, and freely shared their knowledge with others. Ancestral origin Alderaan. A terrestrial planet covered in mountains Trait increases Presence (PRE) +1",
+      "features": [
+       {
+        "name": "Seasoned diplomat",
+        "text": "Proficiency in Negotiation"
+       }
+      ]
+     }
+    ]
+   },
+   "features": [],
+   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "ikkrukkian",
+   "name": "Ikkrukkian",
+   "book": "Beyond the Stormwall",
+   "blurb": "Ikkrukkians, asp known as Ikkrukki, were a sentient species native to the Mid Rim planet Ikkrukk.",
+   "facts": {
+    "Ancestral origin": "Ikkrukk, a mountainous planet in the Mid Rim",
+    "Trait increases": "Presence (PRE) +1",
+    "Species Damage Threshold": "4",
+    "Height and size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 400 years, reach adulthood in late teens s and are considered venerable from 350"
+   },
+   "languages": "Galactic Basic and one other of choice",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Brave",
+     "text": "Advantage on all rolls to avoid being coerced or frightened"
+    },
+    {
+     "name": "Light-sensitive vision",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Skull bulges",
+     "text": "Your skull bulges can be used as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 phy damage"
+    }
+   ],
+   "updated": "21 Mar 2026",
+   "release": "v1.1",
+   "source": "Beyond the Stormwall"
+  },
+  {
+   "id": "kalleran",
+   "name": "Kalleran",
+   "book": "Khargon’s Collection",
+   "blurb": "Tall, green-striped and barefoot, with three-fingered hands, three-toed feet and fin-like antennae where most species keep a nose and ears. Kallerans breathe through their skin, drink more than most, and trust themselves well before they trust anyone else.",
+   "facts": {
+    "Ancestral origin": "Kaller. A cold Outer Rim world whose twin suns swing it from deep frost to heat in days",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.9m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can swim and climb at the same pace",
+    "Lifespan": "Around 90 years, reach adulthood in late teens and are considered venerable from 70"
+   },
+   "languages": "Galactic Basic and Kall, which uses antenna movements for emphasis",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Dense musculature",
+     "text": "You gain +1 Willpower slot"
+    },
+    {
+     "name": "Hypersensitive antennae",
+     "text": "You have advantage on Perception rolls that rely on hearing or smell. You can also hold a silent conversation by antenna-signing with anyone who has learned it"
+    },
+    {
+     "name": "Skin-breathers",
+     "text": "Your water needs are doubled"
+    },
+    {
+     "name": "Self-made",
+     "text": "You are proficient in Skulduggery"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "kiffar",
+   "name": "Kiffar",
+   "book": "Khargon’s Collection",
+   "blurb": "Near-humans from Kiffu and Kiffex, marked by clan tattoos across the face and blood a deeper red than most. The Force tends to slide off a Kiffar, and a rare few can read the memories left in objects with a single touch.",
+   "facts": {
+    "Ancestral origin": "Quarzite. A world of underground cities, locked in a long war with the surface-dwelling Belugans",
+    "Trait increases": "Presence (PRE) +1 and one other trait of choice +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.7m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in late teens and are considered venerable from 80"
+   },
+   "languages": "",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Force-resistant",
+     "text": "You have advantage on saving rolls against Force powers"
+    },
+    {
+     "name": "Psychometry",
+     "text": "If your passive Force is 15 or more, you can use the Psychometry Force power once per full rest"
+    },
+    {
+     "name": "Qukuuf (Optional)",
+     "text": "Kiffar wear clan tattoos across the face, given in childhood and passed down the mother's line. The marks carry no mechanical effect, but any Kiffar can read them at a glance"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "lasat",
+   "name": "Lasat",
+   "book": "Khargon’s Collection",
+   "blurb": "Tall, broad-shouldered and covered in short striped fur, with wide eyes, long ears and longer legs. Lasats are big enough to end most arguments by standing up, and most of them would rather laugh, grumble or wander off than make you. Their spiritual leaders speak of the Ashla, the guiding spirit that once promised to lead them home.",
+   "facts": {
+    "Ancestral origin": "Lasan, settled from the lost world of Lira San in Wild Space",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can climb at the same pace. Swimming takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in late teens and are considered venerable from 80"
+   },
+   "languages": "Galactic Basic and Lasat. Most other species struggle with its rolled r sounds",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Wide eyes",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Sharp ears",
+     "text": "You have advantage on Perception rolls that rely on hearing"
+    },
+    {
+     "name": "Big frame",
+     "text": "You are proficient in Athletics"
+    },
+    {
+     "name": "Ashla's guidance",
+     "text": "Once per full rest, you may ask the GM one yes or no question about the right path forward. The answer is true, though it may be cryptic"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "mon-calamari",
+   "name": "Mon Calamari",
+   "book": "Khargon’s Collection",
+   "blurb": "Amphibious humanoids from the ocean world of Mon Cala, with high domed heads and large round eyes set wide apart. Peaceful by nature and stubborn when pushed, they build some of the finest starships in the galaxy and, when they have to, command them.",
+   "facts": {
+    "Ancestral origin": "Mon Cala. An ocean world of floating cities, shared with the Quarren",
+    "Trait increases": "Intelligence (INT) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.7m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can swim at the same pace. Climbing takes twice as long",
+    "Lifespan": "Around 80 years, reach adulthood in late teens and are considered venerable from 60"
+   },
+   "languages": "Galactic Basic and Mon Calamarian",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Amphibious",
+     "text": "You can breathe air and water"
+    },
+    {
+     "name": "Deep-water eyes",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Deep-water hide",
+     "text": "You have resistance to CLD damage"
+    },
+    {
+     "name": "Shipwrights and statesmen",
+     "text": "You are proficient in Negotiation or Technology"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "mustafarian",
+   "name": "Mustafarian",
+   "book": "Luthen Rael’s antiques and objects of interest",
+   "blurb": "Insectoid miners from the caves beneath Mustafar's lava fields, armoured in the cast-off shells of lava fleas. Two subspecies share the work: tall Northerners who guard and ride, and squat Southerners who haul and scoop where the heat is worst.",
+   "facts": {
+    "Ancestral origin": "Mustafar. A volcanic mining world in the Outer Rim",
+    "Trait increases": "Varies by subspecies (select below)",
+    "Species Damage Threshold": "3",
+    "Size": "Varies by subspecies (select below)",
+    "Height": "Varies by subspecies (select below)",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 80 years, reach adulthood in late teens and are considered venerable from 65"
+   },
+   "languages": "Galactic Basic and Mustafarian, a buzzing, insectoid tongue",
+   "kinds": {
+    "label": "subspecies",
+    "options": [
+     {
+      "id": "northern",
+      "name": "Northern",
+      "summary": "Tall and thin, Northern Mustafarians serve as guards and expert lava flea riders. Around 2.3m in height. Medium; however, you cannot move through small spaces.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Agility (AGI) +1"
+       },
+       {
+        "name": "Flea rider",
+        "text": "You are proficient in Animal Handling and Perception"
+       }
+      ]
+     },
+     {
+      "id": "southern",
+      "name": "Southern",
+      "summary": "Short and stocky, Southern Mustafarians handle the heavy labour, and their tougher skin stands up to heat better than their northern kin. Around 1.5m in height. Medium; you can squeeze through small spaces.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Strength (STR) +1"
+       },
+       {
+        "name": "Hardened hide",
+        "text": "You are proficient in Athletics, and you are immune to the Burning condition"
+       }
+      ]
+     }
+    ]
+   },
+   "features": [
+    {
+     "name": "Heat-forged",
+     "text": "You have resistance to FIR damage and ignore the effects of extreme heat"
+    },
+    {
+     "name": "Cave-born eyes",
+     "text": "You have Enhanced vision"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "source": "Luthen Rael’s antiques and objects of interest"
+  },
+  {
+   "id": "nautolan",
+   "name": "Nautolan",
+   "book": "Khargon’s Collection",
+   "blurb": "Amphibious humanoids from Glee Anselm, crowned with long head-tails that taste the moods of everyone nearby. Nautolans are often the happiest beings in a room, even when that room is on fire.",
+   "facts": {
+    "Ancestral origin": "Glee Anselm. A water world of swamps and deep seas",
+    "Trait increases": "Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.8m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can swim at the same pace. Climbing takes twice as long",
+    "Lifespan": "Around 70 years, reach adulthood at 15 and are considered venerable from 55"
+   },
+   "languages": "Galactic Basic and Nautila. Nautila can only be spoken fully underwater",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Amphibious",
+     "text": "You can breathe air and water"
+    },
+    {
+     "name": "Head-tail empathy",
+     "text": "You are proficient in Insight, and have advantage on Insight rolls to read the emotions of creatures within Near range"
+    },
+    {
+     "name": "Acute smell",
+     "text": "You have advantage on Perception rolls that rely on smell, in or out of water"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "nikto",
+   "name": "Nikto",
+   "book": "Khargon’s Collection",
+   "blurb": "Leathery, horned humanoids from Kintan, best known across the galaxy as the muscle behind the Hutts. Kintan bred several distinct Nikto, each shaped by a different corner of a hard world.",
+   "facts": {
+    "Ancestral origin": "Kintan. An ancient Outer Rim world of deserts, mountains and islands",
+    "Trait increases": "Varies by subspecies (select below)",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.8m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 65 years, reach adulthood at 16 and are considered venerable from 55"
+   },
+   "languages": "Galactic Basic and Nikto",
+   "kinds": {
+    "label": "subspecies",
+    "options": [
+     {
+      "id": "red-kajainsanikto",
+      "name": "Red (Kajain'sa'Nikto)",
+      "summary": "The most common Nikto, desert-born and often found as Hutt enforcers.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Strength (STR) +1"
+       },
+       {
+        "name": "Desert-born",
+        "text": "You ignore the effects of extreme heat, and you are proficient in Athletics"
+       }
+      ]
+     },
+     {
+      "id": "green-kadassanikto",
+      "name": "Green (Kadas'sa'Nikto)",
+      "summary": "Thick-skinned desert dwellers, with a knack for keeping skiffs and swoops running.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Resilience (RES) +1"
+       },
+       {
+        "name": "Desert-born",
+        "text": "You ignore the effects of extreme heat, and you are proficient in Technology"
+       }
+      ]
+     },
+     {
+      "id": "mountain-esralsanikto",
+      "name": "Mountain (Esral'sa'Nikto)",
+      "summary": "Hornless, blue-grey Nikto with thermoregulating fins across the cheeks.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Agility (AGI) +1"
+       },
+       {
+        "name": "Highlander",
+        "text": "You ignore the effects of cold climates, and you are proficient in Perception"
+       }
+      ]
+     }
+    ]
+   },
+   "features": [
+    {
+     "name": "Hardy",
+     "text": "You have advantage on Resilience (RES) saving rolls against radiation and poison"
+    },
+    {
+     "name": "Survivors of Kintan",
+     "text": "You are proficient in Survival"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "pooba",
+   "name": "Pooba",
+   "book": "Beyond the Stormwall",
+   "blurb": "Towering, blue-furred sentients with snarling speech and oversized ears. A Pooba youngling stands barely knee-high, but a fully-grown adult can rise above three metres — gentle of heart, fearsome of voice.",
+   "facts": {
+    "Ancestral origin": "Myllnaab",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "4",
+    "Size": "Medium. However, you cannot move through small spaces",
+    "Height": "Up to 2.7m at full adult stature",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 150 years, reach adulthood in late teens and are considered venerable from 130"
+   },
+   "languages": "Poobian. You can understand Galactic Basic and one other language of choice, but you cannot speak them.",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Fearsome roar",
+     "text": "Once per short rest, unleash a thunderous roar. Make a Coercion roll against adversaries within Near range. On a success, mark off 1 additional Willpower and the target gains the Frightened condition with you as the source."
+    },
+    {
+     "name": "Furred skin",
+     "text": "You have resistance to CLD damage and have advantage on saving rolls against extreme cold climates"
+    },
+    {
+     "name": "Imposing presence",
+     "text": "You are proficient in Coercion"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Beyond the Stormwall"
+  },
+  {
+   "id": "rodian",
+   "name": "Rodian",
+   "book": "the Playtest manual",
+   "blurb": "A reptilian species with antennae, green, blue, red or yellow with scaled skin, large round pupil-less eyes, and snouts.",
+   "facts": {
+    "Ancestral origin": "Rodia. A remote and swampy jungle planet",
+    "Trait increases": "Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Height and size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can swim and climb at the same pace",
+    "Lifespan": "Around 85 years, reach adulthood in late teens and are considered venerable from 65"
+   },
+   "languages": "Galactic Basic, Rodian and pheromonal communication",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Hunter culture",
+     "text": "Proficient in Survival and Stealth"
+    },
+    {
+     "name": "Predator senses",
+     "text": "You have advantage on Perception rolls that rely on hearing or smell"
+    },
+    {
+     "name": "Light-sensitive vision",
+     "text": "You have Enhanced vision"
+    }
+   ],
+   "updated": "20 Jan 2026",
+   "release": "v1.1",
+   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "second-class-droids",
+   "name": "Second class droids",
+   "book": "The Essential Guide to Droids",
+   "blurb": "The engineering specialists of the galaxy — short, sturdy droids built to keep starships flying and complex systems running. Their domes spin, their voices chirp in Binary, and they are quietly indispensable to any crew. Astromechs are second class droids.",
+   "facts": {
+    "Ancestral origin": "Varies, often the manufacturer’s location",
+    "Trait increases": "Intelligence (INT) +1",
+    "Species Damage Threshold": "2",
+    "Height and size": "Small. However, you cannot move through tiny spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. You require specific utility modules to climb or swim",
+    "Lifespan": "Around 100 years, and often begin to malfunction around 75 years unless upgraded or properly maintained"
+   },
+   "languages": "Binary. You can understand Galactic Basic but cannot speak it.",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Scomp link (foundational module)",
+     "text": "You can interface with scomp ports to access information and control connected systems through skill rolls. This module is always equipped and does not count against your utility module slots."
+    },
+    {
+     "name": "Unarmoured",
+     "text": "You cannot wear conventional armour. Instead, during a full rest, you may retrofit any standard armour to your casing in order to gain its benefit"
+    },
+    {
+     "name": "Non-organic",
+     "text": "You do not need to eat, drink, or breathe. You are immune to poison and disease, and resistant to psychic damage. You are vulnerable to ION damage and have disadvantage on saving rolls against ION or lightning damage. If you cast tech powers, you do not require a tech focus"
+    },
+    {
+     "name": "Utility modules",
+     "text": "You have 4 module slots to spend on modules from the Utility Modules list. See Utility Modules in The Essential Guide to Droids for the full list and their costs"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.1",
+   "source": "The Essential Guide to Droids"
+  },
+  {
+   "id": "third-class-droids",
+   "name": "Third class droids",
+   "book": "The Essential Guide to Droids",
+   "blurb": "The linguists, diplomats, and stewards of the galaxy — designed for social grace and service rather than combat. Most speak fluently across a dozen languages and read every cultural cue, though their stiff gait and nervous demeanour have made them the butt of more than one cantina joke. Protocol droids are third class droids.",
+   "facts": {
+    "Ancestral origin": "Varies, often the manufacturer’s location",
+    "Trait increases": "Intelligence (INT) +1",
+    "Species Damage Threshold": "3",
+    "Height and size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Climbing takes three times as long. You require specific utility modules to swim",
+    "Lifespan": "Around 100 years, and often begin to malfunction around 75 years unless upgraded or properly maintained"
+   },
+   "languages": "Galactic Basic and Binary fluently. Additional languages are granted by your foundational module",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Tri-Lang III (foundational module)",
+     "text": "You are fluent in Galactic Basic, Binary, and five other languages of your choice. This module is always equipped and does not count against your utility module slots"
+    },
+    {
+     "name": "Non-organic",
+     "text": "You do not need to eat, drink, or breathe. You are immune to poison and disease, and resistant to psychic damage. You are vulnerable to ION damage and have disadvantage on saving rolls against ION or lightning damage. If you cast tech powers, you do not require a tech focus"
+    },
+    {
+     "name": "Utility modules",
+     "text": "You have 3 module slots to spend on modules from the Utility Modules list. See Utility Modules in The Essential Guide to Droids for the full list and their costs"
+    }
+   ],
+   "updated": "6 May 2026",
+   "release": "v1.1",
+   "source": "The Essential Guide to Droids"
+  },
+  {
+   "id": "tissshar",
+   "name": "Tiss'shar",
+   "book": "Khargon’s Collection",
+   "blurb": "Lean, predatory reptiles who walk on two legs and close deals the way their ancestors closed on prey. Tiss'shar merchants work every major hyperlane, and the ones who tire of trade make patient, unhurried assassins.",
+   "facts": {
+    "Ancestral origin": "Tiss'sharl. A world of humid jungle continents, governed by its wealthiest businessbeings",
+    "Trait increases": "Presence (PRE) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.65m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 65 years, reach adulthood at 11 and are considered venerable from 50"
+   },
+   "languages": "Galactic Basic and Tiss'shar, a language of hisses, shrieks and lisps",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Predator's eyes",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Teeth and claws",
+     "text": "Your teeth and claws act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 PHY damage"
+    },
+    {
+     "name": "Shrewd dealer",
+     "text": "You are proficient in Negotiation or Deception"
+    },
+    {
+     "name": "Business sense",
+     "text": "You have advantage on rolls to haggle, or to judge the real value of a deal"
+    },
+    {
+     "name": "Scale markings (Optional)",
+     "text": "Tiss'shar lineages, such as the kal-ar, sil-ar and albino isk-ar, are told apart by the patterns on their scales. The markings carry no mechanical effect"
+    }
+   ],
+   "updated": "22 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "togorian",
+   "name": "Togorian",
+   "book": "Allies and adversaries",
+   "blurb": "Tall, proud felines with retractable claws, digitigrade feet and a sibilant voice. Their short, thick fur ranges from white to orange and red, often striped or spotted.",
+   "facts": {
+    "Ancestral origin": "Togoria. A world of open plains and mosgoth-riding tribes",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. However, you cannot move through small spaces",
+    "Height": "Around 2m for females and 2.75m for males",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can climb at the same pace. Swimming takes twice as long",
+    "Lifespan": "Around 80 years, reach adulthood in late teens and are considered venerable from 65"
+   },
+   "languages": "Galactic Basic and Togorian",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Light-sensitive vision",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Retractable claws",
+     "text": "Your claws act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 PHY damage. Retracted claws count as concealed"
+    },
+    {
+     "name": "Pounce",
+     "text": "Once per short rest, when you take the Focus, you may move up to Far range without making an Athletics roll"
+    },
+    {
+     "name": "Prowler",
+     "text": "You are proficient in Perception or Stealth"
+    }
+   ],
+   "updated": "2 Oct 2026",
+   "release": "v1.1",
+   "source": "Allies and adversaries"
+  },
+  {
+   "id": "trandoshan",
+   "name": "Trandoshan",
+   "book": "Khargon’s Collection",
+   "blurb": "Heavy-set reptilian hunters with scaled hides and infrared eyes, who worship the Scorekeeper and count their worth in the prey they bring down. A Trandoshan who loses an arm grows another, which does little to discourage them.",
+   "facts": {
+    "Ancestral origin": "Trandosha, or Dosha. A forested world in the same system as Kashyyyk",
+    "Trait increases": "Strength (STR) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 70 years, reach adulthood around 15 and are considered venerable from 55"
+   },
+   "languages": "Dosh, Galactic Basic (spoken with long, hissing vowels) and one other of choice",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Flame-resistant scales",
+     "text": "You have resistance to FIR damage"
+    },
+    {
+     "name": "Regenerative",
+     "text": "As a Trigger move after you take Severe or Massive damage (after armour) without dropping to 0 hit point slots, you may mark 1 additional Willpower to clear 1 hit point slot. You can do this a number of times per full rest equal to your Resilience (RES) modifier (minimum once). Lost limbs regrow as a downtime project, with a Target Score set by the GM"
+    },
+    {
+     "name": "Infrared eyes",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Intimidating",
+     "text": "You are proficient in Coercion"
+    }
+   ],
+   "updated": "23 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  },
+  {
+   "id": "tusken",
+   "name": "Tusken",
+   "book": "Allies and adversaries",
+   "blurb": "Nomadic people of Tatooine's Dune Sea, wrapped head to toe in cloth and tradition. Tuskens never unmask before others, and few outsiders have ever seen the face beneath the wrappings.",
+   "facts": {
+    "Ancestral origin": "Tatooine. A desert world beneath twin suns",
+    "Trait increases": "Resilience (RES) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Between 1.5 and 1.8m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Rarely beyond 50 years, reach adulthood at 15 and are considered venerable from 40"
+   },
+   "languages": "Tusken and Tusken sign language. You understand Galactic Basic but rarely speak it",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Survivors of the sands",
+     "text": "You are proficient in Survival. You ignore the effects of extreme heat, and desert terrain is never difficult terrain for you"
+    },
+    {
+     "name": "Bantha herder",
+     "text": "You are proficient in Animal Handling"
+    },
+    {
+     "name": "Savage protector",
+     "text": "Once per rest, when you make a melee Attack roll, you may first move up to twice Standard range without making an Athletics roll"
+    },
+    {
+     "name": "War cry",
+     "text": "Once per rest, make a Coercion roll against adversaries within Near range. On a success, mark off 1 additional Willpower and the targets gain the Frightened condition with you as the source"
+    }
+   ],
+   "updated": "2 Oct 2026",
+   "release": "v1.1",
+   "source": "Allies and adversaries"
+  },
+  {
+   "id": "twi-lek",
+   "name": "Twi-lek",
+   "book": "the Playtest manual",
+   "blurb": "Tall, thin humanoids with skin pigment that spans a wide variety of colours. Their most distinctive feature is a pair of shapely prehensile head-tails known as lekku.",
+   "facts": {
+    "Ancestral origin": "Ryloth, a vibrant system filled with varied terrain such as jungles, mesas, valleys, and volcanoes",
+    "Trait increases": "Presence (PRE) +1 and Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Falling between 1.6 and 2m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 85 years, reach adulthood in late teens and are considered venerable from 70"
+   },
+   "languages": "Galactic Basic and Twi-leki",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Persuasive by nature",
+     "text": "Proficient in either Coercion or Negotiation"
+    },
+    {
+     "name": "Light-sensitive vision",
+     "text": "You have Enhanced vision"
+    },
+    {
+     "name": "Sharpened teeth (Optional)",
+     "text": "You have sharpened your teeth to sharp points which act an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 phy damage"
+    }
+   ],
+   "updated": "21 Jan 2026",
+   "release": "v1.1",
+   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "tynnan",
+   "name": "Tynnan",
+   "book": "Beyond the Stormwall",
+   "blurb": "Furred, bucktoothed semi-aquatic mammalians with sleek pelts and broad snouts. Tynnans are jovial, curious, and deceptively shrewd. Their poor eyesight is more than made up for by an extraordinary sense of smell — Tynnan trackers are quietly prized across the galaxy.",
+   "facts": {
+    "Ancestral origin": "Tynna. A freshwater world of fishing cooperatives and lottery-elected officials",
+    "Trait increases": "Intelligence (INT) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Small. However, you cannot squeeze through tiny spaces",
+    "Height": "Around 1.4m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can swim at the same pace. Climbing takes twice as long",
+    "Lifespan": "Around 100 years, reach adulthood in late teenss and are considered venerable from 85"
+   },
+   "languages": "Tynnan. You can understand Galactic Basic and one other language of choice, but you cannot speak them.",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Tracker's nose",
+     "text": "You have Osmic sight out to 18m. You are proficient in Survival, and have advantage on Survival rolls to track by scent"
+    },
+    {
+     "name": "Cold-water blubber",
+     "text": "You ignore the effects of cold climates and gain advantage on saving rolls against extreme cold"
+    },
+    {
+     "name": "Freshwater swimmer",
+     "text": "You can swim at the same pace you move on land"
+    },
+    {
+     "name": "Civic mind",
+     "text": "You are proficient in History"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Beyond the Stormwall"
+  },
+  {
+   "id": "vintian",
+   "name": "Vintian",
+   "book": "Beyond the Stormwall",
+   "blurb": "To most species, a Vintian looks like a tall, dark, flinty boulder. To a Vintian, every other species looks alarmingly soft. They speak slowly, in a tongue that cannot be pronounced by anything with a mouth, and they make extraordinary navigators.",
+   "facts": {
+    "Ancestral origin": "Vint. A quiet, mineral world in the Outer Rim",
+    "Trait increases": "Resilience (RES) +1",
+    "Species Damage Threshold": "4",
+    "Size": "Medium. However, you cannot move through small spaces",
+    "Height": "Around 2m in height on average",
+    "Movement": "Half standard speed. You cannot swim or climb without assistance",
+    "Lifespan": "Around 800 years, reach adulthood at 100 and are considered venerable from 600"
+   },
+   "languages": "Vintian. You can understand Galactic Basic but cannot pronounce it.",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Stone-still",
+     "text": "Vintians rest by recrystallising. You gain the benefits of a Full rest in 4 hours and may do so while standing."
+    },
+    {
+     "name": "Magnetic deflection",
+     "text": "When you are targeted by a blaster attack dealing NRG damage, before the attack roll resolves, you may use a Trigger move. The attack deals no damage — your magnetic skin scatters the energy harmlessly."
+    },
+    {
+     "name": "Void-tolerant",
+     "text": "You can survive in the vacuum of space for up to 2 hours without harm. You do not need to eat or breathe, but you do drink mineral-rich water once a week."
+    },
+    {
+     "name": "Astrogator's instinct",
+     "text": "You are proficient in Astrogation"
+    }
+   ],
+   "updated": "23 Oct 2026",
+   "release": "v1.2",
+   "source": "Beyond the Stormwall"
+  },
+  {
+   "id": "wookiee",
+   "name": "Wookiee",
+   "book": "the Playtest manual",
+   "blurb": "Shaggy giants from an arboreal world, the tall and commanding Wookiee species is an impressive sight to even the most jaded spacer. Despite their fearsome and savage countenance, Wookiees are intelligent, sophisticated, loyal and trusting.",
+   "facts": {
+    "Ancestral origin": "Kashyyyk. A lush, dense Worhsyr forest planet where it’s inhabitants, the Wookiees, lived in treetop settlements",
+    "Trait increases": "Strength (STR) +2",
+    "Species Damage Threshold": "3",
+    "Height and size": "Medium. However, you cannot move through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. You can climb at the same pace. Swimming takes twice as long",
+    "Lifespan": "Around 450 years, reach adulthood in early 20s and are considered venerable from 400"
+   },
+   "languages": "Shyrriwook is your only spoken language, however you can understand Galactic Basic",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Worhsyr dwellers",
+     "text": "Proficient in Athletics and Coercion"
+    },
+    {
+     "name": "Forest survivor",
+     "text": "You ignore the effects of cold climates and you have Advantage on Perception or Investigation rolls related to smell"
+    }
+   ],
+   "updated": "21 Jan 2026",
+   "release": "v1.1",
+   "source": "MTFBWY Closed Beta Playtest v1.2.0"
+  },
+  {
+   "id": "zabrak",
+   "name": "Zabrak",
+   "book": "Khargon’s Collection",
+   "blurb": "Horned near-humans with two hearts and a reputation for pride that most of them have earned. Zabraks come from hard worlds, and they tend to treat everywhere else as a little soft by comparison.",
+   "facts": {
+    "Ancestral origin": "Varies (select below)",
+    "Trait increases": "Varies by subspecies (select below)",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.8m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 80 years, reach adulthood in late teens and are considered venerable from 65"
+   },
+   "languages": "Galactic Basic, Zabraki and one other of choice",
+   "kinds": {
+    "label": "subspecies",
+    "options": [
+     {
+      "id": "iridonian",
+      "name": "Iridonian",
+      "summary": "Zabraks of Iridonia, a harsh world whose colonies send their young home for warrior training.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Presence (PRE) +1"
+       }
+      ]
+     },
+     {
+      "id": "dathomirian",
+      "name": "Dathomirian",
+      "summary": "Zabraks native to Dathomir, with ancestral roots in Peridea. Female Dathomirians lack the cranial horns shared by the rest of the species.",
+      "features": [
+       {
+        "name": "Trait increases",
+        "text": "Force (FOR) +1"
+       }
+      ]
+     }
+    ]
+   },
+   "features": [
+    {
+     "name": "Hardy survivors",
+     "text": "You are proficient in Survival and Coordination"
+    },
+    {
+     "name": "Two hearts",
+     "text": "Once per full rest, when you expend your last hit point slot, you can clear 1 hit point slot and dodge the dying condition"
+    }
+   ],
+   "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection"
+  }
+ ]
+}
