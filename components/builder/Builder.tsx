@@ -49,7 +49,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   const [hero, setHero] = useState<Hero>(() => (edit ? { ...emptyHero(), ...edit.hero, traitArray: cleanTraitArray(edit.hero.traitArray) } : emptyHero()));
   // Editing an existing Hero skips the adventure, which the tracker already has; Powers only appears when there's a pick to make
   const extraPowers = useMemo(() => computeHero(hero).powers.extraTier0Force, [hero]);
-  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(hub && s.key === "identity") && !(s.key === "powers" && extraPowers === 0)), [edit, mine, hub, extraPowers]);
+  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(hub && (s.key === "identity" || s.key === "review")) && !(s.key === "powers" && extraPowers === 0)), [edit, mine, hub, extraPowers]);
   const step: StepKey = steps.find((s) => s.key === params.get("step"))?.key ?? steps[0].key;
   const index = steps.findIndex((s) => s.key === step);
   const [saved, setSaved] = useState<string[] | null>(null);

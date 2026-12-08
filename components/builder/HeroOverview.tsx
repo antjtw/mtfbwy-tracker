@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
-import { cleanTraitArray, emptyHero } from "@/lib/hero/engine";
+import { cleanTraitArray, computeHero, emptyHero } from "@/lib/hero/engine";
 import { tasksFor } from "@/lib/hero/overview";
 import type { Hero } from "@/lib/hero/types";
 
@@ -16,6 +16,7 @@ export function HeroOverview({ userId }: { userId: string }) {
   const [adventure, setAdventure] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
   const summary = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,14 +45,31 @@ export function HeroOverview({ userId }: { userId: string }) {
   const tasks = useMemo(() => tasksFor(hero), [hero]);
   const name = hero.identity.name;
 
-  function proceed(e: React.FormEvent) {
+  /** Create the Hero from here: the overview is the one place that shows what is still missing */
+  async function proceed(e: React.FormEvent) {
     e.preventDefault();
     const missing: string[] = [];
     if (!name.trim()) missing.push("Give your Hero a name");
     for (const t of tasks) if (t.state !== "done") missing.push(`${t.title} is not finished`);
+    if (!missing.length) for (const i of computeHero(hero).issues) missing.push(i.message);
     setProblems(missing);
     if (missing.length) return setTimeout(() => summary.current?.focus(), 0);
-    router.push("/heroes/new/build?step=review");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/my/heroes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ hero }) });
+      if (res.status === 201) {
+        const { id } = (await res.json()) as { id: string };
+        try { sessionStorage.removeItem(storageKey); } catch { /* ignore */ }
+        return router.push(`/c/${id}`);
+      }
+      const body = (await res.json().catch(() => ({}))) as { issues?: { message: string }[] };
+      setProblems(body.issues?.length ? body.issues.map((i) => i.message) : ["Couldn’t save your Hero. Try again."]);
+    } catch {
+      setProblems(["Couldn’t reach the server. Check your connection and try again."]);
+    } finally {
+      setBusy(false);
+      setTimeout(() => summary.current?.focus(), 0);
+    }
   }
 
   return (
@@ -117,7 +135,7 @@ export function HeroOverview({ userId }: { userId: string }) {
         </section>
 
         <div className="actions">
-          <button className="btn" type="submit">Continue</button>
+          <button className="btn" type="submit" disabled={busy}>{busy ? "Creating…" : "Create Hero"}</button>
         </div>
       </form>
       <p className="section"><Link className="standalone" href="/heroes">Back to my Heroes</Link></p>

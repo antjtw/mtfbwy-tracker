@@ -312,6 +312,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tab-placeholder { display: flex; align-items: center; justify-content: center; min-height: 160px; border: 1px dashed var(--outline-navy-subdued); border-radius: 8px; margin-top: var(--pad-md); color: var(--text-subdued); font: 500 16px/24px var(--font-body); }
 .logo-text { font: 700 22px/36px var(--font-body); color: var(--text-primary, inherit); }
 .legal { max-width: var(--container-max); margin: 0 auto; padding: var(--pad-2xl) var(--column-margin); }
+.legal > * { max-width: 760px; } /* reading measure: about 70 characters */
 .legal h1 { margin-bottom: var(--pad-md); }
 .legal h2 { margin: var(--pad-xl, 32px) 0 var(--pad-xs); }
 .legal p { margin: 0 0 var(--para-md); }
@@ -379,7 +380,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .chip-detail { margin: var(--pad-xs) 0 0; padding: var(--pad-xs) var(--pad-sm); border-left: 3px solid var(--outline-gold); background: rgba(0, 0, 0, 0.18); font-size: 16px; line-height: 24px; color: var(--text-default); }
 .chip-detail strong { display: block; color: var(--text-gold); }
 .builder-col { max-width: 720px; margin: 0 auto; }
-.choice-filter { margin-top: var(--pad-xs); }
+.choice-filter { margin-top: 0; }
 .choice-filter input { max-width: none; }
 .choice-body { display: flex; flex-direction: column; min-width: 0; }
 .choice-label { font-size: 19px; line-height: 28px; color: var(--text-default); }
@@ -670,7 +671,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 
 /* Create your Hero: the task list (GOV.UK task list pattern, in this system's colours) */
 .task-section { margin-top: var(--pad-lg); }
-.task-heading { font-size: 19px; line-height: 24px; font-weight: 500; font-family: var(--font-body); text-transform: none; letter-spacing: 0; margin: 0 0 var(--pad-3xs); }
+.task-heading { font-size: 19px; line-height: 24px; font-weight: 700; font-family: var(--font-body); text-transform: none; letter-spacing: 0; margin: 0 0 var(--pad-3xs); }
 .task-list { list-style: none; margin: var(--pad-sm) 0 0; padding: 0; border-top: 1px solid var(--outline-navy-subdued); }
 .task-list li { display: grid; grid-template-columns: 1fr auto; gap: var(--pad-3xs) var(--pad-sm); padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy-subdued); align-items: start; }
 .task-link { font-size: 19px; line-height: 28px; justify-self: start; }
@@ -687,8 +688,8 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .pager { display: flex; gap: var(--pad-md); align-items: center; margin-top: var(--pad-md); color: var(--text-subdued); }
 
 /* Home page (placeholder content: images and richer sections come later) */
-.home { max-width: var(--container-max); margin: 0 auto; padding: var(--pad-2xl) var(--column-margin) var(--pad-3xl); }
-.home-hero { display: flex; flex-direction: column; gap: var(--pad-2xs); padding: var(--pad-2xl) 0 var(--pad-xl); max-width: 713px; }
+.home { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--column-margin) var(--pad-3xl); }
+.home-hero { display: flex; flex-direction: column; gap: var(--pad-2xs); padding: 0 0 var(--pad-xl); max-width: 713px; }
 .home-hero h1 { margin: 0; font: var(--weight-title) var(--h-xl)/var(--h-xl-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
 .cta-row { display: flex; flex-wrap: wrap; gap: var(--pad-xs); margin-top: var(--pad-lg); }
 .home .tiles { margin-bottom: var(--pad-2xl); max-width: 713px; }
@@ -737,7 +738,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .name-tick { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-gold); pointer-events: none; }
 
 /* Rules: contents tree on the left, the long reading column on the right (Figma "Rules / Template") */
-.rules-layout { max-width: var(--container-max); margin: 0 auto; padding: var(--pad-2xl) var(--column-margin) var(--pad-3xl); display: grid; grid-template-columns: 347px minmax(0, 713px); gap: var(--pad-xl); align-items: start; }
+.rules-layout { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--column-margin) var(--pad-3xl); display: grid; grid-template-columns: 347px minmax(0, 713px); gap: var(--pad-xl); align-items: start; }
 .rules-side { position: sticky; top: var(--pad-lg); max-height: calc(100vh - 2 * var(--pad-lg)); overflow-y: auto; padding-top: var(--pad-lg); scrollbar-width: thin; }
 .rules-nav-menu { display: none; }
 .rules-nav-title { font: 850 var(--h-md)/var(--h-md-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 var(--pad-sm); }
@@ -909,3 +910,17 @@ select option { background: var(--page-bg); color: var(--input-value); }
 /* Powers: each is a card with its name, any prerequisite, then its text in full */
 .choice-inline { padding: 0 var(--pad-md) var(--pad-sm); display: flex; flex-direction: column; gap: var(--para-sm); }
 .choice-inline p { font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+
+/* Audit: proximity and measure */
+/* Text inside wide cards keeps a readable line length */
+.pick-blurb, .pick-detail, .pick-features dd, .species-text > p, .choice-inline p { max-width: 72ch; }
+/* Rules contents: search and the species link are one group, then the sections */
+.rules-nav-search { margin-bottom: var(--pad-2xs); }
+.rules-nav-extra { margin-bottom: var(--pad-lg); }
+.rules-nav-extra a { display: inline-block; padding: calc((var(--target) - 28px) / 2) 0; }
+.rules-search { padding-top: var(--pad-2xl); }
+@media (max-width: 600px) {
+  .species-entry .feature-table th { white-space: normal; padding-right: var(--pad-sm); }
+  .species-entry .feature-table { table-layout: fixed; width: 100%; }
+  .species-entry .feature-table td, .species-entry .feature-table th { overflow-wrap: anywhere; }
+}
