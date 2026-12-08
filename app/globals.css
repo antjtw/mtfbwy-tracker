@@ -878,3 +878,17 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-hit-trail { margin: 0; font-size: 16px; color: var(--text-subdued); }
 .rules-hit-snippet { margin: var(--para-sm) 0 0; font-size: 16px; line-height: 24px; }
 .rules-hit-snippet mark { background: var(--surface-gold-darker, #f3d36b); color: inherit; padding: 0 2px; }
+
+/* Rules search boxes: same dark field as the rest of the site, with a magnifier */
+.rules-nav-search input[type="search"], .rules-search-form input[type="search"] {
+  appearance: none; -webkit-appearance: none;
+  width: 100%; min-height: var(--target);
+  background: var(--page-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='%23a29e89' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E") no-repeat 12px center;
+  border: 1px solid var(--outline-navy); border-radius: 4px;
+  color: var(--input-value); font: inherit; font-size: 19px; line-height: 20px;
+  padding: 0 var(--pad-xs) 0 40px;
+}
+.rules-nav-search input[type="search"]::placeholder, .rules-search-form input[type="search"]::placeholder { color: var(--text-subdued); opacity: 1; }
+.rules-nav-search input[type="search"]:focus, .rules-search-form input[type="search"]:focus { border-color: var(--outline-gold); }
+.rules-nav-search input[type="search"]::-webkit-search-cancel-button, .rules-search-form input[type="search"]::-webkit-search-cancel-button { filter: invert(0.8); cursor: pointer; }
+.rules-search-form input[type="search"] { flex: 1; }
