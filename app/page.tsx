@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { accountsConfigured } from "@/lib/accounts/clients";
 import { ownedHeroStore } from "@/lib/accounts/heroStore";
@@ -52,7 +53,9 @@ export default async function HomePage() {
 
         <section className="features" aria-label="What you can do here">
           <Link href="/heroes" className="feature">
-            <div className="image-placeholder" aria-hidden="true" />
+            <div className="feature-image">
+              <Image src="/home/build-your-hero.webp" alt="" width={1200} height={675} sizes="(max-width: 768px) 100vw, 344px" priority />
+            </div>
             <h2>Build your Hero</h2>
             <p>Pick a species, an origin, a path and a career, then take your Hero to the table.</p>
           </Link>
