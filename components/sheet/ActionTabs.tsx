@@ -15,11 +15,14 @@ import { Tabs } from "./parts";
 const PER_LABEL = { short: "once per short rest", full: "once per full rest", session: "once per session", encounter: "once per encounter", scene: "once per scene" } as const;
 
 /** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
-function TakingAction({ sheet, play }: { sheet: Sheet; play: Play }) {
+function TakingAction({ sheet, play, loadout }: { sheet: Sheet; play: Play; loadout: LoadoutProps }) {
   const hasCasting = sheet.casting.length > 0;
   const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
   return (
     <>
+      <h3 className="cs-sub cs-sub-first">Load out</h3>
+      <Loadout bare {...loadout} />
+      <h3 className="cs-sub">What you can do</h3>
       <Tabs tabs={tabs} initial="passive" label="How you act" small>
         {(kind: AbilityKind) => {
           const mine = sheet.abilities.filter((a) => a.kind === kind);
@@ -146,7 +149,6 @@ function Notes({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown
 }
 
 const TOP = [
-  { key: "loadout", label: "Load out" },
   { key: "action", label: "Taking action" },
   { key: "inventory", label: "Inventory" },
   { key: "notes", label: "Background" },
@@ -162,9 +164,9 @@ export interface LoadoutProps {
 
 export function ActionTabs({ sheet, play, save, loadout }: { sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
   return (
-    <Tabs tabs={TOP} initial="loadout" label="Hero details">
+    <Tabs tabs={TOP} initial="action" label="Hero details">
       {(key) =>
-        key === "loadout" ? <Loadout bare {...loadout} /> : key === "action" ? <TakingAction sheet={sheet} play={play} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} /> : <Notes sheet={sheet} save={save} />
+        key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} /> : <Notes sheet={sheet} save={save} />
       }
     </Tabs>
   );

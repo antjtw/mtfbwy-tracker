@@ -9,16 +9,18 @@ interface Props {
   mini?: boolean;
   /** Willpower: slots 7 to 12 show their roll penalty (-2 ... -12) inside the cell, in every state */
   penalties?: boolean;
+  /** Show only the slots there are, not the locked ones up to twelve (armour) */
+  onlyMax?: boolean;
 }
 
 /** Penalty printed in slot i (0-based): none for the first six, then -2, -4 ... -12. */
 const penaltyFor = (i: number) => (i >= 6 ? `-${(i - 5) * 2}` : null);
 
 /** 12 slots: filled = used, gold outline = available, navy outline = locked (beyond max). */
-export function SlotGrid({ max, used, label, onChange, mini, penalties }: Props) {
+export function SlotGrid({ max, used, label, onChange, mini, penalties, onlyMax }: Props) {
   return (
     <div className={`slots ${mini ? "mini" : ""}`} role={onChange ? "group" : "img"} aria-label={`${label}: ${used} of ${max} used`}>
-      {Array.from({ length: MAX_SLOTS }, (_, i) => {
+      {Array.from({ length: onlyMax ? max : MAX_SLOTS }, (_, i) => {
         const state = i < used ? "used" : i < max ? "avail" : "locked";
         const penalty = penalties && !mini ? penaltyFor(i) : null;
         const name = `${label} slot ${i + 1}${penalty ? `, ${penalty} to action rolls` : ""}`;

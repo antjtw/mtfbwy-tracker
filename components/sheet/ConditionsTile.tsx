@@ -1,0 +1,29 @@
+"use client";
+
+import { useRef } from "react";
+import type { RuleCondition } from "@/lib/rules/conditions";
+import { Conditions } from "./Conditions";
+
+/** The conditions the Hero has, what they are immune to and resist, and a button that opens an overlay to change them */
+export function ConditionsTile({ all, active, immunities, resistances, onChange }: { all: RuleCondition[]; active: string[]; immunities: string[]; resistances: string[]; onChange: (ids: string[]) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const names = all.filter((c) => active.includes(c.id)).map((c) => c.name);
+  return (
+    <section className="cs-tile cs-conditions-tile" aria-labelledby="cs-cond-h">
+      <h2 id="cs-cond-h" className="cs-tile-title">Conditions</h2>
+      <p className="cs-tile-text">{names.length ? names.join(", ") : "None"}</p>
+      {immunities.length > 0 && <p className="cs-tile-note"><b>Immune:</b> {immunities.join("; ")}</p>}
+      {resistances.length > 0 && <p className="cs-tile-note"><b>Resists:</b> {resistances.join("; ")}</p>}
+      <button type="button" className="link-action" onClick={() => dialog.current?.showModal()}>Configure<span className="sr-only"> conditions</span></button>
+      <dialog ref={dialog} className="cs-overlay" aria-labelledby="cs-overlay-h" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>
+        <div className="cs-overlay-body">
+          <div className="cs-overlay-head">
+            <h2 id="cs-overlay-h">Conditions</h2>
+            <button type="button" className="roller-close" onClick={() => dialog.current?.close()} aria-label="Close conditions">×</button>
+          </div>
+          <Conditions all={all} active={active} onChange={onChange} />
+        </div>
+      </dialog>
+    </section>
+  );
+}

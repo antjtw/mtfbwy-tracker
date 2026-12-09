@@ -1078,3 +1078,42 @@ select option { background: var(--page-bg); color: var(--input-value); }
   .cs-left-cols { grid-template-columns: minmax(0, 1fr); }
   .cs-traits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Status block, as in the second wireframe: willpower, conditions and despair on top; speed, evasion, armour and hit points beneath */
+.cs-status { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--pad-2xs); padding: 0; border: 0; border-radius: 0; }
+.cs-tile { display: flex; flex-direction: column; gap: var(--pad-2xs); min-width: 0; padding: var(--pad-xs); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; }
+.cs-tile-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pad-2xs); }
+.cs-tile-title { margin: 0; font: 850 12px/16px var(--font-heading); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-gold); }
+.cs-tile .count { color: var(--text-subdued); font-size: 14px; line-height: 20px; }
+.cs-tile-text { margin: 0; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.cs-tile-note { margin: 0; color: var(--text-subdued); font-size: 14px; line-height: 20px; }
+.cs-big { margin: 0; font: 850 28px/32px var(--font-heading); }
+.cs-wp { grid-column: span 6; }
+.cs-conditions-tile { grid-column: span 4; }
+.cs-despair { grid-column: span 2; align-items: flex-start; }
+.cs-speed, .cs-evasion, .cs-armour { grid-column: span 2; }
+.cs-hp { grid-column: span 6; }
+.cs-armour .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cs-armour .slot { height: 24px; }
+.cs-tile .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--pad-3xs); margin-top: 0; }
+.cs-tile .slot { height: 28px; font-size: 11px; }
+.cs-damage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pad-3xs); }
+.cs-hit { display: flex; flex-direction: column; align-items: center; padding: var(--pad-3xs) 0; background: transparent; border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--text-default); font: 500 12px/16px var(--font-body); cursor: pointer; }
+.cs-hit b { font: 850 16px/24px var(--font-heading); }
+.cs-hit:hover { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
+.cs-sub-first { margin-top: 0; }
+
+.cs-overlay { width: min(560px, calc(100% - var(--pad-lg) * 2)); max-height: calc(100vh - var(--pad-xl) * 2); padding: 0; border: 1px solid var(--outline-navy); border-radius: 12px; background: var(--page-bg); color: var(--text-default); }
+.cs-overlay::backdrop { background: rgba(0, 0, 0, 0.64); }
+.cs-overlay-body { padding: var(--pad-md); }
+.cs-overlay-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--pad-sm); }
+.cs-overlay-head h2 { margin: 0; }
+
+@media (max-width: 600px) {
+  .cs-wp, .cs-conditions-tile, .cs-hp { grid-column: span 12; }
+  .cs-despair { grid-column: span 12; }
+  .cs-speed, .cs-evasion, .cs-armour { grid-column: span 4; }
+}
+.cs-tile.cs-armour .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-tile.cs-armour .slot { height: 28px; }
+.cs-despair .despair-chip { min-width: 0; width: 100%; padding-left: var(--pad-2xs); padding-right: var(--pad-2xs); justify-content: center; gap: var(--pad-2xs); }

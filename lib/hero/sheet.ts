@@ -73,6 +73,9 @@ export interface Sheet {
   notes: string;
   /** Ids of the conditions the Hero has right now */
   conditions: string[];
+  /** What the Hero is immune to or resists, read from their abilities ("immune to poison and disease") */
+  immunities: string[];
+  resistances: string[];
   /** Advantage and Disadvantage on skills and saving rolls, with the abilities they come from */
   rollMods: RollModMap;
   resources: SheetResource[];
@@ -105,6 +108,15 @@ export function languagesOf(hero: Hero): { speaks: string[]; understands: string
     .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
     .filter((v): v is string => typeof v === "string");
   return { speaks: uniq([...base.speaks, ...chosen]), understands: uniq(base.understands ?? []) };
+}
+
+/** Phrases like "immune to poison and disease" or "resistance to CLD damage" lifted from ability text */
+export function protectionsOf(abilities: readonly { text: string }[]): { immunities: string[]; resistances: string[] } {
+  const grab = (re: RegExp) => uniq(abilities.flatMap((a) => [...a.text.matchAll(re)].map((m) => m[1].replace(/\s+/g, " ").replace(/^the\s+/i, "").trim())));
+  return {
+    immunities: grab(/\bimmune to ([^.;,]+?)(?=\s+(?:and|but|while|when|you)\b|[.;,]|$)/gi).concat(grab(/\bimmune to [^.;,]+? and ([^.;,]+?)(?=[.;,]|$)/gi)),
+    resistances: grab(/\bresist(?:ance|ant)? to ([^.;,]+?)(?=[.;,]|$)/gi),
+  };
 }
 
 /** An unarmed attack the species gives ("Tusks ... 1d6 PHY damage") sets the unarmed damage; otherwise it is 1 */
@@ -243,6 +255,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     credits: hero.play?.credits ?? 0,
     notes: hero.play?.notes ?? "",
     conditions: hero.play?.conditions ?? [],
+    ...protectionsOf(abilities),
     rollMods: rollModifiers(abilities),
     resources,
     abilities,

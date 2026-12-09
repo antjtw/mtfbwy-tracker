@@ -15,7 +15,7 @@ import { TRAIT_NAMES, type ProficiencyStep, type Weapon } from "@/lib/hero/types
 import { despairPool, MAX_SLOTS, type Character } from "@/lib/types";
 import { ActionTabs } from "./ActionTabs";
 import { Breakdown } from "./Breakdown";
-import { Conditions } from "./Conditions";
+import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
 import { Marks, ProfMark, STEP_LABEL, type RollAsk } from "./StatsTab";
 import { UseBoxes } from "./AbilitiesTab";
@@ -81,7 +81,6 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
           <Link className="edit-link" href={`/c/${ch.id}/edit`}>Edit character</Link>
           <Link className="edit-link" href={`/c/${ch.id}/level-up`}>Level up</Link>
         </p>
-        <DespairChip value={values[pool] ?? 0} adventure={pool} />
       </div>
 
       {!sheet.complete && (
@@ -192,53 +191,60 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
             </div>
 
             <div className="cs-right">
-              <section className="cs-status" aria-label="Status">
-                <Panel title="Movement" id="cs-movement">
-                  <dl className="cs-stats">
-                    <div><dt>Evasion</dt><dd>{sheet.evasion}</dd></div>
-                    <div><dt>Speed</dt><dd title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</dd></div>
-                    <div><dt>Grid</dt><dd>{sheet.speed.squares}</dd></div>
-                  </dl>
-                </Panel>
-
-                <Panel title="Willpower" id="cs-willpower">
-                  <div className="cs-track-head"><span className="count" aria-hidden>{ch.wp_max - ch.wp_used} / {ch.wp_max} left</span></div>
+              <div className="cs-status" aria-label="Status">
+                <section className="cs-tile cs-wp" aria-labelledby="cs-wp-h">
+                  <div className="cs-tile-head"><h2 id="cs-wp-h" className="cs-tile-title">Willpower</h2><span className="count" aria-hidden>{ch.wp_max - ch.wp_used} / {ch.wp_max}</span></div>
                   <SlotGrid penalties label="Willpower slots" max={ch.wp_max} used={ch.wp_used} onChange={(n) => { buzz(n > ch.wp_used); patch(ch.id, { wp_used: n }); }} />
                   <WillpowerPenalty used={ch.wp_used} />
-                </Panel>
+                </section>
 
-                <Panel title="Armour" id="cs-armour">
-                  <div className="cs-track-head">
-                    <span className="count" aria-hidden>{ch.ar_max - ch.ar_used} / {ch.ar_max} left</span>
-                    <span className="cs-stepper" role="group" aria-label="Maximum armour slots">
-                      <button type="button" className="cs-step" aria-label="One fewer armour slot" disabled={ch.ar_max <= 0} onClick={() => patch(ch.id, { ar_max: ch.ar_max - 1, ar_used: Math.min(ch.ar_used, ch.ar_max - 1) })}>−</button>
-                      <span aria-hidden>{ch.ar_max}</span>
-                      <button type="button" className="cs-step" aria-label="One more armour slot" disabled={ch.ar_max >= MAX_SLOTS} onClick={() => patch(ch.id, { ar_max: ch.ar_max + 1 })}>+</button>
-                    </span>
-                  </div>
-                  <SlotGrid label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => { buzz(n > ch.ar_used); patch(ch.id, { ar_used: n }); }} />
-                </Panel>
+                <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { setActiveConditions(ids); save({ conditions: ids }); }} />
 
-                <Panel title="Health and damage" id="cs-health">
+                <section className="cs-tile cs-despair" aria-label="Despair">
+                  <h2 className="cs-tile-title">Despair</h2>
+                  <DespairChip value={values[pool] ?? 0} adventure={pool} />
+                </section>
+
+                <section className="cs-tile cs-speed" aria-labelledby="cs-speed-h">
+                  <h2 id="cs-speed-h" className="cs-tile-title">Speed</h2>
+                  <p className="cs-big" title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</p>
+                  <p className="cs-tile-note">{sheet.speed.squares} squares</p>
+                </section>
+
+                <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
+                  <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
+                  <p className="cs-big">{sheet.evasion}</p>
+                </section>
+
+                <section className="cs-tile cs-armour" aria-labelledby="cs-arm-h">
+                  <h2 id="cs-arm-h" className="cs-tile-title">Armour</h2>
+                  {ch.ar_max > 0 ? (
+                    <SlotGrid onlyMax label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => { buzz(n > ch.ar_used); patch(ch.id, { ar_used: n }); }} />
+                  ) : (
+                    <p className="cs-tile-note">No armour slots</p>
+                  )}
+                  <span className="cs-stepper" role="group" aria-label="Armour slots you have">
+                    <button type="button" className="cs-step" aria-label="One fewer armour slot" disabled={ch.ar_max <= 0} onClick={() => patch(ch.id, { ar_max: ch.ar_max - 1, ar_used: Math.min(ch.ar_used, ch.ar_max - 1) })}>−</button>
+                    <span aria-hidden>{ch.ar_max}</span>
+                    <button type="button" className="cs-step" aria-label="One more armour slot" disabled={ch.ar_max >= MAX_SLOTS} onClick={() => patch(ch.id, { ar_max: ch.ar_max + 1 })}>+</button>
+                  </span>
+                </section>
+
+                <section className="cs-tile cs-hp" aria-labelledby="cs-hp-h">
+                  <div className="cs-tile-head"><h2 id="cs-hp-h" className="cs-tile-title">Hit points</h2><span className="count" aria-hidden>{ch.hp_max - ch.hp_used} / {ch.hp_max}</span></div>
+                  <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => { buzz(n > ch.hp_used); if (n > ch.hp_used) setFlash((f) => f + 1); patch(ch.id, { hp_used: n }); }} />
                   <div className="cs-damage">
                     {DAMAGE_SEVERITIES.map((d) => (
-                      <button key={d.key} type="button" className="damage-card" aria-label={`${d.label} damage, threshold ${sheet.thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
-                        <span className="damage-label">{d.label}</span>
-                        <span className="damage-value">{sheet.thresholds[d.key]}</span>
-                        <span className="damage-action">Mark {d.cost} HP</span>
+                      <button key={d.key} type="button" className="cs-hit" aria-label={`${d.label} damage, threshold ${sheet.thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
+                        <span>{d.label}</span>
+                        <b>{sheet.thresholds[d.key]}</b>
                       </button>
                     ))}
                   </div>
-                  <div className="cs-track-head"><span className="count" aria-hidden>{ch.hp_max - ch.hp_used} / {ch.hp_max} hit points left</span></div>
-                  <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => { buzz(n > ch.hp_used); if (n > ch.hp_used) setFlash((f) => f + 1); patch(ch.id, { hp_used: n }); }} />
-                  <p className="hint">If you take damage equal to twice your Massive Damage threshold minimum, you die instantly.</p>
+                  <p className="cs-tile-note">Press a damage level to mark its hit points. Twice your Massive threshold in one hit kills you.</p>
                   <p className="sr-only" role="status">{damageMsg}</p>
-                </Panel>
-
-                <Panel title="Conditions" id="cs-conditions">
-                  <Conditions all={conditions} active={activeConditions} onChange={(ids) => { setActiveConditions(ids); save({ conditions: ids }); }} />
-                </Panel>
-              </section>
+                </section>
+              </div>
 
               <ActionTabs
                 sheet={sheet}
