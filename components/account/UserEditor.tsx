@@ -94,15 +94,15 @@ export function UserEditor({ user, packs }: { user: U; packs: P[] }) {
           </select>
           {errors.status && <div className="err">{errors.status}</div>}
         </div>
-        <div className={`field ${errors.isAdmin ? "error" : ""}`}>
-          <label className="check">
-            <input type="checkbox" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} disabled={user.envAdmin} />
-            Admin
+        <div className={`switch-group ${errors.isAdmin ? "error" : ""}`}>
+          <label className="switch">
+            <input type="checkbox" role="switch" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} disabled={user.envAdmin} />
+            <span>Admin access</span>
           </label>
           {user.envAdmin && <p className="hint">Set in the server settings, so it can’t be changed here.</p>}
           {errors.isAdmin && <div className="err">{errors.isAdmin}</div>}
         </div>
-        <div className="actions">
+        <div className="section-actions">
           <button className="btn" type="submit" disabled={details.busy}>{details.busy ? "Saving…" : "Save details"}</button>
         </div>
       </form>
@@ -110,21 +110,21 @@ export function UserEditor({ user, packs }: { user: U; packs: P[] }) {
       <section className="section">
         <h2>Password</h2>
         <p className="sub">Send them a password reset email, as if they had asked for one themselves.</p>
-        <p><button className="btn" type="button" onClick={sendReset} disabled={reset.busy}>{reset.busy ? "Sending…" : "Send reset email"}</button></p>
+        <div className="section-actions"><button className="btn" type="button" onClick={sendReset} disabled={reset.busy}>{reset.busy ? "Sending…" : "Send reset email"}</button></div>
       </section>
 
       <section className="section">
         <h2>Content packs</h2>
         <p className="sub">The base rules are always on. Add-on books switch more species on for this person.</p>
-        <div className="stack">
+        <div className="switch-list">
           {packs.map((p) => (
-            <label className="check" key={p.id}>
-              <input type="checkbox" checked={chosen[p.id] ?? false} disabled={p.base} onChange={(e) => setChosen((c) => ({ ...c, [p.id]: e.target.checked }))} />
-              {p.name}{p.base ? " (always on)" : ""}
+            <label className="switch" key={p.id}>
+              <input type="checkbox" role="switch" checked={chosen[p.id] ?? false} disabled={p.base} onChange={(e) => setChosen((c) => ({ ...c, [p.id]: e.target.checked }))} />
+              <span>{p.name}{p.base ? <span className="switch-note"> Always on</span> : ""}</span>
             </label>
           ))}
         </div>
-        <p><button className="btn" type="button" onClick={savePacks} disabled={packBusy.busy}>{packBusy.busy ? "Saving…" : "Save content packs"}</button></p>
+        <div className="section-actions"><button className="btn" type="button" onClick={savePacks} disabled={packBusy.busy}>{packBusy.busy ? "Saving…" : "Save content packs"}</button></div>
       </section>
     </>
   );

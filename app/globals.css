@@ -188,10 +188,14 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .field.error { border-left: 3px solid var(--outline-error); padding-left: var(--pad-sm); }
 .field.error input { border-color: var(--outline-error); }
 .field .err { color: var(--text-error); font-size: 16px; line-height: 24px; margin-top: var(--pad-3xs); }
-.switch { display: inline-flex; align-items: center; gap: var(--pad-xs); min-height: var(--target); cursor: pointer; }
+.switch { display: flex; width: fit-content; max-width: 100%; align-items: flex-start; gap: var(--pad-sm); padding: calc((var(--target) - 28px) / 2) 0; cursor: pointer; line-height: 28px; }
 .switch input { appearance: none; width: 48px; height: 28px; border-radius: 20px; border: 1px solid var(--outline-navy); background: var(--surface-navy-darker); position: relative; cursor: pointer; margin: 0; flex: none; }
 .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--outline-navy); transition: transform 0.15s; }
 .switch input:checked::after { transform: translateX(20px); background: var(--text-gold); }
+.switch input:checked { border-color: var(--outline-gold); }
+.switch input:disabled, .switch input:disabled + span { opacity: 0.6; cursor: default; }
+.switch input:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
+.switch-note { color: var(--text-subdued); font-size: 16px; }
 
 /* Notification (invalid code) */
 .banner { display: flex; gap: var(--pad-sm); justify-content: space-between; align-items: flex-start; background: var(--danger-bg); border: 1px solid var(--outline-error); border-radius: 8px; color: var(--text-error); padding: var(--pad-xs) var(--pad-sm); font-size: 16px; line-height: 24px; margin-bottom: var(--pad-2xl); }
@@ -937,3 +941,11 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .invite-row { display: flex; gap: var(--pad-xs); align-items: stretch; flex-wrap: wrap; }
 .invite-row input { flex: 1; min-width: 240px; min-height: var(--target); background: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 16px; padding: 0 var(--pad-xs); }
 .hero-picker { margin-top: var(--pad-xs); }
+
+/* Admin: switches in a tidy list, with space before the button that saves them */
+.switch-list { display: flex; flex-direction: column; gap: var(--pad-3xs); margin: var(--pad-sm) 0 0; }
+.section-actions { margin-top: var(--pad-lg); }
+.section > h2 + .sub { margin-top: var(--pad-2xs); }
+.switch-group.error { border-left: 3px solid var(--outline-error); padding-left: var(--pad-sm); }
+.switch-group .hint { margin: 0; color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.switch-group .err { color: var(--text-error); font-size: 16px; line-height: 24px; }
