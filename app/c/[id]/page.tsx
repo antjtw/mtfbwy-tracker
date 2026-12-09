@@ -5,6 +5,7 @@ import { isOwnedHeroId } from "@/lib/accounts/heroStore";
 import { Tracker } from "@/components/Tracker";
 import { CharacterSheet } from "@/components/sheet/CharacterSheet";
 import { buildSheet } from "@/lib/hero/sheet";
+import { ruleConditions } from "@/lib/rules/conditions";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function TrackerPage({
     return (
       <main>
         <div className="col wide cs-page">
-          <CharacterSheet initial={ch} despair={despair} playerName={playerName} sheet={sheet} />
+          <CharacterSheet initial={ch} despair={despair} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
           {back}
         </div>
       </main>

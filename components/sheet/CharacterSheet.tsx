@@ -9,12 +9,13 @@ import { RollerDrawer, type RollRequest } from "@/components/roller/RollerDrawer
 import { SlotGrid } from "@/components/SlotGrid";
 import { SyncBadge, usePolledCharacters } from "@/components/usePolledCharacters";
 import { DAMAGE_SEVERITIES, applyDamage } from "@/lib/damage";
+import type { RuleCondition } from "@/lib/rules/conditions";
 import type { Sheet } from "@/lib/hero/sheet";
 import { TRAIT_NAMES, type ProficiencyStep, type Weapon } from "@/lib/hero/types";
 import { despairPool, MAX_SLOTS, type Character } from "@/lib/types";
 import { ActionTabs } from "./ActionTabs";
 import { Breakdown } from "./Breakdown";
-import { Loadout } from "./Loadout";
+import { Conditions } from "./Conditions";
 import { Panel, Plain, Rollable, sign } from "./parts";
 import { Marks, ProfMark, STEP_LABEL, type RollAsk } from "./StatsTab";
 import { UseBoxes } from "./AbilitiesTab";
@@ -26,7 +27,7 @@ import { useSheetSave } from "./useSheetSave";
  * below, a quarter of the width for bonuses, saving rolls and proficiencies, a quarter for skills, and half for
  * weapons and everything the Hero can do. Anything that can be rolled is a button that opens the dice roller.
  */
-export function CharacterSheet({ initial, despair, playerName, sheet }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet }) {
+export function CharacterSheet({ initial, despair, playerName, sheet, conditions }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[] }) {
   const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`);
   const ch = chars[0] ?? initial;
   const pool = despairPool(ch);
@@ -37,6 +38,7 @@ export function CharacterSheet({ initial, despair, playerName, sheet }: { initia
   const [flash, setFlash] = useState(0);
   const [damageMsg, setDamageMsg] = useState("");
   const [weapons, setWeapons] = useState<Weapon[]>(sheet.loadout);
+  const [activeConditions, setActiveConditions] = useState<string[]>(sheet.conditions);
   const [rollRequest, setRollRequest] = useState<RollRequest | null>(null);
   const askRoll = (ask: RollAsk) => setRollRequest((r) => ({ ...ask, id: (r?.id ?? 0) + 1 }));
 
@@ -94,151 +96,156 @@ export function CharacterSheet({ initial, despair, playerName, sheet }: { initia
         <>
           <ConditionNotice ch={ch} />
 
-          <ul className="cs-traits" aria-label="Traits">
-            {sheet.traits.map((t) => (
-              <li key={t.trait}>
-                <button type="button" className="cs-trait" onClick={() => askRoll({ kind: "trait", label: TRAIT_NAMES[t.trait], modifier: t.modifier })} aria-label={`Roll ${TRAIT_NAMES[t.trait]}, ${sign(t.modifier)}`}>
-                  <span className="cs-trait-name">{t.trait}</span>
-                  <span className="cs-trait-value">{sign(t.modifier)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <div className="cs-top">
-            <Panel title="Movement" id="cs-movement" className="cs-movement">
-              <dl className="cs-stats">
-                <div><dt>Evasion</dt><dd>{sheet.evasion}</dd></div>
-                <div><dt>Speed</dt><dd>{sheet.speed.metres}m</dd></div>
-                <div><dt>Grid</dt><dd>{sheet.speed.squares}</dd></div>
-              </dl>
-              <p className="hint">{sheet.speed.note}. One grid square is 1.5m.</p>
-            </Panel>
-
-            <Panel title="Willpower" id="cs-willpower" className="cs-willpower">
-              <div className="cs-track-head"><span className="count" aria-hidden>{ch.wp_max - ch.wp_used} / {ch.wp_max} left</span></div>
-              <SlotGrid penalties label="Willpower slots" max={ch.wp_max} used={ch.wp_used} onChange={(n) => { buzz(n > ch.wp_used); patch(ch.id, { wp_used: n }); }} />
-              <WillpowerPenalty used={ch.wp_used} />
-            </Panel>
-
-            <Panel title="Armour" id="cs-armour" className="cs-armour">
-              <div className="cs-track-head">
-                <span className="count" aria-hidden>{ch.ar_max - ch.ar_used} / {ch.ar_max} left</span>
-                <span className="cs-stepper" role="group" aria-label="Maximum armour slots">
-                  <button type="button" className="cs-step" aria-label="One fewer armour slot" disabled={ch.ar_max <= 0} onClick={() => patch(ch.id, { ar_max: ch.ar_max - 1, ar_used: Math.min(ch.ar_used, ch.ar_max - 1) })}>−</button>
-                  <span aria-hidden>{ch.ar_max}</span>
-                  <button type="button" className="cs-step" aria-label="One more armour slot" disabled={ch.ar_max >= MAX_SLOTS} onClick={() => patch(ch.id, { ar_max: ch.ar_max + 1 })}>+</button>
-                </span>
-              </div>
-              <SlotGrid label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => { buzz(n > ch.ar_used); patch(ch.id, { ar_used: n }); }} />
-            </Panel>
-
-            <Panel title="Health and damage" id="cs-health" className="cs-health">
-              <div className="cs-damage">
-                {DAMAGE_SEVERITIES.map((d) => (
-                  <button key={d.key} type="button" className="damage-card" aria-label={`${d.label} damage, threshold ${sheet.thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
-                    <span className="damage-label">{d.label}</span>
-                    <span className="damage-value">{sheet.thresholds[d.key]}</span>
-                    <span className="damage-action">Mark {d.cost} HP</span>
-                  </button>
+          <div className="cs-layout">
+            <div className="cs-left">
+              <ul className="cs-traits" aria-label="Trait scores">
+                {sheet.traits.map((t) => (
+                  <li key={t.trait}>
+                    <button type="button" className="cs-trait" onClick={() => askRoll({ kind: "trait", label: TRAIT_NAMES[t.trait], modifier: t.modifier })} aria-label={`Roll ${TRAIT_NAMES[t.trait]}, ${sign(t.modifier)}`}>
+                      <span className="cs-trait-name">{t.trait}</span>
+                      <span className="cs-trait-value">{sign(t.modifier)}</span>
+                    </button>
+                  </li>
                 ))}
+              </ul>
+
+              <div className="cs-left-cols">
+                <div className="cs-col">
+                  <Panel title="Bonuses" id="cs-bonuses">
+                    <ul className="cs-rows">
+                      <li><span>Level</span><Plain value={sheet.level} /></li>
+                      <li><span>Proficiency bonus</span><Plain value={sign(sheet.proficiencyBonus)} /></li>
+                      {dice.map((r) => (
+                        <li key={r.key}>
+                          <span>{r.name}</span>
+                          <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
+                        </li>
+                      ))}
+                      {fury && <li><span>Fury bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
+                      {sheet.casting.map((c) => (
+                        <li key={c.kind}>
+                          <span>{c.kind} modifier</span>
+                          <Rollable value={sign(c.modifier)} label={`Roll ${c.kind}, ${sign(c.modifier)}`} onRoll={() => askRoll({ kind: "casting", label: c.kind, modifier: c.modifier })} />
+                        </li>
+                      ))}
+                    </ul>
+                    {spendable.map((r) => (
+                      <div key={r.key} className="use-row">
+                        <p className="use-name">{r.name === "Fury" ? "Fury usages" : r.name}{r.refresh ? <span className="muted"> · back after a {r.refresh === "short" ? "short" : "full"} rest</span> : null}</p>
+                        <UseBoxes label={r.name} count={r.count} used={play.used[r.key] ?? 0} onChange={(n) => play.set(r.key, n)} />
+                      </div>
+                    ))}
+                  </Panel>
+
+                  <Panel title="Saving rolls" id="cs-saves">
+                    <ul className="cs-rows cs-prof-rows">
+                      {sheet.saves.map((s) => (
+                        <li key={s.trait}>
+                          <span className="cs-skill-name"><ProfMark step={s.proficient ? 2 : 0} /><b className="cs-abbr">{s.trait}</b><span className="sr-only">{TRAIT_NAMES[s.trait]}, {s.proficient ? "proficient" : "not proficient"}</span></span>
+                          <Marks mods={sheet.rollMods.saves[s.trait]} />
+                          <Rollable value={sign(s.modifier)} label={`Roll ${TRAIT_NAMES[s.trait]} saving roll, ${sign(s.modifier)}`} onRoll={rollRow("saving", TRAIT_NAMES[s.trait], s.modifier, sheet.rollMods.saves[s.trait])} />
+                        </li>
+                      ))}
+                    </ul>
+                  </Panel>
+
+                  <Panel title="Passive skills" id="cs-passives">
+                    <ul className="cs-rows">
+                      {sheet.passives.map((p) => (
+                        <li key={p.name}><span className="cs-skill-name"><b className="cs-abbr">{p.trait}</b>{p.name}</span><Plain value={p.value} /></li>
+                      ))}
+                    </ul>
+                  </Panel>
+
+                  <Panel title="Proficiencies and languages" id="cs-prof">
+                    <dl className="cs-prof">
+                      <div><dt>Weapons and armour</dt><dd>{sheet.proficiencies.weapons.join(", ") || "None yet"}</dd></div>
+                      <div><dt>Tools and kits</dt><dd>{sheet.proficiencies.tools.join(", ") || "None yet"}</dd></div>
+                      <div>
+                        <dt>Languages</dt>
+                        <dd>
+                          {[...sheet.proficiencies.speaks, ...sheet.proficiencies.understands.map((l) => `${l} (understands only)`)].join(", ") || "None yet"}
+                          {sheet.proficiencies.other && !sheet.proficiencies.speaks.length ? sheet.proficiencies.other : ""}
+                        </dd>
+                      </div>
+                    </dl>
+                  </Panel>
+                </div>
+
+                <div className="cs-col">
+                  <Panel title="Skills" id="cs-skills">
+                    <ul className="prof-key" aria-label="What the marks mean">
+                      {STEP_LABEL.map((l, i) => <li key={l}><ProfMark step={i as ProficiencyStep} />{l}</li>)}
+                    </ul>
+                    <ul className="cs-rows cs-prof-rows">
+                      {[...sheet.skills].sort((a, b) => a.skill.localeCompare(b.skill)).map((s) => (
+                        <li key={s.skill}>
+                          <span className="cs-skill-name"><ProfMark step={s.step} /><b className="cs-abbr" aria-hidden="true">{s.trait}</b>{s.skill}<span className="sr-only">, {TRAIT_NAMES[s.trait]}, {STEP_LABEL[s.step].toLowerCase()}</span></span>
+                          <Marks mods={sheet.rollMods.skills[s.skill]} />
+                          <Rollable value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={rollRow("skill", s.skill, s.modifier, sheet.rollMods.skills[s.skill])} />
+                        </li>
+                      ))}
+                    </ul>
+                  </Panel>
+                </div>
               </div>
-              <div className="cs-track-head"><span className="count" aria-hidden>{ch.hp_max - ch.hp_used} / {ch.hp_max} hit points left</span></div>
-              <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => { buzz(n > ch.hp_used); if (n > ch.hp_used) setFlash((f) => f + 1); patch(ch.id, { hp_used: n }); }} />
-              <p className="hint">If you take damage equal to twice your Massive Damage threshold minimum, you die instantly.</p>
-              <p className="sr-only" role="status">{damageMsg}</p>
-            </Panel>
-          </div>
-
-          <div className="cs-main">
-            <div className="cs-col cs-col-a">
-              <Panel title="Bonuses" id="cs-bonuses">
-                <ul className="cs-rows">
-                  <li><span>Level</span><Plain value={sheet.level} /></li>
-                  <li><span>Proficiency bonus</span><Plain value={sign(sheet.proficiencyBonus)} /></li>
-                  {dice.map((r) => (
-                    <li key={r.key}>
-                      <span>{r.name}</span>
-                      <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
-                    </li>
-                  ))}
-                  {fury && <li><span>Fury bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
-                  {sheet.casting.map((c) => (
-                    <li key={c.kind}>
-                      <span>{c.kind} modifier</span>
-                      <Rollable value={sign(c.modifier)} label={`Roll ${c.kind}, ${sign(c.modifier)}`} onRoll={() => askRoll({ kind: "casting", label: c.kind, modifier: c.modifier })} />
-                    </li>
-                  ))}
-                </ul>
-                {spendable.map((r) => (
-                  <div key={r.key} className="use-row">
-                    <p className="use-name">{r.name === "Fury" ? "Fury usages" : r.name}{r.refresh ? <span className="muted"> · back after a {r.refresh === "short" ? "short" : "full"} rest</span> : null}</p>
-                    <UseBoxes label={r.name} count={r.count} used={play.used[r.key] ?? 0} onChange={(n) => play.set(r.key, n)} />
-                  </div>
-                ))}
-              </Panel>
-
-              <Panel title="Saving rolls" id="cs-saves">
-                <ul className="cs-rows cs-prof-rows">
-                  {sheet.saves.map((s) => (
-                    <li key={s.trait}>
-                      <span className="cs-skill-name"><ProfMark step={s.proficient ? 2 : 0} /><b className="cs-abbr">{s.trait}</b><span className="sr-only">{TRAIT_NAMES[s.trait]}, {s.proficient ? "proficient" : "not proficient"}</span></span>
-                      <Marks mods={sheet.rollMods.saves[s.trait]} />
-                      <Rollable value={sign(s.modifier)} label={`Roll ${TRAIT_NAMES[s.trait]} saving roll, ${sign(s.modifier)}`} onRoll={rollRow("saving", TRAIT_NAMES[s.trait], s.modifier, sheet.rollMods.saves[s.trait])} />
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-
-              <Panel title="Passive skills" id="cs-passives">
-                <ul className="cs-rows">
-                  {sheet.passives.map((p) => (
-                    <li key={p.name}><span className="cs-skill-name"><b className="cs-abbr">{p.trait}</b>{p.name}</span><Plain value={p.value} /></li>
-                  ))}
-                </ul>
-              </Panel>
-
-              <Panel title="Proficiencies" id="cs-prof">
-                <dl className="cs-prof">
-                  <div><dt>Weapons and armour</dt><dd>{sheet.proficiencies.weapons.join(", ") || "None yet"}</dd></div>
-                  <div><dt>Tools and kits</dt><dd>{sheet.proficiencies.tools.join(", ") || "None yet"}</dd></div>
-                  <div>
-                    <dt>Languages</dt>
-                    <dd>
-                      {[...sheet.proficiencies.speaks, ...sheet.proficiencies.understands.map((l) => `${l} (understands only)`)].join(", ") || "None yet"}
-                      {sheet.proficiencies.other && !sheet.proficiencies.speaks.length ? sheet.proficiencies.other : ""}
-                    </dd>
-                  </div>
-                </dl>
-              </Panel>
             </div>
 
-            <div className="cs-col cs-col-b">
-              <Panel title="Skills" id="cs-skills">
-                <ul className="prof-key" aria-label="What the marks mean">
-                  {STEP_LABEL.map((l, i) => <li key={l}><ProfMark step={i as ProficiencyStep} />{l}</li>)}
-                </ul>
-                <ul className="cs-rows cs-prof-rows">
-                  {[...sheet.skills].sort((a, b) => a.skill.localeCompare(b.skill)).map((s) => (
-                    <li key={s.skill}>
-                      <span className="cs-skill-name"><ProfMark step={s.step} /><b className="cs-abbr" aria-hidden="true">{s.trait}</b>{s.skill}<span className="sr-only">, {TRAIT_NAMES[s.trait]}, {STEP_LABEL[s.step].toLowerCase()}</span></span>
-                      <Marks mods={sheet.rollMods.skills[s.skill]} />
-                      <Rollable value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={rollRow("skill", s.skill, s.modifier, sheet.rollMods.skills[s.skill])} />
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            </div>
+            <div className="cs-right">
+              <section className="cs-status" aria-label="Status">
+                <Panel title="Movement" id="cs-movement">
+                  <dl className="cs-stats">
+                    <div><dt>Evasion</dt><dd>{sheet.evasion}</dd></div>
+                    <div><dt>Speed</dt><dd title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</dd></div>
+                    <div><dt>Grid</dt><dd>{sheet.speed.squares}</dd></div>
+                  </dl>
+                </Panel>
 
-            <div className="cs-col cs-col-c">
-              <Loadout
-                weapons={weapons}
-                traits={traitMods}
-                proficiencyBonus={sheet.proficiencyBonus}
-                onChange={(next) => { setWeapons(next); save({ loadout: next }); }}
-                onRoll={askRoll}
+                <Panel title="Willpower" id="cs-willpower">
+                  <div className="cs-track-head"><span className="count" aria-hidden>{ch.wp_max - ch.wp_used} / {ch.wp_max} left</span></div>
+                  <SlotGrid penalties label="Willpower slots" max={ch.wp_max} used={ch.wp_used} onChange={(n) => { buzz(n > ch.wp_used); patch(ch.id, { wp_used: n }); }} />
+                  <WillpowerPenalty used={ch.wp_used} />
+                </Panel>
+
+                <Panel title="Armour" id="cs-armour">
+                  <div className="cs-track-head">
+                    <span className="count" aria-hidden>{ch.ar_max - ch.ar_used} / {ch.ar_max} left</span>
+                    <span className="cs-stepper" role="group" aria-label="Maximum armour slots">
+                      <button type="button" className="cs-step" aria-label="One fewer armour slot" disabled={ch.ar_max <= 0} onClick={() => patch(ch.id, { ar_max: ch.ar_max - 1, ar_used: Math.min(ch.ar_used, ch.ar_max - 1) })}>−</button>
+                      <span aria-hidden>{ch.ar_max}</span>
+                      <button type="button" className="cs-step" aria-label="One more armour slot" disabled={ch.ar_max >= MAX_SLOTS} onClick={() => patch(ch.id, { ar_max: ch.ar_max + 1 })}>+</button>
+                    </span>
+                  </div>
+                  <SlotGrid label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => { buzz(n > ch.ar_used); patch(ch.id, { ar_used: n }); }} />
+                </Panel>
+
+                <Panel title="Health and damage" id="cs-health">
+                  <div className="cs-damage">
+                    {DAMAGE_SEVERITIES.map((d) => (
+                      <button key={d.key} type="button" className="damage-card" aria-label={`${d.label} damage, threshold ${sheet.thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
+                        <span className="damage-label">{d.label}</span>
+                        <span className="damage-value">{sheet.thresholds[d.key]}</span>
+                        <span className="damage-action">Mark {d.cost} HP</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="cs-track-head"><span className="count" aria-hidden>{ch.hp_max - ch.hp_used} / {ch.hp_max} hit points left</span></div>
+                  <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => { buzz(n > ch.hp_used); if (n > ch.hp_used) setFlash((f) => f + 1); patch(ch.id, { hp_used: n }); }} />
+                  <p className="hint">If you take damage equal to twice your Massive Damage threshold minimum, you die instantly.</p>
+                  <p className="sr-only" role="status">{damageMsg}</p>
+                </Panel>
+
+                <Panel title="Conditions" id="cs-conditions">
+                  <Conditions all={conditions} active={activeConditions} onChange={(ids) => { setActiveConditions(ids); save({ conditions: ids }); }} />
+                </Panel>
+              </section>
+
+              <ActionTabs
+                sheet={sheet}
+                play={play}
+                save={save}
+                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { setWeapons(next); save({ loadout: next }); }, onRoll: askRoll }}
               />
-              <ActionTabs sheet={sheet} play={play} save={save} />
             </div>
           </div>
           {saveError && <p className="err-text" role="alert">{saveError}</p>}

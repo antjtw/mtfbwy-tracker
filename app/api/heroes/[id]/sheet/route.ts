@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
-import { sanitizeCredits, sanitizeInventory, sanitizeLoadout, sanitizeNotes } from "@/lib/hero/playData";
+import { ruleConditions } from "@/lib/rules/conditions";
+import { sanitizeConditions, sanitizeCredits, sanitizeInventory, sanitizeLoadout, sanitizeNotes } from "@/lib/hero/playData";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const v = sanitizeNotes(body.notes);
     if (v === null) return NextResponse.json({ error: "invalid_notes" }, { status: 400 });
     play.notes = v;
+    changed = true;
+  }
+  if ("conditions" in body) {
+    const v = sanitizeConditions(body.conditions, ruleConditions().map((c) => c.id));
+    if (!v) return NextResponse.json({ error: "invalid_conditions" }, { status: 400 });
+    play.conditions = v;
     changed = true;
   }
   if (!changed) return NextResponse.json({ error: "invalid" }, { status: 400 });

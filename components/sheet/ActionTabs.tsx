@@ -4,7 +4,9 @@ import { useState } from "react";
 import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
 import { MAX_ITEMS } from "@/lib/hero/playData";
 import type { Sheet } from "@/lib/hero/sheet";
-import type { InventoryItem } from "@/lib/hero/types";
+import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
+import { Loadout } from "./Loadout";
+import type { RollAsk } from "./StatsTab";
 import { RichText } from "@/components/RichText";
 import { RestButtons } from "./AbilitiesTab";
 import type { Play } from "./usePlay";
@@ -144,15 +146,26 @@ function Notes({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown
 }
 
 const TOP = [
+  { key: "loadout", label: "Load out" },
   { key: "action", label: "Taking action" },
   { key: "inventory", label: "Inventory" },
   { key: "notes", label: "Background" },
 ] as const;
 
-export function ActionTabs({ sheet, play, save }: { sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void }) {
+export interface LoadoutProps {
+  weapons: Weapon[];
+  traits: Record<Trait, number>;
+  proficiencyBonus: number;
+  onChange: (next: Weapon[]) => void;
+  onRoll: (ask: RollAsk) => void;
+}
+
+export function ActionTabs({ sheet, play, save, loadout }: { sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
   return (
-    <Tabs tabs={TOP} initial="action" label="Hero details">
-      {(key) => (key === "action" ? <TakingAction sheet={sheet} play={play} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} /> : <Notes sheet={sheet} save={save} />)}
+    <Tabs tabs={TOP} initial="loadout" label="Hero details">
+      {(key) =>
+        key === "loadout" ? <Loadout bare {...loadout} /> : key === "action" ? <TakingAction sheet={sheet} play={play} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} /> : <Notes sheet={sheet} save={save} />
+      }
     </Tabs>
   );
 }

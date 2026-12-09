@@ -7,13 +7,14 @@ import type { RollAsk } from "./StatsTab";
 import { Panel, Rollable, sign } from "./parts";
 
 /** Weapons: press the attack to roll it, press the damage to roll that. Each slot can be edited. */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }: { weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, bare }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
 
+  const Wrap = ({ children }: { children: React.ReactNode }) => (bare ? <div className="cs-loadout-bare">{children}</div> : <Panel title="Load out" id="cs-loadout">{children}</Panel>);
   return (
-    <Panel title="Load out" id="cs-loadout">
+    <Wrap>
       <ul className="cs-loadout">
         {weapons.map((w, i) => {
           const slot = LOADOUT_SLOTS[i];
@@ -49,7 +50,7 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }:
           );
         })}
       </ul>
-    </Panel>
+    </Wrap>
   );
 }
 

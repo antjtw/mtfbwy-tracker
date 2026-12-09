@@ -67,3 +67,14 @@ export const sanitizeNotes = (raw: unknown): string | null => (typeof raw === "s
 
 /** The attack modifier for a weapon: its trait, plus the proficiency bonus when proficient */
 export const attackModifier = (w: Weapon, traits: Record<Trait, number>, proficiencyBonus: number) => traits[w.trait] + (w.proficient ? proficiencyBonus : 0);
+
+/** Only conditions the rules list, each once, in the order given */
+export function sanitizeConditions(raw: unknown, known: readonly string[]): string[] | null {
+  if (!Array.isArray(raw) || raw.length > 40) return null;
+  const out: string[] = [];
+  for (const r of raw) {
+    if (typeof r !== "string" || !known.includes(r)) return null;
+    if (!out.includes(r)) out.push(r);
+  }
+  return out;
+}

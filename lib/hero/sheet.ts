@@ -71,6 +71,8 @@ export interface Sheet {
   inventory: InventoryItem[];
   credits: number;
   notes: string;
+  /** Ids of the conditions the Hero has right now */
+  conditions: string[];
   /** Advantage and Disadvantage on skills and saving rolls, with the abilities they come from */
   rollMods: RollModMap;
   resources: SheetResource[];
@@ -240,6 +242,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     inventory: hero.play?.inventory ?? [],
     credits: hero.play?.credits ?? 0,
     notes: hero.play?.notes ?? "",
+    conditions: hero.play?.conditions ?? [],
     rollMods: rollModifiers(abilities),
     resources,
     abilities,

@@ -964,14 +964,13 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .cs-panel-title span { flex: none; padding: var(--pad-3xs) var(--pad-2xs); background: var(--surface-navy-lighter); border-radius: 4px; }
 .cs-panel-title::after { content: ""; flex: 1; border-top: 1px dashed var(--outline-navy); }
 
-.cs-traits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--pad-xs); }
+.cs-traits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--pad-2xs); }
 .cs-trait { width: 100%; display: flex; flex-direction: column; align-items: center; background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 16px 16px 24px 24px; color: var(--text-default); cursor: pointer; padding: 0; overflow: hidden; font: inherit; }
 .cs-trait-name { width: 100%; padding: var(--pad-3xs) 0; background: var(--outline-navy-subdued); color: var(--text-gold); font: 850 12px/16px var(--font-heading); letter-spacing: 0.12em; text-align: center; }
-.cs-trait-value { padding: var(--pad-xs) 0 var(--pad-sm); font: 850 36px/40px var(--font-heading); }
+.cs-trait-value { padding: var(--pad-2xs) 0 var(--pad-xs); font: 850 28px/32px var(--font-heading); }
 .cs-trait:hover { border-color: var(--outline-gold); }
 .cs-trait:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
 
-.cs-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); }
 .cs-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad-2xs); margin: 0 0 var(--pad-2xs); }
 .cs-stats > div { display: flex; flex-direction: column; align-items: center; padding: var(--pad-xs) var(--pad-2xs); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; }
 .cs-stats dt { font: 700 12px/16px var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-subdued); }
@@ -988,7 +987,6 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .cs-damage .damage-card { min-width: 0; height: 88px; flex: none; }
 .cs .hint { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 
-.cs-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); gap: var(--pad-lg); align-items: start; }
 .cs-col { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
 
 .cs-rows { list-style: none; margin: 0; padding: 0; }
@@ -1047,14 +1045,36 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .cs-progress ul { margin: 0; padding-left: var(--pad-md); color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 
 @media (max-width: 1024px) {
-  .cs-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cs-col-c { grid-column: 1 / -1; }
+    .cs-col-c { grid-column: 1 / -1; }
 }
 @media (max-width: 768px) {
   .cs .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cs-top { grid-template-columns: minmax(0, 1fr); }
-  .cs-main { grid-template-columns: minmax(0, 1fr); }
-  .cs-traits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cs-traits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .ability-text > * + * { margin-top: var(--para-sm); }
 .ability-text ul, .ability-text ol { margin: 0; padding-left: var(--pad-md); }
+
+/* Sheet layout: traits, skills and the lists in the left half; status and the tabs in the right half */
+.cs-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); align-items: start; }
+.cs-left { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
+.cs-left-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); align-items: start; }
+.cs-col { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
+.cs-right { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
+.cs-right .cs-tabs { margin-top: 0; }
+.cs-status { display: flex; flex-direction: column; gap: var(--pad-lg); padding: var(--pad-md); border: 1px solid var(--outline-navy-subdued); border-radius: 12px; }
+.cs-loadout-bare .cs-loadout { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.cs-chips { list-style: none; margin: 0 0 var(--pad-xs); padding: 0; display: flex; flex-wrap: wrap; gap: var(--pad-2xs); }
+.cs-chip { min-height: 32px; padding: 0 var(--pad-xs); border: 1px solid var(--outline-navy); border-radius: 16px; background: transparent; color: var(--text-default); font: 500 16px/24px var(--font-body); cursor: pointer; }
+.cs-chip:hover { border-color: var(--outline-gold); }
+.cs-chip[aria-pressed="true"] { background: var(--outline-gold); border-color: var(--outline-gold); color: var(--surface-navy-lighter); }
+.cs-condition-list { display: flex; flex-direction: column; gap: var(--pad-2xs); }
+.cs-condition-list .rules-body { padding: var(--pad-2xs) 0; }
+
+@media (max-width: 1024px) {
+  .cs-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 768px) {
+  .cs .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cs-left-cols { grid-template-columns: minmax(0, 1fr); }
+  .cs-traits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

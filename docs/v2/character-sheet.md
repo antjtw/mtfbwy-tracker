@@ -3,12 +3,12 @@
 `/c/<id>` shows the full sheet for any Hero built in the builder (older tracked characters without a Hero keep the slot tracker).
 
 ## Layout
-- **Top:** the six traits (press one to roll it), then Movement (Evasion, Speed, Grid), Willpower, Armour and Health and damage. The damage cards use the Hero's real thresholds and mark hit points when pressed. Armour slots have a stepper until equipment exists.
-- **Below, in 1/4, 1/4, 1/2:**
-  - Bonuses (level, proficiency bonus, path die, Fury bonus and usages, casting modifier), Saving rolls, Passive skills, Proficiencies (weapons and armour, tools, languages).
-  - Skills, with the proficiency mark, trait, modifier and any Advantage or Disadvantage.
-  - Load out (unarmed, primary, secondary), then tabs: Taking action (Passives, Manoeuvres, Moves, Trigger moves, Rituals), Inventory (credits and items), Background.
-- **Breakdown** (the toggle beside the tabs): what builds each trait score, Minor and Major threshold, Evasion and proficiency bonus, and what each level added (the printed sheet's second page). Edit character and Level up sit beside it.
+Follows the wireframe: two halves.
+- **Left half:** the six trait scores across the top (press one to roll it). Beneath, two quarters: Bonuses, Saving rolls, Passive skills and Proficiencies and languages in the first; Skills in the second.
+- **Right half:** one status block with Movement (Evasion, Speed, Grid), Willpower, Armour, Health and damage (real thresholds; pressing a card marks hit points) and Conditions. Below it, the tab bar and its content: Load out, Taking action (Passives, Manoeuvres, Moves, Trigger moves, Rituals), Inventory (credits and items), Background.
+- **Conditions** come from the rulebook's Conditions section: press one to say you have it and its wording opens underneath. They are saved with the Hero.
+- **Breakdown** (toggle beside the title): what builds each trait score, the Minor and Major thresholds, Evasion and proficiency bonus, and what each level added. Edit character and Level up sit beside it.
+- On tablets the right half drops below the left; on phones everything stacks.
 
 ## Rolling
 A number you can roll is a bordered button; a number that is only a value is plain. Traits, saving rolls, skills, the casting modifier and a weapon's attack open the Dyad roller with the modifier ready. A path die and a weapon's damage throw their dice straight away (damage adds its flat bonus). Proficiency bonus, Fury bonus, level and passive skills are values only.
@@ -19,7 +19,7 @@ A number you can roll is a bordered button; a number that is only a value is pla
 - Components are in `components/sheet/` (`CharacterSheet`, `Loadout`, `ActionTabs`, `Breakdown`).
 
 ## Not yet
-- Conditions beyond the Unconscious, Dying and Dead banners.
+- Conditions do not change any numbers yet; they are reminders with the rules text.
 - Armour and equipment feeding Evasion and armour slots.
 - Rolling a power or ability from its card; unarmed and weapon damage types and ranges are free text.
 - The sheet design you are making in Figma: this is built on the existing tokens, ready to restyle.

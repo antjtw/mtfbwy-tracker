@@ -188,6 +188,8 @@ export interface Hero {
     inventory?: InventoryItem[];
     credits?: number;
     notes?: string;
+    /** Ids of conditions the Hero has right now (from the rules' Conditions section) */
+    conditions?: string[];
   };
 }
 
