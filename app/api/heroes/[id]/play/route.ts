@@ -29,7 +29,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   } else return NextResponse.json({ error: "invalid" }, { status: 400 });
 
   try {
-    await store.saveHero(id, { ...hero, play: { used } });
+    await store.saveHero(id, { ...hero, play: { ...(hero.play ?? {}), used } });
   } catch {
     return NextResponse.json({ error: "save_failed" }, { status: 500 });
   }

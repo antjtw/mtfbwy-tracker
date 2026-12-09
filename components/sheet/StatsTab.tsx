@@ -40,7 +40,7 @@ export function AdvMark({ kind, sources }: { kind: "A" | "D"; sources: string[] 
   );
 }
 
-function Marks({ mods }: { mods?: { advantage: string[]; disadvantage: string[] } }) {
+export function Marks({ mods }: { mods?: { advantage: string[]; disadvantage: string[] } }) {
   if (!mods || (!mods.advantage.length && !mods.disadvantage.length)) return null;
   return (
     <span className="adv-marks">

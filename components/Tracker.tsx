@@ -222,7 +222,7 @@ export function Tracker({
  * The visible line eases open/closed (and keeps its last value while closing); a separate
  * screen-reader-only status carries the live value so changes are announced.
  */
-function WillpowerPenalty({ used }: { used: number }) {
+export function WillpowerPenalty({ used }: { used: number }) {
   const penalty = used > 6 ? (used - 6) * 2 : 0;
   const shown = useRef(2);
   if (penalty) shown.current = penalty;
@@ -245,7 +245,7 @@ function WillpowerPenalty({ used }: { used: number }) {
  * bullets between (Figma "Stat tracker"). Parts that aren't recorded yet are left out. The bullets
  * are drawn by CSS, so a screen reader hears a list with a spoken label for each part instead.
  */
-function CharacterBuild({ ch }: { ch: Character }) {
+export function CharacterBuild({ ch }: { ch: Character }) {
   const parts = buildParts(ch);
   if (!parts.length) return null;
   return (
@@ -280,7 +280,7 @@ function conditionOf(ch: Character): Condition | null {
  * condition changes (Figma: "the notification closes and reloads in"). The visible card keeps its
  * last condition while closing; a screen-reader-only alert carries the live state.
  */
-function ConditionNotice({ ch }: { ch: Character }) {
+export function ConditionNotice({ ch }: { ch: Character }) {
   const condition = conditionOf(ch);
   const shown = useRef<Condition>("unconscious");
   if (condition) shown.current = condition;

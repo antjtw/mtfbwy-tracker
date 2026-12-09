@@ -24,7 +24,7 @@ export interface RollRequest {
   id: number;
   label: string;
   /** What sort of roll this is, for the title: "Make a skill roll", "Make a saving roll". A class die uses its own name. */
-  kind: "skill" | "saving" | "trait" | "attack" | "die";
+  kind: "skill" | "saving" | "trait" | "attack" | "casting" | "die";
   /** The check's own modifier, applied automatically */
   modifier: number;
   /** Where Advantage or Disadvantage might come from, shown as a reminder: they are situational, so the player adds the dice */

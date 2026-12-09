@@ -343,10 +343,35 @@ function build(hero: Hero, log: readonly LevelEntry[]): Built {
   const minor = 1 + (path?.minorThresholdBonus ?? 0) + picked.minor + grantedThreshold("minor");
   const major = (species?.threshold ?? 3) + traits.RES + picked.major + grantedThreshold("major");
   const thresholds = { minor, major, severe: major * 2, massive: major * 4 };
+  /** What each source adds, for the breakdown page: one row per source that adds something */
+  const grantRows = (pick: (g: Grant) => number): LedgerRow[] =>
+    [...keyed, careerKeyed].flatMap((k) => {
+      const n = (grantsBy.get(k.key) ?? []).reduce((sum, g) => sum + pick(g), 0);
+      return n ? [{ source: k.name, amount: n, level: 1 }] : [];
+    });
+  const thresholdLedger = {
+    minor: [
+      { source: "Base", amount: 1, level: 1 },
+      ...(path?.minorThresholdBonus ? [{ source: path.name, amount: path.minorThresholdBonus, level: 1 }] : []),
+      ...(picked.minor ? [{ source: "Path progression", amount: picked.minor, level: characterLevel }] : []),
+      ...grantRows((g) => (g.type === "threshold_bonus" && g.band === "minor" ? g.amount : 0)),
+    ] as LedgerRow[],
+    major: [
+      { source: "Species threshold", amount: species?.threshold ?? 3, level: 1 },
+      { source: "Resilience", amount: traits.RES, level: 1 },
+      ...(picked.major ? [{ source: "Path progression", amount: picked.major, level: characterLevel }] : []),
+      ...grantRows((g) => (g.type === "threshold_bonus" && g.band === "major" ? g.amount : 0)),
+    ] as LedgerRow[],
+  };
 
   // ---- Evasion (armour joins when equipment is built)
   const evasion =
     12 + traits.AGI + [...keyed, careerKeyed].flatMap((k) => grantsBy.get(k.key) ?? []).reduce((n, g) => (g.type === "evasion_bonus" ? n + g.amount : n), 0);
+  const evasionLedger: LedgerRow[] = [
+    { source: "Base", amount: 12, level: 1 },
+    { source: "Agility", amount: traits.AGI, level: 1 },
+    ...grantRows((g) => (g.type === "evasion_bonus" ? g.amount : 0)),
+  ];
 
   // ---- Casting, powers and resources
   const heldPaths = paths.map((p) => PATH_BY_ID[p.pathId]).filter(Boolean) as PathDef[];
@@ -419,6 +444,8 @@ function build(hero: Hero, log: readonly LevelEntry[]): Built {
     skills,
     saves,
     thresholds,
+    thresholdLedger,
+    evasionLedger,
     slots: { hp: Math.min(hp, SLOT_CAP), willpower: Math.min(willpower, SLOT_CAP) },
     evasion,
     casting,

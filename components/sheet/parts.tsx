@@ -1,0 +1,56 @@
+"use client";
+
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+
+export const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+
+/** A titled block with the rule that carries on beside its title, as on the printed sheet */
+export function Panel({ title, id, children, className = "" }: { title: string; id: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={`cs-panel ${className}`} aria-labelledby={id}>
+      <h2 id={id} className="cs-panel-title"><span>{title}</span></h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * A number the player can roll shows as a button with a border and a die in the corner; a number that is only a
+ * value is plain. Pressing it opens the roller with this check ready.
+ */
+export function Rollable({ value, label, onRoll, tone }: { value: string; label: string; onRoll: () => void; tone?: "damage" }) {
+  return (
+    <button type="button" className={`cs-roll ${tone ?? ""}`} onClick={onRoll} aria-label={label}>
+      {value}
+    </button>
+  );
+}
+
+export const Plain = ({ value }: { value: string | number }) => <b className="cs-value">{value}</b>;
+
+/** A row of tabs with arrow-key movement. Content is given as a function so only the open tab is drawn. */
+export function Tabs<K extends string>({ tabs, initial, label, small, children }: { tabs: readonly { key: K; label: string }[]; initial: K; label: string; small?: boolean; children: (key: K) => ReactNode }) {
+  const [tab, setTab] = useState<K>(initial);
+  const id = useId();
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = tabs.findIndex((t) => t.key === tab);
+    const next = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setTab(tabs[next].key);
+    refs.current[tabs[next].key]?.focus();
+  };
+  return (
+    <div className="cs-tabs">
+      <div className={`tab-bar ${small ? "cs-subtabs" : "tab-bar-hero"}`} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+        {tabs.map((t) => (
+          <button key={t.key} ref={(el) => { refs.current[t.key] = el; }} id={`${id}-t-${t.key}`} className="tab-item" role="tab" aria-selected={tab === t.key} aria-controls={`${id}-p-${t.key}`} tabIndex={tab === t.key ? 0 : -1} onClick={() => setTab(t.key)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div id={`${id}-p-${tab}`} role="tabpanel" aria-labelledby={`${id}-t-${tab}`}>{children(tab)}</div>
+    </div>
+  );
+}

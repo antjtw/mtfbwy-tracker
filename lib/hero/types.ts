@@ -147,6 +147,24 @@ export interface ProgressionOption {
   uses: readonly [number, number, number];
 }
 
+/** A weapon in the loadout. The attack modifier is worked out from the trait and proficiency; damage is dice and a flat bonus, e.g. "1d6+1". */
+export interface Weapon {
+  id: string;
+  name: string;
+  /** Range and type, as the player writes it: "Close, PHY" */
+  kind: string;
+  trait: Trait;
+  proficient: boolean;
+  damage: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  qty: number;
+  note: string;
+}
+
 export interface Hero {
   rulesVersion: string;
   startingLevel: number;
@@ -163,7 +181,14 @@ export interface Hero {
   /** Set on Heroes rebuilt from the tracker's records: their decisions are only partly known */
   imported?: boolean;
   /** Play state kept with the Hero: which once-per abilities and uses are spent. Never an input to the rules. */
-  play?: { used: Record<string, number> };
+  play?: {
+    used: Record<string, number>;
+    /** Weapons the Hero carries: unarmed, primary and secondary */
+    loadout?: Weapon[];
+    inventory?: InventoryItem[];
+    credits?: number;
+    notes?: string;
+  };
 }
 
 export interface ProgressionPick {
@@ -233,6 +258,9 @@ export interface Derived {
   skills: SkillState[];
   saves: { trait: Trait; proficient: boolean; modifier: number }[];
   thresholds: { minor: number; major: number; severe: number; massive: number };
+  /** What builds the Minor and Major thresholds, and Evasion (the breakdown page) */
+  thresholdLedger: { minor: LedgerRow[]; major: LedgerRow[] };
+  evasionLedger: LedgerRow[];
   slots: { hp: number; willpower: number };
   evasion: number;
   casting: { kind: CastingKind; modifier: number; pathId: string }[];

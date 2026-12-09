@@ -1,9 +1,11 @@
-import { ARCHETYPE_FEATURES, archetypeKey, PATH_BY_ID } from "./data";
+import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
+import { SPECIES_LANGUAGES } from "./data/languages";
 import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "./data/features";
 import { abilityKind, type AbilityKind } from "./abilityKind";
 import { computeHero, TIER0_KEY } from "./engine";
 import { rollModifiers, type RollModMap } from "./rollModifiers";
-import type { Card, Hero, ProficiencyStep, Trait } from "./types";
+import { LOADOUT_SLOTS, parseDamage } from "./playData";
+import type { Card, Hero, InventoryItem, LedgerRow, ProficiencyStep, Trait, Weapon } from "./types";
 import { SKILLS, TRAITS } from "./types";
 
 /*
@@ -52,6 +54,23 @@ export interface Sheet {
   speed: { metres: number; squares: number; note: string };
   casting: { kind: string; modifier: number }[];
   languages: string;
+  thresholds: { minor: number; major: number; severe: number; massive: number };
+  /** What builds each number, for the breakdown page */
+  ledgers: {
+    traits: Record<Trait, LedgerRow[]>;
+    minor: LedgerRow[];
+    major: LedgerRow[];
+    evasion: LedgerRow[];
+    proficiency: LedgerRow[];
+  };
+  /** One entry per level gained after the first: what was picked */
+  progress: { level: number; path: string; picks: string[] }[];
+  proficiencies: { weapons: string[]; tools: string[]; speaks: string[]; understands: string[]; other: string };
+  /** Unarmed, primary, secondary: always three, in order */
+  loadout: Weapon[];
+  inventory: InventoryItem[];
+  credits: number;
+  notes: string;
   /** Advantage and Disadvantage on skills and saving rolls, with the abilities they come from */
   rollMods: RollModMap;
   resources: SheetResource[];
@@ -70,6 +89,29 @@ export function refreshOf(text: string): Refresh | undefined {
   if (!m) return undefined;
   const w = m[1].toLowerCase();
   return w === "short rest" ? "short" : w === "full rest" ? "full" : (w as Refresh);
+}
+
+const LANGUAGE_ANSWER = /\.language(-\d+)?$|\.languages$/;
+const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))];
+
+/** What the Hero speaks and understands: their species' languages, then any chosen in the builder */
+export function languagesOf(hero: Hero): { speaks: string[]; understands: string[] } {
+  const sp = SPECIES_BY_ID[hero.species.id];
+  const base = (sp && SPECIES_LANGUAGES[sp.name]) || { speaks: [] as string[], understands: [] as string[] };
+  const chosen = Object.entries(hero.choices)
+    .filter(([k]) => LANGUAGE_ANSWER.test(k))
+    .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
+    .filter((v): v is string => typeof v === "string");
+  return { speaks: uniq([...base.speaks, ...chosen]), understands: uniq(base.understands ?? []) };
+}
+
+/** An unarmed attack the species gives ("Tusks ... 1d6 PHY damage") sets the unarmed damage; otherwise it is 1 */
+function unarmedDefault(abilities: SheetAbility[]): string {
+  for (const a of abilities) {
+    const m = a.text.match(/unarmed attack[^.]*?(\d+d\d+)/i);
+    if (m && parseDamage(m[1])) return m[1];
+  }
+  return "1";
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -170,7 +212,34 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     evasion: d.evasion,
     speed,
     casting: d.casting.map((c) => ({ kind: c.kind, modifier: c.modifier })),
-    languages: hero.identity.languages,
+    languages: [...languagesOf(hero).speaks, ...languagesOf(hero).understands.map((l) => `${l} (understands)`)].join(", ") || hero.identity.languages,
+    thresholds: d.thresholds,
+    ledgers: { traits: d.traitLedger, minor: d.thresholdLedger.minor, major: d.thresholdLedger.major, evasion: d.evasionLedger, proficiency: d.proficiencyLedger },
+    progress: hero.levelLog.map((e) => {
+      const options = progressionFor(e.pathId);
+      const path = PATH_BY_ID[e.pathId]?.name ?? e.pathId;
+      return {
+        level: e.characterLevel,
+        path,
+        picks: e.picks.map((p) => {
+          const label = options.find((o) => o.id === p.optionId)?.label ?? p.optionId;
+          return p.trait ? `${label}: ${p.trait}` : p.skill ? `${label}: ${p.skill}` : label;
+        }),
+      };
+    }),
+    proficiencies: {
+      weapons: d.weaponProficiencies,
+      tools: [CAREER_BY_ID[hero.career.id]?.tool].filter((t): t is string => !!t),
+      ...languagesOf(hero),
+      other: hero.identity.languages.trim(),
+    },
+    loadout: LOADOUT_SLOTS.map((slot, i) => {
+      const saved = hero.play?.loadout?.[i];
+      return saved ?? { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: i === 0 ? unarmedDefault(abilities) : "" };
+    }),
+    inventory: hero.play?.inventory ?? [],
+    credits: hero.play?.credits ?? 0,
+    notes: hero.play?.notes ?? "",
     rollMods: rollModifiers(abilities),
     resources,
     abilities,
