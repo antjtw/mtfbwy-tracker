@@ -271,8 +271,10 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     const penaltyNow = willpowerPenalty(wp.current.used); // the count before this roll's own effects
     setPenalty(penaltyNow);
     const mod = baseMod + (parseInt(extraMod, 10) || 0);
-    const nAdv = dyad ? advCount : 0;
-    const nDis = dyad ? disCount : 0;
+    // Advantage and Disadvantage cancel each other out, one die for one: only the difference is rolled
+    const net = dyad ? advCount - disCount : 0;
+    const nAdv = Math.max(0, net);
+    const nDis = Math.max(0, -net);
     const specs: DieSpec[] = [
       ...(dyad ? ([{ type: "d12", look: "balance" }, { type: "d12", look: "despair" }] as DieSpec[]) : []),
       ...Array.from({ length: nAdv }, () => ({ type: "d6", look: "advantage" }) as DieSpec),
@@ -431,6 +433,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
               <Stepper label="Disadvantage (−d6)" value={disCount} onChange={setDisCount} disabled={locked} />
               {hints.advantage.length > 0 && <p className="roller-hint">Advantage applied, from {hints.advantage.join(", ")}. Set it to 0 to roll without it.</p>}
               {hints.disadvantage.length > 0 && <p className="roller-hint">Disadvantage applied, from {hints.disadvantage.join(", ")}. Set it to 0 to roll without it.</p>}
+              {advCount > 0 && disCount > 0 && (
+                <p className="roller-hint">Advantage and Disadvantage cancel each other out, one die for one. {advCount === disCount ? "This roll has neither." : `This roll has ${Math.abs(advCount - disCount)} ${advCount > disCount ? "Advantage" : "Disadvantage"} ${Math.abs(advCount - disCount) === 1 ? "die" : "dice"}.`}</p>
+              )}
             </div>
           )}
 
