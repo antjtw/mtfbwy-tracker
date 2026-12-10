@@ -1,4 +1,5 @@
 import { equippedArmour } from "./equipment";
+import { tierOf } from "./tier";
 import { ARCHETYPE_FEATURES, archetypeKey, BRANCH_FROM_LEVEL, CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import {
   type Career,
@@ -39,7 +40,7 @@ export const TIER0_KEY = "powers.tier0";
 
 export const STARTING_ARRAY: readonly number[] = [2, 1, 1, 0, 0, -1];
 
-export const tierOf = (level: number): 0 | 1 | 2 | 3 => (level <= 1 ? 0 : level <= 4 ? 1 : level <= 8 ? 2 : 3);
+export { tierOf };
 
 /** R-LVL-4 / D16: +2 (levels 1 to 4), +3 (5 to 8), +4 (9 to 12) */
 export const baseProficiency = (level: number) => (level <= 4 ? 2 : level <= 8 ? 3 : 4);

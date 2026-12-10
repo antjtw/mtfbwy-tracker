@@ -1,3 +1,4 @@
+import { armourById } from "./data/itemSource";
 import { PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { computeHero } from "./engine";
 import type { Character, PathBuild } from "../types";
@@ -62,7 +63,7 @@ export function characterFromHero(hero: Hero, playerId: string, takenIds: Readon
     hp_used: 0,
     wp_max: d.slots.willpower,
     wp_used: 0,
-    ar_max: 0,
+    ar_max: armourById(hero.equipment?.armourId ?? "")?.protection ?? 0,
     ar_used: 0,
   };
 }

@@ -6,6 +6,7 @@ import { packsFor } from "@/lib/accounts/packsFor";
 import { getAccount } from "@/lib/accounts/session";
 import { speciesAllowed } from "@/lib/hero/packs";
 import { computeHero } from "@/lib/hero/engine";
+import { applyEquipment } from "@/lib/hero/applyEquipment";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHero } from "@/lib/hero/sanitize";
 import { characterFromHero } from "@/lib/hero/toCharacter";
@@ -24,7 +25,8 @@ export async function POST(req: Request) {
 
   const body = (await req.json().catch(() => ({}))) as { hero?: unknown };
   const clean = sanitizeHero(body.hero);
-  const hero = clean && sanitizeTier0(clean, await getStore().cards());
+  const tiered = clean && sanitizeTier0(clean, await getStore().cards());
+  const hero = tiered && applyEquipment(tiered);
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
   if (!speciesAllowed(hero.species.id, await packsFor(account.userId))) return NextResponse.json({ error: "pack_not_enabled", issues: [{ message: "That species comes from a content pack your account doesn’t have yet" }] }, { status: 400 });
   const issues = computeHero(hero).issues;

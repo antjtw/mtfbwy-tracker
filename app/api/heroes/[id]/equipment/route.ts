@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
-import { armourById, weaponById } from "@/lib/hero/data/itemSource";
-import { computeHero } from "@/lib/hero/engine";
-import { equipmentProblem, sanitizeEquipment, weaponToLoadout } from "@/lib/hero/equipment";
-import { buildSheet } from "@/lib/hero/sheet";
+import { applyEquipment, armourPatch } from "@/lib/hero/applyEquipment";
+import { equipmentProblem, sanitizeEquipment, startingTier } from "@/lib/hero/equipment";
 
 export const dynamic = "force-dynamic";
 
@@ -22,20 +20,11 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const body = (await req.json().catch(() => ({}))) as { equipment?: unknown };
   const equipment = sanitizeEquipment(body.equipment);
   if (!equipment) return NextResponse.json({ error: "invalid_equipment" }, { status: 400 });
-  const problem = equipmentProblem(hero.career.id, computeHero(hero).tier, equipment);
+  const problem = equipmentProblem(hero.career.id, startingTier(hero), equipment);
   if (problem) return NextResponse.json({ error: "not_allowed", message: problem }, { status: 400 });
 
-  const next = { ...hero, equipment };
-  const weapon = equipment.weaponId ? weaponById(equipment.weaponId) : undefined;
-  if (weapon) {
-    const loadout = buildSheet(hero).loadout.map((w) => ({ ...w }));
-    loadout[1] = weaponToLoadout(weapon);
-    next.play = { used: {}, ...(hero.play ?? {}), loadout };
-  }
-  const armour = equipment.armourId ? armourById(equipment.armourId) : undefined;
-  const patch = hero.equipment?.armourId !== equipment.armourId && (armour || hero.equipment?.armourId)
-    ? { ar_max: armour?.protection ?? 0, ar_used: 0 }
-    : undefined;
+  const next = applyEquipment({ ...hero, equipment });
+  const patch = armourPatch(hero.equipment, equipment);
   try {
     await access.store.saveHero(id, next, patch);
   } catch {

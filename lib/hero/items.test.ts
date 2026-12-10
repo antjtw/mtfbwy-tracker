@@ -198,3 +198,46 @@ describe("carrying", () => {
     expect(takesNoSlot("Medpac")).toBe(false);
   });
 });
+
+import { applyEquipment, armourPatch } from "./applyEquipment";
+import { sanitizeHero } from "./sanitize";
+import { tasksFor } from "./overview";
+import { characterFromHero } from "./toCharacter";
+import { startingTier } from "./equipment";
+
+describe("equipment in the builder", () => {
+  it("follows the level a Hero starts at, not the level they reach", () => {
+    const h = hero("smuggler");
+    expect(startingTier(h)).toBe(0);
+    h.levelLog = [{ characterLevel: 2, pathId: "marauder", archetypeId: "berserker", picks: [] }];
+    expect(startingTier(h)).toBe(0); // levelling in play does not open more starting gear
+    expect(startingTier({ startingLevel: 3 })).toBe(1);
+  });
+
+  it("is Not started until something is picked, then Complete, and never required", () => {
+    const row = (eq?: { weaponId?: string; armourId?: string }) => tasksFor(hero("smuggler", eq)).find((t) => t.step === "equipment")!;
+    expect(row()).toMatchObject({ state: "none", tag: "Not started", title: "Select equipment", titleIsLink: true });
+    expect(row({ weaponId: "blaster-pistol", armourId: "worn-combat-suit" })).toMatchObject({ state: "done", tag: "Complete", summary: "Blaster Pistol, Worn Combat Suit" });
+  });
+
+  it("keeps only picks the career and starting tier allow when a Hero is saved", () => {
+    const raw = { ...hero("smuggler"), identity: { name: "Kess", backstory: "", languages: "", notes: "" }, equipment: { weaponId: "dl-44-heavy-blaster-pistol", armourId: "worn-combat-suit" } };
+    expect(sanitizeHero(raw)?.equipment).toEqual({ armourId: "worn-combat-suit" }); // the DL-44 is Tier 2
+    expect(sanitizeHero({ ...raw, equipment: { weaponId: "blaster-pistol" } })?.equipment).toEqual({ weaponId: "blaster-pistol" });
+    expect(sanitizeHero({ ...raw, equipment: undefined })?.equipment).toBeUndefined();
+  });
+
+  it("puts the weapon in the primary slot and sets armour slots on a new Hero", () => {
+    const h = applyEquipment(hero("smuggler", { weaponId: "blaster-pistol", armourId: "worn-combat-suit" }));
+    expect(h.play?.loadout?.[1]).toMatchObject({ name: "Blaster Pistol", damage: "1d6" });
+    expect(h.play?.loadout?.[0].name).toBe("Unarmed");
+    expect(characterFromHero(hero("smuggler", { armourId: "worn-combat-suit" }), "p", new Set(), 0).ar_max).toBe(3);
+    expect(characterFromHero(hero("smuggler"), "p", new Set(), 0).ar_max).toBe(0);
+  });
+
+  it("only changes armour slots when the armour pick changes", () => {
+    expect(armourPatch({ armourId: "worn-combat-suit" }, { armourId: "worn-combat-suit", weaponId: "dagger" })).toBeUndefined();
+    expect(armourPatch(undefined, { armourId: "synth-leather-armour" })).toEqual({ ar_max: 3, ar_used: 0 });
+    expect(armourPatch({ armourId: "synth-leather-armour" }, {})).toEqual({ ar_max: 0, ar_used: 0 });
+  });
+});

@@ -4,9 +4,8 @@ import { EquipmentPicker } from "@/components/builder/EquipmentPicker";
 import { PageHeading } from "@/components/PageHeading";
 import { accessFor } from "@/lib/accounts/heroAccess";
 import { isOwnedHeroId } from "@/lib/accounts/heroStore";
-import { computeHero } from "@/lib/hero/engine";
 import { ensureHero } from "@/lib/hero/ensure";
-import { careerGear, equipmentChoices } from "@/lib/hero/equipment";
+import { careerGear, equipmentChoices, startingTier } from "@/lib/hero/equipment";
 import { creationIssues } from "@/lib/hero/levelup";
 
 export const dynamic = "force-dynamic";
@@ -38,13 +37,12 @@ export default async function EquipmentPage({ params }: { params: Promise<{ id: 
       </div></div></main>
     );
   }
-  const d = computeHero(hero);
-  const choices = equipmentChoices(hero.career.id, d.tier);
+  const choices = equipmentChoices(hero.career.id, startingTier(hero));
   if (!choices) notFound();
   return (
     <main>
       <div className="col wide"><div className="builder-col">
-        <EquipmentPicker characterId={id} characterName={character.name} level={d.characterLevel} choices={choices} gear={careerGear(hero.career.id)} equipment={hero.equipment ?? {}} />
+        <EquipmentPicker characterId={id} characterName={character.name} level={hero.startingLevel} choices={choices} gear={careerGear(hero.career.id)} equipment={hero.equipment ?? {}} />
       </div></div>
     </main>
   );

@@ -3,6 +3,7 @@ import { accessFor } from "@/lib/accounts/heroAccess";
 import { packsFor } from "@/lib/accounts/packsFor";
 import { speciesAllowed } from "@/lib/hero/packs";
 import { computeHero } from "@/lib/hero/engine";
+import { applyEquipment, armourPatch } from "@/lib/hero/applyEquipment";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHeroEdit } from "@/lib/hero/sanitize";
 import { trackerPatch } from "@/lib/hero/toCharacter";
@@ -23,7 +24,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
   const body = (await req.json().catch(() => ({}))) as { hero?: unknown };
   const edited = sanitizeHeroEdit(body.hero, stored);
-  const hero = edited && sanitizeTier0(edited, await store.cards());
+  const tiered = edited && sanitizeTier0(edited, await store.cards());
+  const equipmentChanged = !!tiered && JSON.stringify(tiered.equipment ?? {}) !== JSON.stringify(stored.equipment ?? {});
+  const hero = tiered && (equipmentChanged ? applyEquipment(tiered) : tiered);
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
   // An account's Hero can keep a species whose pack was later switched off, but can't switch to one it doesn't have
   if (access.userId && hero.species.id !== stored.species.id && !speciesAllowed(hero.species.id, await packsFor(access.userId))) {
@@ -35,7 +38,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const complete = issues.length === 0;
   if (complete) hero.imported = undefined;
   try {
-    await store.saveHero(id, hero, complete ? trackerPatch(hero, character) : { name: hero.identity.name });
+    const armour = equipmentChanged ? armourPatch(stored.equipment, hero.equipment) : undefined;
+    await store.saveHero(id, hero, { ...(complete ? trackerPatch(hero, character) : { name: hero.identity.name }), ...(armour ?? {}) });
   } catch {
     return NextResponse.json({ error: "save_failed" }, { status: 500 });
   }

@@ -50,7 +50,7 @@ export function HeroOverview({ userId }: { userId: string }) {
     e.preventDefault();
     const missing: string[] = [];
     if (!name.trim()) missing.push("Give your Hero a name");
-    for (const t of tasks) if (t.state !== "done") missing.push(`${t.title} is not finished`);
+    for (const t of tasks) if (t.step !== "equipment" && t.state !== "done") missing.push(`${t.title} is not finished`);
     if (!missing.length) for (const i of computeHero(hero).issues) missing.push(i.message);
     setProblems(missing);
     if (missing.length) return setTimeout(() => summary.current?.focus(), 0);
@@ -130,11 +130,6 @@ export function HeroOverview({ userId }: { userId: string }) {
               <span className="task-link plain">Progress your path (Optional)</span>
               <span className="tag">After creation</span>
               <span className="task-summary">Level up once your Hero is created</span>
-            </li>
-            <li>
-              <span className="task-link plain">Select equipment (Optional)</span>
-              <span className="tag">After creation</span>
-              <span className="task-summary">Pick a weapon and armour once your Hero is created, and again after each level that opens a higher tier</span>
             </li>
           </ol>
         </section>

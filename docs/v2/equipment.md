@@ -10,13 +10,13 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 ## Rules the picker follows
 
-- Items up to the Hero's tier are open. A level 1 Hero is Tier 0; levels 2 to 4 are Tier 1; 5 to 8 Tier 2; 9 and over Tier 3. Mythical items are never offered.
+- Items up to the Hero's starting tier are open. A Hero starting at level 1 is Tier 0; levels 2 to 4 are Tier 1; 5 to 8 Tier 2; 9 and over Tier 3. Mythical items are never offered.
 - "Any weapon" on the eight general careers means any weapon except kyber weapons. Jedi careers take kyber weapons only and no armour. Other careers follow their own line (standard blasters, pistols, melee and so on).
 - "Light armour" (Outlaw, Treasure Hunter) is every armour except Medium and Full coverage plastoid.
 
 ## Where to find it
 
-Equipment is chosen from two places: the **Add equipment** button at the top of the Inventory tab on the sheet (`/c/<id>/equipment`), and the "Select equipment (Optional)" row on the "Create your Hero" list under "Progress your path". Because the picker is limited by current tier, a Hero who levels up can come back and choose from more.
+Equipment is chosen from two places: the **Add equipment** button at the top of the Inventory tab on the sheet (`/c/<id>/equipment`), and an optional **Equipment** step in the builder, listed on the "Create your Hero" page after Career. It reads "Not started" until a weapon or armour is picked and never blocks creating the Hero. The picker is limited by the tier of the level a Hero starts at (`startingLevel`). Levelling up in play does not open more starting gear: later items come from stores and the story, and can be added from the item list in the Inventory tab.
 
 - Saving puts the weapon in the primary slot of the loadout (with its damage, trait, distance and properties) and stores the choice on the Hero (`hero.equipment`).
 - Armour sets the armour slots on the sheet to its armour score. Its Evasion change is worked out by the engine and shows in the Breakdown. Jedi careers count Jedi Robes (+2 Evasion) without a pick.

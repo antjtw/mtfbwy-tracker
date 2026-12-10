@@ -2,7 +2,11 @@ import { armourById, tierLabel, weaponById, withinTier, type ArmourItem, type It
 import { CAREER_EQUIPMENT, armourFor, weaponsFor, type EquipmentRule } from "./data/careerEquipment";
 import { packFor, type StarterPack } from "./data/starterPacks";
 import { CAREER_BY_ID } from "./data/careers";
+import { tierOf } from "./tier";
 import type { Hero, Weapon } from "./types";
+
+/** Starting equipment follows the level a Hero starts at. Later gear comes from stores and the like, not as a gift. */
+export const startingTier = (hero: Pick<Hero, "startingLevel">) => tierOf(hero.startingLevel);
 
 /** Careers whose kit includes a set of armour that is always worn: it counts without being chosen */
 export const FIXED_ARMOUR: Record<string, string> = {

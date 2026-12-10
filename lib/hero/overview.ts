@@ -3,6 +3,7 @@ import { SPECIES_FEATURES, ORIGIN_FEATURES, CAREER_FEATURES } from "./data/featu
 import { grantTags } from "./describe";
 import { choiceKey, computeHero, pathKey, TIER0_KEY } from "./engine";
 import { firstOpenPart } from "./parts";
+import { armourById, weaponById } from "./data/itemSource";
 import { type StepKey, stepProblems } from "./steps";
 import type { Grant, Hero } from "./types";
 
@@ -27,6 +28,14 @@ export interface Task {
 
 const featureNames = (grants: readonly Grant[]) => grants.flatMap((g) => (g.type === "feature" ? [g.name] : []));
 const unique = (xs: string[]) => [...new Set(xs.filter(Boolean))];
+
+/** Equipment is optional: it reads "Not started" until a weapon or armour is picked, and never blocks creating the Hero */
+function equipmentRow(hero: Hero): Task {
+  const w = hero.equipment?.weaponId ? weaponById(hero.equipment.weaponId) : undefined;
+  const a = hero.equipment?.armourId ? armourById(hero.equipment.armourId) : undefined;
+  if (w || a) return { step: "equipment", state: "done", title: "Equipment", titleIsLink: false, summary: [w?.name, a?.name].filter(Boolean).join(", "), linkText: "Change equipment", tag: "Complete" };
+  return { step: "equipment", state: "none", title: "Select equipment", titleIsLink: true, summary: "Your starter pack and tool come with your career. Pick a weapon and armour.", linkText: "", tag: "Not started" };
+}
 
 /** What each task shows, worked out from the draft Hero. A chosen row reads like the Figma: the choice, its stats, then a link to change it. */
 export function tasksFor(hero: Hero): Task[] {
@@ -74,6 +83,7 @@ export function tasksFor(hero: Hero): Task[] {
         : null,
     ),
     row("career", "Career", career ? { title: career.name, summary: unique([...grantTags(career.grants, true), `Tool: ${career.tool}`, ...(CAREER_FEATURES[career.id] ?? []).map((f) => f.name)]).join(", ") } : null),
+    equipmentRow(hero),
     traitsDone || filled
       ? {
           step: "traits",

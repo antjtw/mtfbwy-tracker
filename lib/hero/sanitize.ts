@@ -1,4 +1,5 @@
 import { emptyHero } from "./engine";
+import { equipmentProblem, sanitizeEquipment, startingTier } from "./equipment";
 import { type Hero, RULES_VERSION, TRAITS } from "./types";
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
@@ -36,6 +37,15 @@ export function sanitizeHero(raw: unknown): Hero | null {
     languages: str(r.identity?.languages, 300),
     notes: str(r.identity?.notes, 2000),
   };
+  if (r.equipment !== undefined) {
+    // Keep only the picks this career and tier allow; the builder drops the rest when the career changes
+    const eq = sanitizeEquipment(r.equipment) ?? {};
+    const tier = startingTier(h);
+    const kept: NonNullable<Hero["equipment"]> = {};
+    if (eq.weaponId && !equipmentProblem(h.career.id, tier, { weaponId: eq.weaponId })) kept.weaponId = eq.weaponId;
+    if (eq.armourId && !equipmentProblem(h.career.id, tier, { armourId: eq.armourId })) kept.armourId = eq.armourId;
+    h.equipment = kept;
+  }
   return h;
 }
 
@@ -47,6 +57,6 @@ export function sanitizeHeroEdit(raw: unknown, stored: Hero): Hero | null {
   h.levelLog = stored.levelLog;
   if (stored.imported) h.imported = true;
   if (stored.play) h.play = stored.play;
-  if (stored.equipment) h.equipment = stored.equipment;
+  if (!h.equipment && stored.equipment) h.equipment = stored.equipment;
   return h;
 }

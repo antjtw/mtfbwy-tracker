@@ -8,6 +8,7 @@ export const STEPS = [
   { key: "origin", label: "Origin" },
   { key: "path", label: "Path" },
   { key: "career", label: "Career" },
+  { key: "equipment", label: "Equipment" },
   { key: "powers", label: "Powers" },
   { key: "traits", label: "Traits" },
   { key: "identity", label: "Identity" },
@@ -68,6 +69,7 @@ export function stepProblems(hero: Hero, step: StepKey): string[] {
       return need > 0 && have !== need ? [`Choose ${need} extra Tier 0 Force power${need === 1 ? "" : "s"} (you have ${have})`] : [];
     }
     case "adventure":
+    case "equipment":
       return [];
     case "traits":
       return validateTraitArray(hero.traitArray) ? [] : ["Use each value in the starting array once"];

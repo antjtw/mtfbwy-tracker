@@ -14,6 +14,8 @@ import { archetypeSource, pathSource } from "@/lib/hero/data/pathSource";
 import { byBookThenName, CAREER_GROUP, ORIGIN_GROUP, SPECIES_IMAGE } from "@/lib/hero/data/pickInfo";
 import { arrayLeft, careerKey, choiceKey, cleanTraitArray, computeHero, emptyHero, originKey, pathKey, speciesKey, subspeciesKey, TIER0_KEY } from "@/lib/hero/engine";
 import { tier0Pool } from "@/lib/hero/powers";
+import { armourById, weaponById } from "@/lib/hero/data/itemSource";
+import { EquipmentStep } from "./EquipmentStep";
 import { STEPS, type StepKey, stepProblems } from "@/lib/hero/steps";
 import { partCopy, partProblems, partsFor } from "@/lib/hero/parts";
 import { ALL_SKILLS } from "@/lib/hero/steps";
@@ -188,6 +190,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     origin: "Select an origin",
     path: "Select a path",
     career: "Select a career",
+    equipment: "Select equipment",
     powers: "Choose your powers",
     traits: "Assign your traits",
     identity: "Name your Hero",
@@ -199,6 +202,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     origin: "What you lived through before the story began.",
     path: "How you fight, and what you believe in. You’ll pick your archetype and two skills.",
     career: "The work that kept you alive. A skill you already have becomes Expertise.",
+    equipment: "What you carry into the story. This step is optional, and you can come back to it.",
     powers: "Your origin, path and career each open up an extra Tier 0 Force power. Basic Force powers come with you already.",
     traits: "Place the array +2, +1, +1, +0, +0, −1 across your six traits. Everything you’ve chosen so far is added on top.",
     identity: "Who is your Hero?",
@@ -399,11 +403,13 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
                 features: CAREER_FEATURES[c.id],
                 details: [`Starting equipment: ${c.equipment}`, ...c.fixedKit, `${c.pack} pack`, ...(c.notes ? [c.notes] : [])],
               }))}
-              onSelect={(id) => choose((h) => (id === h.career.id ? h : { ...h, career: { id }, choices: dropChoices(h, "career:") }))}
+              onSelect={(id) => choose((h) => (id === h.career.id ? h : { ...h, career: { id }, choices: dropChoices(h, "career:"), equipment: undefined }))}
               note={<p className="note">A skill you already have becomes Expertise.</p>}
             />
           )
         )}
+
+        {step === "equipment" && <EquipmentStep hero={hero} onChange={(equipment) => patch((h) => ({ ...h, equipment }))} />}
 
         {step === "powers" && (
           <CheckList
@@ -534,6 +540,7 @@ function Review({ hero, d, adventure, editing, characterId, hideAdventure, onCha
           ["origin", "Origin", ORIGIN_BY_ID[hero.origin.id]?.name],
           ["path", "Path", path ? `${path.name} (${arch?.name ?? "no archetype"} 1)` : undefined],
           ["career", "Career", CAREER_BY_ID[hero.career.id]?.name],
+          ["equipment", "Equipment", [hero.equipment?.weaponId && weaponById(hero.equipment.weaponId)?.name, hero.equipment?.armourId && armourById(hero.equipment.armourId)?.name].filter(Boolean).join(", ") || "None picked yet"],
           ["traits", "Traits", TRAITS.map((t) => `${t} ${sign(d.traits[t])}`).join(", ")],
           ...(!editing && !hideAdventure ? [["adventure", "Adventure", adventure || "None yet, add later"]] : []),
         ] as [StepKey, string, string | undefined][]).map(([k, label, value]) => (
