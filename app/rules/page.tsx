@@ -1,28 +1,65 @@
-import { RulesNav } from "@/components/rules/RulesNav";
-import { SectionView } from "@/components/rules/SectionView";
-import { RULES, navOf } from "@/lib/rules/data";
+import Link from "next/link";
+import { PageHeading } from "@/components/PageHeading";
+import { HashRedirect } from "@/components/rules/HashRedirect";
+import { CARDS, INTRO_ID, MORE_IDS } from "@/lib/rules/directory";
+import { countSections, partIndex, RULES } from "@/lib/rules/data";
 
 export const metadata = { title: "Rules" };
 
-const nav = navOf(RULES.sections);
+const index = partIndex();
 
-/** The rulebook as one long page: parts, sections and sub-sections in order, with a contents tree that follows where you are. */
+/** The way in to the rulebook: an introduction, then a card for each part. Each opens its own page with the contents beside it. */
 export default function RulesPage() {
+  const byId = Object.fromEntries(RULES.sections.map((s) => [s.id, s]));
+  const intro = byId[INTRO_ID];
   return (
     <main>
-      <div className="rules-layout">
-        <aside className="rules-side">
-          <RulesNav nav={nav} />
-        </aside>
-        <div className="rules-content">
-          <h1 className="sr-only">Rules</h1>
-          {RULES.sections.map((s) => (
-            <SectionView key={s.id} s={s} />
-          ))}
-          <p className="rules-source">
-            From {RULES.source.title}, updated {new Date(RULES.source.editedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
-          </p>
-        </div>
+      <HashRedirect parts={index} />
+      <div className="rules-home">
+        <PageHeading title="Rules">
+          <form action="/rules/search" role="search" className="rules-search-form rules-home-search">
+            <label htmlFor="rq" className="sr-only">Search the rules</label>
+            <input id="rq" name="q" type="search" placeholder="Search the rules" autoComplete="off" />
+            <button className="btn" type="submit">Search</button>
+          </form>
+        </PageHeading>
+
+        {intro && (
+          <Link href={`/rules/${intro.id}`} className="rules-intro-link">
+            <span>Intro</span>
+            <span aria-hidden="true">→</span>
+            <span className="sr-only">: {intro.title}</span>
+          </Link>
+        )}
+
+        <ul className="rules-cards">
+          {CARDS.map((c) => {
+            const part = byId[c.id];
+            if (!part) return null;
+            const n = countSections(part);
+            return (
+              <li key={c.id}>
+                <Link href={`/rules/${c.id}`} className="rules-card">
+                  <strong>{c.label}</strong>
+                  <span className="rules-card-blurb">{c.blurb}</span>
+                  <span className="rules-card-foot">
+                    <span>{n} {n === 1 ? "section" : "sections"}</span>
+                    <span aria-hidden="true">→</span>
+                  </span>
+                  <span className="sr-only">: {part.title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="rules-more">
+          <Link href="/rules/species">Species guide</Link>
+          {MORE_IDS.map((id) => byId[id] && <Link key={id} href={`/rules/${id}`}>{byId[id].title}</Link>)}
+        </p>
+        <p className="rules-source">
+          From {RULES.source.title}, updated {new Date(RULES.source.editedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.
+        </p>
       </div>
     </main>
   );

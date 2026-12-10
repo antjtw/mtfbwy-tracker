@@ -1119,3 +1119,20 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .cs-tile.cs-armour .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cs-tile.cs-armour .slot { height: 28px; }
 .cs-despair .despair-chip { min-width: 0; width: 100%; padding-left: var(--pad-2xs); padding-right: var(--pad-2xs); justify-content: center; gap: var(--pad-2xs); }
+
+/* Rules directory: an introduction, then a card for each part */
+.rules-home { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--column-margin) var(--pad-3xl); }
+.rules-home-search { max-width: 560px; margin: var(--pad-sm) 0 0; }
+.rules-intro-link { display: flex; align-items: center; justify-content: space-between; max-width: 560px; min-height: 56px; padding: 0 var(--pad-md); border-top: 1px solid var(--outline-navy-subdued); border-bottom: 1px solid var(--outline-navy-subdued); color: var(--text-gold); font: 850 19px/28px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; }
+.rules-intro-link:hover { background: var(--surface-navy-lighter); }
+.rules-cards { list-style: none; margin: var(--pad-lg) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pad-sm); }
+.rules-card { display: flex; flex-direction: column; gap: var(--pad-2xs); height: 100%; min-height: 240px; padding: var(--pad-md); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; color: var(--text-default); text-decoration: none; }
+.rules-card:hover { border-color: var(--outline-gold); }
+.rules-card strong { font: 850 var(--h-md)/var(--h-md-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
+.rules-card-blurb { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.rules-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: var(--pad-sm); color: var(--text-gold); font-size: 16px; line-height: 24px; }
+.rules-more { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-lg); margin: var(--pad-lg) 0 0; }
+.rules-more a { padding: calc((var(--target) - 28px) / 2) 0; }
+.rules-back { margin: 0 0 var(--pad-sm); }
+@media (max-width: 900px) { .rules-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .rules-cards { grid-template-columns: minmax(0, 1fr); } .rules-card { min-height: 160px; } }

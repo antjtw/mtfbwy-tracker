@@ -3,6 +3,8 @@ import type { RuleSection } from "./data";
 export interface RuleHit {
   id: string;
   title: string;
+  /** The part of the rulebook it sits in (a top-level section id) */
+  part: string;
   /** The parts and sections above this one, outermost first */
   trail: string[];
   /** A short passage around the first match */
@@ -29,7 +31,7 @@ export function searchRules(sections: readonly RuleSection[], query: string, lim
   const ws = words(query);
   if (!ws.length) return [];
   const hits: RuleHit[] = [];
-  const walk = (list: readonly RuleSection[], trail: string[]) => {
+  const walk = (list: readonly RuleSection[], trail: string[], part = "") => {
     for (const s of list) {
       const text = plain(s.html);
       const hay = `${s.title} ${text}`.toLowerCase();
@@ -38,9 +40,9 @@ export function searchRules(sections: readonly RuleSection[], query: string, lim
         const at = Math.max(0, text.toLowerCase().indexOf(ws.find((w) => text.toLowerCase().includes(w)) ?? ""));
         const start = Math.max(0, at - 60);
         const snippet = text ? `${start > 0 ? "…" : ""}${text.slice(start, start + 200).trim()}${start + 200 < text.length ? "…" : ""}` : "";
-        hits.push({ id: s.id, title: s.title, trail, snippet, score: inTitle * 10 + (s.title.toLowerCase() === query.trim().toLowerCase() ? 50 : 0) - trail.length });
+        hits.push({ id: s.id, title: s.title, part: part || s.id, trail, snippet, score: inTitle * 10 + (s.title.toLowerCase() === query.trim().toLowerCase() ? 50 : 0) - trail.length });
       }
-      walk(s.children, [...trail, s.title]);
+      walk(s.children, [...trail, s.title], part || s.id);
     }
   };
   walk(sections, []);

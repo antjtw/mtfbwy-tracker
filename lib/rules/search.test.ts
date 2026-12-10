@@ -11,6 +11,7 @@ describe("rules search", () => {
     const hits = searchRules(sections, "attack");
     expect(hits.map((h) => h.id)).toEqual(["a1", "a"]);
     expect(hits[0].trail).toEqual(["Combat"]);
+    expect(hits.map((h) => h.part)).toEqual(["a", "a"]);
     expect(searchRules(sections, "short willpower").map((h) => h.id)).toEqual(["b"]);
     expect(searchRules(sections, "nothing here")).toEqual([]);
     expect(searchRules(sections, "  ")).toEqual([]);

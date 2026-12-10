@@ -23,7 +23,7 @@ export default async function RulesSearchPage({ searchParams }: { searchParams: 
       <ul className="rules-hits">
         {hits.map((h) => (
           <li key={h.id}>
-            <Link href={`/rules#${h.id}`} className="rules-hit-title">{h.title}</Link>
+            <Link href={h.part === h.id ? `/rules/${h.id}` : `/rules/${h.part}#${h.id}`} className="rules-hit-title">{h.title}</Link>
             {h.trail.length > 0 && <p className="rules-hit-trail">{h.trail.join(" › ")}</p>}
             {h.snippet && (
               <p className="rules-hit-snippet">

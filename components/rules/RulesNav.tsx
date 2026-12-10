@@ -6,8 +6,8 @@ import { type NavItem, flatIds, pathTo } from "@/lib/rules/data";
 const HEADER_OFFSET = 24; // how far under the top edge a heading counts as "current"
 
 /** The contents tree: the parts of the rulebook, opening to sections and sub-sections as you read or choose. */
-export function RulesNav({ nav }: { nav: NavItem[] }) {
-  const ids = useMemo(() => flatIds(nav), [nav]);
+export function RulesNav({ nav, current }: { nav: NavItem[]; /** The part this page shows; the other parts link to their own pages */ current?: string }) {
+  const ids = useMemo(() => flatIds(current ? nav.filter((n) => n.id === current) : nav), [nav, current]);
   const [active, setActive] = useState<string>(ids[0]);
   const [forced, setForced] = useState<Record<string, boolean>>({});
   const [menuOpen, setMenuOpen] = useState(false);
@@ -83,6 +83,16 @@ export function RulesNav({ nav }: { nav: NavItem[] }) {
   const render = (items: NavItem[], depth = 0) => (
     <ul className={`rules-nav-list depth-${depth}`}>
       {items.map((n) => {
+        if (current && depth === 0 && n.id !== current) {
+          return (
+            <li key={n.id}>
+              <div className="rules-nav-row">
+                <span className="rules-nav-gap" />
+                <a href={`/rules/${n.id}`} className="rules-nav-link">{n.title}</a>
+              </div>
+            </li>
+          );
+        }
         const has = n.children.length > 0;
         const open = has && isOpen(n.id);
         return (
@@ -119,7 +129,7 @@ export function RulesNav({ nav }: { nav: NavItem[] }) {
           <label htmlFor="rules-q" className="sr-only">Search the rules</label>
           <input id="rules-q" name="q" type="search" placeholder="Search the rules" autoComplete="off" />
         </form>
-        <p className="rules-nav-extra"><a href="/rules/species">Species guide</a></p>
+        <p className="rules-nav-extra"><a href="/rules">All rules</a> · <a href="/rules/species">Species guide</a></p>
         <p className="eyebrow" aria-hidden="true">Sections</p>
         <p className="rules-nav-title">Sections</p>
         {render(nav)}
