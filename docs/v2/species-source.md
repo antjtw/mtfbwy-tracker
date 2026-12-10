@@ -26,7 +26,7 @@ text, read into structured data, and the builder reads from it.
 - Human's ancestral origins are not read (its block lays them out differently).
 - Grants (trait increases, skills, choices) are still typed in `species.ts` and only checked, not generated.
 - Starting languages are still typed in `languages.ts`; the source has them as text ("Galactic Basic and one other of choice").
-- The rules site still shows species from the playtest page as before. Giving it species cards from this file is the next step.
+- The rules site shows species from the playtest page, as written in the rulebook. (A species guide page built from this file was tried and removed: the rules already cover it.)
 
 ## Origins and careers
 

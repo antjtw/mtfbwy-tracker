@@ -53,7 +53,6 @@ export default function RulesPage() {
         </ul>
 
         <p className="rules-more">
-          <Link href="/rules/species">Species guide</Link>
           {MORE_IDS.map((id) => byId[id] && <Link key={id} href={`/rules/${id}`}>{byId[id].title}</Link>)}
         </p>
         <p className="rules-source">

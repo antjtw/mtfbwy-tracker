@@ -904,11 +904,6 @@ select option { background: var(--page-bg); color: var(--input-value); }
 /* Species guide */
 .rules-nav-extra { margin: 0 0 var(--pad-sm); }
 .rules-nav-extra a { font-weight: 700; color: var(--text-gold); }
-.species-guide { max-width: 860px; }
-.species-jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-sm); padding: 0; margin: var(--pad-sm) 0 var(--pad-lg); }
-.species-entry { scroll-margin-top: var(--pad-lg); }
-.species-entry .feature-table th { color: var(--text-subdued); font-weight: 400; padding-right: var(--pad-md); white-space: nowrap; vertical-align: top; }
-.species-entry .feature-table td { vertical-align: top; }
 
 /* Traits: what each one means, under its name */
 .trait-desc { display: block; font-size: 16px; line-height: 24px; font-weight: 400; color: var(--text-subdued); }
@@ -926,10 +921,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-nav-extra a { display: inline-block; padding: calc((var(--target) - 28px) / 2) 0; }
 .rules-search { padding-top: var(--pad-2xl); }
 @media (max-width: 600px) {
-  .species-entry .feature-table th { white-space: normal; padding-right: var(--pad-sm); }
-  .species-entry .feature-table { table-layout: fixed; width: 100%; }
-  .species-entry .feature-table td, .species-entry .feature-table th { overflow-wrap: anywhere; }
-}
+      }
 
 /* Adventure groups */
 .year-row { display: flex; gap: var(--pad-xs); align-items: stretch; max-width: var(--input-max); }

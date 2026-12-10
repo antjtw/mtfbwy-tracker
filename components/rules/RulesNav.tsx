@@ -129,7 +129,7 @@ export function RulesNav({ nav, current }: { nav: NavItem[]; /** The part this p
           <label htmlFor="rules-q" className="sr-only">Search the rules</label>
           <input id="rules-q" name="q" type="search" placeholder="Search the rules" autoComplete="off" />
         </form>
-        <p className="rules-nav-extra"><a href="/rules">All rules</a> · <a href="/rules/species">Species guide</a></p>
+        <p className="rules-nav-extra"><a href="/rules">All rules</a></p>
         <p className="eyebrow" aria-hidden="true">Sections</p>
         <p className="rules-nav-title">Sections</p>
         {render(nav)}

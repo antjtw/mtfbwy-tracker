@@ -4,7 +4,7 @@ Checked on 1280px and 390px wide: home, sign up, rules, rules search, species gu
 
 Rules the site follows now:
 
-- **Proximity.** A heading sits closer to what it heads than to what is above it (book headings 16px above their list, 48px below the last book). Related controls share a gap (the rules search and Species guide link, then a larger gap before Sections).
+- **Proximity.** A heading sits closer to what it heads than to what is above it (book headings 16px above their list, 48px below the last book). Related controls share a gap (the rules search and the All rules link, then a larger gap before Sections).
 - **One source of top padding.** `<main>` supplies the 32px under the header. Page containers (`.home`, `.rules-layout`) add none of their own, so pages no longer start 100px or more down.
 - **Heading to content.** `.page-heading` ends 32px above the page body (was 48px).
 - **Paragraph spacing.** 12px between paragraphs of 19px text, 8px for 16px text (`--para-md`, `--para-sm`).
