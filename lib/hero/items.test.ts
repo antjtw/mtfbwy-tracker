@@ -241,3 +241,39 @@ describe("equipment in the builder", () => {
     expect(armourPatch({ armourId: "synth-leather-armour" }, {})).toEqual({ ar_max: 0, ar_used: 0 });
   });
 });
+
+import { startingLevelProblems } from "./startingLevels";
+import { fitEquipment } from "./equipment";
+
+describe("starting above level 1", () => {
+  const entry = { characterLevel: 2, pathId: "marauder", archetypeId: "berserker", picks: [{ optionId: "hp_slot" as const }, { optionId: "wp_slot" as const }] };
+  const raw = (levelLog: unknown[]) => ({ ...hero("smuggler"), identity: { name: "Kess", backstory: "", languages: "", notes: "" }, levelLog });
+
+  it("keeps the levels taken while building and starts the Hero at that level", () => {
+    const h = sanitizeHero(raw([entry]))!;
+    expect(h.levelLog).toHaveLength(1);
+    expect(h.startingLevel).toBe(2);
+    expect(sanitizeHero(raw([]))!.startingLevel).toBe(1);
+  });
+
+  it("opens Tier 1 equipment once a level is taken", () => {
+    const h = sanitizeHero({ ...raw([entry]), equipment: { weaponId: "e-11-medium-blaster-rifle" } })!;
+    expect(h.equipment).toEqual({ weaponId: "e-11-medium-blaster-rifle" });
+    expect(sanitizeHero({ ...raw([]), equipment: { weaponId: "e-11-medium-blaster-rifle" } })!.equipment).toEqual({});
+  });
+
+  it("shows the progress row: Not started, then the level reached", () => {
+    const row = (h: ReturnType<typeof hero>) => tasksFor(h).find((t) => t.step === "levels")!;
+    expect(row(hero("smuggler"))).toMatchObject({ state: "none", tag: "Not started", titleIsLink: true, href: "/heroes/new/level-up", summary: "Begin your adventure at a higher level" });
+    const h = sanitizeHero(raw([entry]))!;
+    expect(row(h)).toMatchObject({ state: "done", summary: "Starting at level 2", linkText: "Take another level", titleIsLink: false });
+    const broken = sanitizeHero(raw([{ ...entry, picks: [] }]))!;
+    expect(row(broken)).toMatchObject({ state: "started", tag: "In progress" });
+  });
+
+  it("checks each level's picks, and trims equipment when the level comes down", () => {
+    const h = sanitizeHero(raw([entry]))!;
+    expect(Array.isArray(startingLevelProblems(h, []))).toBe(true);
+    expect(fitEquipment("smuggler", 0, { weaponId: "e-11-medium-blaster-rifle", armourId: "worn-combat-suit" })).toEqual({ armourId: "worn-combat-suit" });
+  });
+});

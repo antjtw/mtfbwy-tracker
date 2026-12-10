@@ -41,3 +41,9 @@ The Inventory tab shows "Carrying 9 of 12 slots" with a breakdown (`lib/hero/car
 - **Does not count:** armour, power cells, ammunition and casting components, the unarmed attack, and worn clothing and robes from the fixed kit.
 - **Over capacity:** the sheet warns and explains the Willpower cost (1 for each slot over). It does not take Willpower itself, because the table rules on it for now.
 - **Later:** an item size field on the cards, for things that take more than one slot.
+
+## Starting above level 1
+
+"Progress your path (Optional)" on "Create your Hero" is a link to `/heroes/new/level-up`: the ordinary level-up flow, run on the draft Hero before it exists (`components/builder/DraftLevelUp.tsx`, `LevelUp` in draft mode). It needs the creation steps finished first. Each level taken is kept in the draft's level log; the row then reads "Starting at level N" with "Take another level" and "Start again at level 1" (which also drops equipment above Tier 0).
+
+On Create Hero the levels are checked (the engine's issues, plus each level's picks and card via `lib/hero/startingLevels.ts`) and saved as the Hero's level log, with `startingLevel` set to the level reached. That is what opens higher-tier starting equipment. Changing species, path or traits after taking levels can make a level illegal; the row then reads "In progress" until it is fixed or reset.

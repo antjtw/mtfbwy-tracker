@@ -10,7 +10,7 @@ import type { Grant, Hero } from "./types";
 export type State = "done" | "started" | "none";
 
 export interface Task {
-  step: StepKey;
+  step: StepKey | "levels";
   state: State;
   /** What the row is called: the thing chosen once there is one, otherwise the call to choose */
   title: string;
@@ -22,12 +22,37 @@ export interface Task {
   linkText: string;
   /** Tag wording */
   tag: string;
+  /** Where the row's link goes, where it is not a builder step */
+  href?: string;
+  /** A second action on the row */
+  action?: { id: "reset-levels"; label: string };
   /** Which page of the step to open: the first one that still needs an answer (empty for the first page) */
   part?: string;
 }
 
 const featureNames = (grants: readonly Grant[]) => grants.flatMap((g) => (g.type === "feature" ? [g.name] : []));
 const unique = (xs: string[]) => [...new Set(xs.filter(Boolean))];
+
+/** Taking levels before the Hero exists, so the adventure can begin higher up. Optional; the level-up flow does the choosing. */
+function progressRow(hero: Hero): Task {
+  const taken = hero.levelLog.length;
+  if (!taken) return { step: "levels", state: "none", title: "Progress your path (Optional)", titleIsLink: true, summary: "Begin your adventure at a higher level", linkText: "", tag: "Not started", href: "/heroes/new/level-up" };
+  const levelIssues = computeHero(hero).issues.filter((i) => i.level !== undefined);
+  if (levelIssues.length) {
+    return { step: "levels", state: "started", title: "Progress your path", titleIsLink: false, summary: `${levelIssues.length} ${levelIssues.length === 1 ? "choice" : "choices"} still to make`, linkText: "Finish your levels", tag: "In progress", href: "/heroes/new/level-up", action: { id: "reset-levels", label: "Start again at level 1" } };
+  }
+  return {
+    step: "levels",
+    state: "done",
+    title: "Progress your path",
+    titleIsLink: false,
+    summary: `Starting at level ${1 + taken}`,
+    linkText: taken < 11 ? "Take another level" : "Review your levels",
+    tag: "Complete",
+    href: "/heroes/new/level-up",
+    action: { id: "reset-levels", label: "Start again at level 1" },
+  };
+}
 
 /** Equipment is optional: it reads "Not started" until a weapon or armour is picked, and never blocks creating the Hero */
 function equipmentRow(hero: Hero): Task {
@@ -104,6 +129,6 @@ export function tasksFor(hero: Hero): Task[] {
         : { step: "powers", state: "none", title: "Select abilities", titleIsLink: true, summary: "None selected", linkText: "", tag: "Not started" },
     );
   }
-  rows.push(equipmentRow(hero));
+  rows.push(progressRow(hero), equipmentRow(hero));
   return rows;
 }

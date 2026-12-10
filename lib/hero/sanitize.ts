@@ -1,4 +1,5 @@
-import { emptyHero } from "./engine";
+import { emptyHero, MAX_LEVEL } from "./engine";
+import { sanitizeEntry } from "./levelup";
 import { equipmentProblem, sanitizeEquipment, startingTier } from "./equipment";
 import { type Hero, RULES_VERSION, TRAITS } from "./types";
 
@@ -13,7 +14,6 @@ export function sanitizeHero(raw: unknown): Hero | null {
   const r = raw as Record<string, any>;
   const h = emptyHero();
   h.rulesVersion = RULES_VERSION;
-  h.startingLevel = 1;
   h.species = { id: str(r.species?.id, 60), subspeciesId: r.species?.subspeciesId ? str(r.species.subspeciesId, 60) : undefined };
   h.origin = { id: str(r.origin?.id, 60) };
   h.path = { id: str(r.path?.id, 60), archetypeId: str(r.path?.archetypeId, 60) };
@@ -30,7 +30,9 @@ export function sanitizeHero(raw: unknown): Hero | null {
     }
   }
   h.choices = choices;
-  h.levelLog = []; // the builder starts every Hero at level 1; level-up is its own flow
+  // Levels taken while building are the Hero's starting levels; the engine judges whether they are legal
+  h.levelLog = (Array.isArray(r.levelLog) ? r.levelLog : []).filter((e: any) => e && typeof e === "object" && Array.isArray(e.picks)).slice(0, MAX_LEVEL - 1).map((e: unknown, i: number) => sanitizeEntry(e, i + 2)).filter((e: unknown): e is NonNullable<ReturnType<typeof sanitizeEntry>> => !!e);
+  h.startingLevel = 1 + h.levelLog.length;
   h.identity = {
     name: str(r.identity?.name, 80).trim(),
     backstory: str(r.identity?.backstory, 5000),

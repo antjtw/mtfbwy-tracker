@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { cardOptions, cardProblems } from "@/lib/hero/cardEligibility";
-import { computeHero, TRAIT_CAP } from "@/lib/hero/engine";
+import { computeHero, TRAIT_CAP, tierOf } from "@/lib/hero/engine";
 import { changesBetween, entryComplete, entryProblems, levelInfo, tierFor } from "@/lib/hero/levelup";
 import { type Card, type Hero, type LevelEntry, type ProgressionOptionId, type ProgressionPick, SKILLS, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { RadioList } from "./fields";
@@ -31,7 +31,15 @@ interface Draft {
 }
 const blank = (): Draft => ({ gain: "", divTarget: "", multiPath: "", multiArch: "", slots: [{ optionId: "" }, { optionId: "" }], cardId: "" });
 
-export function LevelUp({ characterId, characterName, hero, level, cards }: { characterId: string; characterName: string; hero: Hero; level: number; cards: Card[] }) {
+/** Before a Hero exists, levels are taken on the draft: the entry is handed back instead of being saved to a record */
+export interface DraftLevelUp {
+  onSave: (next: Hero) => void;
+}
+
+export function LevelUp({ characterId, characterName, hero, level, cards, draft: draftMode }: { characterId: string; characterName: string; hero: Hero; level: number; cards: Card[]; draft?: DraftLevelUp }) {
+  const levelUrl = draftMode ? "/heroes/new/level-up" : `/c/${characterId}/level-up`;
+  const backUrl = draftMode ? "/heroes/new" : `/c/${characterId}`;
+  const backLabel = draftMode ? "Back to your Hero" : "Back to the tracker";
   const router = useRouter();
   const params = useSearchParams();
   const info = useMemo(() => levelInfo(hero, level)!, [hero, level]);
@@ -145,6 +153,15 @@ export function LevelUp({ characterId, characterName, hero, level, cards }: { ch
 
   async function save() {
     if (!entry) return;
+    if (draftMode) {
+      const next = { ...hero, levelLog: [...hero.levelLog] };
+      next.levelLog[level - 2] = entry;
+      next.startingLevel = 1 + next.levelLog.length;
+      try { sessionStorage.removeItem(storageKey); } catch { /* ignore */ }
+      draftMode.onSave(next);
+      setDone({ complete: computeHero(next).issues.length === 0, characterLevel: next.startingLevel });
+      return;
+    }
     setBusy(true);
     setSaveError(null);
     try {
@@ -167,11 +184,11 @@ export function LevelUp({ characterId, characterName, hero, level, cards }: { ch
     return (
       <>
         <PageHeading title={`Level ${level} done`}>
-          <p className="lede">{characterName} is level {done.characterLevel}.{done.complete ? " The tracker has their new slots." : " Some earlier choices are still open, so the tracker keeps its current slots until they’re filled in."}</p>
+          <p className="lede">{draftMode ? `${characterName} will start at level ${done.characterLevel}. Your starting equipment now opens up to Tier ${tierOf(done.characterLevel)}.` : <>{characterName} is level {done.characterLevel}.{done.complete ? " The tracker has their new slots." : " Some earlier choices are still open, so the tracker keeps its current slots until they’re filled in."}</>}</p>
         </PageHeading>
         <div className="step-nav">
-          <Link className="btn quiet" href={`/c/${characterId}`}>Back to the tracker</Link>
-          <a className="btn" href={`/c/${characterId}/level-up`}>Next level</a>
+          <Link className="btn quiet" href={backUrl}>{backLabel}</Link>
+          <a className="btn" href={levelUrl}>Next level</a>
         </div>
       </>
     );
@@ -349,7 +366,7 @@ export function LevelUp({ characterId, characterName, hero, level, cards }: { ch
         </div>
       </form>
 
-      <p className="section"><Link className="standalone" href={`/c/${characterId}`}>Back to the tracker</Link></p>
+      <p className="section"><Link className="standalone" href={backUrl}>{backLabel}</Link></p>
     </>
   );
 }

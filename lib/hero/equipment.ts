@@ -81,6 +81,15 @@ export function equipmentProblem(careerId: string, tier: 0 | 1 | 2 | 3, eq: NonN
   return null;
 }
 
+/** Keeps the picks that are still allowed at a tier: used when a Hero's starting level comes down */
+export function fitEquipment(careerId: string, tier: 0 | 1 | 2 | 3, eq: Hero["equipment"]): Hero["equipment"] {
+  if (!eq) return eq;
+  const out: NonNullable<Hero["equipment"]> = {};
+  if (eq.weaponId && !equipmentProblem(careerId, tier, { weaponId: eq.weaponId })) out.weaponId = eq.weaponId;
+  if (eq.armourId && !equipmentProblem(careerId, tier, { armourId: eq.armourId })) out.armourId = eq.armourId;
+  return out;
+}
+
 /** A catalogue weapon as it sits in a loadout slot */
 export function weaponToLoadout(w: WeaponItem): Weapon {
   return {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getRole } from "@/lib/auth";
 import { computeHero } from "@/lib/hero/engine";
 import { applyEquipment } from "@/lib/hero/applyEquipment";
+import { startingLevelProblems } from "@/lib/hero/startingLevels";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHero } from "@/lib/hero/sanitize";
 import { characterFromHero } from "@/lib/hero/toCharacter";
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
   const clean = sanitizeHero(body.hero);
   const tiered = clean && sanitizeTier0(clean, await store.cards());
   const hero = tiered && applyEquipment(tiered);
+  const levelProblems = hero ? startingLevelProblems(hero, await store.cards()) : [];
+  if (levelProblems.length) return NextResponse.json({ error: "incomplete", issues: levelProblems.map((message) => ({ code: "level", message })) }, { status: 400 });
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
   const issues = computeHero(hero).issues;
   if (!hero.identity.name) issues.push({ code: "missing", message: "Give your Hero a name" });

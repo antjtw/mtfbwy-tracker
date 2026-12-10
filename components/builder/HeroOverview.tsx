@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { cleanTraitArray, computeHero, emptyHero } from "@/lib/hero/engine";
+import { fitEquipment } from "@/lib/hero/equipment";
 import { tasksFor } from "@/lib/hero/overview";
 import type { Hero } from "@/lib/hero/types";
 
@@ -50,7 +51,7 @@ export function HeroOverview({ userId }: { userId: string }) {
     e.preventDefault();
     const missing: string[] = [];
     if (!name.trim()) missing.push("Give your Hero a name");
-    for (const t of tasks) if (t.step !== "equipment" && t.state !== "done") missing.push(`${t.title} is not finished`);
+    for (const t of tasks) if (t.step !== "equipment" && t.step !== "levels" && t.state !== "done") missing.push(`${t.title} is not finished`);
     if (!missing.length) for (const i of computeHero(hero).issues) missing.push(i.message);
     setProblems(missing);
     if (missing.length) return setTimeout(() => summary.current?.focus(), 0);
@@ -72,9 +73,12 @@ export function HeroOverview({ userId }: { userId: string }) {
     }
   }
 
+  /** Back to level 1: the levels taken so far are dropped, and equipment above Tier 0 with them */
+  const resetLevels = () => setHero((h) => ({ ...h, levelLog: [], startingLevel: 1, equipment: fitEquipment(h.career.id, 0, h.equipment) }));
+
   const taskItem = (t: (typeof tasks)[number]) => (<li key={t.step}>
                 {t.titleIsLink ? (
-                  <Link href={`/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
+                  <Link href={t.href ?? `/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
                     {t.title}
                   </Link>
                 ) : (
@@ -83,10 +87,11 @@ export function HeroOverview({ userId }: { userId: string }) {
                 <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{t.tag}</span>
                 <span className="task-summary" id={`task-${t.step}`}>{t.summary}</span>
                 {!t.titleIsLink && (
-                  <Link href={`/heroes/new/build?step=${t.step}${t.part && t.part !== "pick" ? `&part=${t.part}` : ""}`} className="task-change">
+                  <Link href={t.href ?? `/heroes/new/build?step=${t.step}${t.part && t.part !== "pick" ? `&part=${t.part}` : ""}`} className="task-change">
                     {t.linkText}
                   </Link>
                 )}
+                {t.action && <button type="button" className="link-action task-change" onClick={resetLevels}>{t.action.label}</button>}
               </li>
   );
 
@@ -126,13 +131,7 @@ export function HeroOverview({ userId }: { userId: string }) {
           <h2 id="build-heading" className="task-heading">Build your Hero</h2>
           <p className="hint">Complete the steps below to build your Hero</p>
           <ol className="task-list">
-            {tasks.filter((t) => t.step !== "equipment").map(taskItem)}
-            <li>
-              <span className="task-link plain">Progress your path (Optional)</span>
-              <span className="tag">Not started</span>
-              <span className="task-summary">Begin your adventure at a higher level</span>
-            </li>
-            {tasks.filter((t) => t.step === "equipment").map(taskItem)}
+            {tasks.map(taskItem)}
           </ol>
         </section>
 

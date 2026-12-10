@@ -7,6 +7,7 @@ import { getAccount } from "@/lib/accounts/session";
 import { speciesAllowed } from "@/lib/hero/packs";
 import { computeHero } from "@/lib/hero/engine";
 import { applyEquipment } from "@/lib/hero/applyEquipment";
+import { startingLevelProblems } from "@/lib/hero/startingLevels";
 import { sanitizeTier0 } from "@/lib/hero/powers";
 import { sanitizeHero } from "@/lib/hero/sanitize";
 import { characterFromHero } from "@/lib/hero/toCharacter";
@@ -27,6 +28,8 @@ export async function POST(req: Request) {
   const clean = sanitizeHero(body.hero);
   const tiered = clean && sanitizeTier0(clean, await getStore().cards());
   const hero = tiered && applyEquipment(tiered);
+  const levelProblems = hero ? startingLevelProblems(hero, await getStore().cards()) : [];
+  if (levelProblems.length) return NextResponse.json({ error: "incomplete", issues: levelProblems.map((message) => ({ code: "level", message })) }, { status: 400 });
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
   if (!speciesAllowed(hero.species.id, await packsFor(account.userId))) return NextResponse.json({ error: "pack_not_enabled", issues: [{ message: "That species comes from a content pack your account doesn’t have yet" }] }, { status: 400 });
   const issues = computeHero(hero).issues;
