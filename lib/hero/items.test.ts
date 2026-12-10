@@ -277,3 +277,52 @@ describe("starting above level 1", () => {
     expect(fitEquipment("smuggler", 0, { weaponId: "e-11-medium-blaster-rifle", armourId: "worn-combat-suit" })).toEqual({ armourId: "worn-combat-suit" });
   });
 });
+
+import { isProficient } from "./proficiency";
+
+describe("weapon proficiency", () => {
+  const w = (id: string) => weaponById(id)!;
+  const marauder = ["All physical weapons"];
+  const guardian = ["Standard kyber weapons"];
+  const gunner = ["Standard blasters, standard physical weapons"];
+
+  it("reads the path's wording", () => {
+    expect(isProficient(w("blaster-pistol"), gunner)).toBe(true);
+    expect(isProficient(w("sword"), gunner)).toBe(true);
+    expect(isProficient(w("a280-c-heavy-blaster-rifle"), gunner)).toBe(true); // standard blaster
+    expect(isProficient(w("energy-bow"), gunner)).toBe(false); // advanced blaster
+    expect(isProficient(w("lightsaber"), gunner)).toBe(false);
+    expect(isProficient(w("electrostaff"), marauder)).toBe(true); // all physical weapons, advanced included
+    expect(isProficient(w("blaster-pistol"), marauder)).toBe(false);
+    expect(isProficient(w("lightsaber"), guardian)).toBe(true);
+    expect(isProficient(w("double-bladed-lightsaber"), guardian)).toBe(false); // advanced kyber
+  });
+
+  it("handles melee-only, ichor and named proficiencies", () => {
+    const sith = ["All kyber weapons, standard physical melee weapons"];
+    expect(isProficient(w("double-bladed-lightsaber"), sith)).toBe(true);
+    expect(isProficient(w("sword"), sith)).toBe(true);
+    expect(isProficient(w("dagger"), sith)).toBe(true);
+    expect(isProficient(w("slugthrower"), sith)).toBe(false);
+    expect(isProficient(w("dathomiri-greatblade"), ["All ichor weapons"])).toBe(true);
+    expect(isProficient(w("sword"), ["All ichor weapons"])).toBe(false);
+    expect(isProficient(w("shock-whip"), ["Shock whip"])).toBe(true);
+  });
+
+  it("is set when the weapon is picked, and gained later when the Hero learns the proficiency", () => {
+    expect(weaponToLoadout(w("blaster-pistol"), marauder).proficient).toBe(false);
+    expect(weaponToLoadout(w("blaster-pistol"), gunner).proficient).toBe(true);
+    const h = hero("smuggler", { weaponId: "blaster-pistol" });
+    h.play = { used: {}, loadout: [{ id: "slot0", name: "Unarmed", kind: "", trait: "STR", proficient: true, damage: "1" }, { ...weaponToLoadout(w("blaster-pistol"), []) }, { id: "slot2", name: "", kind: "", trait: "STR", proficient: true, damage: "" }] };
+    expect(buildSheet(h).loadout[1].proficient).toBe(false); // Marauder: physical only
+  });
+});
+
+describe("progress row lock", () => {
+  it("is locked until a path is chosen", () => {
+    const h = emptyHero();
+    const row = tasksFor(h).find((t) => t.step === "levels")!;
+    expect(row).toMatchObject({ tag: "Locked", titleIsLink: false, summary: "Choose a path first" });
+    expect(row.href).toBeUndefined();
+  });
+});

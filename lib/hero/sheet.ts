@@ -4,7 +4,9 @@ import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "./data/featu
 import { abilityKind, type AbilityKind } from "./abilityKind";
 import { computeHero, TIER0_KEY } from "./engine";
 import { rollModifiers, type RollModMap } from "./rollModifiers";
+import { weaponById } from "./data/itemSource";
 import { careerGear, equippedArmour, type CareerGear } from "./equipment";
+import { isProficient } from "./proficiency";
 import { LOADOUT_SLOTS, parseDamage } from "./playData";
 import type { Card, Hero, InventoryItem, LedgerRow, ProficiencyStep, Trait, Weapon } from "./types";
 import { SKILLS, TRAITS } from "./types";
@@ -256,6 +258,9 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     },
     loadout: LOADOUT_SLOTS.map((slot, i) => {
       const saved = hero.play?.loadout?.[i];
+      const card = saved ? weaponById(saved.id) : undefined;
+      // A weapon from the item list becomes proficient when the Hero gains the proficiency; a player's own tick is kept
+      if (saved && card && !saved.proficient && isProficient(card, d.weaponProficiencies)) return { ...saved, proficient: true };
       return saved ?? { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: i === 0 ? unarmedDefault(abilities) : "" };
     }),
     inventory: hero.play?.inventory ?? [],

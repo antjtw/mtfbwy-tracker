@@ -47,3 +47,9 @@ The Inventory tab shows "Carrying 9 of 12 slots" with a breakdown (`lib/hero/car
 "Progress your path (Optional)" on "Create your Hero" is a link to `/heroes/new/level-up`: the ordinary level-up flow, run on the draft Hero before it exists (`components/builder/DraftLevelUp.tsx`, `LevelUp` in draft mode). It needs the creation steps finished first. Each level taken is kept in the draft's level log; the row then reads "Starting at level N" with "Take another level" and "Start again at level 1" (which also drops equipment above Tier 0).
 
 On Create Hero the levels are checked (the engine's issues, plus each level's picks and card via `lib/hero/startingLevels.ts`) and saved as the Hero's level log, with `startingLevel` set to the level reached. That is what opens higher-tier starting equipment. Changing species, path or traits after taking levels can make a level illegal; the row then reads "In progress" until it is fixed or reset.
+
+## Attacks and damage
+
+- **Attack roll:** the weapon's trait modifier plus the proficiency bonus when the Hero is proficient with it, rolled with the Dyad. A weapon from the item list is proficient when the Path's (or a level-up's) weapon proficiencies cover it (`lib/hero/proficiency.ts`: "Standard blasters", "All physical weapons", "All kyber weapons, standard physical melee weapons", "All ichor weapons", or the weapon's own name). The tick is set when the weapon is picked and turns on if the Hero later gains the proficiency. A tick a player sets by hand is kept.
+- **Damage roll:** the dice are thrown and the flat bonus is added for you, so 1d8+2 shows the die, the +2 and the total.
+- **Locked row:** "Progress your path" on "Create your Hero" is locked ("Choose a path first") until a path is chosen; only the path is needed to take starting levels.

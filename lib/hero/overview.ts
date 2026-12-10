@@ -36,6 +36,8 @@ const unique = (xs: string[]) => [...new Set(xs.filter(Boolean))];
 /** Taking levels before the Hero exists, so the adventure can begin higher up. Optional; the level-up flow does the choosing. */
 function progressRow(hero: Hero): Task {
   const taken = hero.levelLog.length;
+  // Levels build on the path, so the row stays locked until one is chosen
+  if (stepProblems(hero, "path").length) return { step: "levels", state: "none", title: "Progress your path (Optional)", titleIsLink: false, summary: "Choose a path first", linkText: "", tag: "Locked" };
   if (!taken) return { step: "levels", state: "none", title: "Progress your path (Optional)", titleIsLink: true, summary: "Begin your adventure at a higher level", linkText: "", tag: "Not started", href: "/heroes/new/level-up" };
   const levelIssues = computeHero(hero).issues.filter((i) => i.level !== undefined);
   if (levelIssues.length) {

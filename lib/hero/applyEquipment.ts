@@ -1,4 +1,5 @@
 import { armourById, weaponById } from "./data/itemSource";
+import { computeHero } from "./engine";
 import { weaponToLoadout } from "./equipment";
 import { buildSheet } from "./sheet";
 import type { Hero } from "./types";
@@ -8,7 +9,7 @@ export function applyEquipment(hero: Hero): Hero {
   const weapon = hero.equipment?.weaponId ? weaponById(hero.equipment.weaponId) : undefined;
   if (!weapon) return hero;
   const loadout = buildSheet(hero).loadout.map((w) => ({ ...w }));
-  loadout[1] = weaponToLoadout(weapon);
+  loadout[1] = weaponToLoadout(weapon, computeHero(hero).weaponProficiencies);
   return { ...hero, play: { used: {}, ...(hero.play ?? {}), loadout } };
 }
 

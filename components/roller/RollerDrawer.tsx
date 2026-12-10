@@ -94,7 +94,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const [moreOpen, setMoreOpen] = useState(false);
   const [roll, setRoll] = useState<RollOutcome | null>(null);
   const [penalty, setPenalty] = useState(0);
-  const [extraResult, setExtraResult] = useState<{ rolls: { key: ExtraKey; value: number }[]; total: number } | null>(null);
+  const [extraResult, setExtraResult] = useState<{ rolls: { key: ExtraKey; value: number }[]; total: number; flat: number } | null>(null);
   const [applied, setApplied] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [log, setLog] = useState<string[]>([]);
@@ -286,11 +286,13 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     busy.current = false;
     setAdvCount(0); // Advantage and Disadvantage are situational, so each roll starts without them
     setDisCount(0);
-    if (rolls.length) setExtraResult({ rolls, total: extraTotal });
+    // A dice-only roll (damage, a class die) carries its flat bonus: 1d8+2 shows the die, the +2 and the total
+    const flat = dyad ? 0 : mod;
+    if (rolls.length) setExtraResult({ rolls, total: extraTotal + flat, flat });
     const named = EXTRAS.filter((o) => extrasNow[o.key] > 0).map((o) => `${extrasNow[o.key]}${o.key}`).join(" ");
     if (!dyad) {
       setPhase("idle");
-      setLog((l) => [`${label ? `${label}, ` : ""}${named}: ${extraValues.join(" + ")} = ${extraTotal}`, ...l].slice(0, 6));
+      setLog((l) => [`${label ? `${label}, ` : ""}${named}${flat ? ` ${signed(flat)}` : ""}: ${extraValues.join(" + ")}${flat ? ` ${signed(flat)}` : ""} = ${extraTotal + flat}`, ...l].slice(0, 6));
       fadeLater();
       return;
     }
@@ -454,6 +456,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
                   <span className="die other" aria-label={`${r.key} ${r.value}`}>{r.value}</span>
                 </span>
               ))}
+              {extraResult.flat ? <span>{sign(extraResult.flat)}</span> : null}
               <span>=</span>
               <b>{extraResult.total}</b>
             </p>

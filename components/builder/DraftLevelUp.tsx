@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { cleanTraitArray, emptyHero } from "@/lib/hero/engine";
-import { creationIssues, levelInfo, levelToWorkOn } from "@/lib/hero/levelup";
+import { levelInfo, levelToWorkOn } from "@/lib/hero/levelup";
+import { stepProblems } from "@/lib/hero/steps";
 import type { Card, Hero } from "@/lib/hero/types";
 import { LevelUp } from "./LevelUp";
 
@@ -37,12 +38,13 @@ export function DraftLevelUp({ userId, cards }: { userId: string; cards: Card[] 
       </>
     );
   }
-  const unfinished = creationIssues(hero);
+  const unfinished = stepProblems(hero, "path");
   if (unfinished.length) {
     return (
       <>
-        <PageHeading title="Finish your Hero first"><p className="lede">Starting at a higher level builds on your first choices, and a few are still open.</p></PageHeading>
-        <ul className="plain-list">{unfinished.map((i, n) => <li key={n}>{i.message}</li>)}</ul>
+        <PageHeading title="Choose a path first"><p className="lede">Levels build on your path, and it isn’t settled yet.</p></PageHeading>
+        <ul className="plain-list">{unfinished.map((m) => <li key={m}>{m}</li>)}</ul>
+        <p className="section"><Link className="btn" href="/heroes/new/build?step=path">Choose your path</Link></p>
         {back}
       </>
     );

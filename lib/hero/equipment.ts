@@ -2,6 +2,7 @@ import { armourById, tierLabel, weaponById, withinTier, type ArmourItem, type It
 import { CAREER_EQUIPMENT, armourFor, weaponsFor, type EquipmentRule } from "./data/careerEquipment";
 import { packFor, type StarterPack } from "./data/starterPacks";
 import { CAREER_BY_ID } from "./data/careers";
+import { isProficient } from "./proficiency";
 import { tierOf } from "./tier";
 import type { Hero, Weapon } from "./types";
 
@@ -91,13 +92,13 @@ export function fitEquipment(careerId: string, tier: 0 | 1 | 2 | 3, eq: Hero["eq
 }
 
 /** A catalogue weapon as it sits in a loadout slot */
-export function weaponToLoadout(w: WeaponItem): Weapon {
+export function weaponToLoadout(w: WeaponItem, proficiencies: readonly string[] = []): Weapon {
   return {
     id: w.id,
     name: w.name,
     kind: `${w.distance}, ${w.damageType}`,
     trait: w.trait,
-    proficient: true,
+    proficient: isProficient(w, proficiencies),
     damage: w.damage,
     note: [...w.properties, ...(w.tier === 0 ? [] : [tierLabel(w.tier)])].join(", "),
   };
