@@ -20,6 +20,8 @@ export interface EquipmentRule {
   weapon: WeaponClause[] | null;
   /** "any": every armour; "light": the lighter armours; null: this career picks no armour */
   armour: "any" | "light" | null;
+  /** The career may take a shield in place of armour (Gladiator), not as well as it */
+  shield?: boolean;
   /** What the career text says, shown above the picker */
   text: string;
 }
@@ -39,7 +41,7 @@ export const CAREER_EQUIPMENT: Record<string, EquipmentRule> = {
   "force-scholar": { weapon: [{ family: "blaster" }], armour: null, text: "Any blaster" },
   dj: { weapon: [{ family: "blaster", standard: true }], armour: null, text: "Any standard blaster" },
   "jedi-wayseeker": { weapon: [{ family: "kyber" }], armour: null, text: "Any kyber weapon" },
-  gladiator: { weapon: [{ family: "physical", melee: true }], armour: "any", text: "Any melee physical weapon, a shield or armour" },
+  gladiator: { weapon: [{ family: "physical", melee: true }], armour: "any", shield: true, text: "Any melee physical weapon, a shield or armour" },
   labourer: { weapon: [{ standard: true, except: "kyber" }], armour: null, text: "Any standard weapon" },
   meknek: { weapon: null, armour: "any", text: "Any armour" },
   outlaw: { weapon: [{ family: "blaster" }], armour: "light", text: "Any blaster, light armour" },
@@ -71,5 +73,7 @@ export function weaponsFor(careerId: string): WeaponItem[] {
 export function armourFor(careerId: string): ArmourItem[] {
   const rule = CAREER_EQUIPMENT[careerId];
   if (!rule?.armour) return [];
-  return rule.armour === "light" ? ARMOUR.filter(isLightArmour) : [...ARMOUR];
+  const worn = ARMOUR.filter((a) => !a.shield);
+  const list = rule.armour === "light" ? worn.filter(isLightArmour) : worn;
+  return rule.shield ? [...list, ...ARMOUR.filter((a) => a.shield)] : list;
 }

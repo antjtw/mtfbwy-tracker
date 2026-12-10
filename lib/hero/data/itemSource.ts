@@ -34,6 +34,8 @@ export interface ArmourItem {
   /** Evasion change read from the card's wording ("Flexible: +1 to Evasion") */
   evasion: number;
   effectiveAgainst: string[];
+  /** A shield adds to the armour worn rather than replacing it */
+  shield?: boolean;
 }
 
 export interface ToolItem {

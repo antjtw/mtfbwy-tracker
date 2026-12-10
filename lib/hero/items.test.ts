@@ -6,7 +6,7 @@ import { CAREERS } from "./data/careers";
 
 describe("item catalogue", () => {
   it("holds every card from the item sheet with unique ids", () => {
-    expect([WEAPONS.length, ARMOUR.length, TOOLS.length]).toEqual([73, 18, 13]);
+    expect([WEAPONS.length, ARMOUR.length, TOOLS.length]).toEqual([73, 21, 13]);
     for (const list of [WEAPONS, ARMOUR, TOOLS]) expect(new Set(list.map((i) => i.id)).size).toBe(list.length);
   });
 
@@ -76,7 +76,9 @@ describe("career equipment", () => {
     }
     expect(armourFor("jedi-knight")).toEqual([]);
     expect(armourFor("outlaw").some((a) => /Full Coverage/.test(a.name))).toBe(false);
-    expect(armourFor("smuggler").length).toBe(ARMOUR.length);
+    expect(armourFor("smuggler").length).toBe(ARMOUR.length - 1);
+    expect(armourFor("smuggler").some((a) => a.shield)).toBe(false);
+    expect(armourFor("gladiator").some((a) => a.id === "shield")).toBe(true);
   });
 });
 
@@ -123,6 +125,14 @@ describe("equipment and Evasion", () => {
     expect(equippedArmour(hero("jedi-knight"))?.id).toBe("jedi-robes");
     expect(computeHero(hero("jedi-knight")).evasion).toBe(computeHero(hero("smuggler")).evasion + 2);
     expect(equippedArmour(hero("smuggler"))).toBeUndefined();
+  });
+
+  it("counts the robes that Force careers wear and a shield's armour", () => {
+    expect(computeHero(hero("force-scholar")).evasion).toBe(computeHero(hero("smuggler")).evasion + 2);
+    expect(computeHero(hero("jedi-outcast")).evasion).toBe(computeHero(hero("smuggler")).evasion + 1);
+    expect(armourById("shield")).toMatchObject({ protection: 1, evasion: 0, shield: true });
+    expect(equipmentProblem("gladiator", 0, { armourId: "shield" })).toBeNull();
+    expect(equipmentProblem("smuggler", 0, { armourId: "shield" })).toMatch(/isn’t open/);
   });
 
   it("limits picks to the career and the Hero's tier", () => {

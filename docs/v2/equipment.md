@@ -1,6 +1,6 @@
 # Equipment
 
-Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities and Items", page "Beta cards (Current)"), saved as `content/items/items.json` (73 weapons, 18 armours, 13 tools). Fix wording in Figma first, then in that file. `lib/hero/data/itemSource.ts` types it; `lib/hero/items.test.ts` checks it.
+Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities and Items", page "Beta cards (Current)"), saved as `content/items/items.json` (73 weapons, 21 armours including two robes and a shield, 13 tools). Fix wording in Figma first, then in that file. `lib/hero/data/itemSource.ts` types it; `lib/hero/items.test.ts` checks it.
 
 ## What a career gives
 
@@ -24,12 +24,11 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 ## Not yet
 
-- Scholar's robes (Force scholar) and Traveller's robes (Jedi Outcast) have no cards, so their +2 Evasion is not counted yet.
-- Shields (Gladiator) have no cards.
 - Inventory capacity is shown as the pack's storage slots but not counted against what is carried.
 - Changing armour later resets the armour slots used to zero.
 
 ## Open rules
 
 - **Swapping armour:** the rules may allow it only on a rest, for free, or as a ritual (to be decided). The equipment page does not enforce any of this yet, so armour can be changed at any time.
-- **Shields:** a shield adds its score to the armour worn. Shield cards are not in the item list yet. Gladiators take a shield or armour at creation, not both; other Heroes can wear both once they have them.
+- **Shields:** a shield adds its score to the armour worn. Gladiators take a shield or armour at creation (it is one list), not both; other Heroes can add a shield from the inventory list and raise their armour slots on the sheet.
+- **Robes:** Scholar's Robes (Force scholar, +2 Evasion) and Traveller's Robes (Jedi Outcast, +1) are counted automatically, like Jedi Robes. Their cards carry "Effective against" values with a score of 0, which may be left over from copying the Jedi card.

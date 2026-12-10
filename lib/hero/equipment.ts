@@ -5,7 +5,12 @@ import { CAREER_BY_ID } from "./data/careers";
 import type { Hero, Weapon } from "./types";
 
 /** Careers whose kit includes a set of armour that is always worn: it counts without being chosen */
-export const FIXED_ARMOUR: Record<string, string> = { "jedi-knight": "jedi-robes", "jedi-wayseeker": "jedi-robes" };
+export const FIXED_ARMOUR: Record<string, string> = {
+  "jedi-knight": "jedi-robes",
+  "jedi-wayseeker": "jedi-robes",
+  "jedi-outcast": "travellers-robes",
+  "force-scholar": "scholars-robes",
+};
 
 /** The armour a Hero wears: the one picked on the equipment page, else the career's fixed armour */
 export function equippedArmour(hero: Pick<Hero, "equipment" | "career">): ArmourItem | undefined {
