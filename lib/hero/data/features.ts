@@ -260,7 +260,7 @@ const HAND_CAREER_FEATURES: Record<string, FeatureText[]> = {
     { name: "Sage Advice", text: "Offer advice to a number of allies who can hear you equal to your Intelligence (INT) modifier. Select a skill or tool you are proficient with. Once in the next hour, the next time an advised ally makes a roll using the chosen skill or tool, they may add your proficiency bonus to the roll if they are not already proficient" },
   ],
   "smuggler": [
-    { name: "Hidden Compartments", text: "You have Advantage on Stealth or Skulduggery rolls when concealing items" },
+    { name: "Hidden Compartments", text: "You have Advantage on Stealth or Skulduggery rolls when concealing items. You always know where to stash a little more: gain 3 additional inventory slots" },
     { name: "Deceptive Charm", text: "Once per Full Rest, you may reroll a failed Skulduggery roll and take the higher result" },
   ],
   "pilot": [
