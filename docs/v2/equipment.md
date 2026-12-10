@@ -32,4 +32,4 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 ## Open rules
 
 - **Swapping armour:** the rules may allow it only on a rest, for free, or as a ritual (to be decided). The equipment page does not enforce any of this yet, so armour can be changed at any time.
-- **Shields:** a shield adds its score to the armour worn. Shield cards are not in the item list yet.
+- **Shields:** a shield adds its score to the armour worn. Shield cards are not in the item list yet. Gladiators take a shield or armour at creation, not both; other Heroes can wear both once they have them.
