@@ -1175,3 +1175,5 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-carry-line { margin: 0; }
 .cs-carry-detail { margin-top: var(--pad-2xs); }
 .cs-carry-detail summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--text-link, inherit); }
+.cs-add-equipment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-sm); margin: var(--pad-2xs) 0 var(--pad-sm); }
+.cs-add-equipment .hint { margin: 0; }

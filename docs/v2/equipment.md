@@ -16,7 +16,7 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 ## Where to find it
 
-"Select equipment" sits beside Level up on the sheet (`/c/<id>/equipment`), on the "Create your Hero" list under "Progress your path", and on the "Level done" screen (with a note when the level reaches a new tier). Because it is limited by current tier, a Hero who levels up can come back and choose from more.
+Equipment is chosen from two places: the **Add equipment** button at the top of the Inventory tab on the sheet (`/c/<id>/equipment`), and the "Select equipment (Optional)" row on the "Create your Hero" list under "Progress your path". Because the picker is limited by current tier, a Hero who levels up can come back and choose from more.
 
 - Saving puts the weapon in the primary slot of the loadout (with its damage, trait, distance and properties) and stores the choice on the Hero (`hero.equipment`).
 - Armour sets the armour slots on the sheet to its armour score. Its Evasion change is worked out by the engine and shows in the Breakdown. Jedi careers count Jedi Robes (+2 Evasion) without a pick.

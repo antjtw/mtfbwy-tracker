@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
 import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
@@ -73,7 +74,7 @@ function TakingAction({ sheet, play, loadout }: { sheet: Sheet; play: Play; load
 }
 
 /** Credits, and a list of what the Hero carries */
-function Inventory({ sheet, save, weapons }: { sheet: Sheet; save: (b: Record<string, unknown>) => void; weapons: Weapon[] }) {
+function Inventory({ characterId, sheet, save, weapons }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; weapons: Weapon[] }) {
   const [credits, setCredits] = useState(String(sheet.credits));
   const [items, setItems] = useState<InventoryItem[]>(sheet.inventory);
   const [name, setName] = useState("");
@@ -140,6 +141,7 @@ function Inventory({ sheet, save, weapons }: { sheet: Sheet; save: (b: Record<st
       </div>
       <CareerGearList sheet={sheet} />
       <h3 className="cs-sub">Inventory</h3>
+      <p className="cs-add-equipment"><Link className="btn quiet" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
       {items.length === 0 ? (
         <p className="muted">Nothing carried yet.</p>
       ) : (
@@ -228,11 +230,11 @@ export interface LoadoutProps {
   onRoll: (ask: RollAsk) => void;
 }
 
-export function ActionTabs({ sheet, play, save, loadout }: { sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
+export function ActionTabs({ characterId, sheet, play, save, loadout }: { characterId: string; sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
   return (
     <Tabs tabs={TOP} initial="action" label="Hero details">
       {(key) =>
-        key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} weapons={loadout.weapons} /> : <Notes sheet={sheet} save={save} />
+        key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} weapons={loadout.weapons} /> : <Notes sheet={sheet} save={save} />
       }
     </Tabs>
   );
