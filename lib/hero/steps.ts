@@ -8,9 +8,9 @@ export const STEPS = [
   { key: "origin", label: "Origin" },
   { key: "path", label: "Path" },
   { key: "career", label: "Career" },
-  { key: "equipment", label: "Equipment" },
   { key: "powers", label: "Powers" },
   { key: "traits", label: "Traits" },
+  { key: "equipment", label: "Equipment" },
   { key: "identity", label: "Identity" },
   { key: "review", label: "Review" },
 ] as const;

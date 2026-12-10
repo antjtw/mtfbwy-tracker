@@ -83,7 +83,6 @@ export function tasksFor(hero: Hero): Task[] {
         : null,
     ),
     row("career", "Career", career ? { title: career.name, summary: unique([...grantTags(career.grants, true), `Tool: ${career.tool}`, ...(CAREER_FEATURES[career.id] ?? []).map((f) => f.name)]).join(", ") } : null),
-    equipmentRow(hero),
     traitsDone || filled
       ? {
           step: "traits",
@@ -105,5 +104,6 @@ export function tasksFor(hero: Hero): Task[] {
         : { step: "powers", state: "none", title: "Select abilities", titleIsLink: true, summary: "None selected", linkText: "", tag: "Not started" },
     );
   }
+  rows.push(equipmentRow(hero));
   return rows;
 }

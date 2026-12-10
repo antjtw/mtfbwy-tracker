@@ -72,6 +72,24 @@ export function HeroOverview({ userId }: { userId: string }) {
     }
   }
 
+  const taskItem = (t: (typeof tasks)[number]) => (<li key={t.step}>
+                {t.titleIsLink ? (
+                  <Link href={`/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
+                    {t.title}
+                  </Link>
+                ) : (
+                  <span className="task-link plain">{t.title}</span>
+                )}
+                <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{t.tag}</span>
+                <span className="task-summary" id={`task-${t.step}`}>{t.summary}</span>
+                {!t.titleIsLink && (
+                  <Link href={`/heroes/new/build?step=${t.step}${t.part && t.part !== "pick" ? `&part=${t.part}` : ""}`} className="task-change">
+                    {t.linkText}
+                  </Link>
+                )}
+              </li>
+  );
+
   return (
     <>
       <PageHeading title="Create your Hero" eyebrow="Create your Hero">
@@ -108,29 +126,13 @@ export function HeroOverview({ userId }: { userId: string }) {
           <h2 id="build-heading" className="task-heading">Build your Hero</h2>
           <p className="hint">Complete the steps below to build your Hero</p>
           <ol className="task-list">
-            {tasks.map((t) => (
-              <li key={t.step}>
-                {t.titleIsLink ? (
-                  <Link href={`/heroes/new/build?step=${t.step}`} className="task-link" aria-describedby={`task-${t.step}`}>
-                    {t.title}
-                  </Link>
-                ) : (
-                  <span className="task-link plain">{t.title}</span>
-                )}
-                <span className={`tag ${t.state === "done" ? "gold" : ""}`}>{t.tag}</span>
-                <span className="task-summary" id={`task-${t.step}`}>{t.summary}</span>
-                {!t.titleIsLink && (
-                  <Link href={`/heroes/new/build?step=${t.step}${t.part && t.part !== "pick" ? `&part=${t.part}` : ""}`} className="task-change">
-                    {t.linkText}
-                  </Link>
-                )}
-              </li>
-            ))}
+            {tasks.filter((t) => t.step !== "equipment").map(taskItem)}
             <li>
               <span className="task-link plain">Progress your path (Optional)</span>
-              <span className="tag">After creation</span>
-              <span className="task-summary">Level up once your Hero is created</span>
+              <span className="tag">Not started</span>
+              <span className="task-summary">Begin your adventure at a higher level</span>
             </li>
+            {tasks.filter((t) => t.step === "equipment").map(taskItem)}
           </ol>
         </section>
 

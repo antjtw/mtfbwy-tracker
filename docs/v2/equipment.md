@@ -16,7 +16,7 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 ## Where to find it
 
-Equipment is chosen from two places: the **Add equipment** button at the top of the Inventory tab on the sheet (`/c/<id>/equipment`), and an optional **Equipment** step in the builder, listed on the "Create your Hero" page after Career. It reads "Not started" until a weapon or armour is picked and never blocks creating the Hero. The picker is limited by the tier of the level a Hero starts at (`startingLevel`). Levelling up in play does not open more starting gear: later items come from stores and the story, and can be added from the item list in the Inventory tab.
+Equipment is chosen from two places: the **Add equipment** button at the top of the Inventory tab on the sheet (`/c/<id>/equipment`), and an optional **Equipment** step in the builder, listed last on the "Create your Hero" page, below "Progress your path" (which reads "Not started: Begin your adventure at a higher level"). It reads "Not started" until a weapon or armour is picked and never blocks creating the Hero. The picker is limited by the tier of the level a Hero starts at (`startingLevel`). Levelling up in play does not open more starting gear: later items come from stores and the story, and can be added from the item list in the Inventory tab.
 
 - Saving puts the weapon in the primary slot of the loadout (with its damage, trait, distance and properties) and stores the choice on the Hero (`hero.equipment`).
 - Armour sets the armour slots on the sheet to its armour score. Its Evasion change is worked out by the engine and shows in the Breakdown. Jedi careers count Jedi Robes (+2 Evasion) without a pick.
