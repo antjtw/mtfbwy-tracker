@@ -58,7 +58,7 @@ Component name: `Armour / Shield`
 | `#EA2` | NRG |
 | `#EA3` | leave empty |
 
-This is new design, so treat the numbers as a first pass. Open questions for the rules: does a shield add to your armour slots or replace them, and does it cost a free hand? The text above assumes it adds one slot and needs a hand.
+A shield adds to the armour you wear, so its score is added to your armour slots. It needs a free hand. The numbers are a first pass.
 
 ## Optional: higher tiers
 

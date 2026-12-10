@@ -28,3 +28,8 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 - Shields (Gladiator) have no cards.
 - Inventory capacity is shown as the pack's storage slots but not counted against what is carried.
 - Changing armour later resets the armour slots used to zero.
+
+## Open rules
+
+- **Swapping armour:** the rules may allow it only on a rest, for free, or as a ritual (to be decided). The equipment page does not enforce any of this yet, so armour can be changed at any time.
+- **Shields:** a shield adds its score to the armour worn. Shield cards are not in the item list yet.
