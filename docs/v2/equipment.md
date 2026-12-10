@@ -31,4 +31,4 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 - **Swapping armour:** the rules may allow it only on a rest, for free, or as a ritual (to be decided). The equipment page does not enforce any of this yet, so armour can be changed at any time.
 - **Shields:** a shield adds its score to the armour worn. Gladiators take a shield or armour at creation (it is one list), not both; other Heroes can add a shield from the inventory list and raise their armour slots on the sheet.
-- **Robes:** Scholar's Robes (Force scholar, +2 Evasion) and Traveller's Robes (Jedi Outcast, +1) are counted automatically, like Jedi Robes. Their cards carry "Effective against" values with a score of 0, which may be left over from copying the Jedi card.
+- **Robes:** Scholar's Robes (Force scholar, +2 Evasion) and Traveller's Robes (Jedi Outcast, +1) are counted automatically, like Jedi Robes.
