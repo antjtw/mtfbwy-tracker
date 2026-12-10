@@ -170,3 +170,27 @@ describe("equipment and Evasion", () => {
     expect(careerGear("labourer").toolText).toMatch(/toolkit/i);
   });
 });
+
+import { carrying, takesNoSlot } from "./carrying";
+
+describe("carrying", () => {
+  const smuggler = careerGear("smuggler");
+  const pistol = weaponToLoadout(weaponById("blaster-pistol")!);
+  const unarmed = { id: "slot0", name: "Unarmed", kind: "Close, PHY", trait: "STR" as const, proficient: true, damage: "1" };
+  const none = { id: "slot2", name: "", kind: "", trait: "STR" as const, proficient: true, damage: "" };
+
+  it("starts with 4 slots and adds the pack's storage", () => {
+    const c = carrying("human", smuggler, [], [unarmed, none, none]);
+    expect(c.capacity).toBe(8); // belts and pockets 4, utility belt and satchel 4
+    expect(c.used).toBe(8); // seven pack items (power cells take none) and Thieves' tools
+    expect(c.over).toBe(0);
+  });
+
+  it("counts a loadout weapon and anything stored, but not power cells or the unarmed attack", () => {
+    const c = carrying("human", smuggler, [{ id: "a", name: "Spare power cells", qty: 3, note: "" }, { id: "b", name: "Datapad", qty: 1, note: "" }], [unarmed, { ...pistol }, none]);
+    expect(c.used).toBe(10);
+    expect(c.over).toBe(2);
+    expect(takesNoSlot("Ammunition clips")).toBe(true);
+    expect(takesNoSlot("Medpac")).toBe(false);
+  });
+});

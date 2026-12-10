@@ -24,7 +24,6 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 ## Not yet
 
-- Inventory capacity is shown as the pack's storage slots but not counted against what is carried.
 - Changing armour later resets the armour slots used to zero.
 
 ## Open rules
@@ -32,3 +31,13 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 - **Swapping armour:** the rules may allow it only on a rest, for free, or as a ritual (to be decided). The equipment page does not enforce any of this yet, so armour can be changed at any time.
 - **Shields:** a shield adds its score to the armour worn. Gladiators take a shield or armour at creation (it is one list), not both; other Heroes can add a shield from the inventory list and raise their armour slots on the sheet.
 - **Robes:** Scholar's Robes (Force scholar, +2 Evasion) and Traveller's Robes (Jedi Outcast, +1) are counted automatically, like Jedi Robes.
+
+## Carrying (inventory slots)
+
+The Inventory tab shows "Carrying 9 of 12 slots" with a breakdown (`lib/hero/carrying.ts`).
+
+- **Capacity:** 4 for belts and pockets, plus the pack's storage item. Species can add or remove slots later (`SPECIES_CAPACITY`, empty for now).
+- **Counts:** weapons in the primary and secondary loadout slots (swapping them is a manoeuvre, and loadouts still count), the career tool, each pack item (a stack is one slot), and anything added to the inventory.
+- **Does not count:** armour, power cells, ammunition and casting components, the unarmed attack, and worn clothing and robes from the fixed kit.
+- **Over capacity:** the sheet warns and explains the Willpower cost (1 for each slot over). It does not take Willpower itself, because the table rules on it for now.
+- **Later:** an item size field on the cards, for things that take more than one slot.

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
 import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
+import { carrying } from "@/lib/hero/carrying";
 import { MAX_ITEMS } from "@/lib/hero/playData";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
@@ -72,7 +73,7 @@ function TakingAction({ sheet, play, loadout }: { sheet: Sheet; play: Play; load
 }
 
 /** Credits, and a list of what the Hero carries */
-function Inventory({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown>) => void }) {
+function Inventory({ sheet, save, weapons }: { sheet: Sheet; save: (b: Record<string, unknown>) => void; weapons: Weapon[] }) {
   const [credits, setCredits] = useState(String(sheet.credits));
   const [items, setItems] = useState<InventoryItem[]>(sheet.inventory);
   const [name, setName] = useState("");
@@ -108,8 +109,21 @@ function Inventory({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unk
     setQty("1");
   };
 
+  const carry = carrying(sheet.speciesId, sheet.gear, items, weapons);
+
   return (
     <div className="cs-inventory">
+      <div className={`cs-carry${carry.over ? " over" : ""}`} role="status">
+        <p className="cs-carry-line"><strong>Carrying {carry.used} of {carry.capacity} slots</strong></p>
+        {carry.over > 0 && <p className="hint">{carry.over} over. Carrying beyond your slots costs 1 Willpower for each slot over, paid when you first go over and again each time it grows. Your Games Master rules on it.</p>}
+        <details className="cs-carry-detail">
+          <summary>What counts</summary>
+          <p className="hint">Capacity: {carry.capacityRows.map((r) => `${r.label} ${r.slots}`).join(", ")}. A stack of the same item is one slot. Power cells and ammunition take none. Armour takes none. Worn clothing and robes aren’t counted.</p>
+          <ul className="cs-items cs-carry-rows">
+            {carry.rows.map((r, n) => <li key={n}><span className="cs-item-name">{r.label}{r.note ? <span className="cs-item-note">{r.note}</span> : null}</span><span className="cs-item-qty">{r.slots}</span></li>)}
+          </ul>
+        </details>
+      </div>
       <div className="field">
         <label htmlFor="cs-credits">Credits</label>
         <input
@@ -218,7 +232,7 @@ export function ActionTabs({ sheet, play, save, loadout }: { sheet: Sheet; play:
   return (
     <Tabs tabs={TOP} initial="action" label="Hero details">
       {(key) =>
-        key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} /> : <Notes sheet={sheet} save={save} />
+        key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} /> : key === "inventory" ? <Inventory sheet={sheet} save={save} weapons={loadout.weapons} /> : <Notes sheet={sheet} save={save} />
       }
     </Tabs>
   );

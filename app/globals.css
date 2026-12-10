@@ -1168,3 +1168,10 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-gear li { grid-template-columns: 1fr auto; }
 .cs-inventory .cs-add-item select { max-width: 320px; }
 .eq-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-md); }
+
+/* Carrying count */
+.cs-carry { margin: 0 0 var(--pad-md); padding: var(--pad-sm); border: 1px solid var(--outline-navy-subdued); border-radius: var(--radius-md, 8px); }
+.cs-carry.over { border-color: var(--outline-error); }
+.cs-carry-line { margin: 0; }
+.cs-carry-detail { margin-top: var(--pad-2xs); }
+.cs-carry-detail summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--text-link, inherit); }
