@@ -67,9 +67,11 @@ export default async function HomePage() {
             <p>Join an adventure group, roll the Dyad together and watch the story unfold.</p>
           </Link>
           <Link href="/rules" className="feature">
-            <div className="image-placeholder" aria-hidden="true" />
+            <div className="feature-image">
+              <Image src="/home/learn-the-rules.webp" alt="" width={1200} height={675} sizes="(max-width: 768px) 100vw, 344px" />
+            </div>
             <h2>Learn the rules</h2>
-            <p>The full rulebook, searchable and always to hand. It’s on its way.</p>
+            <p>The full rulebook, searchable and always to hand.</p>
           </Link>
         </section>
       </div>
