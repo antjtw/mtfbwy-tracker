@@ -1,8 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
 import { HashRedirect } from "@/components/rules/HashRedirect";
 import { CARDS, INTRO_ID, MORE_IDS } from "@/lib/rules/directory";
-import { countSections, partIndex, RULES } from "@/lib/rules/data";
+import { partIndex, RULES } from "@/lib/rules/data";
 
 export const metadata = { title: "Rules" };
 
@@ -36,15 +37,13 @@ export default function RulesPage() {
           {CARDS.map((c) => {
             const part = byId[c.id];
             if (!part) return null;
-            const n = countSections(part);
             return (
               <li key={c.id}>
                 <Link href={`/rules/${c.id}`} className="rules-card">
                   <strong>{c.label}</strong>
                   <span className="rules-card-blurb">{c.blurb}</span>
-                  <span className="rules-card-foot">
-                    <span>{n} {n === 1 ? "section" : "sections"}</span>
-                    <span aria-hidden="true">→</span>
+                  <span className="rules-card-image" aria-hidden="true">
+                    {c.image && <Image src={c.image} alt="" width={800} height={450} sizes="(max-width: 600px) 100vw, 260px" />}
                   </span>
                   <span className="sr-only">: {part.title}</span>
                 </Link>
