@@ -109,7 +109,7 @@ function Inventory({ sheet, save, weapons }: { sheet: Sheet; save: (b: Record<st
     setQty("1");
   };
 
-  const carry = carrying(sheet.speciesId, sheet.gear, items, weapons);
+  const carry = carrying(sheet.speciesId, sheet.careerId, sheet.gear, items, weapons);
 
   return (
     <div className="cs-inventory">

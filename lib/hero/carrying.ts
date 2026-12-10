@@ -11,6 +11,11 @@ export const BASE_CAPACITY = 4;
 /** Species that add or remove slots, by species id (none do yet) */
 export const SPECIES_CAPACITY: Record<string, number> = {};
 
+/** Careers that add slots as a feature, by career id: label and slots */
+export const CAREER_CAPACITY: Record<string, { label: string; slots: number }> = {
+  smuggler: { label: "Hidden compartments", slots: 3 },
+};
+
 const FREE_ITEM = /\b(power ?cells?|ammunition|ammo|casting components?)\b/i;
 export const takesNoSlot = (name: string) => FREE_ITEM.test(name);
 
@@ -30,9 +35,11 @@ export interface Carrying {
   over: number;
 }
 
-export function carrying(speciesId: string, gear: CareerGear, inventory: readonly InventoryItem[], loadout: readonly Weapon[]): Carrying {
+export function carrying(speciesId: string, careerId: string, gear: CareerGear, inventory: readonly InventoryItem[], loadout: readonly Weapon[]): Carrying {
   const capacityRows: CarryRow[] = [{ label: "Belts and pockets", slots: BASE_CAPACITY }];
   if (gear.pack) capacityRows.push({ label: gear.pack.storage.name, slots: gear.pack.storage.capacity, note: gear.pack.name });
+  const career = CAREER_CAPACITY[careerId];
+  if (career) capacityRows.push({ label: career.label, slots: career.slots, note: "Career feature" });
   const species = SPECIES_CAPACITY[speciesId];
   if (species) capacityRows.push({ label: "Species", slots: species });
 

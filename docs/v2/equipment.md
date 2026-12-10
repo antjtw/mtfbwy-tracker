@@ -36,7 +36,7 @@ Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities a
 
 The Inventory tab shows "Carrying 9 of 12 slots" with a breakdown (`lib/hero/carrying.ts`).
 
-- **Capacity:** 4 for belts and pockets, plus the pack's storage item. Species can add or remove slots later (`SPECIES_CAPACITY`, empty for now).
+- **Capacity:** 4 for belts and pockets, plus the pack's storage item. Careers can add slots as a feature (`CAREER_CAPACITY`: Smuggler +3, hidden compartments to smuggle goods). Species can add or remove slots later (`SPECIES_CAPACITY`, empty for now).
 - **Counts:** weapons in the primary and secondary loadout slots (swapping them is a manoeuvre, and loadouts still count), the career tool, each pack item (a stack is one slot), and anything added to the inventory.
 - **Does not count:** armour, power cells, ammunition and casting components, the unarmed attack, and worn clothing and robes from the fixed kit.
 - **Over capacity:** the sheet warns and explains the Willpower cost (1 for each slot over). It does not take Willpower itself, because the table rules on it for now.

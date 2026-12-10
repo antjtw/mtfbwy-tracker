@@ -71,6 +71,7 @@ export interface Sheet {
   loadout: Weapon[];
   inventory: InventoryItem[];
   speciesId: string;
+  careerId: string;
   /** The starter pack, tool and fixed kit the career gives */
   gear: CareerGear;
   /** The armour worn (chosen, or fixed by the career), with what it does */
@@ -259,6 +260,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     }),
     inventory: hero.play?.inventory ?? [],
     speciesId: hero.species.id,
+    careerId: hero.career.id,
     gear: careerGear(hero.career.id),
     armour: (() => {
       const a = equippedArmour(hero);
