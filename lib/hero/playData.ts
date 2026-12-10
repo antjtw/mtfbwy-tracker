@@ -39,7 +39,7 @@ export function sanitizeWeapon(raw: unknown): Weapon | null {
   const w = raw as Record<string, unknown>;
   const trait = TRAITS.includes(w.trait as Trait) ? (w.trait as Trait) : "STR";
   const damage = str(w.damage, 40).trim();
-  return { id: str(w.id, 40) || "w", name: str(w.name, 60).trim(), kind: str(w.kind, 60).trim(), trait, proficient: w.proficient !== false, damage: damage && parseDamage(damage) ? damage : "" };
+  return { id: str(w.id, 40) || "w", name: str(w.name, 60).trim(), kind: str(w.kind, 60).trim(), trait, proficient: w.proficient !== false, damage: damage && parseDamage(damage) ? damage : "", ...(str(w.note, 200).trim() ? { note: str(w.note, 200).trim() } : {}) };
 }
 
 /** The three loadout slots, always three, in order */

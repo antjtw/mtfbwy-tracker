@@ -28,6 +28,7 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, b
               <div className="cs-weapon-head">
                 <p className="cs-weapon-name">{w.name || <span className="muted">{slot}</span>}</p>
                 {w.kind && <p className="cs-weapon-kind">{w.kind}</p>}
+                {w.note && <p className="cs-weapon-kind">{w.note}</p>}
               </div>
               <div className="cs-weapon-rolls">
                 <Rollable value={sign(atk)} label={`Roll ${name} attack, ${sign(atk)}`} onRoll={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk })} />

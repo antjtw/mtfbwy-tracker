@@ -80,6 +80,7 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
         <p className="cs-links">
           <Link className="edit-link" href={`/c/${ch.id}/edit`}>Edit character</Link>
           <Link className="edit-link" href={`/c/${ch.id}/level-up`}>Level up</Link>
+          <Link className="edit-link" href={`/c/${ch.id}/equipment`}>Select equipment</Link>
         </p>
       </div>
 

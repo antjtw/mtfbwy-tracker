@@ -156,6 +156,8 @@ export interface Weapon {
   trait: Trait;
   proficient: boolean;
   damage: string;
+  /** Properties and rules text, e.g. "Reload 6, Powercell" */
+  note?: string;
 }
 
 export interface InventoryItem {
@@ -180,6 +182,8 @@ export interface Hero {
   identity: { name: string; backstory: string; languages: string; notes: string };
   /** Set on Heroes rebuilt from the tracker's records: their decisions are only partly known */
   imported?: boolean;
+  /** The weapon and armour chosen from the item list (ids from content/items). Armour feeds Evasion. */
+  equipment?: { weaponId?: string; armourId?: string };
   /** Play state kept with the Hero: which once-per abilities and uses are spent. Never an input to the rules. */
   play?: {
     used: Record<string, number>;

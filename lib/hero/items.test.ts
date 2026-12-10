@@ -90,3 +90,73 @@ describe("starter packs", () => {
     expect(packFor("Streetwise")?.items.map((i) => i.name)).toContain("Lockspike");
   });
 });
+
+import { computeHero, emptyHero, choiceKey, pathKey } from "./engine";
+import { equipmentChoices, equipmentProblem, equippedArmour, sanitizeEquipment, weaponToLoadout, careerGear } from "./equipment";
+import { buildSheet } from "./sheet";
+
+function hero(career: string, equipment?: { weaponId?: string; armourId?: string }, levels = 0) {
+  const h = emptyHero();
+  h.species = { id: "wookiee" };
+  h.origin = { id: "survivor" };
+  h.choices = { [choiceKey("origin:survivor", "skill")]: "Insight", [choiceKey(pathKey("marauder"), "skills")]: ["Athletics", "Survival"] };
+  h.path = { id: "marauder", archetypeId: "berserker" };
+  h.career = { id: career };
+  h.traitArray = { STR: 2, AGI: 0, RES: 1, FOR: 0, INT: 0, PRE: -1 };
+  if (equipment) h.equipment = equipment;
+  void levels;
+  return h;
+}
+
+describe("equipment and Evasion", () => {
+  it("adds the worn armour's Evasion and says where it came from", () => {
+    const bare = computeHero(hero("smuggler"));
+    const suit = computeHero(hero("smuggler", { armourId: "worn-combat-suit" }));
+    const heavy = computeHero(hero("smuggler", { armourId: "full-coverage-plastoid-armour" }));
+    expect(suit.evasion).toBe(bare.evasion + 1);
+    expect(heavy.evasion).toBe(bare.evasion - 2);
+    expect(suit.evasionLedger.at(-1)).toEqual({ source: "Worn Combat Suit", amount: 1, level: 1 });
+    expect(bare.evasionLedger.some((r) => /armour|suit/i.test(r.source))).toBe(false);
+  });
+
+  it("counts Jedi robes for the Jedi careers without a pick", () => {
+    expect(equippedArmour(hero("jedi-knight"))?.id).toBe("jedi-robes");
+    expect(computeHero(hero("jedi-knight")).evasion).toBe(computeHero(hero("smuggler")).evasion + 2);
+    expect(equippedArmour(hero("smuggler"))).toBeUndefined();
+  });
+
+  it("limits picks to the career and the Hero's tier", () => {
+    const t0 = equipmentChoices("smuggler", 0)!;
+    expect(t0.weapons.every((w) => w.tier === 0)).toBe(true);
+    expect(t0.lockedWeapons).toBeGreaterThan(0);
+    expect(equipmentChoices("smuggler", 1)!.weapons.some((w) => w.tier === 1)).toBe(true);
+    expect(equipmentProblem("smuggler", 0, { weaponId: "blaster-pistol", armourId: "worn-combat-suit" })).toBeNull();
+    expect(equipmentProblem("smuggler", 0, { weaponId: "dl-44-heavy-blaster-pistol" })).toMatch(/isn’t open/);
+    expect(equipmentProblem("smuggler", 3, { weaponId: "lightsaber" })).toMatch(/isn’t open/);
+    expect(equipmentProblem("jedi-knight", 0, { armourId: "synth-leather-armour" })).toMatch(/isn’t open/);
+    expect(equipmentProblem("jedi-knight", 0, { weaponId: "lightsaber" })).toBeNull();
+    expect(equipmentProblem("smuggler", 0, { weaponId: "not-a-weapon" })).toMatch(/isn’t on the item list/);
+  });
+
+  it("cleans what comes from the browser", () => {
+    expect(sanitizeEquipment({ weaponId: "lightsaber", armourId: "", junk: 1 })).toEqual({ weaponId: "lightsaber" });
+    expect(sanitizeEquipment({ weaponId: 4 })).toBeNull();
+    expect(sanitizeEquipment("x")).toBeNull();
+    expect(sanitizeEquipment(null)).toEqual({});
+  });
+
+  it("turns a weapon card into a loadout weapon", () => {
+    expect(weaponToLoadout(weaponById("blaster-pistol")!)).toMatchObject({ name: "Blaster Pistol", kind: "Far, NRG", trait: "AGI", damage: "1d6", note: "Reload 6, Powercell" });
+    expect(weaponToLoadout(weaponById("dl-44-heavy-blaster-pistol")!).note).toMatch(/Tier 2$/);
+  });
+
+  it("shows the career's gear on the sheet", () => {
+    const s = buildSheet(hero("smuggler"));
+    expect(s.gear.pack?.name).toBe("Spacer’s pack");
+    expect(s.gear.tool?.name).toBe("Thieves’ tools");
+    expect(s.gear.kit).toEqual(["Common clothes"]);
+    expect(s.armour).toBeNull();
+    expect(buildSheet(hero("jedi-knight")).armour).toMatchObject({ name: "Jedi Robes", evasion: 2 });
+    expect(careerGear("labourer").toolText).toMatch(/toolkit/i);
+  });
+});

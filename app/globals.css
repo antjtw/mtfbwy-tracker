@@ -1161,3 +1161,10 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
   .group-side { position: static; }
   .group-launch { min-height: 112px; }
 }
+
+/* Inventory: gear from the career, notes on items, the item list picker */
+.cs-item-note { display: block; color: var(--text-subdued); font-size: 15px; line-height: 20px; }
+.cs-gear .cs-gear-sub { padding-left: var(--pad-md); min-height: 36px; }
+.cs-gear li { grid-template-columns: 1fr auto; }
+.cs-inventory .cs-add-item select { max-width: 320px; }
+.eq-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-md); }

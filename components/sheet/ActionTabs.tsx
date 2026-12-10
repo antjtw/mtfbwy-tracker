@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
+import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
 import { MAX_ITEMS } from "@/lib/hero/playData";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
@@ -76,10 +77,27 @@ function Inventory({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unk
   const [items, setItems] = useState<InventoryItem[]>(sheet.inventory);
   const [name, setName] = useState("");
   const [qty, setQty] = useState("1");
+  const [pick, setPick] = useState("");
 
   const commit = (next: InventoryItem[]) => {
     setItems(next);
     save({ inventory: next });
+  };
+  const addPicked = () => {
+    const [kind, id] = [pick.slice(0, 1), pick.slice(2)];
+    const w = kind === "w" ? WEAPONS.find((x) => x.id === id) : undefined;
+    const a = kind === "a" ? ARMOUR.find((x) => x.id === id) : undefined;
+    const t = kind === "t" ? TOOLS.find((x) => x.id === id) : undefined;
+    const entry = w
+      ? { name: w.name, note: [`${w.damage} ${w.damageType}`, w.trait, w.distance, ...w.properties].join(", ") }
+      : a
+        ? { name: a.name, note: `Armour ${a.protection}${a.evasion ? `, Evasion ${a.evasion > 0 ? "+" : "−"}${Math.abs(a.evasion)}` : ""}` }
+        : t
+          ? { name: t.name, note: "" }
+          : null;
+    if (!entry || items.length >= MAX_ITEMS) return;
+    commit([...items, { id: `i${Date.now().toString(36)}`, qty: 1, ...entry }]);
+    setPick("");
   };
   const add = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,6 +124,7 @@ function Inventory({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unk
           }}
         />
       </div>
+      <CareerGearList sheet={sheet} />
       <h3 className="cs-sub">Inventory</h3>
       {items.length === 0 ? (
         <p className="muted">Nothing carried yet.</p>
@@ -113,7 +132,7 @@ function Inventory({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unk
         <ul className="cs-items">
           {items.map((it) => (
             <li key={it.id}>
-              <span className="cs-item-name">{it.name}</span>
+              <span className="cs-item-name">{it.name}{it.note ? <span className="cs-item-note">{it.note}</span> : null}</span>
               <span className="cs-item-qty">{it.qty > 1 ? `× ${it.qty}` : ""}</span>
               <button type="button" className="link-action" onClick={() => commit(items.filter((x) => x.id !== it.id))}>
                 Remove<span className="sr-only"> {it.name}</span>
@@ -133,7 +152,38 @@ function Inventory({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unk
         </div>
         <button type="submit" className="btn quiet" disabled={!name.trim()}>Add</button>
       </form>
+      <div className="cs-add-item">
+        <div className="field">
+          <label htmlFor="cs-item-list">Add from the item list</label>
+          <select id="cs-item-list" value={pick} onChange={(e) => setPick(e.target.value)}>
+            <option value="">Choose a weapon, armour or tool</option>
+            <optgroup label="Weapons">{WEAPONS.map((w) => <option key={w.id} value={`w:${w.id}`}>{w.name} ({tierLabel(w.tier)})</option>)}</optgroup>
+            <optgroup label="Armour">{ARMOUR.map((a) => <option key={a.id} value={`a:${a.id}`}>{a.name} ({tierLabel(a.tier)})</option>)}</optgroup>
+            <optgroup label="Tools">{TOOLS.map((t) => <option key={t.id} value={`t:${t.id}`}>{t.name}</option>)}</optgroup>
+          </select>
+        </div>
+        <button type="button" className="btn quiet" disabled={!pick || items.length >= MAX_ITEMS} onClick={addPicked}>Add</button>
+      </div>
     </div>
+  );
+}
+
+/** The starter pack, tool and fixed kit a career gives. Read-only: it follows the career. */
+function CareerGearList({ sheet }: { sheet: Sheet }) {
+  const { pack, tool, toolText, kit } = sheet.gear;
+  if (!pack && !tool && !toolText && !kit.length && !sheet.armour) return null;
+  return (
+    <>
+      <h3 className="cs-sub">From your career</h3>
+      <ul className="cs-items cs-gear">
+        {sheet.armour && <li><span className="cs-item-name">{sheet.armour.name}</span><span className="cs-item-qty">Armour {sheet.armour.protection}{sheet.armour.evasion ? `, Evasion ${sheet.armour.evasion > 0 ? "+" : "−"}${Math.abs(sheet.armour.evasion)}` : ""}</span></li>}
+        {tool && <li><span className="cs-item-name">{tool.name}</span></li>}
+        {toolText && <li><span className="cs-item-name">{toolText}</span></li>}
+        {kit.map((k) => <li key={k}><span className="cs-item-name">{k}</span></li>)}
+        {pack && <li><span className="cs-item-name">{pack.name}</span><span className="cs-item-qty">{pack.storage.name}, +{pack.storage.capacity} slots</span></li>}
+        {pack?.items.map((i) => <li key={i.name} className="cs-gear-sub"><span className="cs-item-name">{i.name}{i.note ? ` (${i.note})` : ""}</span><span className="cs-item-qty">{i.qty > 1 ? `× ${i.qty}` : ""}</span></li>)}
+      </ul>
+    </>
   );
 }
 

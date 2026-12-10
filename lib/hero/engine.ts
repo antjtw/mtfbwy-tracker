@@ -1,3 +1,4 @@
+import { equippedArmour } from "./equipment";
 import { ARCHETYPE_FEATURES, archetypeKey, BRANCH_FROM_LEVEL, CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import {
   type Career,
@@ -364,13 +365,15 @@ function build(hero: Hero, log: readonly LevelEntry[]): Built {
     ] as LedgerRow[],
   };
 
-  // ---- Evasion (armour joins when equipment is built)
+  // ---- Evasion: base, Agility, grants, and what the worn armour adds or takes away
+  const worn = equippedArmour(hero);
   const evasion =
-    12 + traits.AGI + [...keyed, careerKeyed].flatMap((k) => grantsBy.get(k.key) ?? []).reduce((n, g) => (g.type === "evasion_bonus" ? n + g.amount : n), 0);
+    12 + traits.AGI + [...keyed, careerKeyed].flatMap((k) => grantsBy.get(k.key) ?? []).reduce((n, g) => (g.type === "evasion_bonus" ? n + g.amount : n), 0) + (worn?.evasion ?? 0);
   const evasionLedger: LedgerRow[] = [
     { source: "Base", amount: 12, level: 1 },
     { source: "Agility", amount: traits.AGI, level: 1 },
     ...grantRows((g) => (g.type === "evasion_bonus" ? g.amount : 0)),
+    ...(worn && worn.evasion ? [{ source: worn.name, amount: worn.evasion, level: 1 }] : []),
   ];
 
   // ---- Casting, powers and resources

@@ -1,0 +1,30 @@
+# Equipment
+
+Weapons, armour and tools come from the item cards in Figma ("MTFBWY Abilities and Items", page "Beta cards (Current)"), saved as `content/items/items.json` (73 weapons, 18 armours, 13 tools). Fix wording in Figma first, then in that file. `lib/hero/data/itemSource.ts` types it; `lib/hero/items.test.ts` checks it.
+
+## What a career gives
+
+- **Starter pack and tool:** always, from the career. Pack contents and the storage item (with its inventory slots) are in `lib/hero/data/starterPacks.ts`, taken from the rules' Starter packs section. They show under "From your career" in the Inventory tab and cannot be removed there.
+- **Fixed kit:** the lines on the career (common clothes, Jedi robes and so on).
+- **A weapon and armour to choose:** limited by the career's "Starting equipment" line (`lib/hero/data/careerEquipment.ts`) and by the Hero's tier.
+
+## Rules the picker follows
+
+- Items up to the Hero's tier are open. A level 1 Hero is Tier 0; levels 2 to 4 are Tier 1; 5 to 8 Tier 2; 9 and over Tier 3. Mythical items are never offered.
+- "Any weapon" on the eight general careers means any weapon except kyber weapons. Jedi careers take kyber weapons only and no armour. Other careers follow their own line (standard blasters, pistols, melee and so on).
+- "Light armour" (Outlaw, Treasure Hunter) is every armour except Medium and Full coverage plastoid.
+
+## Where to find it
+
+"Select equipment" sits beside Level up on the sheet (`/c/<id>/equipment`). Because it is limited by current tier, a Hero who levels up can come back and choose from more.
+
+- Saving puts the weapon in the primary slot of the loadout (with its damage, trait, distance and properties) and stores the choice on the Hero (`hero.equipment`).
+- Armour sets the armour slots on the sheet to its armour score. Its Evasion change is worked out by the engine and shows in the Breakdown. Jedi careers count Jedi Robes (+2 Evasion) without a pick.
+- The Inventory tab has "Add from the item list" for anything else: loot, spares, tools.
+
+## Not yet
+
+- Scholar's robes (Force scholar) and Traveller's robes (Jedi Outcast) have no cards, so their +2 Evasion is not counted yet.
+- Shields (Gladiator) have no cards.
+- Inventory capacity is shown as the pack's storage slots but not counted against what is carried.
+- Changing armour later resets the armour slots used to zero.
