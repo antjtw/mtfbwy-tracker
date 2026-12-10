@@ -6,12 +6,12 @@ import { BLURB_MAX, ERAS, groupProblems, type GroupProblems } from "@/lib/groups
 import { Field, NETWORK_NOTICE, Notice, postJson, useBusy } from "@/components/account/parts";
 
 /** Title, a canon year with BBY or ABY, and a short description */
-export function NewGroupForm() {
+export function NewGroupForm({ group }: { /** Present when editing an existing group */ group?: { id: string; title: string; year: number; era: string; blurb: string } }) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [year, setYear] = useState("");
-  const [era, setEra] = useState<string>("BBY");
-  const [blurb, setBlurb] = useState("");
+  const [title, setTitle] = useState(group?.title ?? "");
+  const [year, setYear] = useState(group ? String(group.year) : "");
+  const [era, setEra] = useState<string>(group?.era ?? "BBY");
+  const [blurb, setBlurb] = useState(group?.blurb ?? "");
   const [errors, setErrors] = useState<GroupProblems>({});
   const [notice, setNotice] = useState<string | null>(null);
   const { busy, setBusy } = useBusy();
@@ -26,9 +26,13 @@ export function NewGroupForm() {
     setNotice(null);
     if (Object.keys(local).length) return;
     setBusy(true);
-    const { status, data } = await postJson("/api/groups", { title, year, era, blurb });
+    const { status, data } = group ? await putJson(`/api/groups/${group.id}`, { title, year, era, blurb }) : await postJson("/api/groups", { title, year, era, blurb });
     setBusy(false);
     if (status === 201) return router.push(`/adventure-groups/${data.id}`);
+    if (status === 200 && group) {
+      router.push(`/adventure-groups/${group.id}`);
+      return router.refresh();
+    }
     if (status === 400 && data.fields) return setErrors(data.fields as GroupProblems);
     setNotice(status === 0 ? NETWORK_NOTICE.text : String(data.message ?? "We couldn’t create the group. Try again in a moment."));
   }
@@ -40,7 +44,7 @@ export function NewGroupForm() {
           {notice}
         </Notice>
       )}
-      <Field label="Title" name="title" value={title} onChange={setTitle} error={errors.title} autoFocus />
+      <Field label="Title" name="title" value={title} onChange={setTitle} error={errors.title} autoFocus={!group} />
       <div className={`field ${errors.year || errors.era ? "error" : ""}`}>
         <label htmlFor={yearId}>Year</label>
         <p className="hint">The canon year your adventures begin, before (BBY) or after (ABY) the Battle of Yavin</p>
@@ -60,8 +64,17 @@ export function NewGroupForm() {
         {errors.blurb && <div className="err">{errors.blurb}</div>}
       </div>
       <div className="actions">
-        <button className="btn" type="submit" disabled={busy}>{busy ? "Creating…" : "Create adventure group"}</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? (group ? "Saving…" : "Creating…") : group ? "Save changes" : "Create adventure group"}</button>
       </div>
     </form>
   );
+}
+
+async function putJson(url: string, body: unknown): Promise<{ status: number; data: Record<string, unknown> }> {
+  try {
+    const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { status: res.status, data: (await res.json().catch(() => ({}))) as Record<string, unknown> };
+  } catch {
+    return { status: 0, data: {} };
+  }
 }

@@ -1131,3 +1131,4 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-back { margin: 0 0 var(--pad-sm); }
 @media (max-width: 900px) { .rules-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .rules-cards { grid-template-columns: minmax(0, 1fr); } .rules-card { min-height: 0; } }
+.group-edit { margin: 0 0 var(--pad-lg); }

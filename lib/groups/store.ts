@@ -158,6 +158,20 @@ export function groupStore(run: Run = withDatabase) {
       return rows.length > 0;
     },
 
+    /** The Games Master changes the title, year, era or description */
+    async update(groupId: string, gm: string, input: GroupInput): Promise<boolean> {
+      const rows = await run((x) =>
+        x.all(
+          `update v2.adventure_groups g set title = $3, year = $4, era = $5, blurb = $6, updated_at = now()
+           where g.id = $1::uuid and g.archived_at is null
+             and exists (select 1 from v2.group_members m where m.group_id = g.id and m.user_id = $2::uuid and m.role = 'gm')
+           returning g.id`,
+          [groupId, gm, input.title, input.year, input.era, input.blurb],
+        ),
+      );
+      return rows.length > 0;
+    },
+
     /** Only the Games Master can replace the invite code, which stops the old link working */
     async resetInvite(groupId: string, user: string): Promise<string | null> {
       for (let attempt = 0; attempt < 5; attempt++) {

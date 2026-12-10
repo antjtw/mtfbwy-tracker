@@ -31,7 +31,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         <PageHeading title={group.title} eyebrow={`Adventure group · ${formatYear(group.year, group.era)}`}>
           <p className="lede">{formatYear(group.year, group.era)}</p>
         </PageHeading>
-        {group.blurb && <p className="group-blurb">{group.blurb}</p>}
+        {isGm && <p className="group-edit"><Link className="standalone" href={`/adventure-groups/${group.id}/edit`}>Edit group details</Link></p>}
+        {group.blurb ? <p className="group-blurb">{group.blurb}</p> : isGm ? <p className="group-blurb muted">No description yet. <Link href={`/adventure-groups/${group.id}/edit`}>Add one</Link></p> : null}
 
         <section className="track" aria-labelledby="players-h">
           <h2 id="players-h" className="group-h">Players</h2>

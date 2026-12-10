@@ -59,6 +59,20 @@ describe("adventure groups", () => {
     expect(await s.setHero(id, P1, null)).toBe(true);
   });
 
+  it("lets only the Games Master change a group's details", async () => {
+    const { run } = await setup();
+    const s = groupStore(run);
+    const id = await s.create(GM, input);
+    const code = (await s.get(id, GM))!.inviteCode;
+    await s.join(code, P1, null);
+    const next = { title: "The Hollow, Part Two", year: 3, era: "ABY" as const, blurb: "Back to Vael-Ketar" };
+    expect(await s.update(id, P1, next)).toBe(false);
+    expect(await s.update(id, GM, next)).toBe(true);
+    const g = await s.get(id, P1);
+    expect([g?.title, g?.year, g?.era, g?.blurb]).toEqual(["The Hollow, Part Two", 3, "ABY", "Back to Vael-Ketar"]);
+    expect(g?.inviteCode).toBe(code);
+  });
+
   it("lets only the Games Master reset the invite and remove players; the Games Master cannot leave", async () => {
     const { run } = await setup();
     const s = groupStore(run);
