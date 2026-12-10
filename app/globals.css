@@ -1112,7 +1112,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
   .cs-stack { grid-column: span 4; }
   .cs-armour { grid-column: span 8; }
 }
-.cs-tile.cs-armour .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cs-tile.cs-armour .slots { grid-template-columns: repeat(3, minmax(0, 48px)); justify-content: start; }
 .cs-tile.cs-armour .slot { height: 28px; }
 .cs-despair .despair-chip { min-width: 0; width: 100%; padding-left: var(--pad-2xs); padding-right: var(--pad-2xs); justify-content: center; gap: var(--pad-2xs); }
 
