@@ -34,3 +34,12 @@ An admin-sent reset has to work in the person's browser, not the admin's. The em
 - Default packs for new accounts.
 - An audit log of admin actions.
 - Per-pack content beyond species.
+
+
+## Packs cover everything (alpha play 1.1)
+
+Every species, origin, career and path comes from a book, and each book is a pack. An account sees only what its packs unlock; with none switched on that is the core rules. The builder's lists leave the rest out (a Hero's own current choice always stays visible), level-up's "Multi-path" offers only paths from packs the account has, and the server refuses a new choice from a pack the account lacks (`packProblems` in `lib/hero/packs.ts`). A path's archetypes come with the path. An existing Hero keeps what it already has if a pack is switched off later.
+
+The four careers with no book chosen yet (Meknek, Outlaw, Criminal, Treasure Hunter) sit in "Atlas Dahlia’s Meditations", a working-title pack that appears in the admin's pack list and can be switched on per account.
+
+Not covered yet: the public rules pages still show everything, add-on content included.

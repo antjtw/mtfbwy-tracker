@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LevelUp } from "@/components/builder/LevelUp";
 import { PageHeading } from "@/components/PageHeading";
 import { accessFor } from "@/lib/accounts/heroAccess";
+import { packsFor } from "@/lib/accounts/packsFor";
 import { isOwnedHeroId } from "@/lib/accounts/heroStore";
 import { ensureHero } from "@/lib/hero/ensure";
 import { creationIssues, levelInfo, levelToWorkOn } from "@/lib/hero/levelup";
@@ -15,7 +16,8 @@ export default async function LevelUpPage({ params, searchParams }: { params: Pr
   const { level: levelParam } = await searchParams;
   const access = await accessFor(id);
   if (!access) redirect(`${isOwnedHeroId(id) ? "/log-in" : "/code"}?next=${encodeURIComponent(`/c/${id}/level-up`)}`);
-  const { store } = access;
+  const { store, userId } = access;
+  const packs = userId ? [...(await packsFor(userId))] : undefined;
   const character = await store.character(id);
   if (!character) notFound();
   const got = await ensureHero(store, character);
@@ -68,7 +70,7 @@ export default async function LevelUpPage({ params, searchParams }: { params: Pr
     <main>
       <div className="col wide"><div className="builder-col">
         <Suspense>
-          <LevelUp characterId={id} characterName={character.name} hero={hero} level={level} cards={cards} />
+          <LevelUp characterId={id} characterName={character.name} hero={hero} level={level} cards={cards} packs={packs} />
         </Suspense>
       </div></div>
     </main>

@@ -153,6 +153,8 @@ export const BOOKS = [
   "Myths and Fables",
   "Allies and adversaries",
   "Luthen Rael’s antiques and objects of interest",
+  /** A working title for the book that holds the careers with no book chosen yet */
+  "Atlas Dahlia’s Meditations",
 ] as const;
 export type Book = (typeof BOOKS)[number];
 

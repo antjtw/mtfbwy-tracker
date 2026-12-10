@@ -1,4 +1,7 @@
+import { CAREER_GROUP, ORIGIN_GROUP } from "./data/pickInfo";
+import { pathSource } from "./data/pathSource";
 import { BOOKS, bookOf, SPECIES_BY_ID, type Book } from "./data/species";
+import type { Hero } from "./types";
 
 /** A content pack: the base rules, or an add-on source book. Which packs an account has is set by an admin. */
 export interface Pack {
@@ -27,4 +30,24 @@ export function enabledPacks(overrides: Readonly<Record<string, boolean>>): Set<
 export function speciesAllowed(speciesId: string, enabled: ReadonlySet<string>): boolean {
   const s = SPECIES_BY_ID[speciesId];
   return !!s && enabled.has(packOfBook(bookOf(s)));
+}
+
+const BASE_BOOK = BOOKS[0];
+const inPack = (book: string | undefined, enabled: ReadonlySet<string>) => enabled.has(slug(book || BASE_BOOK));
+
+/** Origins, careers and paths each come from a book, so each belongs to a pack. A path's archetypes come with the path. */
+export const originAllowed = (id: string, enabled: ReadonlySet<string>) => !!ORIGIN_GROUP[id] && inPack(ORIGIN_GROUP[id], enabled);
+export const careerAllowed = (id: string, enabled: ReadonlySet<string>) => !!CAREER_GROUP[id] && inPack(CAREER_GROUP[id], enabled);
+export const pathAllowed = (id: string, enabled: ReadonlySet<string>) => !!pathSource(id) && inPack(pathSource(id)?.book, enabled);
+
+/**
+ * What a Hero uses from packs the account doesn't have. A choice the Hero already holds in the stored copy is left alone, so a pack
+ * switched off later doesn't break an existing Hero; only new choices are refused. Species has its own check.
+ */
+export function packProblems(hero: Hero, enabled: ReadonlySet<string>, stored?: Pick<Hero, "origin" | "career" | "path">): string[] {
+  const out: string[] = [];
+  if (hero.origin.id && hero.origin.id !== stored?.origin.id && !originAllowed(hero.origin.id, enabled)) out.push("That origin comes from a content pack your account doesn’t have yet");
+  if (hero.career.id && hero.career.id !== stored?.career.id && !careerAllowed(hero.career.id, enabled)) out.push("That career comes from a content pack your account doesn’t have yet");
+  if (hero.path.id && hero.path.id !== stored?.path.id && !pathAllowed(hero.path.id, enabled)) out.push("That path comes from a content pack your account doesn’t have yet");
+  return out;
 }

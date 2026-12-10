@@ -7,7 +7,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { CAREER_BLURBS, ORIGIN_BLURBS, SPECIES_BLURBS } from "@/lib/hero/data/blurbs";
 import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "@/lib/hero/data/features";
 import { bookOf, SPECIES_BY_BOOK } from "@/lib/hero/data/species";
-import { packOfBook } from "@/lib/hero/packs";
+import { careerAllowed, originAllowed, packOfBook, pathAllowed } from "@/lib/hero/packs";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREERS, ORIGINS, PATHS, PATH_BY_ID, SPECIES_BY_ID, CAREER_BY_ID, ORIGIN_BY_ID } from "@/lib/hero/data";
 import { describeGrants, grantTags, oneLine, playerNotes } from "@/lib/hero/describe";
 import { archetypeSource, pathSource } from "@/lib/hero/data/pathSource";
@@ -51,6 +51,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   const [hero, setHero] = useState<Hero>(() => (edit ? { ...emptyHero(), ...edit.hero, traitArray: cleanTraitArray(edit.hero.traitArray) } : emptyHero()));
   // Editing an existing Hero skips the adventure, which the tracker already has; Powers only appears when there's a pick to make
   const extraPowers = useMemo(() => computeHero(hero).powers.extraTier0Force, [hero]);
+  // Everything is grouped by content pack: without a pack on, its species, origins, careers and paths are not offered
+  const packSet = useMemo(() => (packs ? new Set(packs) : null), [packs]);
   const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(hub && (s.key === "identity" || s.key === "review")) && !(s.key === "powers" && extraPowers === 0)), [edit, mine, hub, extraPowers]);
   const step: StepKey = steps.find((s) => s.key === params.get("step"))?.key ?? steps[0].key;
   const index = steps.findIndex((s) => s.key === step);
@@ -331,7 +333,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               legend="Origin"
               noun="origin"
               value={hero.origin.id}
-              items={[...ORIGINS].sort(byBookThenName(ORIGIN_GROUP)).map((o) => ({
+              items={[...ORIGINS].filter((o) => !packSet || originAllowed(o.id, packSet) || o.id === hero.origin.id).sort(byBookThenName(ORIGIN_GROUP)).map((o) => ({
                 id: o.id,
                 name: o.name,
                 group: ORIGIN_GROUP[o.id],
@@ -373,7 +375,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               noun="path"
               value={hero.path.id}
               onSelect={(id) => choose((h) => (id === h.path.id ? h : { ...h, path: { id, archetypeId: "" }, choices: dropChoices(h, "path:") }))}
-              items={PATHS.map((p) => ({
+              items={PATHS.filter((p) => !packSet || pathAllowed(p.id, packSet) || p.id === hero.path.id).map((p) => ({
                 id: p.id,
                 name: p.name,
                 blurb: pathSource(p.id)?.blurb || undefined,
@@ -394,7 +396,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               legend="Career"
               noun="career"
               value={hero.career.id}
-              items={[...CAREERS].sort(byBookThenName(CAREER_GROUP)).map((c) => ({
+              items={[...CAREERS].filter((c) => !packSet || careerAllowed(c.id, packSet) || c.id === hero.career.id).sort(byBookThenName(CAREER_GROUP)).map((c) => ({
                 id: c.id,
                 group: CAREER_GROUP[c.id],
                 name: c.name,

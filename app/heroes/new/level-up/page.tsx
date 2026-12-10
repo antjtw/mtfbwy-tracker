@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DraftLevelUp } from "@/components/builder/DraftLevelUp";
 import { accountsConfigured } from "@/lib/accounts/clients";
+import { packsFor } from "@/lib/accounts/packsFor";
 import { getAccount } from "@/lib/accounts/session";
 import { getStore } from "@/lib/store";
 
@@ -12,13 +13,14 @@ export default async function DraftLevelUpPage() {
   if (!accountsConfigured()) redirect("/");
   const account = await getAccount();
   if (!account) redirect(`/log-in?next=${encodeURIComponent("/heroes/new/level-up")}`);
-  const cards = (await getStore().cards()).filter((c) => c.sourceType === "path");
+  const [allCards, packs] = await Promise.all([getStore().cards(), packsFor(account.userId)]);
+  const cards = allCards.filter((c) => c.sourceType === "path");
   return (
     <main>
       <div className="col wide">
         <div className="builder-col">
           <Suspense>
-            <DraftLevelUp userId={account.userId} cards={cards} />
+            <DraftLevelUp userId={account.userId} cards={cards} packs={[...packs]} />
           </Suspense>
         </div>
       </div>

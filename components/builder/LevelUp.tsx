@@ -8,6 +8,7 @@ import { cardOptions, cardProblems } from "@/lib/hero/cardEligibility";
 import { computeHero, TRAIT_CAP, tierOf } from "@/lib/hero/engine";
 import { changesBetween, entryComplete, entryProblems, levelInfo, tierFor } from "@/lib/hero/levelup";
 import { type Card, type Hero, type LevelEntry, type ProgressionOptionId, type ProgressionPick, SKILLS, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
+import { pathAllowed } from "@/lib/hero/packs";
 import { RadioList } from "./fields";
 import { PATH_BY_ID } from "@/lib/hero/data";
 
@@ -36,7 +37,7 @@ export interface DraftLevelUp {
   onSave: (next: Hero) => void;
 }
 
-export function LevelUp({ characterId, characterName, hero, level, cards, draft: draftMode }: { characterId: string; characterName: string; hero: Hero; level: number; cards: Card[]; draft?: DraftLevelUp }) {
+export function LevelUp({ characterId, characterName, hero, level, cards, draft: draftMode, packs }: { characterId: string; characterName: string; hero: Hero; level: number; cards: Card[]; draft?: DraftLevelUp; /** The content packs the account has; without it every path is offered */ packs?: readonly string[] }) {
   const levelUrl = draftMode ? "/heroes/new/level-up" : `/c/${characterId}/level-up`;
   const backUrl = draftMode ? "/heroes/new" : `/c/${characterId}`;
   const backLabel = draftMode ? "Back to your Hero" : "Back to the tracker";
@@ -243,7 +244,7 @@ export function LevelUp({ characterId, characterName, hero, level, cards, draft:
                   legend="New path"
                   name="multi"
                   value={draft.multiPath}
-                  options={info.multiPath.map((c) => ({ id: c.path.id, label: c.path.name, hint: c.path.traits.map((t) => TRAIT_NAMES[t]).join(" and "), disabled: !c.eligible, reason: c.reason }))}
+                  options={info.multiPath.filter((c) => !packs || pathAllowed(c.path.id, new Set(packs))).map((c) => ({ id: c.path.id, label: c.path.name, hint: c.path.traits.map((t) => TRAIT_NAMES[t]).join(" and "), disabled: !c.eligible, reason: c.reason }))}
                   onChange={(id) => setDraft((d) => ({ ...d, multiPath: id, multiArch: "" }))}
                 />
                 {multiPathDef && (

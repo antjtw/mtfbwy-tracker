@@ -12,7 +12,8 @@ export const SPECIES_IMAGE: Record<string, string> = {};
 import { careerSource, originSource } from "./entrySource";
 
 const KHARGON = "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection";
-const NO_BOOK = "Atlas Dahlia’s Meditations"; // working title for the book that holds the careers with no book yet
+import { BOOKS } from "./species";
+const NO_BOOK = BOOKS[BOOKS.length - 1]; // the working-title book that holds the careers with no book yet
 
 export const ORIGIN_GROUP: Record<string, string> = Object.fromEntries(ORIGINS.map((o) => [o.id, originSource(o.id)?.book || "Core rules"]));
 export const CAREER_GROUP: Record<string, string> = Object.fromEntries(CAREERS.map((c) => [c.id, careerSource(c.id) ? careerSource(c.id)!.book || NO_BOOK : "Core rules"]));

@@ -13,7 +13,7 @@ import { LevelUp } from "./LevelUp";
 const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 /** Level-up before the Hero exists: reads the draft from the browser, takes a level on it, and hands it back to "Create your Hero" */
-export function DraftLevelUp({ userId, cards }: { userId: string; cards: Card[] }) {
+export function DraftLevelUp({ userId, cards, packs }: { userId: string; cards: Card[]; packs: readonly string[] }) {
   const storageKey = `mtfbwy-draft-${userId}`;
   const params = useSearchParams();
   const [hero, setHero] = useState<Hero | null | undefined>(undefined);
@@ -70,5 +70,5 @@ export function DraftLevelUp({ userId, cards }: { userId: string; cards: Card[] 
       /* the draft just isn't kept between pages */
     }
   };
-  return <LevelUp characterId="draft" characterName={hero.identity.name.trim() || "Your Hero"} hero={hero} level={level} cards={pathCards} draft={{ onSave: save }} />;
+  return <LevelUp characterId="draft" characterName={hero.identity.name.trim() || "Your Hero"} hero={hero} level={level} cards={pathCards} draft={{ onSave: save }} packs={packs} />;
 }

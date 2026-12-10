@@ -4,7 +4,7 @@ import { HERO_PREFIX, ownedHeroStore } from "@/lib/accounts/heroStore";
 import { notConfigured } from "@/lib/accounts/http";
 import { packsFor } from "@/lib/accounts/packsFor";
 import { getAccount } from "@/lib/accounts/session";
-import { speciesAllowed } from "@/lib/hero/packs";
+import { packProblems, speciesAllowed } from "@/lib/hero/packs";
 import { computeHero } from "@/lib/hero/engine";
 import { applyEquipment } from "@/lib/hero/applyEquipment";
 import { startingLevelProblems } from "@/lib/hero/startingLevels";
@@ -32,6 +32,8 @@ export async function POST(req: Request) {
   if (levelProblems.length) return NextResponse.json({ error: "incomplete", issues: levelProblems.map((message) => ({ code: "level", message })) }, { status: 400 });
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
   if (!speciesAllowed(hero.species.id, await packsFor(account.userId))) return NextResponse.json({ error: "pack_not_enabled", issues: [{ message: "That species comes from a content pack your account doesn’t have yet" }] }, { status: 400 });
+  const packIssues = packProblems(hero, await packsFor(account.userId));
+  if (packIssues.length) return NextResponse.json({ error: "pack_not_enabled", issues: packIssues.map((message) => ({ message })) }, { status: 400 });
   const issues = computeHero(hero).issues;
   if (!hero.identity.name) issues.push({ code: "missing", message: "Give your Hero a name" });
   if (issues.length) return NextResponse.json({ error: "incomplete", issues }, { status: 400 });
