@@ -7,6 +7,8 @@ import { ARMOUR, WEAPONS, isPistol, isStandard, weaponFamily, type ArmourItem, t
 export interface WeaponClause {
   /** Omitted means any weapon */
   family?: "kyber" | "blaster" | "slugthrower" | "physical";
+  /** Any weapon except this family */
+  except?: "kyber";
   /** Standard-grade only (not the Advanced line) */
   standard?: boolean;
   pistol?: boolean;
@@ -23,15 +25,17 @@ export interface EquipmentRule {
 }
 
 const ANY: WeaponClause = {};
+/** "Any weapon" on a career other than the Jedi ones leaves out kyber weapons */
+const ANY_NON_KYBER: WeaponClause = { except: "kyber" };
 
 export const CAREER_EQUIPMENT: Record<string, EquipmentRule> = {
-  "bounty-hunter": { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
-  "freedom-fighter": { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
+  "bounty-hunter": { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
+  "freedom-fighter": { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
   "jedi-knight": { weapon: [{ family: "kyber" }], armour: null, text: "Any kyber weapon" },
-  pilot: { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
-  scholar: { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
-  smuggler: { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
-  droidsmith: { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
+  pilot: { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
+  scholar: { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
+  smuggler: { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
+  droidsmith: { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
   "force-scholar": { weapon: [{ family: "blaster" }], armour: null, text: "Any blaster" },
   dj: { weapon: [{ family: "blaster", standard: true }], armour: null, text: "Any standard blaster" },
   "jedi-wayseeker": { weapon: [{ family: "kyber" }], armour: null, text: "Any kyber weapon" },
@@ -44,15 +48,15 @@ export const CAREER_EQUIPMENT: Record<string, EquipmentRule> = {
   ambassador: { weapon: [{ family: "blaster" }], armour: null, text: "Any blaster" },
   assassin: { weapon: [{ family: "physical" }], armour: "any", text: "Any physical weapon and armour" },
   "crime-lord": { weapon: [{ family: "blaster", standard: true }], armour: "any", text: "Any standard blaster, armour" },
-  engineer: { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
+  engineer: { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
   "jedi-outcast": { weapon: [{ family: "kyber" }], armour: null, text: "Any kyber weapon" },
-  pathfinder: { weapon: [ANY], armour: "any", text: "Any weapon and armour" },
+  pathfinder: { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
   slicer: { weapon: [{ family: "blaster", standard: true }], armour: "any", text: "Any standard blaster, armour" },
   "pod-racer": { weapon: [{ family: "blaster", standard: true }], armour: null, text: "Any standard blaster" },
 };
 
 const fits = (w: WeaponItem, c: WeaponClause) =>
-  (!c.family || weaponFamily(w) === c.family) && (!c.standard || isStandard(w)) && (!c.pistol || isPistol(w)) && (!c.melee || w.range !== "Ranged");
+  (!c.family || weaponFamily(w) === c.family) && (!c.except || weaponFamily(w) !== c.except) && (!c.standard || isStandard(w)) && (!c.pistol || isPistol(w)) && (!c.melee || w.range !== "Ranged");
 
 /** Light armour is the plastoid and synth-leather armours short of full or medium coverage, and the suits */
 export const isLightArmour = (a: ArmourItem) => !/(Medium|Full) Coverage/i.test(a.name);

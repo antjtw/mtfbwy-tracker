@@ -69,6 +69,11 @@ describe("career equipment", () => {
     expect(weaponsFor("criminal").some((w) => w.id === "a280-blaster-rifle")).toBe(false);
     expect(weaponsFor("gladiator").every((w) => w.range !== "Ranged" && !/Kyber/.test(w.type))).toBe(true);
     expect(weaponsFor("meknek")).toEqual([]);
+    for (const id of ["bounty-hunter", "freedom-fighter", "pilot", "scholar", "smuggler", "droidsmith", "engineer", "pathfinder"]) {
+      const list = weaponsFor(id);
+      expect(list.some((w) => /Kyber/.test(w.type)), `${id} has no kyber weapons`).toBe(false);
+      expect(list.length, id).toBe(WEAPONS.filter((w) => !/Kyber/.test(w.type)).length);
+    }
     expect(armourFor("jedi-knight")).toEqual([]);
     expect(armourFor("outlaw").some((a) => /Full Coverage/.test(a.name))).toBe(false);
     expect(armourFor("smuggler").length).toBe(ARMOUR.length);
