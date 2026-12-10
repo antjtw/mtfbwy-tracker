@@ -27,7 +27,7 @@ export interface RollRequest {
   kind: "skill" | "saving" | "trait" | "attack" | "casting" | "die";
   /** The check's own modifier, applied automatically */
   modifier: number;
-  /** Where Advantage or Disadvantage might come from, shown as a reminder: they are situational, so the player adds the dice */
+  /** Where Advantage or Disadvantage comes from. A check that has some rolls with one d6 for it already added; the player can set it to 0. */
   advantage?: string[];
   disadvantage?: string[];
   /** A dice-only roll (a class die such as the Mystic Die): these dice are thrown straight away, with no Dyad */
@@ -87,6 +87,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const [baseMod, setBaseMod] = useState(0); // the check's own modifier
   const [extraMod, setExtraMod] = useState("0"); // an additional modifier typed in "More options"
   const [hints, setHints] = useState<{ advantage: string[]; disadvantage: string[] }>({ advantage: [], disadvantage: [] });
+  const preset = useRef({ adv: 0, dis: 0 }); // what the check itself brings: one Advantage or Disadvantage die when it is marked
   const [advCount, setAdvCount] = useState(0);
   const [disCount, setDisCount] = useState(0);
   const [extras, setExtras] = useState(noExtras);
@@ -165,8 +166,10 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     setBaseMod(request.modifier);
     setExtraMod("0");
     setHints({ advantage: request.advantage ?? [], disadvantage: request.disadvantage ?? [] });
-    setAdvCount(0);
-    setDisCount(0);
+    // A check marked with Advantage or Disadvantage rolls with one such die; the steppers can turn it off
+    preset.current = { adv: request.advantage?.length ? 1 : 0, dis: request.disadvantage?.length ? 1 : 0 };
+    setAdvCount(preset.current.adv);
+    setDisCount(preset.current.dis);
     setRoll(null);
     setExtraResult(null);
     setApplied([]);
@@ -284,8 +287,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     const extraTotal = extraValues.reduce((a, b) => a + b, 0);
     setPeek(false);
     busy.current = false;
-    setAdvCount(0); // Advantage and Disadvantage are situational, so each roll starts without them
-    setDisCount(0);
+    setAdvCount(preset.current.adv); // dice added by hand are for that roll only; what the check itself brings stays
+    setDisCount(preset.current.dis);
     // A dice-only roll (damage, a class die) carries its flat bonus: 1d8+2 shows the die, the +2 and the total
     const flat = dyad ? 0 : mod;
     if (rolls.length) setExtraResult({ rolls, total: extraTotal + flat, flat });
@@ -426,8 +429,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
             <div className="roller-steppers">
               <Stepper label="Advantage (+d6)" value={advCount} onChange={setAdvCount} disabled={locked} />
               <Stepper label="Disadvantage (−d6)" value={disCount} onChange={setDisCount} disabled={locked} />
-              {hints.advantage.length > 0 && <p className="roller-hint">Advantage may apply, from {hints.advantage.join(", ")}.</p>}
-              {hints.disadvantage.length > 0 && <p className="roller-hint">Disadvantage may apply, from {hints.disadvantage.join(", ")}.</p>}
+              {hints.advantage.length > 0 && <p className="roller-hint">Advantage applied, from {hints.advantage.join(", ")}. Set it to 0 to roll without it.</p>}
+              {hints.disadvantage.length > 0 && <p className="roller-hint">Disadvantage applied, from {hints.disadvantage.join(", ")}. Set it to 0 to roll without it.</p>}
             </div>
           )}
 
