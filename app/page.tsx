@@ -60,7 +60,9 @@ export default async function HomePage() {
             <p>Pick a species, an origin, a path and a career, then take your Hero to the table.</p>
           </Link>
           <Link href="/adventure-groups" className="feature">
-            <div className="image-placeholder" aria-hidden="true" />
+            <div className="feature-image">
+              <Image src="/home/gather-your-crew.webp" alt="" width={800} height={450} sizes="(max-width: 768px) 100vw, 344px" />
+            </div>
             <h2>Gather your crew</h2>
             <p>Join an adventure group, roll the Dyad together and watch the story unfold.</p>
           </Link>
