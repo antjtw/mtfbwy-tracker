@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { cardOptions, cardProblems } from "@/lib/hero/cardEligibility";
-import { computeHero, TRAIT_CAP } from "@/lib/hero/engine";
+import { computeHero, TRAIT_CAP, tierOf } from "@/lib/hero/engine";
 import { changesBetween, entryComplete, entryProblems, levelInfo, tierFor } from "@/lib/hero/levelup";
 import { type Card, type Hero, type LevelEntry, type ProgressionOptionId, type ProgressionPick, SKILLS, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { RadioList } from "./fields";
@@ -169,8 +169,12 @@ export function LevelUp({ characterId, characterName, hero, level, cards }: { ch
         <PageHeading title={`Level ${level} done`}>
           <p className="lede">{characterName} is level {done.characterLevel}.{done.complete ? " The tracker has their new slots." : " Some earlier choices are still open, so the tracker keeps its current slots until they’re filled in."}</p>
         </PageHeading>
+        {tierOf(done.characterLevel) > tierOf(done.characterLevel - 1) && (
+          <p className="note" role="note">{characterName} has reached {`Tier ${tierOf(done.characterLevel)}`}, so better weapons and armour are open to them. <Link className="standalone" href={`/c/${characterId}/equipment`}>Select equipment</Link></p>
+        )}
         <div className="step-nav">
           <Link className="btn quiet" href={`/c/${characterId}`}>Back to the tracker</Link>
+          <Link className="btn quiet" href={`/c/${characterId}/equipment`}>Select equipment</Link>
           <a className="btn" href={`/c/${characterId}/level-up`}>Next level</a>
         </div>
       </>

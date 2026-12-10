@@ -131,6 +131,11 @@ export function HeroOverview({ userId }: { userId: string }) {
               <span className="tag">After creation</span>
               <span className="task-summary">Level up once your Hero is created</span>
             </li>
+            <li>
+              <span className="task-link plain">Select equipment (Optional)</span>
+              <span className="tag">After creation</span>
+              <span className="task-summary">Pick a weapon and armour once your Hero is created, and again after each level that opens a higher tier</span>
+            </li>
           </ol>
         </section>
 
