@@ -205,16 +205,18 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
                   <DespairChip value={values[pool] ?? 0} adventure={pool} />
                 </section>
 
-                <section className="cs-tile cs-speed" aria-labelledby="cs-speed-h">
-                  <h2 id="cs-speed-h" className="cs-tile-title">Speed</h2>
-                  <p className="cs-big" title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</p>
-                  <p className="cs-tile-note">{sheet.speed.squares} squares</p>
-                </section>
+                <div className="cs-stack">
+                  <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
+                    <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
+                    <p className="cs-big">{sheet.evasion}</p>
+                  </section>
 
-                <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
-                  <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
-                  <p className="cs-big">{sheet.evasion}</p>
-                </section>
+                  <section className="cs-tile cs-speed" aria-labelledby="cs-speed-h">
+                    <h2 id="cs-speed-h" className="cs-tile-title">Speed</h2>
+                    <p className="cs-big" title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</p>
+                    <p className="cs-tile-note">{sheet.speed.squares} squares</p>
+                  </section>
+                </div>
 
                 <section className="cs-tile cs-armour" aria-labelledby="cs-arm-h">
                   <h2 id="cs-arm-h" className="cs-tile-title">Armour</h2>

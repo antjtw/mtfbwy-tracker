@@ -1086,7 +1086,9 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-wp { grid-column: span 6; }
 .cs-conditions-tile { grid-column: span 4; }
 .cs-despair { grid-column: span 2; align-items: flex-start; }
-.cs-speed, .cs-evasion, .cs-armour { grid-column: span 2; }
+.cs-stack { grid-column: span 2; display: flex; flex-direction: column; gap: var(--pad-2xs); min-width: 0; }
+.cs-stack .cs-tile { flex: 1; }
+.cs-armour { grid-column: span 4; }
 .cs-hp { grid-column: span 6; }
 .cs-armour .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cs-armour .slot { height: 24px; }
@@ -1107,9 +1109,10 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 @media (max-width: 600px) {
   .cs-wp, .cs-conditions-tile, .cs-hp { grid-column: span 12; }
   .cs-despair { grid-column: span 12; }
-  .cs-speed, .cs-evasion, .cs-armour { grid-column: span 4; }
+  .cs-stack { grid-column: span 4; }
+  .cs-armour { grid-column: span 8; }
 }
-.cs-tile.cs-armour .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cs-tile.cs-armour .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .cs-tile.cs-armour .slot { height: 28px; }
 .cs-despair .despair-chip { min-width: 0; width: 100%; padding-left: var(--pad-2xs); padding-right: var(--pad-2xs); justify-content: center; gap: var(--pad-2xs); }
 
@@ -1177,3 +1180,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-carry-detail summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--text-link, inherit); }
 .cs-add-equipment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-sm); margin: var(--pad-2xs) 0 var(--pad-sm); }
 .cs-add-equipment .hint { margin: 0; }
+
+/* The Configure link on the conditions tile is a size down from body links */
+.cs-conditions-tile .link-action { font-size: 16px; line-height: 24px; }
