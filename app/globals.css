@@ -602,6 +602,7 @@ select option { background: var(--page-bg); color: var(--input-value); }
 
 /* Deleting a character */
 .danger-zone { margin: var(--pad-3xl) 0 0; padding-top: var(--pad-md); border-top: 1px solid var(--outline-navy-subdued); }
+button.danger-link { background: none; border: 0; font-family: inherit; cursor: pointer; }
 .danger-link { color: var(--text-error); font-size: 19px; line-height: 28px; text-decoration: underline; display: inline-block; padding: calc((var(--target) - 28px) / 2) 0; }
 .btn.danger { color: var(--text-error); border-color: var(--outline-error); }
 @media (hover: hover) { .btn.danger:not(:disabled):hover { background: var(--danger-bg); } }
@@ -1131,4 +1132,32 @@ select option { background: var(--page-bg); color: var(--input-value); }
 .rules-back { margin: 0 0 var(--pad-sm); }
 @media (max-width: 900px) { .rules-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .rules-cards { grid-template-columns: minmax(0, 1fr); } .rules-card { min-height: 0; } }
-.group-edit { margin: 0 0 var(--pad-lg); }
+
+/* Adventure group page: title across the top, the group in two thirds, the way into the game in one third */
+.group-page { max-width: var(--container-max); }
+.group-head { margin-bottom: var(--pad-2xl); }
+.group-head h1 { margin: var(--pad-2xs) 0 0; }
+.group-year { color: var(--text-subdued); }
+.group-head .group-blurb { margin: var(--pad-sm) 0 0; }
+.group-edit { margin: var(--pad-2xs) 0 0; }
+.group-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-areas: "roster side" "extra side"; grid-template-rows: auto 1fr; gap: var(--pad-xl); align-items: start; }
+.group-roster-area { grid-area: roster; min-width: 0; }
+.group-extra { grid-area: extra; min-width: 0; }
+.group-roster { list-style: none; margin: var(--pad-2xs) 0 0; padding: 0; border-top: 1px solid var(--outline-navy); }
+.group-roster li { display: flex; align-items: center; gap: var(--pad-sm); min-height: 72px; padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy); }
+.group-person { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.group-user { font: 700 19px/28px var(--font-body); overflow-wrap: anywhere; }
+.group-hero { color: var(--text-subdued); font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
+.group-open { display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); color: var(--text-gold); }
+.group-open:hover { color: var(--text-default); }
+.group-block .hint { margin-bottom: var(--pad-xs); }
+.group-side { grid-area: side; position: sticky; top: var(--pad-lg); }
+.group-launch { display: flex; flex-direction: column; justify-content: space-between; gap: var(--pad-xl); min-height: 160px; padding: var(--pad-md); border: 1px solid var(--outline-gold); border-radius: 8px; background: var(--surface-navy-lighter); color: var(--text-default); text-decoration: none; font: 850 var(--h-md)/var(--h-md-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
+.group-launch:hover { background: var(--surface-gold-darker); }
+.group-launch-sub { display: inline-flex; align-items: center; gap: var(--pad-2xs); color: var(--text-gold); font: 500 16px/24px var(--font-body); text-transform: none; letter-spacing: 0; }
+.group-launch.empty { border-style: dashed; border-color: var(--outline-navy); }
+@media (max-width: 768px) {
+  .group-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "roster" "side" "extra"; grid-template-rows: auto; }
+  .group-side { position: static; }
+  .group-launch { min-height: 112px; }
+}

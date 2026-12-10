@@ -33,6 +33,7 @@ export interface GroupDetail {
   era: Era;
   blurb: string;
   inviteCode: string;
+  vttUrl: string;
   role: Role;
   members: Member[];
 }
@@ -56,11 +57,11 @@ export function groupStore(run: Run = withDatabase) {
           const rows = await run((x) =>
             x.all(
               `with g as (
-                 insert into v2.adventure_groups (owner_id, title, year, era, blurb, invite_code)
-                 values ($1::uuid, $2, $3, $4, $5, $6) returning id
+                 insert into v2.adventure_groups (owner_id, title, year, era, blurb, invite_code${input.vttUrl ? ", vtt_url" : ""})
+                 values ($1::uuid, $2, $3, $4, $5, $6${input.vttUrl ? ", $7" : ""}) returning id
                )
                insert into v2.group_members (group_id, user_id, role) select id, $1::uuid, 'gm' from g returning group_id`,
-              [owner, input.title, input.year, input.era, input.blurb, newInviteCode()],
+              [owner, input.title, input.year, input.era, input.blurb, newInviteCode(), ...(input.vttUrl ? [input.vttUrl] : [])],
             ),
           );
           return rows[0].group_id as string;
@@ -87,14 +88,20 @@ export function groupStore(run: Run = withDatabase) {
 
     /** A group and its members, for a member. Anyone else gets null. */
     async get(id: string, user: string): Promise<GroupDetail | null> {
-      const g = await run((x) =>
-        x.all(
-          `select g.id, g.title, g.year, g.era, g.blurb, g.invite_code, m.role
-           from v2.adventure_groups g join v2.group_members m on m.group_id = g.id
-           where g.id = $1::uuid and m.user_id = $2::uuid and g.archived_at is null`,
-          [id, user],
-        ),
-      );
+      const query = (withVtt: boolean) =>
+        run((x) =>
+          x.all(
+            `select g.id, g.title, g.year, g.era, g.blurb, g.invite_code, ${withVtt ? "g.vtt_url" : "''::text as vtt_url"}, m.role
+             from v2.adventure_groups g join v2.group_members m on m.group_id = g.id
+             where g.id = $1::uuid and m.user_id = $2::uuid and g.archived_at is null`,
+            [id, user],
+          ),
+        );
+      // Until the database update that adds the tabletop link has run, the group still opens without it
+      const g = await query(true).catch((e) => {
+        if ((e as { code?: string }).code === "42703") return query(false);
+        throw e;
+      });
       if (!g[0]) return null;
       const ms = await run((x) =>
         x.all(
@@ -114,6 +121,7 @@ export function groupStore(run: Run = withDatabase) {
         era: g[0].era as Era,
         blurb: g[0].blurb as string,
         inviteCode: g[0].invite_code as string,
+        vttUrl: (g[0].vtt_url as string | null) ?? "",
         role: g[0].role as Role,
         members: ms.map((r) => ({
           userId: r.user_id as string,
@@ -160,15 +168,21 @@ export function groupStore(run: Run = withDatabase) {
 
     /** The Games Master changes the title, year, era or description */
     async update(groupId: string, gm: string, input: GroupInput): Promise<boolean> {
-      const rows = await run((x) =>
-        x.all(
-          `update v2.adventure_groups g set title = $3, year = $4, era = $5, blurb = $6, updated_at = now()
-           where g.id = $1::uuid and g.archived_at is null
-             and exists (select 1 from v2.group_members m where m.group_id = g.id and m.user_id = $2::uuid and m.role = 'gm')
-           returning g.id`,
-          [groupId, gm, input.title, input.year, input.era, input.blurb],
-        ),
-      );
+      const run1 = (withVtt: boolean) =>
+        run((x) =>
+          x.all(
+            `update v2.adventure_groups g set title = $3, year = $4, era = $5, blurb = $6${withVtt ? ", vtt_url = $7" : ""}, updated_at = now()
+             where g.id = $1::uuid and g.archived_at is null
+               and exists (select 1 from v2.group_members m where m.group_id = g.id and m.user_id = $2::uuid and m.role = 'gm')
+             returning g.id`,
+            [groupId, gm, input.title, input.year, input.era, input.blurb, ...(withVtt ? [input.vttUrl] : [])],
+          ),
+        );
+      // With no database update yet and no link to save, the other details still save
+      const rows = await run1(true).catch((e) => {
+        if ((e as { code?: string }).code === "42703" && !input.vttUrl) return run1(false);
+        throw e;
+      });
       return rows.length > 0;
     },
 

@@ -6,12 +6,13 @@ import { BLURB_MAX, ERAS, groupProblems, type GroupProblems } from "@/lib/groups
 import { Field, NETWORK_NOTICE, Notice, postJson, useBusy } from "@/components/account/parts";
 
 /** Title, a canon year with BBY or ABY, and a short description */
-export function NewGroupForm({ group }: { /** Present when editing an existing group */ group?: { id: string; title: string; year: number; era: string; blurb: string } }) {
+export function NewGroupForm({ group }: { /** Present when editing an existing group */ group?: { id: string; title: string; year: number; era: string; blurb: string; vttUrl: string } }) {
   const router = useRouter();
   const [title, setTitle] = useState(group?.title ?? "");
   const [year, setYear] = useState(group ? String(group.year) : "");
   const [era, setEra] = useState<string>(group?.era ?? "BBY");
   const [blurb, setBlurb] = useState(group?.blurb ?? "");
+  const [vttUrl, setVttUrl] = useState(group?.vttUrl ?? "");
   const [errors, setErrors] = useState<GroupProblems>({});
   const [notice, setNotice] = useState<string | null>(null);
   const { busy, setBusy } = useBusy();
@@ -21,12 +22,12 @@ export function NewGroupForm({ group }: { /** Present when editing an existing g
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const local = groupProblems({ title, year, era, blurb });
+    const local = groupProblems({ title, year, era, blurb, vttUrl });
     setErrors(local);
     setNotice(null);
     if (Object.keys(local).length) return;
     setBusy(true);
-    const { status, data } = group ? await putJson(`/api/groups/${group.id}`, { title, year, era, blurb }) : await postJson("/api/groups", { title, year, era, blurb });
+    const { status, data } = group ? await putJson(`/api/groups/${group.id}`, { title, year, era, blurb, vttUrl }) : await postJson("/api/groups", { title, year, era, blurb, vttUrl });
     setBusy(false);
     if (status === 201) return router.push(`/adventure-groups/${data.id}`);
     if (status === 200 && group) {
@@ -63,6 +64,7 @@ export function NewGroupForm({ group }: { /** Present when editing an existing g
         <textarea id={blurbId} name="blurb" rows={4} maxLength={BLURB_MAX + 100} value={blurb} onChange={(e) => setBlurb(e.target.value)} />
         {errors.blurb && <div className="err">{errors.blurb}</div>}
       </div>
+      <Field label="Virtual tabletop link (optional)" hint="Where your game runs, for example your Roll20 or Foundry link. Your players get a Launch game button" name="vttUrl" type="url" inputMode="text" value={vttUrl} onChange={setVttUrl} error={errors.vttUrl} autoComplete="off" />
       <div className="actions">
         <button className="btn" type="submit" disabled={busy}>{busy ? (group ? "Saving…" : "Creating…") : group ? "Save changes" : "Create adventure group"}</button>
       </div>

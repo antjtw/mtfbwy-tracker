@@ -23,9 +23,9 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
     <main>
       <div className="col">
         <PageHeading title="Edit adventure group" eyebrow={group.title}>
-          <p className="lede">Change the title, the year or the description. Your invite link stays the same.</p>
+          <p className="lede">Change the title, year, description or tabletop link. Your invite link stays the same.</p>
         </PageHeading>
-        <NewGroupForm group={{ id: group.id, title: group.title, year: group.year, era: group.era, blurb: group.blurb }} />
+        <NewGroupForm group={{ id: group.id, title: group.title, year: group.year, era: group.era, blurb: group.blurb, vttUrl: group.vttUrl }} />
         <p className="section"><Link className="standalone" href={`/adventure-groups/${group.id}`}>Back to the group</Link></p>
       </div>
     </main>

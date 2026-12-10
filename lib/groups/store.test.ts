@@ -20,7 +20,7 @@ async function setup() {
 const GM = "00000000-0000-0000-0000-00000000000a";
 const P1 = "00000000-0000-0000-0000-00000000000b";
 const P2 = "00000000-0000-0000-0000-00000000000c";
-const input = { title: "The Hollow", year: 19, era: "BBY" as const, blurb: "Shadows over the Outer Rim" };
+const input = { title: "The Hollow", year: 19, era: "BBY" as const, blurb: "Shadows over the Outer Rim", vttUrl: "" };
 
 describe("adventure groups", () => {
   it("makes the creator the Games Master and lists the group for them only", async () => {
@@ -65,12 +65,13 @@ describe("adventure groups", () => {
     const id = await s.create(GM, input);
     const code = (await s.get(id, GM))!.inviteCode;
     await s.join(code, P1, null);
-    const next = { title: "The Hollow, Part Two", year: 3, era: "ABY" as const, blurb: "Back to Vael-Ketar" };
+    const next = { title: "The Hollow, Part Two", year: 3, era: "ABY" as const, blurb: "Back to Vael-Ketar", vttUrl: "https://example.com/game" };
     expect(await s.update(id, P1, next)).toBe(false);
     expect(await s.update(id, GM, next)).toBe(true);
     const g = await s.get(id, P1);
     expect([g?.title, g?.year, g?.era, g?.blurb]).toEqual(["The Hollow, Part Two", 3, "ABY", "Back to Vael-Ketar"]);
     expect(g?.inviteCode).toBe(code);
+    expect(g?.vttUrl).toBe("https://example.com/game");
   });
 
   it("lets only the Games Master reset the invite and remove players; the Games Master cannot leave", async () => {

@@ -5,7 +5,7 @@ import { cleanGroup, formatYear, groupProblems, looksLikeInviteCode } from "./ru
 describe("adventure group input", () => {
   it("accepts a title, a canon year and an era", () => {
     expect(groupProblems({ title: "The Hollow of Vael-Ketar", year: "19", era: "BBY", blurb: "" })).toEqual({});
-    expect(cleanGroup({ title: "  Hollow  ", year: "19", era: "BBY", blurb: " x " })).toEqual({ title: "Hollow", year: 19, era: "BBY", blurb: "x" });
+    expect(cleanGroup({ title: "  Hollow  ", year: "19", era: "BBY", blurb: " x " })).toEqual({ title: "Hollow", year: 19, era: "BBY", blurb: "x", vttUrl: "" });
   });
   it("says what is wrong in words", () => {
     expect(groupProblems({ title: " ", year: "nineteen", era: "AD", blurb: "x".repeat(501) })).toEqual({
@@ -15,6 +15,13 @@ describe("adventure group input", () => {
       blurb: "Keep the description to 500 characters or fewer",
     });
     expect(groupProblems({ title: "a", year: "100000", era: "ABY" }).year).toMatch(/between 0 and 99999/);
+  });
+  it("accepts an https tabletop link or none, and turns down anything else", () => {
+    expect(groupProblems({ title: "a", year: 1, era: "ABY", vttUrl: "" })).toEqual({});
+    expect(groupProblems({ title: "a", year: 1, era: "ABY", vttUrl: "https://app.roll20.net/join/123" })).toEqual({});
+    for (const bad of ["roll20.net", "http://example.com", "javascript:alert(1)", "https://", "https://a b"]) {
+      expect(groupProblems({ title: "a", year: 1, era: "ABY", vttUrl: bad }).vttUrl).toBeTruthy();
+    }
   });
   it("writes the year as canon does", () => {
     expect(formatYear(19, "BBY")).toBe("19 BBY");
