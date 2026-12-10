@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
 import { HashRedirect } from "@/components/rules/HashRedirect";
-import { CARDS, INTRO_ID, MORE_IDS } from "@/lib/rules/directory";
+import { CARDS, INTRO_ID, MORE_IDS, PLAYLIST } from "@/lib/rules/directory";
 import { partIndex, RULES } from "@/lib/rules/data";
 
 export const metadata = { title: "Rules" };
@@ -54,6 +54,7 @@ export default function RulesPage() {
 
         <p className="rules-more">
           {MORE_IDS.map((id) => byId[id] && <Link key={id} href={`/rules/${id}`}>{byId[id].title}</Link>)}
+          <a href={PLAYLIST.href} target="_blank" rel="noopener noreferrer">{PLAYLIST.label}<span className="sr-only"> (opens in a new tab)</span></a>
         </p>
         <p className="rules-source">
           From {RULES.source.title}, updated {new Date(RULES.source.editedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.

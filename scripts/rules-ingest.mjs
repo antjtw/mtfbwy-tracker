@@ -104,7 +104,10 @@ function nodeHtml(n) {
     case "callout": {
       const tone = (n.attrs.color ?? "gray_bg").replace(/_bg$/, "");
       const icon = emojiOnly(n.attrs.icon);
-      return `<aside class="callout tone-${tone}">${icon ? `<span class="callout-icon" aria-hidden="true">${icon}</span>` : ""}<div class="callout-body">${kidsHtml(n.kids, true)}</div></aside>`;
+      const body = kidsHtml(n.kids, true);
+      // The playlist link lives on the Rules page and feedback in the site banner, so these two callouts are left out of the text
+      if (/open\.spotify\.com|forms\.gle/.test(body)) return "";
+      return `<aside class="callout tone-${tone}">${icon ? `<span class="callout-icon" aria-hidden="true">${icon}</span>` : ""}<div class="callout-body">${body}</div></aside>`;
     }
     case "quote":
       return `<blockquote>${kidsHtml(n.kids, true)}</blockquote>`;

@@ -10,3 +10,6 @@ export const CARDS: { id: string; label: string; blurb: string; image?: string }
 ];
 
 export const MORE_IDS = ["acknowledgments", "change-log"];
+
+/** The ambience playlist, shown beside the other extras on the Rules page */
+export const PLAYLIST = { label: "Ambience playlist", href: "https://open.spotify.com/playlist/6RrU4jXIM4CCV3qeHkH7SZ" };
