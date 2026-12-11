@@ -9,6 +9,8 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ source?: string; tier?: string; q?: string }> };
 
+export const metadata = { title: "Cards" };
+
 export default async function CardsPage({ searchParams }: Props) {
   const { source = "", tier = "", q = "" } = await searchParams;
   if (!(await getRole())) redirect(`/code?next=${encodeURIComponent("/cards")}`);
@@ -24,7 +26,7 @@ export default async function CardsPage({ searchParams }: Props) {
   );
 
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="Cards">
           <p className="lede">Every card from the Abilities sheet.</p>

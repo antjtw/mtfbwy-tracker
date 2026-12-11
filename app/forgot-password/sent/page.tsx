@@ -5,7 +5,7 @@ export const metadata = { title: "Password reset" };
 
 export default function ResetSentPage() {
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <ResetSent />
       </div>

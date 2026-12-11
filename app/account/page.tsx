@@ -14,7 +14,7 @@ export default async function AccountPage() {
   if (!account) redirect(`/log-in?next=${encodeURIComponent("/account")}`);
   const profile = await profileFull(account.userId);
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="Account">
           <p className="lede">{profile ? profile.username : account.email}</p>

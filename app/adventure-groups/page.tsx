@@ -22,7 +22,7 @@ export default async function AdventureGroupsPage() {
     }
   }
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="Adventure groups">
           <p className="lede">{account ? (groups.length ? "Your tables, and the adventures they’re playing." : "No groups yet. Start one and invite your players.") : "Gather your table, share an invite link and bring your Heroes together."}</p>

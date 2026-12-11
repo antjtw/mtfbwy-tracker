@@ -403,10 +403,9 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
                 blurb: CAREER_BLURBS[c.id],
                 tags: [...grantTags(c.grants), `Tool: ${c.tool}`],
                 features: CAREER_FEATURES[c.id],
-                details: [`Starting equipment: ${c.equipment}`, ...c.fixedKit, `${c.pack} pack`, ...(c.notes ? [c.notes] : [])],
+                details: [`Starting equipment: ${c.equipment}`, ...c.fixedKit, `Starter pack: ${c.pack}`, ...(c.notes && !(CAREER_FEATURES[c.id] ?? []).some((f) => c.notes!.toLowerCase().startsWith(f.name.toLowerCase())) ? [c.notes] : [])],
               }))}
               onSelect={(id) => choose((h) => (id === h.career.id ? h : { ...h, career: { id }, choices: dropChoices(h, "career:"), equipment: undefined }))}
-              note={<p className="note">A skill you already have becomes Expertise.</p>}
             />
           )
         )}

@@ -22,7 +22,7 @@ export default async function HomePage() {
   const username = account ? (account.profile?.username ?? account.email) : null;
 
   return (
-    <main>
+    <main id="main">
       <div className="home">
         <section className="home-hero">
           <p className="eyebrow" aria-hidden="true">{username ? "Welcome back" : "Begin your adventures"}</p>

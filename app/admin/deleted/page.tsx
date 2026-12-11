@@ -8,13 +8,15 @@ import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Deleted characters" };
+
 export default async function DeletedCharactersPage() {
   if ((await getRole()) !== "gm") redirect(`/code?admin=1&next=${encodeURIComponent("/admin/deleted")}`);
   const store = getStore();
   const [deleted, players] = await Promise.all([store.deletedCharacters(), store.players()]);
   const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
   return (
-    <main>
+    <main id="main">
       <div className="col gm">
         <PageHeading title="Deleted characters">
           <p className="lede">Nothing here is gone. Each one is kept in full, and you can restore it or download it as JSON.</p>

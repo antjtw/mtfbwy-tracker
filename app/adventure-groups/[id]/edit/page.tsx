@@ -20,7 +20,7 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
   if (!group) notFound();
   if (group.role !== "gm") redirect(`/adventure-groups/${id}`);
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="Edit adventure group" eyebrow={group.title}>
           <p className="lede">Change the title, year, description or tabletop link. Your invite link stays the same.</p>

@@ -11,7 +11,7 @@ export default async function CreateHeroPage() {
   const account = await getAccount();
   if (!account) redirect(`/log-in?next=${encodeURIComponent("/heroes/new")}`);
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <HeroOverview userId={account.userId} />
       </div>

@@ -7,6 +7,8 @@ export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ next?: string; admin?: string }> };
 
+export const metadata = { title: "Enter your code" };
+
 export default async function CodePage({ searchParams }: Props) {
   const { next: rawNext = "/", admin } = await searchParams;
   // Only allow same-site relative redirects

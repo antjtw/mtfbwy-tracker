@@ -8,7 +8,7 @@ export default async function RulesSearchPage({ searchParams }: { searchParams: 
   const q = ((await searchParams).q ?? "").slice(0, 100);
   const hits = searchRules(RULES.sections, q);
   return (
-    <main className="rules-search">
+    <main id="main" className="rules-search">
       <h1>Search the rules</h1>
       <form action="/rules/search" role="search" className="rules-search-form">
         <label htmlFor="rq" className="sr-only">Search the rules</label>

@@ -11,7 +11,7 @@ export const metadata = { title: "Admin: people" };
 
 function NeedsUpdate() {
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="One more step" eyebrow="Admin">
           <p className="lede">The admin tables aren’t in the database yet. Sign in as GM on the set-up page and press Update the database, then come back.</p>
@@ -43,7 +43,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const link = (p: number) => `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), page: String(p) })}`;
   return (
-    <main>
+    <main id="main">
       <div className="col wide">
         <PageHeading title="People" eyebrow="Admin">
           <p className="lede">{total} {total === 1 ? "account" : "accounts"}{q ? ` matching “${q}”` : ""}.</p>

@@ -16,7 +16,7 @@ export default async function DraftLevelUpPage() {
   const [allCards, packs] = await Promise.all([getStore().cards(), packsFor(account.userId)]);
   const cards = allCards.filter((c) => c.sourceType === "path");
   return (
-    <main>
+    <main id="main">
       <div className="col wide">
         <div className="builder-col">
           <Suspense>

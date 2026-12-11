@@ -13,7 +13,7 @@ export const metadata = { title: "Admin: person" };
 
 function NeedsUpdate() {
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="One more step" eyebrow="Admin">
           <p className="lede">The admin tables aren’t in the database yet. Sign in as GM on the set-up page and press Update the database, then come back.</p>
@@ -41,7 +41,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
     throw e;
   }
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title={user.username ?? user.email} eyebrow="Admin">
           <p className="sub">{user.email}</p>

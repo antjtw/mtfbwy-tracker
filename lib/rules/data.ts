@@ -26,8 +26,10 @@ const isAddOn = (html: string) => {
   const books = [...html.matchAll(/Included in ([^<\n|]+)/g)].map((m) => m[1].trim());
   return books.length > 0 && !books.some((b) => CORE_BOOK.test(b));
 };
+/** Callouts are asides in the source; inside the page they are notes, not landmarks of their own */
+const asNotes = (html: string) => html.replace(/<aside\b/g, '<div role="note"').replace(/<\/aside>/g, "</div>");
 export function coreOnly(sections: readonly RuleSection[]): RuleSection[] {
-  return sections.filter((s) => !isAddOn(s.html)).map((s) => ({ ...s, children: coreOnly(s.children) }));
+  return sections.filter((s) => !isAddOn(s.html)).map((s) => ({ ...s, html: asNotes(s.html), children: coreOnly(s.children) }));
 }
 
 const source = rules as unknown as {

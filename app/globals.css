@@ -216,7 +216,7 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 button.slot::before { content: ""; position: absolute; inset: -5.5px -1.5px; }
 .slot.avail { border-color: var(--outline-gold); cursor: pointer; }
 .slot.used { background: var(--outline-gold); border-color: var(--outline-gold); color: var(--page-bg); cursor: pointer; } /* penalty number inverted into the fill */
-.slot.locked { border-color: var(--outline-navy); color: var(--outline-navy); cursor: default; }
+.slot.locked { border-color: var(--outline-navy); color: #8b9bb0; cursor: default; } /* 6.4:1 on the page: the penalty numbers are information, not decoration */
 /* Hover only where a real pointer exists, so taps on touch screens don't leave slots stuck dark gold */
 @media (hover: hover) {
   button.slot { transition: background-color 0.1s; }
@@ -1183,3 +1183,17 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 
 /* The Configure link on the conditions tile is a size down from body links */
 .cs-conditions-tile .link-action { font-size: 16px; line-height: 24px; }
+
+/* Skip link: first thing a keyboard user reaches, hidden until it has focus */
+.skip-link { position: absolute; left: var(--pad-sm); top: 0; z-index: 100; padding: var(--pad-xs) var(--pad-sm); background: var(--surface-gold-darker, #3a3220); color: var(--text-gold); border: 1px solid var(--outline-gold); border-radius: 0 0 8px 8px; transform: translateY(-120%); }
+.skip-link:focus { transform: none; }
+
+/* The "What counts" disclosure shows that it opens */
+.cs-carry-detail summary { list-style: none; gap: var(--pad-2xs); }
+.cs-carry-detail summary::-webkit-details-marker { display: none; }
+.cs-carry-detail summary::before { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform 0.12s ease-out; }
+.cs-carry-detail[open] summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .cs-carry-detail summary::before { transition: none; } }
+
+/* Resource labels on the sheet match the rows around them */
+.cs .use-name { font-size: 16px; line-height: 24px; }

@@ -10,6 +10,8 @@ import { creationIssues } from "@/lib/hero/levelup";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Select equipment" };
+
 export default async function EquipmentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await accessFor(id);
@@ -20,7 +22,7 @@ export default async function EquipmentPage({ params }: { params: Promise<{ id: 
   const back = <p className="section"><Link className="standalone" href={`/c/${id}`}>Back to the sheet</Link></p>;
   if ("error" in got) {
     return (
-      <main><div className="col wide"><div className="builder-col">
+      <main id="main"><div className="col wide"><div className="builder-col">
         <PageHeading title="Couldn’t open equipment"><p className="lede">{character.name} doesn’t have a Hero yet and one couldn’t be created.</p></PageHeading>
         <p className="err-text" role="alert">{got.error}</p>
         {back}
@@ -30,7 +32,7 @@ export default async function EquipmentPage({ params }: { params: Promise<{ id: 
   const hero = got.hero;
   if (!hero.career.id || creationIssues(hero).length) {
     return (
-      <main><div className="col wide"><div className="builder-col">
+      <main id="main"><div className="col wide"><div className="builder-col">
         <PageHeading title="Choose your career first"><p className="lede">Your career decides what you can pick, and it isn’t settled yet.</p></PageHeading>
         <p className="section"><Link className="btn" href={`/c/${id}/edit`}>Finish {character.name}</Link></p>
         {back}
@@ -40,7 +42,7 @@ export default async function EquipmentPage({ params }: { params: Promise<{ id: 
   const choices = equipmentChoices(hero.career.id, startingTier(hero));
   if (!choices) notFound();
   return (
-    <main>
+    <main id="main">
       <div className="col wide"><div className="builder-col">
         <EquipmentPicker characterId={id} characterName={character.name} level={hero.startingLevel} choices={choices} gear={careerGear(hero.career.id)} equipment={hero.equipment ?? {}} />
       </div></div>

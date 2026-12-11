@@ -40,7 +40,7 @@ export default async function PlayersPage() {
   const store = getStore();
   const [players, chars, role] = await Promise.all([store.players(), store.characters(), getRole()]);
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="The Nexuverse">
           <p className="lede">A multi-campaign story, spanning 200 years in a galaxy far, far away….</p>

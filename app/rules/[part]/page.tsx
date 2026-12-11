@@ -22,7 +22,7 @@ export default async function RulesPartPage({ params }: { params: Promise<{ part
   const part = RULES.sections.find((s) => s.id === id);
   if (!part) notFound();
   return (
-    <main>
+    <main id="main">
       <div className="rules-layout">
         <aside className="rules-side">
           <RulesNav nav={nav} current={part.id} />

@@ -10,6 +10,8 @@ import { ensureHero } from "@/lib/hero/ensure";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Edit Hero" };
+
 export default async function EditCharacterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await accessFor(id);
@@ -22,7 +24,7 @@ export default async function EditCharacterPage({ params }: { params: Promise<{ 
   const got = await ensureHero(store, character);
   if ("error" in got) {
     return (
-      <main>
+      <main id="main">
         <div className="col wide"><div className="builder-col">
           <PageHeading title="Couldn’t open the editor"><p className="lede">{character.name} doesn’t have a Hero yet and one couldn’t be created.</p></PageHeading>
           <p className="err-text" role="alert">{got.error}</p>
@@ -33,7 +35,7 @@ export default async function EditCharacterPage({ params }: { params: Promise<{ 
   }
   const hero = got.hero;
   return (
-    <main>
+    <main id="main">
       <div className="col wide">
         <div className="builder-col">
         <Suspense>

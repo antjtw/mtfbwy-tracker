@@ -7,13 +7,15 @@ import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Delete Hero" };
+
 export default async function DeleteCharacterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!(await getRole())) redirect(`/code?next=${encodeURIComponent(`/c/${id}/delete`)}`);
   const character = await getStore().character(id);
   if (!character) notFound();
   return (
-    <main>
+    <main id="main">
       <div className="col wide"><div className="builder-col">
         <PageHeading title={`Delete ${character.name}?`}>
           <p className="lede">This can’t be undone from here. Only the GM can bring a character back.</p>

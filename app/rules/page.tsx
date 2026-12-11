@@ -14,7 +14,7 @@ export default function RulesPage() {
   const byId = Object.fromEntries(RULES.sections.map((s) => [s.id, s]));
   const intro = byId[INTRO_ID];
   return (
-    <main>
+    <main id="main">
       <HashRedirect parts={index} />
       <div className="rules-home">
         <PageHeading title="Rules">

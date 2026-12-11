@@ -15,7 +15,7 @@ export default async function NewHeroPage() {
   if (!account) redirect(`/log-in?next=${encodeURIComponent("/heroes/new/build")}`);
   const [cards, packs] = await Promise.all([getStore().cards(), packsFor(account.userId)]);
   return (
-    <main>
+    <main id="main">
       <div className="col wide">
         <div className="builder-col">
           <Suspense>

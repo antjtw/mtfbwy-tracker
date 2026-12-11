@@ -29,6 +29,8 @@ function CharList({ chars }: { chars: Character[] }) {
   );
 }
 
+export const metadata = { title: "Characters" };
+
 export default async function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!(await getRole())) redirect(`/code?next=${encodeURIComponent(`/p/${id}`)}`);
@@ -44,7 +46,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const side = mine.filter((c) => !c.is_main);
 
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="Select a character">
           <p className="lede">Welcome, {first}. You’ve taken your first step into a larger world.</p>

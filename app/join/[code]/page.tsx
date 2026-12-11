@@ -19,7 +19,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
 
   if (!group) {
     return (
-      <main>
+      <main id="main">
         <div className="col">
           <PageHeading title="Invite not found">
             <p className="lede">That invite link isn’t right, or the Games Master has replaced it. Ask for a new one.</p>
@@ -38,7 +38,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
   const heroes = account ? (await ownedHeroStore(account.userId).list().catch(() => [])).map((h) => ({ id: h.id, name: h.name, description: h.description ?? "" })) : [];
 
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title={group.title} eyebrow={`You’re invited · ${formatYear(group.year, group.era)}`}>
           <p className="lede">{formatYear(group.year, group.era)}</p>

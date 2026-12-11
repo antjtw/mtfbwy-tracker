@@ -12,7 +12,7 @@ export default async function NewGroupPage() {
   if (!accountsConfigured()) redirect("/adventure-groups");
   if (!(await getAccount())) redirect(`/log-in?next=${encodeURIComponent("/adventure-groups/new")}`);
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="Create an adventure group" eyebrow="Adventure groups">
           <p className="lede">Name your adventure, set when it happens, then invite your players.</p>

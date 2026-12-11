@@ -23,7 +23,7 @@ export default async function MyHeroesPage() {
     if (!setupNeeded) throw e;
   }
   return (
-    <main>
+    <main id="main">
       <div className="col">
         <PageHeading title="My Heroes">
           <p className="lede">{heroes.length ? "Your Heroes, ready for the next adventure." : "No Heroes yet. Every story starts somewhere."}</p>

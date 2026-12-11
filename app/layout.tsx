@@ -26,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/FFDINVariable.ttf" as="font" type="font/ttf" crossOrigin="" />
       </head>
       <body>
+        <a className="skip-link" href="#main">Skip to main content</a>
         <SiteHeader />
         {children}
         <footer className="site-footer">

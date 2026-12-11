@@ -220,6 +220,7 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
 
                 <section className="cs-tile cs-armour" aria-labelledby="cs-arm-h">
                   <h2 id="cs-arm-h" className="cs-tile-title">Armour</h2>
+                  {sheet.armour && <p className="cs-tile-note">{sheet.armour.name}</p>}
                   {ch.ar_max > 0 ? (
                     <SlotGrid onlyMax label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => { buzz(n > ch.ar_used); patch(ch.id, { ar_used: n }); }} />
                   ) : (

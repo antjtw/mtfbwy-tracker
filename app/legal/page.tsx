@@ -7,7 +7,7 @@ const CONTACT = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
 export default function LegalPage() {
   return (
-    <main className="legal">
+    <main id="main" className="legal">
       <h1>Legal</h1>
       <p>{LONG_DISCLAIMER}</p>
 

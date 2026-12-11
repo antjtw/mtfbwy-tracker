@@ -11,6 +11,8 @@ import { creationIssues, levelInfo, levelToWorkOn } from "@/lib/hero/levelup";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Level up" };
+
 export default async function LevelUpPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ level?: string }> }) {
   const { id } = await params;
   const { level: levelParam } = await searchParams;
@@ -23,7 +25,7 @@ export default async function LevelUpPage({ params, searchParams }: { params: Pr
   const got = await ensureHero(store, character);
   if ("error" in got) {
     return (
-      <main>
+      <main id="main">
         <div className="col wide"><div className="builder-col">
           <PageHeading title="Couldn’t open level up"><p className="lede">{character.name} doesn’t have a Hero yet and one couldn’t be created.</p></PageHeading>
           <p className="err-text" role="alert">{got.error}</p>
@@ -40,7 +42,7 @@ export default async function LevelUpPage({ params, searchParams }: { params: Pr
   const unfinished = creationIssues(hero);
   if (unfinished.length) {
     return (
-      <main>
+      <main id="main">
         <div className="col wide"><div className="builder-col">
           <PageHeading title="Finish your Hero first"><p className="lede">Level-ups build on your starting choices, and a few are still open.</p></PageHeading>
           <ul className="plain-list">{unfinished.map((i, n) => <li key={n}>{i.message}</li>)}</ul>
@@ -54,7 +56,7 @@ export default async function LevelUpPage({ params, searchParams }: { params: Pr
   const info = level ? levelInfo(hero, level) : null;
   if (!level || !info) {
     return (
-      <main>
+      <main id="main">
         <div className="col wide"><div className="builder-col">
           <PageHeading title="Nothing to level up"><p className="lede">{character.name} is at the highest level, or that level isn’t open yet.</p></PageHeading>
           {back}
@@ -67,7 +69,7 @@ export default async function LevelUpPage({ params, searchParams }: { params: Pr
   const followed = new Set(info.followed.map((f) => slug(f.pathName)));
   const cards = (await store.cards()).filter((c) => c.sourceType === "path" && followed.has(slug(c.path)));
   return (
-    <main>
+    <main id="main">
       <div className="col wide"><div className="builder-col">
         <Suspense>
           <LevelUp characterId={id} characterName={character.name} hero={hero} level={level} cards={cards} packs={packs} />

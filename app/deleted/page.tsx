@@ -6,13 +6,15 @@ import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Deleted characters" };
+
 export default async function DeletedPage({ searchParams }: { searchParams: Promise<{ name?: string; player?: string }> }) {
   if (!(await getRole())) redirect("/code");
   const { name, player } = await searchParams;
   const players = await getStore().players();
   const owner = players.find((p) => p.id === player);
   return (
-    <main>
+    <main id="main">
       <div className="col wide"><div className="builder-col">
         <PageHeading title="Character deleted">
           <p className="lede">{name ? `${name} has been deleted.` : "The character has been deleted."} The GM keeps a copy and can bring them back.</p>

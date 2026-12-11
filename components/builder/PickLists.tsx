@@ -48,7 +48,7 @@ function Groups({ items, render, cards }: { items: readonly PickItem[]; render: 
     <>
       {groups.map((g) => (
         <div key={g} className="pick-group">
-          {g && <h3 className="choice-letter">{g}</h3>}
+          {g && <h2 className="choice-letter">{g}</h2>}
           <ul className={`pick-list ${cards ? "cards" : "rows"}`}>{items.filter((i) => (i.group ?? "") === g).map((i) => <li key={i.id}>{render(i)}</li>)}</ul>
         </div>
       ))}
@@ -98,10 +98,10 @@ export function SpeciesCards({ legend, items, value, onSelect }: { legend: strin
               <div className="species-summary">
                 <div className="species-art" aria-hidden="true">{i.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={i.image} alt="" /> : <span>{i.name[0]}</span>}</div>
                 <div className="species-text">
-                  <h4 id={headingId} className="species-name">
+                  <h3 id={headingId} className="species-name">
                     {i.name}
                     {chosen && <span className="species-picked"> (selected)</span>}
-                  </h4>
+                  </h3>
                   {i.blurb && <p>{i.blurb}</p>}
                   <div className="species-tags">
                     {(i.tags ?? []).map((t) => <span key={t} className="gold-tag">{t}</span>)}
@@ -142,10 +142,10 @@ export function PickRows({ legend, noun, items, value, onSelect, note }: { legen
           const headingId = `${base}-${i.id}`;
           return (
             <article className={`pick-row ${chosen ? "chosen" : ""}`}>
-              <h4 id={headingId} className="pick-name">
+              <h3 id={headingId} className="pick-name">
                 {i.name}
                 {chosen && <span className="species-picked"> (selected)</span>}
-              </h4>
+              </h3>
               {i.blurb && <p className="pick-blurb">{i.blurb}</p>}
               {i.tags && i.tags.length > 0 && <div className="species-tags">{i.tags.map((t) => <span key={t} className="gold-tag">{t}</span>)}</div>}
               {i.features && i.features.length > 0 && <Features features={i.features} />}

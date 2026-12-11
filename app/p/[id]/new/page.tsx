@@ -7,6 +7,8 @@ import { CURRENT_ADVENTURES } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "New character" };
+
 export default async function NewCharacterPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!(await getRole())) redirect(`/code?next=${encodeURIComponent(`/p/${id}/new`)}`);
@@ -19,7 +21,7 @@ export default async function NewCharacterPage({ params }: { params: Promise<{ i
     (a, b) => Number(CURRENT_ADVENTURES.includes(b)) - Number(CURRENT_ADVENTURES.includes(a)) || a.localeCompare(b),
   );
   return (
-    <main>
+    <main id="main">
       <div className="col wide">
         <div className="builder-col">
         <Suspense>

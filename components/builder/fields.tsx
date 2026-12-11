@@ -52,7 +52,7 @@ export function RadioList({ legend, name, options, value, onChange, hint, filter
           const key = groupBy ?? ((o: Option) => o.label[0].toUpperCase());
           return [...new Set(shown.map(key))].map((g) => (
             <div key={g} className="choice-group">
-              <h3 className="choice-letter">{g}</h3>
+              {g && <h2 className="choice-letter">{g}</h2>}
               <div className="choice-list">{shown.filter((o) => key(o) === g).map((o) => <ChoiceCard key={o.id} o={o} name={name} checked={value === o.id} onChange={onChange} />)}</div>
             </div>
           ));

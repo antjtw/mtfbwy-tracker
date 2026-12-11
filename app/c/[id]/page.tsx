@@ -9,6 +9,8 @@ import { ruleConditions } from "@/lib/rules/conditions";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = { title: "Hero sheet" };
+
 export default async function TrackerPage({
   params,
   searchParams,
@@ -34,7 +36,7 @@ export default async function TrackerPage({
   // A Hero built in the builder gets the full sheet; older tracked characters keep the slot tracker
   if (sheet) {
     return (
-      <main>
+      <main id="main">
         <div className="col wide cs-page">
           <CharacterSheet initial={ch} despair={despair} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
           {back}
@@ -43,7 +45,7 @@ export default async function TrackerPage({
     );
   }
   return (
-    <main>
+    <main id="main">
       <div className="col tracker">
         <Tracker initialTab={tab === "stats" || tab === "abilities" || tab === "inventory" ? tab : "slots"} initial={ch} despair={despair} playerName={playerName} />
         {back}
