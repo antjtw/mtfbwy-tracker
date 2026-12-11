@@ -42,4 +42,4 @@ Every species, origin, career and path comes from a book, and each book is a pac
 
 The four careers with no book chosen yet (Meknek, Outlaw, Criminal, Treasure Hunter) sit in "Atlas Dahlia’s Meditations", a working-title pack that appears in the admin's pack list and can be switched on per account.
 
-Not covered yet: the public rules pages still show everything, add-on content included.
+The public rules pages show the core rules only: `coreOnly` in `lib/rules/data.ts` leaves out any section whose "Included in ..." footer names an add-on book (today that is the Vanguard path), so a re-ingest of the Notion page can't bring it back. The change log still lists past additions.

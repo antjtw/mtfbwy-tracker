@@ -27,3 +27,27 @@ describe("rules contents", () => {
     expect(all).not.toMatch(/<script|onerror=|javascript:/i);
   });
 });
+
+import { coreOnly, RULES as CORE_RULES, type RuleSection } from "./data";
+import rawRules from "../../content/rules/rules.json";
+
+describe("the rules site is core rules only", () => {
+  const ids = (nodes: readonly RuleSection[]): string[] => nodes.flatMap((n) => [n.id, ...ids(n.children)]);
+  const raw = rawRules.sections as unknown as RuleSection[];
+
+  it("leaves out sections that belong to an add-on book", () => {
+    expect(ids(raw)).toContain("vanguard");
+    expect(ids(CORE_RULES.sections)).not.toContain("vanguard");
+  });
+
+  it("keeps everything else, and keeps the parts", () => {
+    expect(ids(CORE_RULES.sections).length).toBe(ids(raw).length - 1);
+    expect(CORE_RULES.sections.map((s) => s.id)).toEqual(raw.map((s) => s.id));
+  });
+
+  it("keeps sections from the Playtest manual or the Core Rules, and sections with no footer", () => {
+    const sec = (id: string, html: string): RuleSection => ({ id, title: id, level: 2, html, children: [] });
+    const kept = coreOnly([sec("a", "Included in the Playtest manual"), sec("b", "Included in the Core Rules"), sec("c", "no footer"), sec("d", "Included in Beyond the Stormwall")]);
+    expect(kept.map((s) => s.id)).toEqual(["a", "b", "c"]);
+  });
+});

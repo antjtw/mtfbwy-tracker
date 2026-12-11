@@ -16,11 +16,26 @@ export interface NavItem {
   children: NavItem[];
 }
 
-export const RULES = rules as unknown as {
+/**
+ * The rules site shows the core rules only. A section's "Included in ..." footer says which book it belongs to: the Playtest manual
+ * and the Core Rules are core, anything else (such as a path from an add-on collection) is a content pack and is left out here, so a
+ * re-ingest of the Notion page can't bring it back. A section with no footer stays.
+ */
+const CORE_BOOK = /^(the )?(playtest manual|core rules)$/i;
+const isAddOn = (html: string) => {
+  const books = [...html.matchAll(/Included in ([^<\n|]+)/g)].map((m) => m[1].trim());
+  return books.length > 0 && !books.some((b) => CORE_BOOK.test(b));
+};
+export function coreOnly(sections: readonly RuleSection[]): RuleSection[] {
+  return sections.filter((s) => !isAddOn(s.html)).map((s) => ({ ...s, children: coreOnly(s.children) }));
+}
+
+const source = rules as unknown as {
   source: { title: string; url: string; editedAt: string };
   generatedAt: string;
   sections: RuleSection[];
 };
+export const RULES = { ...source, sections: coreOnly(source.sections) };
 
 /** The contents tree: titles only, so the browser's navigation doesn't carry the whole rulebook */
 export function navOf(sections: readonly RuleSection[]): NavItem[] {
