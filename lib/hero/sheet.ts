@@ -28,6 +28,8 @@ export interface SheetAbility {
   cost?: string;
   /** Present when the text says it can be used once per rest, session or the like */
   per?: Refresh;
+  /** How many times it can be used between resets: "twice per full rest" is 2, "once per" is 1. Only set with `per`. */
+  uses?: number;
 }
 
 export interface SheetResource {
@@ -105,6 +107,16 @@ export function refreshOf(text: string): Refresh | undefined {
   return w === "short rest" ? "short" : w === "full rest" ? "full" : (w as Refresh);
 }
 
+const COUNT_WORDS: Record<string, number> = { once: 1, one: 1, twice: 2, two: 2, three: 3, four: 4, five: 5 };
+
+/** How many uses the wording gives between resets: "Once per full rest" is 1, "twice per short rest" or "three times per session" more */
+export function usesOf(text: string): number {
+  const m = text.match(/\b(once|twice|one|two|three|four|five|\d+)(?:\s+times?)?\s+per\s+(?:short rest|full rest|session|encounter|scene)\b/i);
+  if (!m) return 1;
+  const n = COUNT_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
+  return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
+}
+
 const LANGUAGE_ANSWER = /\.language(-\d+)?$|\.languages$/;
 const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))];
 
@@ -151,7 +163,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     const k = `${slug(source)}:${slug(name)}`;
     if (seen.has(k)) return;
     seen.add(k);
-    abilities.push({ key: k, name, source, text, kind: abilityKind(name, text), per: refreshOf(text) });
+    abilities.push({ key: k, name, source, text, kind: abilityKind(name, text), per: refreshOf(text), uses: refreshOf(text) ? usesOf(text) : undefined });
   };
   for (const f of SPECIES_FEATURES[hero.species.id] ?? []) add("Species", f.name, f.text);
   for (const f of ORIGIN_FEATURES[hero.origin.id] ?? []) add("Origin", f.name, f.text);
@@ -182,6 +194,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       cost: card.willpowerCostText || undefined,
       kind: kind === "passive" && card.actionRoll === "Yes" ? "move" : kind,
       per: refreshOf(card.content),
+      uses: refreshOf(card.content) ? usesOf(card.content) : undefined,
     });
   }
 
@@ -196,7 +209,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       const k = `card:${bundle.id}:${slug(m[1])}`;
       if (seen.has(k)) continue;
       seen.add(k);
-      abilities.push({ key: k, name: m[1].trim(), source: bundle.name, text: m[2].trim(), kind: abilityKind(m[1], m[2]), per: refreshOf(m[2]) });
+      abilities.push({ key: k, name: m[1].trim(), source: bundle.name, text: m[2].trim(), kind: abilityKind(m[1], m[2]), per: refreshOf(m[2]), uses: refreshOf(m[2]) ? usesOf(m[2]) : undefined });
     }
   }
   const tier0 = hero.choices[TIER0_KEY];
@@ -205,7 +218,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     if (!card || seen.has(`card:${card.id}`)) continue;
     seen.add(`card:${card.id}`);
     const kind = abilityKind(card.name, card.content);
-    abilities.push({ key: `card:${card.id}`, name: card.name, source: "Tier 0 Force power", text: card.content, cost: card.willpowerCostText || undefined, kind: kind === "passive" && card.actionRoll === "Yes" ? "move" : kind, per: refreshOf(card.content) });
+    abilities.push({ key: `card:${card.id}`, name: card.name, source: "Tier 0 Force power", text: card.content, cost: card.willpowerCostText || undefined, kind: kind === "passive" && card.actionRoll === "Yes" ? "move" : kind, per: refreshOf(card.content), uses: refreshOf(card.content) ? usesOf(card.content) : undefined });
   }
 
   const resources: SheetResource[] = d.resources.map((r) => ({

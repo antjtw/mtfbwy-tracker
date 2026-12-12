@@ -38,3 +38,12 @@ A number you can roll is a bordered button; a number that is only a value is pla
 - Mastery is drawn only for a proficiency step of 4 or more. The engine only produces 0 to 3 today, so nothing shows it yet; the legend lists it.
 - At 768px and under the sheet shows one section at a time (Stats and bonuses, Slots, Skills, Abilities, Inventory, Notes), stepped by the header arrow. Sections are hidden by CSS from `data-sec` attributes, so nothing jumps before hydration. The overview icon is inactive by design. Weapons move under Moves on small screens.
 - Follow-up, not built: an optional portrait chooser in the builder (upload limits, types, storage and errors to confirm).
+
+## Abilities and mobile navigation (second handoff)
+
+- Next arrow: pale gold at rest with a dark glyph; hover (only where the device can hover) is Surface/Gold/Darker with a light gold glyph; press adds an inset gold outline; keyboard focus is an outer gold ring. Accessible name "Next section".
+- Abilities: five tabs (Passives, Manoeuvres, Moves, Trigger moves, Rituals) in a 3 + 2 grid on small screens with 44px targets, wrapping rather than scrolling. Features are a flat list: source, title, text, divider.
+- Limited uses: `SheetAbility.uses` is read from the wording ("twice per short rest" is 2; "once per" is 1). A small Use button and "n of N used · Per full rest" replace the checkbox. The server caps at `uses`; `usePlay` now keeps the last confirmed counts so a failed save restores them. Resources such as Fury usages still use the boxes in Bonuses.
+- Mobile overview: the four-part control opens a vertical list of full-width tiles (Stats and bonuses to Imagery) with Breakdown set apart. Breakdown is a destination reached from there, with a way back; on large screens it is a link beside Level up. The Sheet / Breakdown tab strip and the standalone Level up link are gone; Level up now sits under Edit this Hero.
+- Despair sits under the lockup with no card, on both sizes.
+- Imagery: the app has no Hero images yet, so the section shows an empty state. It is hidden on large screens until there is a gallery.

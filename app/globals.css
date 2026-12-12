@@ -1084,7 +1084,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-tile-note { margin: 0; color: var(--text-subdued); font-size: 14px; line-height: 20px; }
 .cs-big { margin: 0; font: 850 28px/32px var(--font-heading); }
 .cs-wp { grid-column: span 6; }
-.cs-conditions-tile { grid-column: span 4; }
+.cs-conditions-tile { grid-column: span 6; }
 .cs-despair { grid-column: span 2; align-items: flex-start; }
 .cs-stack { grid-column: span 2; display: flex; flex-direction: column; gap: var(--pad-2xs); min-width: 0; }
 .cs-stack .cs-tile { flex: 1; }
@@ -1247,10 +1247,13 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
   .cs-carousel-title { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--pad-2xs); padding: var(--pad-2xs) var(--pad-3xs) var(--pad-2xs) var(--pad-xs); }
   .cs-carousel-title img { flex: none; }
   .cs-carousel-title h2 { margin: 0; text-transform: none; letter-spacing: normal; font: 400 16px/24px var(--font-body); color: var(--text-default); overflow-wrap: anywhere; }
-  .cs-carousel-overview { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; color: var(--text-subdued); }
-  .cs-carousel-next { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; border: 0; border-radius: 0; background: var(--text-gold); cursor: pointer; padding: 0; }
-  .cs-carousel-next:hover { background: var(--text-default); }
-  .cs-carousel-next:focus-visible { outline: 2px solid var(--text-default); outline-offset: -4px; }
+  .cs-carousel-overview { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-subdued); cursor: pointer; }
+  .cs-carousel-overview:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: -4px; }
+  /* The arrow: pale gold at rest with a dark glyph. Hover (only where a pointer can hover) and press stay gold; nothing turns white. */
+  .cs-carousel-next { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 0; background: var(--text-gold); color: var(--surface-navy-lighter); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+  .cs-next-glyph { width: 24px; height: 24px; background: currentColor; -webkit-mask: url("/sheet-icons/next.svg") center / contain no-repeat; mask: url("/sheet-icons/next.svg") center / contain no-repeat; }
+  .cs-carousel-next:active { background: var(--text-gold); color: var(--surface-navy-lighter); box-shadow: inset 0 0 0 2px var(--outline-gold-subdued); }
+  .cs-carousel-next:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; z-index: 1; } /* outside the control, so it neither moves nor resizes */
 
   /* Only the open section shows */
   .cs[data-active="stats"] [data-sec]:not([data-sec="stats"]),
@@ -1263,3 +1266,57 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
   .cs-left, .cs-right { gap: var(--pad-md); }
   .cs-skills { max-width: none; }
 }
+
+@media (max-width: 768px) and (hover: hover) {
+  .cs-carousel-next:hover { background: var(--surface-gold-darker); color: var(--text-gold); }
+  .cs-carousel-next:hover:active { box-shadow: inset 0 0 0 2px var(--outline-gold); }
+}
+
+/* Despair stands on its own under the lockup, with no card around it */
+.cs-despair-solo { display: flex; align-items: center; gap: var(--pad-xs); margin-top: var(--pad-sm); }
+.cs-despair-solo .cs-tile-title { flex: none; }
+.cs-despair-solo .despair-chip { flex: 1 1 0; min-width: 0; max-width: 360px; }
+.cs-lockup-links { display: flex; flex-wrap: wrap; gap: 0 var(--pad-md); margin: 0; }
+.cs-lockup-breakdown { background: none; border: 0; cursor: pointer; font-family: inherit; }
+.cs-back { margin: var(--pad-sm) 0; }
+
+/* Imagery has no content on large screens yet, and the dashboard only exists on small ones */
+.cs-imagery, .cs-overview { display: none; }
+
+/* Abilities: a flat list, five tabs, no horizontal scroll */
+.cs-abilities .ability-list { gap: 0; margin-top: var(--pad-md); }
+.cs-abilities .ability { padding: 0 0 var(--pad-md); margin-bottom: var(--pad-md); background: none; border: 0; border-bottom: 1px solid var(--outline-navy-subdued); border-radius: 0; }
+.cs-abilities .ability:last-child { border-bottom: 0; margin-bottom: 0; }
+.cs-abilities .ability-source { color: var(--text-gold-subdued) !important; font-size: 16px !important; line-height: 24px !important; }
+.cs-abilities .ability h3 { margin: 0; font-size: 19px; line-height: 28px; font-weight: 700; color: var(--text-default); }
+.cs-abilities .ability-text { margin-top: var(--pad-3xs); }
+.ability-uses { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs) var(--pad-sm); margin-top: var(--pad-sm); }
+.ability-use-btn { min-width: 64px; min-height: 44px; padding: 0 var(--pad-sm); background: transparent; color: var(--text-gold); border: 1px solid var(--outline-gold-subdued); border-radius: 8px; font: 700 19px/28px var(--font-body); cursor: pointer; }
+.ability-use-btn:hover:not(:disabled) { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
+.ability-use-btn:disabled { color: var(--text-subdued); border-color: var(--outline-navy-subdued); cursor: default; }
+.ability-uses .ability-count { margin: 0 0 0 auto; text-align: right; font-size: 16px; line-height: 24px; color: var(--text-default); overflow-wrap: anywhere; }
+.cs-subtabs { display: flex; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
+.cs-subtabs .tab-item { flex: 1 1 auto; min-width: 0; min-height: 44px; padding-inline: var(--pad-xs); overflow-wrap: anywhere; }
+.cs-subtabs .tab-item::before { inset: 0; }
+.cs-abilities, .cs-details { min-width: 0; max-width: 100%; }
+@media (max-width: 768px) {
+  .cs-subtabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+  .cs-subtabs .tab-item { grid-column: span 2; padding-inline: var(--pad-3xs); text-align: center; }
+  .cs-subtabs .tab-item:nth-child(n + 4) { grid-column: span 3; }
+  .cs-overview { display: block; }
+  .cs-overview h2 { margin: var(--pad-md) 0 0; font: 850 24px/32px var(--font-heading); text-transform: none; letter-spacing: normal; color: var(--text-default); }
+  .cs-overview-sub { margin: 0 0 var(--pad-sm); font: 700 16px/24px var(--font-body); color: var(--text-subdued); }
+  .cs-overview ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); }
+  .cs-overview-tile { display: flex; align-items: center; gap: var(--pad-xs); width: 100%; min-height: 52px; padding: var(--pad-2xs) var(--pad-xs); background: var(--surface-navy-lighter); color: var(--text-default); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; font: 700 16px/24px var(--font-body); text-align: left; cursor: pointer; }
+  .cs-overview-tile span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  .cs-overview-tile svg:last-child { flex: none; color: var(--text-subdued); }
+  .cs-overview-tile:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
+  .cs-overview-breakdown { margin-top: var(--pad-md); }
+  .cs-imagery { display: block; }
+  .cs-lockup-breakdown { display: none; }
+  .cs[data-active="overview"] [data-sec], .cs[data-active="overview"] .cs-carousel-head { display: none; }
+  .cs:not([data-active="overview"]) .cs-overview { display: none; }
+  .cs[data-active="imagery"] [data-sec]:not([data-sec="imagery"]) { display: none; }
+}
+.tab-bar[hidden] { display: none; }
+@media (max-width: 360px) { .cs-subtabs .tab-item { font-size: 15px; padding-inline: 2px; } }

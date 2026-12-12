@@ -15,7 +15,32 @@ import { RestButtons } from "./AbilitiesTab";
 import type { Play } from "./usePlay";
 import { Tabs } from "./parts";
 
-const PER_LABEL = { short: "once per short rest", full: "once per full rest", session: "once per session", encounter: "once per encounter", scene: "once per scene" } as const;
+const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
+
+/**
+ * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records
+ * one use. The button waits while the save is in flight and stops at the limit; a failed save leaves the confirmed count as it was.
+ */
+function UseRow({ name, max, used, per, onUse }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean> }) {
+  const [pending, setPending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const spent = used >= max;
+  const press = async () => {
+    if (pending || spent) return;
+    setPending(true);
+    setFailed(false);
+    const ok = await onUse();
+    setFailed(!ok);
+    setPending(false);
+  };
+  return (
+    <div className="ability-uses">
+      <button type="button" className="ability-use-btn" disabled={pending || spent} onClick={press} aria-label={`Use ${name}`}>Use</button>
+      <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
+      {failed && <p className="ability-count err-text" role="alert">Couldn’t save that use. Try again.</p>}
+    </div>
+  );
+}
 
 /** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
 function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: Play; loadout: LoadoutProps; carousel?: boolean }) {
@@ -44,24 +69,14 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
               )}
               {mine.length === 0 && chips.length === 0 && <p className="muted">Nothing here yet.</p>}
               <ul className="ability-list">
-                {mine.map((a) => {
-                  const k = `ability:${a.key}`;
-                  return (
-                    <li key={a.key} className="ability">
-                      <div className="ability-head">
-                        <h3>{a.name}</h3>
-                        {a.per && (
-                          <label className="ability-use">
-                            <input type="checkbox" className="use-box" checked={!!play.used[k]} onChange={(e) => play.set(k, e.target.checked ? 1 : 0)} />
-                            <span>Used <span className="muted">({PER_LABEL[a.per]})</span></span>
-                          </label>
-                        )}
-                      </div>
-                      <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
-                      <div className="ability-text"><RichText text={a.text} /></div>
-                    </li>
-                  );
-                })}
+                {mine.map((a) => (
+                  <li key={a.key} className="ability">
+                    <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
+                    <h3>{a.name}</h3>
+                    <div className="ability-text"><RichText text={a.text} /></div>
+                    {a.per && <UseRow name={a.name} max={a.uses ?? 1} used={play.used[`ability:${a.key}`] ?? 0} per={a.per} onUse={() => play.set(`ability:${a.key}`, (play.used[`ability:${a.key}`] ?? 0) + 1)} />}
+                  </li>
+                ))}
               </ul>
             </div>
           );

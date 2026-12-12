@@ -19,7 +19,7 @@ import { Panel, Plain, Rollable, sign } from "./parts";
 import { Marks, ProfMark, rollBonuses, type RollAsk } from "./StatsTab";
 import { CharacterLockup } from "./CharacterLockup";
 import { SkillList } from "./SkillList";
-import { SectionHeader, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
+import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useSheetSave } from "./useSheetSave";
@@ -38,6 +38,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
   const { save, error: saveError } = useSheetSave(initial.id);
   const [view, setView] = useState<"sheet" | "breakdown">("sheet");
   const [section, setSection] = useState<SectionKey>("stats"); // the open section of the small-screen sheet
+  const [overview, setOverview] = useState(false); // the small-screen dashboard of sections
   const small = useSmallScreen();
   const [flash, setFlash] = useState(0);
   const [damageMsg, setDamageMsg] = useState("");
@@ -71,18 +72,19 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods) });
 
   return (
-    <div className="cs" data-active={section}>
-      <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
+    <div className="cs" data-active={view === "sheet" && overview ? "overview" : section}>
+      <CharacterLockup
+        name={ch.name}
+        build={<CharacterBuild ch={ch} />}
+        editHref={`/c/${ch.id}/edit`}
+        levelUpHref={`/c/${ch.id}/level-up`}
+        extra={<button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("breakdown")}>Breakdown</button>}
+      />
 
-      <div className="cs-toolbar">
-        <div className="tab-bar" role="group" aria-label="Which view">
-          <button type="button" className="tab-item" aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Sheet</button>
-          <button type="button" className="tab-item" aria-pressed={view === "breakdown"} onClick={() => setView("breakdown")}>Breakdown</button>
-        </div>
-        <p className="cs-links">
-          <Link className="edit-link" href={`/c/${ch.id}/level-up`}>Level up</Link>
-        </p>
-      </div>
+      <section className="cs-despair-solo" aria-label="Despair">
+        <h2 className="cs-tile-title">Despair</h2>
+        <DespairChip value={values[pool] ?? 0} adventure={pool} />
+      </section>
 
       {!sheet.complete && (
         <div className="note unfinished" role="note">
@@ -91,12 +93,16 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
       )}
 
       {view === "breakdown" ? (
-        <Breakdown sheet={sheet} />
+        <>
+          <p className="cs-back"><button type="button" className="link-action" onClick={() => { setView("sheet"); setOverview(true); }}>Back to the hero sheet</button></p>
+          <Breakdown sheet={sheet} />
+        </>
       ) : (
         <>
           <ConditionNotice ch={ch} />
 
-          <SectionHeader active={section} onNext={() => setSection(nextSection(section))} />
+          <SectionHeader active={section} onNext={() => setSection(nextSection(section))} onOverview={() => setOverview(true)} />
+          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} />
 
           <div className="cs-layout">
             <div className="cs-left">
@@ -190,11 +196,6 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
 
                 <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { setActiveConditions(ids); save({ conditions: ids }); }} />
 
-                <section className="cs-tile cs-despair" aria-label="Despair">
-                  <h2 className="cs-tile-title">Despair</h2>
-                  <DespairChip value={values[pool] ?? 0} adventure={pool} />
-                </section>
-
                 <div className="cs-stack">
                   <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
                     <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
@@ -250,6 +251,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
               />
             </div>
           </div>
+          <section className="cs-imagery" data-sec="imagery" aria-labelledby="cs-imagery-h">
+            <h2 id="cs-imagery-h" className="sr-only">Imagery</h2>
+            <p className="muted">No images for this Hero yet.</p>
+          </section>
           {saveError && <p className="err-text" role="alert">{saveError}</p>}
         </>
       )}

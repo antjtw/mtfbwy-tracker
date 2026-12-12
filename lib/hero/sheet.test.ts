@@ -87,3 +87,13 @@ describe("roll effects", () => {
     expect(m.skills["Insight"].effects[0].text).toBe("Advantage on Insight rolls.");
   });
 });
+
+describe("usesOf", () => {
+  it("reads how many uses the wording gives", async () => {
+    const { usesOf } = await import("./sheet");
+    expect(usesOf("Once per full rest, you may reroll")).toBe(1);
+    expect(usesOf("You can do this twice per short rest")).toBe(2);
+    expect(usesOf("three times per session")).toBe(3);
+    expect(usesOf("no limit here")).toBe(1);
+  });
+});

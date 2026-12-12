@@ -21,7 +21,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   } else if (typeof body.key === "string" && Number.isInteger(body.value)) {
     const ability = sheet.abilities.find((a) => `ability:${a.key}` === body.key && a.per);
     const resource = sheet.resources.find((r) => r.key === body.key && r.spendable);
-    const max = ability ? 1 : resource ? resource.count : 0;
+    const max = ability ? (ability.uses ?? 1) : resource ? resource.count : 0;
     if (!ability && !resource) return NextResponse.json({ error: "unknown_key" }, { status: 400 });
     const v = Math.max(0, Math.min(max, body.value as number));
     if (v === 0) delete used[body.key];
