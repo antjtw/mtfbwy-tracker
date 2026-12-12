@@ -30,3 +30,11 @@ A number you can roll is a bordered button; a number that is only a value is pla
 - **Skills list** (`.cs-skills` in the left half): 18 rows of 44 px in the design's order (Athletics, Astrogation, Animal Handling, Coercion, then alphabetical). Each row has the 12 px tier marker, the trait, the name, any Advantage or Disadvantage mark, and the modifier in a 44 × 44 px target with a 44 × 28 px face. The list is 255 px wide on large screens and at most 360 px on small. The row's tier name is read out to screen readers.
 - **Legend** sits directly under the last row and uses the same marker component (`SkillTier`, SVGs in `public/skill-tiers/`): outlined circle, half-filled circle, filled circle, diamond.
 - The values in the designs (+7, -1 and so on) are sample data. Modifiers still come from the engine.
+
+## Amended hero sheet (skills row, Mastery, small-screen carousel)
+
+- Skill row order: tier marker, trait, signed modifier (44 x 44 target, 44 x 28 face), name, roll status. Rows are 52px. On large screens the name ellipsizes on one line when a status icon is present; on small screens it wraps. The full name is always in the accessible label.
+- `rollModifiers` now returns `effects` per skill or save (`kind`, `source`, `text`, `conditional`). Conditional effects (a lead-in such as "when concealing items", or a trailing condition) show a context block under the skill and a status icon, but are never added to the roll: the roller shows a reminder and the player adds the die. Unconditional effects still preset one die.
+- Mastery is drawn only for a proficiency step of 4 or more. The engine only produces 0 to 3 today, so nothing shows it yet; the legend lists it.
+- At 768px and under the sheet shows one section at a time (Stats and bonuses, Slots, Skills, Abilities, Inventory, Notes), stepped by the header arrow. Sections are hidden by CSS from `data-sec` attributes, so nothing jumps before hydration. The overview icon is inactive by design. Weapons move under Moves on small screens.
+- Follow-up, not built: an optional portrait chooser in the builder (upload limits, types, storage and errors to confirm).

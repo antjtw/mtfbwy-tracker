@@ -64,3 +64,26 @@ describe("sheet", () => {
     expect(buildSheet(h).abilities.some((x) => x.key.startsWith("card:"))).toBe(false);
   });
 });
+
+describe("roll effects", () => {
+  const r = (text: string) => rollModifiers([{ name: "Gift", text }]);
+  it("marks an effect with no situation as unconditional", () => {
+    const e = r("You have Advantage on Coercion rolls.").skills["Coercion"].effects[0];
+    expect(e.conditional).toBe(false);
+    expect(e.text).toBe("Advantage on Coercion rolls.");
+  });
+  it("treats a lead-in or a trailing condition as conditional and keeps it short", () => {
+    const a = r("When concealing items, you have Advantage on Stealth rolls. You can carry more.").skills["Stealth"].effects[0];
+    expect(a.conditional).toBe(true);
+    expect(a.text).toBe("Advantage on Stealth rolls when concealing items.");
+    const b = r("You ignore the effects of cold climates and you have Advantage on Perception or Investigation rolls related to smell").skills["Perception"].effects[0];
+    expect(b.conditional).toBe(true);
+    expect(b.text).toBe("Advantage on Perception or Investigation rolls related to smell.");
+  });
+  it("does not read a second effect in the sentence as a condition", () => {
+    const m = r("You have Advantage on Insight rolls, and Disadvantage on Deception rolls.");
+    expect(m.skills["Insight"].effects[0].conditional).toBe(false);
+    expect(m.skills["Deception"].effects[0].conditional).toBe(false);
+    expect(m.skills["Insight"].effects[0].text).toBe("Advantage on Insight rolls.");
+  });
+});

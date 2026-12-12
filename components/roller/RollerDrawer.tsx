@@ -30,6 +30,8 @@ export interface RollRequest {
   /** Where Advantage or Disadvantage comes from. A check that has some rolls with one d6 for it already added; the player can set it to 0. */
   advantage?: string[];
   disadvantage?: string[];
+  /** Effects tied to a situation. They are shown as a reminder but never added: the player adds the die only when the condition is met. */
+  maybe?: { kind: "advantage" | "disadvantage"; source: string; text: string }[];
   /** A dice-only roll (a class die such as the Mystic Die): these dice are thrown straight away, with no Dyad */
   dice?: Partial<Record<"d4" | "d6" | "d8" | "d10" | "d12" | "d20", number>>;
 }
@@ -87,6 +89,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const [baseMod, setBaseMod] = useState(0); // the check's own modifier
   const [extraMod, setExtraMod] = useState("0"); // an additional modifier typed in "More options"
   const [hints, setHints] = useState<{ advantage: string[]; disadvantage: string[] }>({ advantage: [], disadvantage: [] });
+  const [maybe, setMaybe] = useState<NonNullable<RollRequest["maybe"]>>([]);
   const preset = useRef({ adv: 0, dis: 0 }); // what the check itself brings: one Advantage or Disadvantage die when it is marked
   const [advCount, setAdvCount] = useState(0);
   const [disCount, setDisCount] = useState(0);
@@ -138,6 +141,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       setBaseMod(0);
       setExtraMod("0");
       setHints({ advantage: [], disadvantage: [] });
+      setMaybe([]);
       setAdvCount(0);
       setDisCount(0);
       setExtras(noExtras());
@@ -166,6 +170,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     setBaseMod(request.modifier);
     setExtraMod("0");
     setHints({ advantage: request.advantage ?? [], disadvantage: request.disadvantage ?? [] });
+    setMaybe(request.maybe ?? []);
     // A check marked with Advantage or Disadvantage rolls with one such die; the steppers can turn it off
     preset.current = { adv: request.advantage?.length ? 1 : 0, dis: request.disadvantage?.length ? 1 : 0 };
     setAdvCount(preset.current.adv);
@@ -433,6 +438,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
               <Stepper label="Disadvantage (−d6)" value={disCount} onChange={setDisCount} disabled={locked} />
               {hints.advantage.length > 0 && <p className="roller-hint">Advantage applied, from {hints.advantage.join(", ")}. Set it to 0 to roll without it.</p>}
               {hints.disadvantage.length > 0 && <p className="roller-hint">Disadvantage applied, from {hints.disadvantage.join(", ")}. Set it to 0 to roll without it.</p>}
+              {maybe.map((m) => <p key={`${m.kind}-${m.source}`} className="roller-hint"><b>{m.source}:</b> {m.text} Not added for you. Set {m.kind === "advantage" ? "Advantage" : "Disadvantage"} to 1 if this applies to this roll.</p>)}
               {advCount > 0 && disCount > 0 && (
                 <p className="roller-hint">Advantage and Disadvantage cancel each other out, one die for one. {advCount === disCount ? "This roll has neither." : `This roll has ${Math.abs(advCount - disCount)} ${advCount > disCount ? "Advantage" : "Disadvantage"} ${Math.abs(advCount - disCount) === 1 ? "die" : "dice"}.`}</p>
               )}

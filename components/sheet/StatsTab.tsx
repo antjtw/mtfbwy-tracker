@@ -40,7 +40,21 @@ export function AdvMark({ kind, sources }: { kind: "A" | "D"; sources: string[] 
   );
 }
 
-export function Marks({ mods }: { mods?: { advantage: string[]; disadvantage: string[] } }) {
+type Mods = { advantage: string[]; disadvantage: string[]; effects?: { kind: "advantage" | "disadvantage"; source: string; text: string; conditional: boolean }[] };
+
+/**
+ * What the roller is told about a check's Advantage and Disadvantage. Only effects with no condition are added to the roll;
+ * conditional ones travel as reminders, because the sheet cannot know whether the situation applies.
+ */
+export function rollBonuses(mods?: Mods): Pick<RollAsk, "advantage" | "disadvantage" | "maybe"> {
+  if (!mods) return {};
+  if (!mods.effects) return { advantage: mods.advantage, disadvantage: mods.disadvantage };
+  const sure = (kind: "advantage" | "disadvantage") => mods.effects!.filter((e) => e.kind === kind && !e.conditional).map((e) => e.source);
+  const maybe = mods.effects.filter((e) => e.conditional).map(({ kind, source, text }) => ({ kind, source, text }));
+  return { advantage: sure("advantage"), disadvantage: sure("disadvantage"), maybe };
+}
+
+export function Marks({ mods }: { mods?: Mods }) {
   if (!mods || (!mods.advantage.length && !mods.disadvantage.length)) return null;
   return (
     <span className="adv-marks">
@@ -68,11 +82,11 @@ export function StatsTab({ sheet, play, characterId, onRoll }: { sheet: Sheet; p
   const spendable = sheet.resources.filter((r) => r.spendable);
   const dice = sheet.resources.filter((r) => !r.spendable);
   /** A row that opens the roller with this check's modifier filled in */
-  const rollRow = (kind: "skill" | "saving", label: string, modifier: number, mods: { advantage: string[]; disadvantage: string[] } | undefined, children: React.ReactNode) => {
+  const rollRow = (kind: "skill" | "saving", label: string, modifier: number, mods: Mods | undefined, children: React.ReactNode) => {
     if (!onRoll) return children;
     const notes = [mods?.advantage.length ? `advantage may apply from ${mods.advantage.join(", ")}` : "", mods?.disadvantage.length ? `disadvantage may apply from ${mods.disadvantage.join(", ")}` : ""].filter(Boolean).join("; ");
     return (
-      <button type="button" className="roll-btn" aria-label={`Roll ${label}${kind === "saving" ? " saving roll" : ""}, ${sign(modifier)}${notes ? `; ${notes}` : ""}`} onClick={() => onRoll({ kind, label, modifier, advantage: mods?.advantage, disadvantage: mods?.disadvantage })}>
+      <button type="button" className="roll-btn" aria-label={`Roll ${label}${kind === "saving" ? " saving roll" : ""}, ${sign(modifier)}${notes ? `; ${notes}` : ""}`} onClick={() => onRoll({ kind, label, modifier, ...rollBonuses(mods) })}>
         {children}
       </button>
     );

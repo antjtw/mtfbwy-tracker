@@ -29,8 +29,9 @@ export function Rollable({ value, label, onRoll, tone, target }: { value: string
 export const Plain = ({ value }: { value: string | number }) => <b className="cs-value">{value}</b>;
 
 /** A row of tabs with arrow-key movement. Content is given as a function so only the open tab is drawn. */
-export function Tabs<K extends string>({ tabs, initial, label, small, children }: { tabs: readonly { key: K; label: string }[]; initial: K; label: string; small?: boolean; children: (key: K) => ReactNode }) {
-  const [tab, setTab] = useState<K>(initial);
+export function Tabs<K extends string>({ tabs, initial, label, small, value, hideBar, children }: { tabs: readonly { key: K; label: string }[]; initial: K; label: string; small?: boolean; /** Set to let something else choose the open tab */ value?: K; /** Hide the tab bar itself (the open tab is chosen elsewhere) */ hideBar?: boolean; children: (key: K) => ReactNode }) {
+  const [own, setTab] = useState<K>(initial);
+  const tab = value ?? own;
   const id = useId();
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -43,7 +44,7 @@ export function Tabs<K extends string>({ tabs, initial, label, small, children }
   };
   return (
     <div className="cs-tabs">
-      <div className={`tab-bar ${small ? "cs-subtabs" : "tab-bar-hero"}`} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+      <div className={`tab-bar ${small ? "cs-subtabs" : "tab-bar-hero"}`} hidden={hideBar} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {tabs.map((t) => (
           <button key={t.key} ref={(el) => { refs.current[t.key] = el; }} id={`${id}-t-${t.key}`} className="tab-item" role="tab" aria-selected={tab === t.key} aria-controls={`${id}-p-${t.key}`} tabIndex={tab === t.key ? 0 : -1} onClick={() => setTab(t.key)}>
             {t.label}

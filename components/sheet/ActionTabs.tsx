@@ -18,20 +18,25 @@ import { Tabs } from "./parts";
 const PER_LABEL = { short: "once per short rest", full: "once per full rest", session: "once per session", encounter: "once per encounter", scene: "once per scene" } as const;
 
 /** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
-function TakingAction({ sheet, play, loadout }: { sheet: Sheet; play: Play; loadout: LoadoutProps }) {
+function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: Play; loadout: LoadoutProps; carousel?: boolean }) {
   const hasCasting = sheet.casting.length > 0;
   const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
   return (
     <>
-      <h3 className="cs-sub cs-sub-first">Load out</h3>
-      <Loadout bare {...loadout} />
-      <h3 className="cs-sub">What you can do</h3>
+      {!carousel && (
+        <>
+          <h3 className="cs-sub cs-sub-first">Load out</h3>
+          <Loadout bare {...loadout} />
+          <h3 className="cs-sub">What you can do</h3>
+        </>
+      )}
       <Tabs tabs={tabs} initial="passive" label="How you act" small>
         {(kind: AbilityKind) => {
           const mine = sheet.abilities.filter((a) => a.kind === kind);
           const chips = kind === "move" && hasCasting ? ["Attack", "Cast a power", ...BASIC_ACTIONS.move.slice(1)] : [...BASIC_ACTIONS[kind]];
           return (
             <div className="cs-abilities">
+              {carousel && kind === "move" && <Loadout bare {...loadout} />}
               {chips.length > 0 && (
                 <ul className="chips basic-chips" aria-label={`${KIND_LABEL[kind]} everyone has`}>
                   {chips.map((c) => <li key={c} className="chip">{c}</li>)}
@@ -230,12 +235,20 @@ export interface LoadoutProps {
   onRoll: (ask: RollAsk) => void;
 }
 
-export function ActionTabs({ characterId, sheet, play, save, loadout }: { characterId: string; sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
+const TOP_OF = { abilities: "action", inventory: "inventory", notes: "notes" } as const;
+
+/**
+ * Everything under the status tiles. On large screens it is three tabs; on small screens the carousel chooses the tab
+ * (`section`), the tab bar is hidden and the weapons move under Moves.
+ */
+export function ActionTabs({ characterId, sheet, play, save, loadout, section, carousel }: { characterId: string; sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; section?: "abilities" | "inventory" | "notes"; carousel?: boolean }) {
   return (
-    <Tabs tabs={TOP} initial="action" label="Hero details">
-      {(key) =>
-        key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} weapons={loadout.weapons} /> : <Notes sheet={sheet} save={save} />
-      }
-    </Tabs>
+    <div className="cs-details" data-sec={section ?? "none"}>
+      <Tabs tabs={TOP} initial="action" label="Hero details" value={carousel && section ? TOP_OF[section] : undefined} hideBar={carousel}>
+        {(key) =>
+          key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} weapons={loadout.weapons} /> : <Notes sheet={sheet} save={save} />
+        }
+      </Tabs>
+    </div>
   );
 }

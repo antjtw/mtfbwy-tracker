@@ -1210,21 +1210,56 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 
 .cs-skills { min-width: 0; max-width: 255px; }
 .cs-skill-list, .cs-tier-legend { list-style: none; margin: 0; padding: 0; }
-.cs-skill { display: flex; align-items: center; gap: var(--pad-2xs); min-height: 44px; padding-left: var(--pad-3xs); border-bottom: 1px solid var(--outline-navy-subdued); }
+.cs-skill { display: flex; flex-direction: column; box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); } /* the rule sits inside the 52px row */
+.cs-skill-main { display: flex; align-items: center; gap: var(--pad-2xs); min-height: 52px; padding: var(--pad-3xs) 0 var(--pad-3xs) var(--pad-3xs); }
 .cs-tier { position: relative; flex: none; width: 12px; height: 12px; }
 .cs-tier img { position: absolute; display: block; max-width: none; left: 0; top: 0; }
-.cs-tier.step-3 img { left: -1px; top: -1px; } /* the 14px diamond centred in the 12px slot */
+.cs-tier.step-3 img, .cs-tier.step-4 img { left: -1px; top: -1px; } /* the 14px diamond and star centred in the 12px slot */
 .cs-skill-trait { flex: none; width: 26px; text-align: center; font: 700 12px/16px var(--font-body); color: var(--text-subdued); }
+/* The name takes what the modifier and the status leave. On large screens it stays on one line and ends in an ellipsis; the full name is still there for assistive technology. */
 .cs-skill-label { flex: 1 1 0; min-width: 0; font: 500 16px/24px var(--font-body); color: var(--text-default); }
-.cs-skill .adv-marks { flex: none; }
-.cs-roll.cs-roll-target { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; margin-bottom: -1px; } /* the row is 44px with its rule; the target is 44px and sits over it */
-.cs-roll-face { display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 4px; font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.cs-skill-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-roll-status { flex: none; display: block; width: 28px; height: 28px; }
+.cs-roll-status img { display: block; }
+.cs-roll.cs-roll-target { position: relative; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; border-radius: 0; }
+.cs-roll-face { display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--pad-2xs); font: 700 16px/24px var(--font-body); color: var(--text-default); }
 .cs-roll.cs-roll-target:hover { background: none; border-color: transparent; }
-.cs-roll.cs-roll-target:hover .cs-roll-face { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
-.cs-tier-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pad-2xs) var(--pad-md); padding: var(--pad-sm) var(--pad-3xs); }
-.cs-tier-legend li { display: inline-flex; align-items: center; gap: var(--pad-2xs); font-size: 16px; line-height: 24px; color: var(--text-subdued); white-space: nowrap; }
+.cs-roll.cs-roll-target:hover .cs-roll-face { background: var(--text-gold); border-color: var(--text-gold); color: var(--surface-navy-lighter); }
+.cs-roll.cs-roll-target:focus-visible { outline: none; }
+.cs-roll.cs-roll-target:focus-visible::after { content: ""; position: absolute; left: -2px; top: 6px; width: 48px; height: 32px; box-sizing: border-box; border: 2px solid var(--text-gold); border-radius: 10px; pointer-events: none; }
+.cs-skill-context { padding-bottom: var(--pad-xs); }
+.cs-skill-context p { margin: 0; padding: var(--pad-2xs) var(--pad-xs); background: var(--surface-navy-lighter); border-radius: var(--pad-2xs); font: 400 16px/24px var(--font-body); color: var(--text-subdued); overflow-wrap: anywhere; }
+.cs-skill-context p + p { margin-top: var(--pad-3xs); }
+.cs-skill-context b { font-weight: 700; }
+.cs-tier-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pad-2xs) var(--pad-xs); padding: var(--pad-sm) 0; }
+.cs-tier-legend li { display: inline-flex; align-items: center; gap: var(--pad-2xs); font-size: 12px; line-height: 16px; color: var(--text-subdued); white-space: nowrap; }
 
 @media (max-width: 768px) {
   .cs-lockup { gap: var(--pad-xs); }
   .cs-skills { max-width: 360px; }
+  .cs-skill-name { overflow: visible; text-overflow: clip; white-space: normal; } /* no truncation on small screens */
+}
+
+/* Small-screen hero sheet: one of six sections at a time, stepped through by the header's arrow. Large screens never see the header. */
+.cs-carousel-head { display: none; }
+@media (max-width: 768px) {
+  .cs-carousel-head { display: flex; align-items: stretch; height: 48px; margin-top: var(--pad-sm); border-radius: var(--pad-2xs); overflow: hidden; background: var(--surface-navy-lighter); }
+  .cs-carousel-title { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--pad-2xs); padding: var(--pad-2xs) var(--pad-3xs) var(--pad-2xs) var(--pad-xs); }
+  .cs-carousel-title img { flex: none; }
+  .cs-carousel-title h2 { margin: 0; text-transform: none; letter-spacing: normal; font: 400 16px/24px var(--font-body); color: var(--text-default); overflow-wrap: anywhere; }
+  .cs-carousel-overview { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; color: var(--text-subdued); }
+  .cs-carousel-next { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; border: 0; border-radius: 0; background: var(--text-gold); cursor: pointer; padding: 0; }
+  .cs-carousel-next:hover { background: var(--text-default); }
+  .cs-carousel-next:focus-visible { outline: 2px solid var(--text-default); outline-offset: -4px; }
+
+  /* Only the open section shows */
+  .cs[data-active="stats"] [data-sec]:not([data-sec="stats"]),
+  .cs[data-active="slots"] [data-sec]:not([data-sec="slots"]),
+  .cs[data-active="skills"] [data-sec]:not([data-sec="skills"]),
+  .cs[data-active="abilities"] [data-sec]:not([data-sec="abilities"]),
+  .cs[data-active="inventory"] [data-sec]:not([data-sec="inventory"]),
+  .cs[data-active="notes"] [data-sec]:not([data-sec="notes"]) { display: none; }
+  .cs-layout { margin-top: var(--pad-md); gap: 0; }
+  .cs-left, .cs-right { gap: var(--pad-md); }
+  .cs-skills { max-width: none; }
 }
