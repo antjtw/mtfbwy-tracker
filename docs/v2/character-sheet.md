@@ -23,3 +23,10 @@ A number you can roll is a bordered button; a number that is only a value is pla
 - Armour and equipment feeding Evasion and armour slots.
 - Rolling a power or ability from its card; unarmed and weapon damage types and ranges are free text.
 - The sheet design you are making in Figma: this is built on the existing tokens, ready to restyle.
+
+## Lockup and skills list (Figma "Hero sheet", large and small)
+
+- **Lockup** (`components/sheet/CharacterLockup.tsx`): a 64 px portrait, then the name (24/32 on large, 19/28 on small, 20 px then 12 px gap), the build line with gold bullets that can wrap, and "Edit this Hero". A Hero has no picture yet, so the portrait shows the first letter of the name; pass `portrait` when there is one. "Edit this Hero" replaces the toolbar's "Edit character"; "Level up" stays in the toolbar. The player's name above the heading is no longer shown.
+- **Skills list** (`.cs-skills` in the left half): 18 rows of 44 px in the design's order (Athletics, Astrogation, Animal Handling, Coercion, then alphabetical). Each row has the 12 px tier marker, the trait, the name, any Advantage or Disadvantage mark, and the modifier in a 44 × 44 px target with a 44 × 28 px face. The list is 255 px wide on large screens and at most 360 px on small. The row's tier name is read out to screen readers.
+- **Legend** sits directly under the last row and uses the same marker component (`SkillTier`, SVGs in `public/skill-tiers/`): outlined circle, half-filled circle, filled circle, diamond.
+- The values in the designs (+7, -1 and so on) are sample data. Modifiers still come from the engine.

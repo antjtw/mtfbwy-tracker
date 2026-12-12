@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { ConditionNotice, CharacterBuild, WillpowerPenalty } from "@/components/Tracker";
 import { DespairChip, usePolledDespair } from "@/components/Despair";
-import { PageHeading } from "@/components/PageHeading";
 import { RollerDrawer, type RollRequest } from "@/components/roller/RollerDrawer";
 import { SlotGrid } from "@/components/SlotGrid";
 import { SyncBadge, usePolledCharacters } from "@/components/usePolledCharacters";
@@ -18,6 +17,8 @@ import { Breakdown } from "./Breakdown";
 import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
 import { Marks, ProfMark, STEP_LABEL, type RollAsk } from "./StatsTab";
+import { CharacterLockup } from "./CharacterLockup";
+import { SkillTier } from "./SkillTier";
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useSheetSave } from "./useSheetSave";
@@ -27,7 +28,16 @@ import { useSheetSave } from "./useSheetSave";
  * below, a quarter of the width for bonuses, saving rolls and proficiencies, a quarter for skills, and half for
  * weapons and everything the Hero can do. Anything that can be rolled is a button that opens the dice roller.
  */
-export function CharacterSheet({ initial, despair, playerName, sheet, conditions }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[] }) {
+/** The order the design lists the skills in */
+const SKILL_ORDER = ["Athletics", "Astrogation", "Animal Handling", "Coercion", "Coordination", "Deception", "History", "Insight", "Investigation", "Medicine", "Negotiation", "Perception", "Piloting", "Religion", "Skulduggery", "Stealth", "Survival", "Technology"];
+const skillsInOrder = <T extends { skill: string }>(skills: readonly T[]) =>
+  [...skills].sort((a, b) => {
+    const i = SKILL_ORDER.indexOf(a.skill);
+    const j = SKILL_ORDER.indexOf(b.skill);
+    return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.skill.localeCompare(b.skill);
+  });
+
+export function CharacterSheet({ initial, despair, sheet, conditions }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[] }) {
   const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`);
   const ch = chars[0] ?? initial;
   const pool = despairPool(ch);
@@ -68,9 +78,7 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
 
   return (
     <div className="cs">
-      <PageHeading title={ch.name} eyebrow={playerName} compact>
-        <CharacterBuild ch={ch} />
-      </PageHeading>
+      <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
 
       <div className="cs-toolbar">
         <div className="tab-bar" role="group" aria-label="Which view">
@@ -78,7 +86,6 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
           <button type="button" className="tab-item" aria-pressed={view === "breakdown"} onClick={() => setView("breakdown")}>Breakdown</button>
         </div>
         <p className="cs-links">
-          <Link className="edit-link" href={`/c/${ch.id}/edit`}>Edit character</Link>
           <Link className="edit-link" href={`/c/${ch.id}/level-up`}>Level up</Link>
         </p>
       </div>
@@ -172,20 +179,23 @@ export function CharacterSheet({ initial, despair, playerName, sheet, conditions
                 </div>
 
                 <div className="cs-col">
-                  <Panel title="Skills" id="cs-skills">
-                    <ul className="prof-key" aria-label="What the marks mean">
-                      {STEP_LABEL.map((l, i) => <li key={l}><ProfMark step={i as ProficiencyStep} />{l}</li>)}
-                    </ul>
-                    <ul className="cs-rows cs-prof-rows">
-                      {[...sheet.skills].sort((a, b) => a.skill.localeCompare(b.skill)).map((s) => (
-                        <li key={s.skill}>
-                          <span className="cs-skill-name"><ProfMark step={s.step} /><b className="cs-abbr" aria-hidden="true">{s.trait}</b>{s.skill}<span className="sr-only">, {TRAIT_NAMES[s.trait]}, {STEP_LABEL[s.step].toLowerCase()}</span></span>
+                  <section className="cs-skills" aria-labelledby="cs-skills-h">
+                    <h2 id="cs-skills-h" className="sr-only">Skills</h2>
+                    <ul className="cs-skill-list">
+                      {skillsInOrder(sheet.skills).map((s) => (
+                        <li key={s.skill} className="cs-skill">
+                          <SkillTier step={s.step} />
+                          <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
+                          <span className="cs-skill-label">{s.skill}<span className="sr-only">, {TRAIT_NAMES[s.trait]}, {STEP_LABEL[s.step].toLowerCase()}</span></span>
                           <Marks mods={sheet.rollMods.skills[s.skill]} />
-                          <Rollable value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={rollRow("skill", s.skill, s.modifier, sheet.rollMods.skills[s.skill])} />
+                          <Rollable target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={rollRow("skill", s.skill, s.modifier, sheet.rollMods.skills[s.skill])} />
                         </li>
                       ))}
                     </ul>
-                  </Panel>
+                    <ul className="cs-tier-legend" aria-label="What the marks mean">
+                      {STEP_LABEL.map((l, i) => <li key={l}><SkillTier step={i as ProficiencyStep} />{l}</li>)}
+                    </ul>
+                  </section>
                 </div>
               </div>
             </div>

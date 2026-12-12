@@ -18,10 +18,10 @@ export function Panel({ title, id, children, className = "" }: { title: string; 
  * A number the player can roll shows as a button with a border and a die in the corner; a number that is only a
  * value is plain. Pressing it opens the roller with this check ready.
  */
-export function Rollable({ value, label, onRoll, tone }: { value: string; label: string; onRoll: () => void; tone?: "damage" }) {
+export function Rollable({ value, label, onRoll, tone, target }: { value: string; label: string; onRoll: () => void; tone?: "damage"; /** A 44 × 44 px target with a 44 × 28 px face, as on the skills list */ target?: boolean }) {
   return (
-    <button type="button" className={`cs-roll ${tone ?? ""}`} onClick={onRoll} aria-label={label}>
-      {value}
+    <button type="button" className={`cs-roll ${tone ?? ""} ${target ? "cs-roll-target" : ""}`} onClick={onRoll} aria-label={label}>
+      {target ? <span className="cs-roll-face">{value}</span> : value}
     </button>
   );
 }

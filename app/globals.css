@@ -1197,3 +1197,34 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 
 /* Resource labels on the sheet match the rows around them */
 .cs .use-name { font-size: 16px; line-height: 24px; }
+
+/* Hero sheet: character lockup and skills list (from the Figma "Hero sheet" large and small designs) */
+.cs-lockup { display: flex; align-items: flex-start; gap: var(--pad-md); } /* 20px between portrait and text; 12px on small screens */
+.cs-portrait { flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: var(--pad-xs); color: var(--text-subdued); font: var(--weight-title) 24px/32px var(--font-heading); }
+.cs-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cs-lockup-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.cs-lockup-name { margin: 0; font-family: var(--font-heading); font-weight: var(--weight-title); font-size: var(--h-md); line-height: var(--h-md-lh); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-default); overflow-wrap: anywhere; }
+.cs-lockup-text .build { font-size: 16px; line-height: 24px; width: 100%; }
+.cs-lockup-text .build li:not(:last-child)::after { content: "\200B\2022\200B"; margin: 0 5px; } /* zero-width spaces either side of the bullet let the line break there */
+.cs-lockup-edit { font-size: 16px; line-height: 24px; color: var(--text-gold); text-decoration: underline; text-underline-offset: 30%; text-decoration-thickness: 1px; padding-block: 10px; margin-block: -10px; } /* 44px tall to press, 24px tall to read */
+
+.cs-skills { min-width: 0; max-width: 255px; }
+.cs-skill-list, .cs-tier-legend { list-style: none; margin: 0; padding: 0; }
+.cs-skill { display: flex; align-items: center; gap: var(--pad-2xs); min-height: 44px; padding-left: var(--pad-3xs); border-bottom: 1px solid var(--outline-navy-subdued); }
+.cs-tier { position: relative; flex: none; width: 12px; height: 12px; }
+.cs-tier img { position: absolute; display: block; max-width: none; left: 0; top: 0; }
+.cs-tier.step-3 img { left: -1px; top: -1px; } /* the 14px diamond centred in the 12px slot */
+.cs-skill-trait { flex: none; width: 26px; text-align: center; font: 700 12px/16px var(--font-body); color: var(--text-subdued); }
+.cs-skill-label { flex: 1 1 0; min-width: 0; font: 500 16px/24px var(--font-body); color: var(--text-default); }
+.cs-skill .adv-marks { flex: none; }
+.cs-roll.cs-roll-target { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; margin-bottom: -1px; } /* the row is 44px with its rule; the target is 44px and sits over it */
+.cs-roll-face { display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 4px; font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.cs-roll.cs-roll-target:hover { background: none; border-color: transparent; }
+.cs-roll.cs-roll-target:hover .cs-roll-face { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
+.cs-tier-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pad-2xs) var(--pad-md); padding: var(--pad-sm) var(--pad-3xs); }
+.cs-tier-legend li { display: inline-flex; align-items: center; gap: var(--pad-2xs); font-size: 16px; line-height: 24px; color: var(--text-subdued); white-space: nowrap; }
+
+@media (max-width: 768px) {
+  .cs-lockup { gap: var(--pad-xs); }
+  .cs-skills { max-width: 360px; }
+}
