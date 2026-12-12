@@ -1324,3 +1324,9 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 /* Ability body text: Text/Standard - Subdued at the small body size (16/24), lists included */
 .cs-abilities .ability .ability-text, .cs-abilities .ability .ability-text :where(p, li, ul, ol, span, em, a) { font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .cs-abilities .ability .ability-text :where(strong, b) { font-weight: 700; color: inherit; }
+/* Ability text spacing from the design's text properties: 8px between paragraphs and lists, 4px between list items */
+.cs-abilities .ability .ability-text > * { margin-block: 0; }
+.cs-abilities .ability .ability-text > * + * { margin-top: var(--pad-2xs); }
+.cs-abilities .ability .ability-text li { margin: 0; }
+.cs-abilities .ability .ability-text li + li { margin-top: var(--pad-3xs); }
+.cs-abilities .ability .ability-text li > :where(ul, ol) { margin-top: var(--pad-3xs); }
