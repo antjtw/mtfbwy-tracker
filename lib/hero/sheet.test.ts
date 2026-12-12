@@ -97,3 +97,21 @@ describe("usesOf", () => {
     expect(usesOf("no limit here")).toBe(1);
   });
 });
+
+describe("shared uses", () => {
+  it("ties a feature that points at the Fury section to the Fury count", () => {
+    const h = emptyHero();
+    h.species = { id: "wookiee" };
+    h.origin = { id: "survivor" };
+    h.choices = { [choiceKey("origin:survivor", "skill")]: "Insight", [choiceKey(pathKey("marauder"), "skills")]: ["Athletics", "Survival"] };
+    h.path = { id: "marauder", archetypeId: "tank" };
+    h.career = { id: "smuggler" };
+    const s = buildSheet(h);
+    const fury = s.resources.find((r) => r.name === "Fury")!;
+    const a = s.abilities.find((x) => x.resourceKey === fury.key);
+    expect(a).toBeTruthy();
+    expect(a!.uses).toBe(fury.count);
+    expect(a!.per).toBe("full");
+    expect(a!.text).not.toMatch(/listed in the Fury section/);
+  });
+});

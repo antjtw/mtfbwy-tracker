@@ -74,7 +74,7 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
                     <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
                     <h3>{a.name}</h3>
                     <div className="ability-text"><RichText text={a.text} /></div>
-                    {a.per && <UseRow name={a.name} max={a.uses ?? 1} used={play.used[`ability:${a.key}`] ?? 0} per={a.per} onUse={() => play.set(`ability:${a.key}`, (play.used[`ability:${a.key}`] ?? 0) + 1)} />}
+                    {a.per && <UseRow name={a.name} max={a.uses ?? 1} used={play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0} per={a.per} onUse={() => play.set(a.resourceKey ?? `ability:${a.key}`, (play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0) + 1)} />}
                   </li>
                 ))}
               </ul>

@@ -30,6 +30,8 @@ export interface SheetAbility {
   per?: Refresh;
   /** How many times it can be used between resets: "twice per full rest" is 2, "once per" is 1. Only set with `per`. */
   uses?: number;
+  /** When the uses are a resource's ("a number of times as listed in the Fury section"), that resource's key: the count is shared with it */
+  resourceKey?: string;
 }
 
 export interface SheetResource {
@@ -230,6 +232,17 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     refresh: r.kind === "assess" ? "short" : r.kind === "fury" ? "full" : undefined,
     note: r.kind === "fury" ? `+${r.extra} damage when you use it` : undefined,
   }));
+
+  // A feature that says its uses are "listed in the Fury section" shares that resource's count and reset
+  for (const a of abilities) {
+    const m = a.text.match(/number of times[^.]*\blisted in the (\w+) section/i);
+    const r = m && resources.find((x) => x.spendable && x.name.toLowerCase() === m[1].toLowerCase());
+    if (!r) continue;
+    a.resourceKey = r.key;
+    a.uses = r.count;
+    a.per = r.refresh;
+    a.text = a.text.replace(/\s*You may use this feature a number of times[^.]*\blisted in the \w+ section\.?/i, "").trim();
+  }
 
   return {
     name: hero.identity.name,

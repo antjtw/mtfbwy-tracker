@@ -48,7 +48,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
   const askRoll = (ask: RollAsk) => setRollRequest((r) => ({ ...ask, id: (r?.id ?? 0) + 1 }));
 
   const traitMods = Object.fromEntries(sheet.traits.map((t) => [t.trait, t.modifier])) as Record<(typeof sheet.traits)[number]["trait"], number>;
-  const spendable = sheet.resources.filter((r) => r.spendable);
+  const linked = new Set(sheet.abilities.map((a) => a.resourceKey)); // uses shown on their feature, not as boxes
+  const spendable = sheet.resources.filter((r) => r.spendable && !linked.has(r.key));
   const dice = sheet.resources.filter((r) => !r.spendable);
   const fury = sheet.resources.find((r) => r.name === "Fury");
 

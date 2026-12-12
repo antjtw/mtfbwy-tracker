@@ -1330,3 +1330,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-abilities .ability .ability-text li { margin: 0; }
 .cs-abilities .ability .ability-text li + li { margin-top: var(--pad-3xs); }
 .cs-abilities .ability .ability-text li > :where(ul, ol) { margin-top: var(--pad-3xs); }
+.cs-abilities .ability .ability-text ul { list-style: disc; }
+.cs-abilities .ability .ability-text ol { list-style: decimal; }
+.cs-abilities .ability .ability-text li > ul { list-style: disc; }
