@@ -19,6 +19,7 @@ import { Panel, Plain, Rollable, sign } from "./parts";
 import { Marks, ProfMark, rollBonuses, type RollAsk } from "./StatsTab";
 import { CharacterLockup } from "./CharacterLockup";
 import { SkillList } from "./SkillList";
+import { RestView } from "./RestView";
 import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
@@ -36,10 +37,11 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
   const { values, add: addDespair } = usePolledDespair(despair);
   const play = usePlay(initial.id, sheet.used);
   const { save, error: saveError } = useSheetSave(initial.id);
-  const [view, setView] = useState<"sheet" | "breakdown">("sheet");
+  const [view, setView] = useState<"sheet" | "breakdown" | "short" | "full">("sheet");
   const [section, setSection] = useState<SectionKey>("stats"); // the open section of the small-screen sheet
   const [overview, setOverview] = useState(false); // the small-screen dashboard of sections
   const small = useSmallScreen();
+  const [notes, setNotes] = useState(sheet.notes); // kept here so a rest can write into them
   const [flash, setFlash] = useState(0);
   const [damageMsg, setDamageMsg] = useState("");
   const [weapons, setWeapons] = useState<Weapon[]>(sheet.loadout);
@@ -79,7 +81,13 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
         build={<CharacterBuild ch={ch} />}
         editHref={`/c/${ch.id}/edit`}
         levelUpHref={`/c/${ch.id}/level-up`}
-        extra={<button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("breakdown")}>Breakdown</button>}
+        extra={
+          <>
+            <button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("short")}>Short rest</button>
+            <button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("full")}>Full rest</button>
+            <button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("breakdown")}>Breakdown</button>
+          </>
+        }
       />
 
       <section className="cs-despair-solo" aria-label="Despair">
@@ -93,7 +101,18 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
         </div>
       )}
 
-      {view === "breakdown" ? (
+      {view === "short" || view === "full" ? (
+        <RestView
+          kind={view}
+          sheet={sheet}
+          ch={ch}
+          patch={patch}
+          play={play}
+          notes={notes}
+          onNotes={(text) => { setNotes(text); save({ notes: text }); }}
+          onDone={() => { setView("sheet"); setOverview(true); }}
+        />
+      ) : view === "breakdown" ? (
         <>
           <p className="cs-back"><button type="button" className="link-action" onClick={() => { setView("sheet"); setOverview(true); }}>Back to the hero sheet</button></p>
           <Breakdown sheet={sheet} />
@@ -103,7 +122,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
           <ConditionNotice ch={ch} />
 
           <SectionHeader active={section} onNext={() => setSection(nextSection(section))} onOverview={() => setOverview(true)} />
-          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} />
+          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} onRest={(k) => { setOverview(false); setView(k); }} />
 
           <div className="cs-layout">
             <div className="cs-left">
@@ -245,9 +264,9 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                 carousel={small}
                 section={section === "abilities" || section === "inventory" || section === "notes" ? section : undefined}
                 characterId={ch.id}
-                sheet={sheet}
+                sheet={{ ...sheet, notes }}
                 play={play}
-                save={save}
+                save={(b) => { if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
                 loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { setWeapons(next); save({ loadout: next }); }, onRoll: askRoll }}
               />
             </div>

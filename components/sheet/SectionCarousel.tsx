@@ -36,7 +36,7 @@ export function useSmallScreen(): boolean {
 export function SectionIcon({ name }: { name: SectionKey }) {
   if (name === "imagery") {
     return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#DFBF79" strokeWidth="1.3125" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E1DFB8" strokeWidth="1.3125" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
         <rect x="3.75" y="4.5" width="16.5" height="15" rx="1.5" />
         <circle cx="9" cy="9.75" r="1.5" />
         <path d="m3.75 16.5 4.5-4.5 3.75 3.75 2.25-2.25 5.99 5.99" />
@@ -77,7 +77,7 @@ export function SectionHeader({ active, onNext, onOverview }: { active: SectionK
 }
 
 /** The mobile dashboard: a vertical list of full-width tiles, one per section, with Breakdown set apart at the end */
-export function SectionOverview({ onOpen, onBreakdown }: { onOpen: (key: SectionKey) => void; onBreakdown: () => void }) {
+export function SectionOverview({ onOpen, onBreakdown, onRest }: { onOpen: (key: SectionKey) => void; onBreakdown: () => void; onRest: (kind: "short" | "full") => void }) {
   return (
     <nav className="cs-overview" aria-label="Sections of the hero sheet">
       <h2>Hero sheet</h2>
@@ -88,6 +88,16 @@ export function SectionOverview({ onOpen, onBreakdown }: { onOpen: (key: Section
             <button type="button" className="cs-overview-tile" onClick={() => onOpen(s.key)}>
               <SectionIcon name={s.key} />
               <span>{s.title}</span>
+              <Chevron />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <ul className="cs-overview-rests">
+        {(["short", "full"] as const).map((k) => (
+          <li key={k}>
+            <button type="button" className="cs-overview-tile" onClick={() => onRest(k)}>
+              <span>{k === "short" ? "Short rest" : "Full rest"}</span>
               <Chevron />
             </button>
           </li>

@@ -1296,13 +1296,11 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .ability-use-btn:disabled { color: var(--text-subdued); border-color: var(--outline-navy-subdued); cursor: default; }
 .ability-uses .ability-count { margin: 0 0 0 auto; text-align: right; font-size: 16px; line-height: 24px; color: var(--text-default); overflow-wrap: anywhere; }
 .cs-subtabs { display: flex; flex-wrap: wrap; max-width: 100%; box-sizing: border-box; }
-.cs-subtabs .tab-item { flex: 1 1 auto; min-width: 0; min-height: 44px; padding-inline: var(--pad-xs); overflow-wrap: anywhere; }
+.cs-subtabs .tab-item { flex: 1 1 auto; min-width: 0; min-height: 44px; padding-inline: var(--pad-xs); text-align: center; overflow-wrap: anywhere; } /* as wide as its label; a row that has room keeps going, and a row that runs out wraps and its items stretch to fill */
 .cs-subtabs .tab-item::before { inset: 0; }
 .cs-abilities, .cs-details { min-width: 0; max-width: 100%; }
 @media (max-width: 768px) {
-  .cs-subtabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
-  .cs-subtabs .tab-item { grid-column: span 2; padding-inline: var(--pad-3xs); text-align: center; }
-  .cs-subtabs .tab-item:nth-child(n + 4) { grid-column: span 3; }
+  .cs-subtabs { width: 100%; }
   .cs-overview { display: block; }
   .cs-overview h2 { margin: var(--pad-md) 0 0; font: 850 24px/32px var(--font-heading); text-transform: none; letter-spacing: normal; color: var(--text-default); }
   .cs-overview-sub { margin: 0 0 var(--pad-sm); font: 700 16px/24px var(--font-body); color: var(--text-subdued); }
@@ -1333,3 +1331,16 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-abilities .ability .ability-text ul { list-style: disc; }
 .cs-abilities .ability .ability-text ol { list-style: decimal; }
 .cs-abilities .ability .ability-text li > ul { list-style: disc; }
+
+.cs-rest { max-width: 640px; margin-top: var(--pad-md); }
+.cs-rest-title { margin: 0; font: 850 24px/32px var(--font-heading); text-transform: none; letter-spacing: normal; }
+.cs-rest-lede { margin: var(--pad-2xs) 0 var(--pad-md); color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.cs-rest-form, .cs-rest-result { display: flex; flex-direction: column; gap: var(--pad-sm); align-items: flex-start; }
+.cs-rest-form .field { width: 100%; }
+.cs-rest-result h3 { margin: 0; font-size: 19px; line-height: 28px; }
+.cs-rest-result ul { margin: 0; padding-left: var(--pad-md); }
+.cs-rest-result p { margin: 0; }
+@media (max-width: 768px) {
+  .cs-overview-rests { margin-top: var(--pad-md) !important; }
+  .cs-overview .cs-overview-breakdown { margin-top: var(--pad-lg); }
+}

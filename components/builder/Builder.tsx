@@ -26,6 +26,8 @@ import { SKILL_TEXT, TRAIT_TEXT } from "@/lib/hero/data/skillInfo";
 import { type Card, type Hero, SKILLS, STEP_NAMES, TRAIT_NAMES, TRAITS, type Trait } from "@/lib/hero/types";
 import { CheckList, ChoiceFields, Gain, RadioList } from "./fields";
 import { PickRows, SpeciesCards } from "./PickLists";
+import { EditOverview, LOCKED_AT_LEVEL_2 } from "./EditOverview";
+import { tasksFor } from "@/lib/hero/overview";
 
 const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
@@ -47,13 +49,15 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   const params = useSearchParams();
   /** Creating an account Hero: each step is a task from the overview, and finishing one returns there */
   const hub = !!mine && !edit;
+  /** Each step is a task from an overview page: the create overview, or the edit overview */
+  const hubbed = hub || !!edit;
   const storageKey = edit ? `mtfbwy-edit-${edit.characterId}` : `mtfbwy-draft-${playerId}`;
   const [hero, setHero] = useState<Hero>(() => (edit ? { ...emptyHero(), ...edit.hero, traitArray: cleanTraitArray(edit.hero.traitArray) } : emptyHero()));
   // Editing an existing Hero skips the adventure, which the tracker already has; Powers only appears when there's a pick to make
   const extraPowers = useMemo(() => computeHero(hero).powers.extraTier0Force, [hero]);
   // Everything is grouped by content pack: without a pack on, its species, origins, careers and paths are not offered
   const packSet = useMemo(() => (packs ? new Set(packs) : null), [packs]);
-  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(hub && (s.key === "identity" || s.key === "review")) && !(s.key === "powers" && extraPowers === 0)), [edit, mine, hub, extraPowers]);
+  const steps = useMemo(() => STEPS.filter((s) => !((edit || mine) && s.key === "adventure") && !(hubbed && (s.key === "identity" || s.key === "review")) && !(s.key === "powers" && extraPowers === 0)), [edit, mine, hub, extraPowers]);
   const step: StepKey = steps.find((s) => s.key === params.get("step"))?.key ?? steps[0].key;
   const index = steps.findIndex((s) => s.key === step);
   const [saved, setSaved] = useState<string[] | null>(null);
@@ -70,7 +74,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
       const raw = sessionStorage.getItem(storageKey);
       if (raw) {
         const saved = JSON.parse(raw) as { hero?: Hero; adventure?: string };
-        if (saved.hero) setHero(edit ? { ...emptyHero(), ...saved.hero, traitArray: cleanTraitArray(saved.hero.traitArray ?? emptyHero().traitArray), startingLevel: edit.hero.startingLevel, levelLog: edit.hero.levelLog, imported: edit.hero.imported } : { ...emptyHero(), ...saved.hero, traitArray: cleanTraitArray(saved.hero.traitArray ?? emptyHero().traitArray) });
+        if (saved.hero) setHero(edit ? { ...emptyHero(), ...saved.hero, traitArray: cleanTraitArray(saved.hero.traitArray ?? emptyHero().traitArray), startingLevel: edit.hero.startingLevel, levelLog: edit.hero.levelLog, imported: edit.hero.imported, equipment: edit.hero.equipment } : { ...emptyHero(), ...saved.hero, traitArray: cleanTraitArray(saved.hero.traitArray ?? emptyHero().traitArray) });
         if (typeof saved.adventure === "string") setAdventure(saved.adventure);
       }
     } catch {
@@ -114,6 +118,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     const ps = partsFor(h, step);
     const i = ps.findIndex((p) => p.key === part.key);
     if (i >= 0 && i < ps.length - 1) return go(step, ps[i + 1].key);
+    if (edit) return router.push(`/c/${edit.characterId}/edit`);
     if (hub && step !== "review") return router.push("/heroes/new");
     go(steps[Math.min(index + 1, steps.length - 1)].key);
   };
@@ -257,11 +262,28 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
   const copy = step === "species" || step === "origin" || step === "career" || step === "path" ? partCopy(part, hero, step) : null;
 
+  const lockedEdit = !!edit && edit.hero.levelLog.length > 0; // a Hero that has taken a level keeps its build
+  if (edit && (!params.get("step") || (lockedEdit && LOCKED_AT_LEVEL_2.includes(step)))) {
+    return (
+      <EditOverview
+        characterId={edit.characterId}
+        name={hero.identity.name}
+        onName={(v) => patch((h) => ({ ...h, identity: { ...h.identity, name: v } }))}
+        tasks={tasksFor(hero).filter((t) => t.step !== "levels")}
+        locked={lockedEdit}
+        busy={busy}
+        saveError={saveError}
+        saved={saved}
+        onSave={saveEdit}
+      />
+    );
+  }
+
   return (
     <>
       <PageHeading title={copy?.title ?? titles[step]}>
         <p className="lede">{copy?.lede ?? lede[step]}</p>
-        {!hub && <p className="step-count">Step {index + 1} of {steps.length}: {steps[index].label} · {playerName}</p>}
+        {!hubbed && <p className="step-count">Step {index + 1} of {steps.length}: {steps[index].label} · {playerName}</p>}
       </PageHeading>
 
       {showProblems && problems.length > 0 && (
@@ -463,11 +485,11 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
           </div>
         )}
 
-        {(partIndex > 0 || (!hub && index > 0) || step === "review" || !autoAdvance) && (
+        {(partIndex > 0 || (!hubbed && index > 0) || step === "review" || !autoAdvance) && (
           <div className="step-nav">
             {partIndex > 0 ? (
               <button type="button" className="btn quiet" onClick={() => go(step, parts[partIndex - 1].key)}>Back</button>
-            ) : !hub && index > 0 ? (
+            ) : !hubbed && index > 0 ? (
               <button type="button" className="btn quiet" onClick={() => go(steps[index - 1].key)}>Back</button>
             ) : (
               <span />
@@ -489,7 +511,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
       </form>
 
-      <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}` : hub ? "/heroes/new" : mine ? "/heroes" : `/p/${playerId}`}>{edit ? "Back to the tracker" : hub ? "Back to overview" : mine ? "Back to my Heroes" : "Back to characters"}</Link></p>
+      <p className="section"><Link className="standalone" href={edit ? `/c/${edit.characterId}/edit` : hub ? "/heroes/new" : mine ? "/heroes" : `/p/${playerId}`}>{edit ? "Back to overview" : hub ? "Back to overview" : mine ? "Back to my Heroes" : "Back to characters"}</Link></p>
       {edit && !mine && !edit.characterId.startsWith("u-") && <p className="danger-zone"><Link className="danger-link" href={`/c/${edit.characterId}/delete`}>Delete this character</Link></p>}
     </>
   );

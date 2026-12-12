@@ -11,7 +11,6 @@ import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
 import { Loadout } from "./Loadout";
 import type { RollAsk } from "./StatsTab";
 import { RichText } from "@/components/RichText";
-import { RestButtons } from "./AbilitiesTab";
 import type { Play } from "./usePlay";
 import { Tabs } from "./parts";
 
@@ -82,12 +81,6 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
           );
         }}
       </Tabs>
-      {sheet.abilities.some((a) => a.per) && (
-        <div className="cs-rests">
-          <p className="hint">Clears the once-per abilities that come back after a rest.</p>
-          <RestButtons play={play} />
-        </div>
-      )}
       {play.error && <p className="err-text" role="alert">{play.error}</p>}
     </>
   );
