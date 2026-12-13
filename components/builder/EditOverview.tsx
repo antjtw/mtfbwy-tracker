@@ -35,6 +35,8 @@ export function EditOverview({ characterId, name, onName, tasks, locked, busy, s
           <input id="hero-name" value={name} maxLength={80} autoComplete="off" onChange={(e) => onName(e.target.value)} />
         </div>
 
+        <p className="hint"><Link className="standalone" href={`/c/${characterId}/level-up`}>Level up this Hero</Link></p>
+
         <section aria-labelledby="edit-build-heading" className="task-section">
           <h2 id="edit-build-heading" className="task-heading">Your Hero</h2>
           <ol className="task-list">

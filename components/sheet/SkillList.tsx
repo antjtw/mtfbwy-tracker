@@ -14,6 +14,17 @@ export const skillsInOrder = <T extends { skill: string }>(skills: readonly T[])
     return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.skill.localeCompare(b.skill);
   });
 
+/** The "Ability name: condition" block shown under a roll that an ability changes only in some situations */
+export function ConditionBlocks({ effects }: { effects: { kind: string; source: string; text: string; conditional: boolean }[] }) {
+  const shown = effects.filter((e) => e.conditional);
+  if (!shown.length) return null;
+  return (
+    <div className="cs-skill-context cs-save-context">
+      {shown.map((e) => <p key={`${e.kind}-${e.source}`}><b>{e.source}:</b> {e.text}</p>)}
+    </div>
+  );
+}
+
 /** The 28 × 28 px hexagon from the design: green A for Advantage, red D for Disadvantage. The letter and the readable label mean it is never colour alone. */
 function RollStatus({ kind, label }: { kind: "advantage" | "disadvantage"; label: string }) {
   return (
@@ -32,7 +43,7 @@ function RollStatus({ kind, label }: { kind: "advantage" | "disadvantage"; label
 export function SkillList({ sheet, onRoll }: { sheet: Sheet; onRoll: (ask: RollAsk) => void }) {
   return (
     <section className="cs-skills" aria-labelledby="cs-skills-h">
-      <h2 id="cs-skills-h" className="sr-only">Skills</h2>
+      <h2 id="cs-skills-h" className="cs-panel-title"><span>Skills</span></h2>
       <ul className="cs-skill-list">
         {skillsInOrder(sheet.skills).map((s) => {
           const mods = sheet.rollMods.skills[s.skill];

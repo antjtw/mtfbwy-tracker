@@ -1344,3 +1344,20 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
   .cs-overview-rests { margin-top: var(--pad-md) !important; }
   .cs-overview .cs-overview-breakdown { margin-top: var(--pad-lg); }
 }
+
+/* Hero sheet as designed: compact Despair chip, two-up saving rolls, passive senses with the value beside the name */
+.cs-despair-solo { justify-content: flex-end; }
+.cs-despair-solo .despair-chip { flex: none; width: 96px; min-width: 96px; max-width: none; }
+@media (min-width: 769px) { .cs-despair-solo { width: calc(50% - var(--pad-lg) / 2); margin-left: auto; } }
+.cs-more-links { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-md); margin: var(--pad-lg) 0 0; }
+@media (max-width: 768px) { .cs-more-links { display: none; } }
+.cs-save-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pad-xs); }
+.cs-save { display: flex; align-items: center; gap: var(--pad-2xs); min-height: 44px; padding-left: var(--pad-3xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
+.cs-save .adv-marks { flex: none; }
+.cs-save-context { padding: var(--pad-2xs) 0 var(--pad-xs); }
+.cs-save-context p { margin-top: 0; }
+.cs-passive-rows li { justify-content: flex-start; min-height: 44px; gap: var(--pad-2xs); padding-left: var(--pad-3xs); border-top: 0 !important; }
+.cs-passive-rows .cs-skill-trait { width: 26px; }
+.cs-passive-value { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 28px; border-radius: var(--pad-2xs); background: var(--surface-navy-lighter); font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.cs-passive-name { font: 500 16px/24px var(--font-body); }
+.cs-lockup-links, .cs-lockup-breakdown { display: none; }

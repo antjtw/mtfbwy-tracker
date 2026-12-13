@@ -16,9 +16,10 @@ import { ActionTabs } from "./ActionTabs";
 import { Breakdown } from "./Breakdown";
 import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
-import { Marks, ProfMark, rollBonuses, type RollAsk } from "./StatsTab";
+import { Marks, rollBonuses, type RollAsk } from "./StatsTab";
 import { CharacterLockup } from "./CharacterLockup";
-import { SkillList } from "./SkillList";
+import { ConditionBlocks, SkillList } from "./SkillList";
+import { SkillTier } from "./SkillTier";
 import { RestView } from "./RestView";
 import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
 import { UseBoxes } from "./AbilitiesTab";
@@ -30,6 +31,9 @@ import { useSheetSave } from "./useSheetSave";
  * below, a quarter of the width for bonuses, saving rolls and proficiencies, a quarter for skills, and half for
  * weapons and everything the Hero can do. Anything that can be rolled is a button that opens the dice roller.
  */
+/** The order the design lists saving rolls in, two to a row */
+const SAVE_ORDER = ["STR", "RES", "AGI", "FOR", "INT", "PRE"] as const;
+
 export function CharacterSheet({ initial, despair, sheet, conditions }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[] }) {
   const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`);
   const ch = chars[0] ?? initial;
@@ -76,22 +80,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
 
   return (
     <div className="cs" data-active={view === "sheet" && overview ? "overview" : section}>
-      <CharacterLockup
-        name={ch.name}
-        build={<CharacterBuild ch={ch} />}
-        editHref={`/c/${ch.id}/edit`}
-        levelUpHref={`/c/${ch.id}/level-up`}
-        extra={
-          <>
-            <button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("short")}>Short rest</button>
-            <button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("full")}>Full rest</button>
-            <button type="button" className="cs-lockup-edit cs-lockup-breakdown" onClick={() => setView("breakdown")}>Breakdown</button>
-          </>
-        }
-      />
+      <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
 
       <section className="cs-despair-solo" aria-label="Despair">
-        <h2 className="cs-tile-title">Despair</h2>
+        <h2 className="sr-only">Despair</h2>
         <DespairChip value={values[pool] ?? 0} adventure={pool} />
       </section>
 
@@ -139,6 +131,24 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
 
               <div className="cs-left-cols">
                 <div className="cs-col" data-sec="stats">
+                  <Panel title="Saving rolls" id="cs-saves">
+                    <ul className="cs-save-grid">
+                      {SAVE_ORDER.map((t) => sheet.saves.find((x) => x.trait === t)).filter((x): x is (typeof sheet.saves)[number] => !!x).map((s) => {
+                        const mods = sheet.rollMods.saves[s.trait];
+                        return (
+                          <li key={s.trait} className="cs-save">
+                            <SkillTier step={s.proficient ? 2 : 0} />
+                            <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
+                            <Rollable target value={sign(s.modifier)} label={`Roll ${TRAIT_NAMES[s.trait]} saving roll, ${sign(s.modifier)}`} onRoll={rollRow("saving", TRAIT_NAMES[s.trait], s.modifier, mods)} />
+                            <span className="sr-only">{TRAIT_NAMES[s.trait]} saving roll, {s.proficient ? "proficient" : "not proficient"}</span>
+                            <Marks mods={mods} />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <ConditionBlocks effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
+                  </Panel>
+
                   <Panel title="Bonuses" id="cs-bonuses">
                     <ul className="cs-rows">
                       <li><span>Level</span><Plain value={sheet.level} /></li>
@@ -149,7 +159,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                           <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
                         </li>
                       ))}
-                      {fury && <li><span>Fury bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
+                      {fury && <li><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
                           <span>{c.kind} modifier</span>
@@ -165,22 +175,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                     ))}
                   </Panel>
 
-                  <Panel title="Saving rolls" id="cs-saves">
-                    <ul className="cs-rows cs-prof-rows">
-                      {sheet.saves.map((s) => (
-                        <li key={s.trait}>
-                          <span className="cs-skill-name"><ProfMark step={s.proficient ? 2 : 0} /><b className="cs-abbr">{s.trait}</b><span className="sr-only">{TRAIT_NAMES[s.trait]}, {s.proficient ? "proficient" : "not proficient"}</span></span>
-                          <Marks mods={sheet.rollMods.saves[s.trait]} />
-                          <Rollable value={sign(s.modifier)} label={`Roll ${TRAIT_NAMES[s.trait]} saving roll, ${sign(s.modifier)}`} onRoll={rollRow("saving", TRAIT_NAMES[s.trait], s.modifier, sheet.rollMods.saves[s.trait])} />
-                        </li>
-                      ))}
-                    </ul>
-                  </Panel>
-
-                  <Panel title="Passive skills" id="cs-passives">
-                    <ul className="cs-rows">
+                  <Panel title="Passive senses" id="cs-passives">
+                    <ul className="cs-rows cs-passive-rows">
                       {sheet.passives.map((p) => (
-                        <li key={p.name}><span className="cs-skill-name"><b className="cs-abbr">{p.trait}</b>{p.name}</span><Plain value={p.value} /></li>
+                        <li key={p.name}><b className="cs-skill-trait" aria-hidden="true">{p.trait}</b><span className="cs-passive-value">{p.value}</span><span className="cs-passive-name">{p.name}<span className="sr-only">, {TRAIT_NAMES[p.trait]}</span></span></li>
                       ))}
                     </ul>
                   </Panel>
@@ -271,6 +269,11 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
               />
             </div>
           </div>
+          <p className="cs-more-links">
+            <button type="button" className="link-action" onClick={() => setView("short")}>Short rest</button>
+            <button type="button" className="link-action" onClick={() => setView("full")}>Full rest</button>
+            <button type="button" className="link-action" onClick={() => setView("breakdown")}>Breakdown</button>
+          </p>
           <section className="cs-imagery" data-sec="imagery" aria-labelledby="cs-imagery-h">
             <h2 id="cs-imagery-h" className="sr-only">Imagery</h2>
             <p className="muted">No images for this Hero yet.</p>
