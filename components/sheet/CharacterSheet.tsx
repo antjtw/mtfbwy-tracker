@@ -83,7 +83,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
   return (
-    <div className="cs" data-inFury={inFury || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
+    <div className="cs" data-fury={inFury || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
       <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
 
       <section className="cs-despair-solo" aria-label="Despair">
@@ -173,7 +173,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                           <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
                         </li>
                       ))}
-                      {fury && <li className={inFury ? "cs-inFury-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
+                      {fury && <li className={inFury ? "cs-fury-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
                           <span>{c.kind} modifier</span>

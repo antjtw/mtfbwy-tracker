@@ -1387,3 +1387,5 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs[data-fury] .cs-fury-row .cs-value { background: #781c2d; color: #fff0f2; }
 .cs[data-fury] .cs-fury-row > span:first-child { color: #ff9199; }
 .cs[data-fury] .cs-lockup-name { color: #ffb9be; }
+/* The rule under a section heading is the heading's own; the first row doesn't add a second */
+.cs .cs-rows li:first-child { border-top: 0; }
