@@ -134,3 +134,12 @@ describe("states", () => {
     expect(m.skills["Athletics"].effects[0].state).toBe("fury");
   });
 });
+
+describe("stateGains", () => {
+  it("lists what a state gives", async () => {
+    const { stateGains } = await import("./rollModifiers");
+    const g = stateGains("Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls\n2. add additional Fury Damage to damage rolls\nFury lasts 1 minute");
+    expect(g).toEqual({ state: "Fury", items: ["Advantage on Strength based skill and saving rolls", "Add additional Fury Damage to damage rolls"] });
+    expect(stateGains("Once per full rest, you may reroll")).toBeNull();
+  });
+});

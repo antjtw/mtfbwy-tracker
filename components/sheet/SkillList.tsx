@@ -15,8 +15,10 @@ export const skillsInOrder = <T extends { skill: string }>(skills: readonly T[])
   });
 
 /** The "Ability name: condition" block shown under a roll that an ability changes only in some situations */
-export function ConditionBlocks({ effects, all }: { effects: { kind: string; source: string; text: string; conditional: boolean }[]; /** Show every effect, not only the conditional ones (saving rolls have no icon, so the card is the only place they appear) */ all?: boolean }) {
-  const shown = all ? effects : effects.filter((e) => e.conditional);
+export function ConditionBlocks({ effects, all, active = [] }: { effects: { kind: string; source: string; text: string; conditional: boolean; state?: string }[]; active?: readonly string[]; /** Show every effect, not only the conditional ones (saving rolls have no icon, so the card is the only place they appear) */ all?: boolean }) {
+  // An effect that only holds in a state (raging) is on the sheet only while the Hero is in it
+  const here = effects.filter((e) => !e.state || active.includes(e.state));
+  const shown = all ? here : here.filter((e) => e.conditional);
   if (!shown.length) return null;
   return (
     <div className="cs-skill-context cs-save-context">
@@ -47,7 +49,7 @@ export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll
       <ul className="cs-skill-list">
         {skillsInOrder(sheet.skills).map((s) => {
           const mods = sheet.rollMods.skills[s.skill];
-          const effects = mods?.effects ?? [];
+          const effects = (mods?.effects ?? []).filter((e) => !e.state || active.includes(e.state));
           const kinds = (["advantage", "disadvantage"] as const).filter((k) => effects.some((e) => e.kind === k));
           const conditional = effects.filter((e) => e.conditional);
           const tier = TIER_LABEL[Math.min(s.step, TIER_LABEL.length - 1)];

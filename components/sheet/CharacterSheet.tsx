@@ -20,6 +20,7 @@ import { rollBonuses, type RollAsk } from "./StatsTab";
 import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
+import { stateGains } from "@/lib/hero/rollModifiers";
 import { RestView } from "./RestView";
 import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
 import { UseBoxes } from "./AbilitiesTab";
@@ -77,11 +78,12 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
 
   const raging = !!play.used["state:fury"];
   const active = raging ? ["fury"] : [];
+  const gains = raging ? sheet.abilities.map((a) => stateGains(a.text)).find((g) => g?.state.toLowerCase() === "fury")?.items : undefined;
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
   return (
-    <div className="cs" data-active={view === "sheet" && overview ? "overview" : section}>
+    <div className="cs" data-raging={raging || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
       <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
 
       <section className="cs-despair-solo" aria-label="Despair">
@@ -91,7 +93,12 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
 
       {raging && (
         <div className="cs-rage" role="status">
-          <p><strong>You are raging.</strong> Advantage from Fury is added to your rolls. Fury lasts 1 minute, and ends early if you run out of Hit Points, fall unconscious or fail to maintain it.</p>
+          <div>
+            <p><strong>You are raging.</strong> Fury lasts 1 minute, and ends early if you run out of Hit Points, fall unconscious or fail to maintain it.</p>
+            {gains && (
+              <ul>{gains.map((g) => <li key={g}>{g}</li>)}</ul>
+            )}
+          </div>
           <button type="button" className="cs-rage-end" onClick={() => play.set("state:fury", 0)}>End rage</button>
         </div>
       )}
@@ -154,7 +161,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                         );
                       })}
                     </ul>
-                    <ConditionBlocks all effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
+                    <ConditionBlocks all active={active} effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
                   </Panel>
 
                   <Panel title="Bonuses" id="cs-bonuses">
@@ -166,7 +173,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                           <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
                         </li>
                       ))}
-                      {fury && <li><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
+                      {fury && <li className={raging ? "cs-raging-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
                           <span>{c.kind} modifier</span>

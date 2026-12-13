@@ -58,6 +58,21 @@ export function conciseCondition(sentence: string, matchStart = 0): string {
   return `${core}.`;
 }
 
+/** The gains an ability lists for a state it puts you in: "enter Fury, gaining the following: 1. ... 2. ..." gives { state: "Fury", items } */
+export function stateGains(text: string): { state: string; items: string[] } | null {
+  const lines = text.split("\n");
+  const at = lines.findIndex((l) => /\benter (\w+)\b[^.]*\b(?:gain|gaining|giving)\b[^.]*following/i.test(l));
+  if (at < 0) return null;
+  const state = lines[at].match(/\benter (\w+)\b/i)![1];
+  const items: string[] = [];
+  for (const l of lines.slice(at + 1)) {
+    if (!/^\s*(\d+[.)]|[-•*])\s+/.test(l)) break;
+    const t = l.replace(/^\s*(\d+[.)]|[-•*])\s+/, "").trim();
+    items.push(t.charAt(0).toUpperCase() + t.slice(1));
+  }
+  return items.length ? { state, items } : null;
+}
+
 /** What a state is called in the card: entering Fury is "raging" */
 const STATE_WORD: Record<string, string> = { fury: "raging" };
 
