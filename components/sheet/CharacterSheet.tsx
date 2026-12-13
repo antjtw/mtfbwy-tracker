@@ -16,7 +16,7 @@ import { ActionTabs } from "./ActionTabs";
 import { Breakdown } from "./Breakdown";
 import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
-import { Marks, rollBonuses, type RollAsk } from "./StatsTab";
+import { rollBonuses, type RollAsk } from "./StatsTab";
 import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
@@ -141,17 +141,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                             <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
                             <Rollable target value={sign(s.modifier)} label={`Roll ${TRAIT_NAMES[s.trait]} saving roll, ${sign(s.modifier)}`} onRoll={rollRow("saving", TRAIT_NAMES[s.trait], s.modifier, mods)} />
                             <span className="sr-only">{TRAIT_NAMES[s.trait]} saving roll, {s.proficient ? "proficient" : "not proficient"}</span>
-                            <Marks mods={mods} />
                           </li>
                         );
                       })}
                     </ul>
-                    <ConditionBlocks effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
+                    <ConditionBlocks all effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
                   </Panel>
 
                   <Panel title="Bonuses" id="cs-bonuses">
                     <ul className="cs-rows">
-                      <li><span>Level</span><Plain value={sheet.level} /></li>
                       <li><span>Proficiency bonus</span><Plain value={sign(sheet.proficiencyBonus)} /></li>
                       {dice.map((r) => (
                         <li key={r.key}>

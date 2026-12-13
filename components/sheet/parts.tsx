@@ -5,10 +5,24 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 export const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
 /** A titled block with the rule that carries on beside its title, as on the printed sheet */
+export function SectionHeading({ title, id }: { title: string; id: string }) {
+  // The caps and the rule are decoration: only the label is read, and none of it can be tabbed to
+  return (
+    <h2 id={id} className="cs-heading">
+      <span className="cs-heading-tab">
+        <span className="cs-heading-cap" aria-hidden="true" />
+        <span className="cs-heading-label">{title}</span>
+        <span className="cs-heading-cap right" aria-hidden="true" />
+      </span>
+      <span className="cs-heading-rule" aria-hidden="true"><i /><i /><i /></span>
+    </h2>
+  );
+}
+
 export function Panel({ title, id, children, className = "" }: { title: string; id: string; children: ReactNode; className?: string }) {
   return (
     <section className={`cs-panel ${className}`} aria-labelledby={id}>
-      <h2 id={id} className="cs-panel-title"><span>{title}</span></h2>
+      <SectionHeading title={title} id={id} />
       {children}
     </section>
   );

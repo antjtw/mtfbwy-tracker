@@ -1,6 +1,6 @@
 import { TRAIT_NAMES } from "@/lib/hero/types";
 import type { Sheet } from "@/lib/hero/sheet";
-import { Rollable, sign } from "./parts";
+import { Rollable, SectionHeading, sign } from "./parts";
 import { SkillTier, TIER_LABEL } from "./SkillTier";
 import type { RollAsk } from "./StatsTab";
 import { rollBonuses } from "./StatsTab";
@@ -15,8 +15,8 @@ export const skillsInOrder = <T extends { skill: string }>(skills: readonly T[])
   });
 
 /** The "Ability name: condition" block shown under a roll that an ability changes only in some situations */
-export function ConditionBlocks({ effects }: { effects: { kind: string; source: string; text: string; conditional: boolean }[] }) {
-  const shown = effects.filter((e) => e.conditional);
+export function ConditionBlocks({ effects, all }: { effects: { kind: string; source: string; text: string; conditional: boolean }[]; /** Show every effect, not only the conditional ones (saving rolls have no icon, so the card is the only place they appear) */ all?: boolean }) {
+  const shown = all ? effects : effects.filter((e) => e.conditional);
   if (!shown.length) return null;
   return (
     <div className="cs-skill-context cs-save-context">
@@ -43,7 +43,7 @@ function RollStatus({ kind, label }: { kind: "advantage" | "disadvantage"; label
 export function SkillList({ sheet, onRoll }: { sheet: Sheet; onRoll: (ask: RollAsk) => void }) {
   return (
     <section className="cs-skills" aria-labelledby="cs-skills-h">
-      <h2 id="cs-skills-h" className="cs-panel-title"><span>Skills</span></h2>
+      <SectionHeading title="Skills" id="cs-skills-h" />
       <ul className="cs-skill-list">
         {skillsInOrder(sheet.skills).map((s) => {
           const mods = sheet.rollMods.skills[s.skill];

@@ -989,7 +989,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-rows li:first-child { border-top: 1px solid var(--outline-navy-subdued); }
 .cs-skill-name { display: inline-flex; align-items: center; gap: var(--pad-2xs); min-width: 0; flex: 1; }
 .cs-abbr { flex: none; width: 32px; font: 700 12px/16px var(--font-body); letter-spacing: 0.04em; color: var(--text-subdued); }
-.cs-value { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 48px; min-height: 28px; padding: 0 var(--pad-2xs); border-radius: 4px; background: var(--surface-navy-lighter); color: var(--text-subdued); font: 700 16px/24px var(--font-body); }
+.cs-value { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-width: 48px; min-height: 28px; padding: 0 var(--pad-2xs); border-radius: 4px; background: var(--surface-navy-lighter); color: var(--text-subdued); font: 700 16px/24px var(--font-body); }
 .cs-roll { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 32px; padding: 0 var(--pad-2xs); border: 1px solid var(--outline-gold-subdued); border-radius: 4px; background: transparent; color: var(--text-gold); font: 700 16px/24px var(--font-body); cursor: pointer; }
 .cs-roll:hover { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
 .cs-roll:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
@@ -1361,3 +1361,14 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-passive-value { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 28px; border-radius: var(--pad-2xs); background: var(--surface-navy-lighter); font: 700 16px/24px var(--font-body); color: var(--text-default); }
 .cs-passive-name { font: 500 16px/24px var(--font-body); }
 .cs-lockup-links, .cs-lockup-breakdown { display: none; }
+
+/* Section heading: an uppercase label on an angled tab, then a dashed rule (Outline/Navy - Subdued, label Text/Standard - Subdued) */
+.cs-heading { display: flex; align-items: center; gap: 1px; margin: 0 0 var(--pad-2xs); padding-bottom: var(--pad-3xs); font: inherit; text-transform: none; letter-spacing: 0; }
+.cs-heading-tab { flex: none; display: flex; height: 20px; }
+.cs-heading-cap { flex: none; width: 10px; height: 20px; background: var(--outline-navy-subdued); clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+.cs-heading-cap.right { clip-path: polygon(100% 0, 0 100%, 0 0); }
+.cs-heading-label { display: flex; align-items: center; padding: 0 2px; background: var(--outline-navy-subdued); color: var(--text-subdued); font: 700 12px/16px var(--font-body); letter-spacing: 0; text-transform: uppercase; white-space: nowrap; }
+.cs-heading-rule { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 2px; }
+.cs-heading-rule i { display: block; height: 1px; background: var(--outline-navy-subdued); }
+.cs-heading-rule i:first-child { flex: 1 1 0; border-radius: 3px; }
+.cs-heading-rule i:not(:first-child) { flex: none; width: 4px; border-radius: 2px; }
