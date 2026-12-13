@@ -1373,17 +1373,17 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-heading-rule i:first-child { flex: 1 1 0; border-radius: 3px; }
 .cs-heading-rule i:not(:first-child) { flex: none; width: 4px; border-radius: 2px; }
 
-/* Raging: a red notice under the lockup, with the way out */
-.cs-rage { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pad-xs) var(--pad-sm); margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); background: #42101b; border: 1px solid #de3450; border-radius: 12px; color: #ffdfe2; }
-.cs-rage p { margin: 0; flex: 1 1 260px; font-size: 16px; line-height: 24px; }
-.cs-rage strong { color: #fff0f2; }
-.cs-rage-end { min-height: 44px; padding: 0 var(--pad-sm); background: transparent; color: #fff0f2; border: 1px solid #ff8598; border-radius: 8px; font: 700 16px/24px var(--font-body); cursor: pointer; }
-.cs-rage-end:hover { background: #781c2d; }
-.cs-rage-end:focus-visible { outline: 2px solid #fff0f2; outline-offset: 2px; }
-.cs-rage ul { margin: var(--pad-2xs) 0 0; padding-left: var(--pad-md); font-size: 16px; line-height: 24px; }
-.cs-rage > div { flex: 1 1 260px; }
-.cs-rage > div p { flex: none; }
-/* While raging the sheet takes on the colour: the Fury bonus and the Strength tile light up */
-.cs[data-raging] .cs-raging-row .cs-value { background: #781c2d; color: #fff0f2; }
-.cs[data-raging] .cs-raging-row > span:first-child { color: #ff9199; }
-.cs[data-raging] .cs-lockup-name { color: #ffb9be; }
+/* In Fury: a red notice under the lockup, with the way out */
+.cs-fury { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pad-xs) var(--pad-sm); margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); background: #42101b; border: 1px solid #de3450; border-radius: 12px; color: #ffdfe2; }
+.cs-fury p { margin: 0; flex: 1 1 260px; font-size: 16px; line-height: 24px; }
+.cs-fury strong { color: #fff0f2; }
+.cs-fury-end { min-height: 44px; padding: 0 var(--pad-sm); background: transparent; color: #fff0f2; border: 1px solid #ff8598; border-radius: 8px; font: 700 16px/24px var(--font-body); cursor: pointer; }
+.cs-fury-end:hover { background: #781c2d; }
+.cs-fury-end:focus-visible { outline: 2px solid #fff0f2; outline-offset: 2px; }
+.cs-fury ul { margin: var(--pad-2xs) 0 0; padding-left: var(--pad-md); font-size: 16px; line-height: 24px; }
+.cs-fury > div { flex: 1 1 260px; }
+.cs-fury > div p { flex: none; }
+/* While in Fury the sheet takes on the colour: the Fury bonus and the Strength tile light up */
+.cs[data-fury] .cs-fury-row .cs-value { background: #781c2d; color: #fff0f2; }
+.cs[data-fury] .cs-fury-row > span:first-child { color: #ff9199; }
+.cs[data-fury] .cs-lockup-name { color: #ffb9be; }

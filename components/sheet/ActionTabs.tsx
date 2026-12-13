@@ -20,7 +20,7 @@ const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Pe
  * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records
  * one use. The button waits while the save is in flight and stops at the limit; a failed save leaves the confirmed count as it was.
  */
-function UseRow({ name, max, used, per, onUse, label = "Use", hold }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's word: "Rage" for Fury */ label?: string; /** Keeps the button off while something else is true (already raging) */ hold?: boolean }) {
+function UseRow({ name, max, used, per, onUse, label = "Use", hold }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const spent = used >= max;
@@ -77,13 +77,13 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
                       const key = a.resourceKey ?? `ability:${a.key}`;
                       const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
                       const used = play.used[key] ?? 0;
-                      // Entering Fury spends a use and puts the Hero in the raging state, which the sheet shows until they end it
+                      // Entering Fury spends a use and puts the Hero in the Fury state, which the sheet shows until they end it
                       const onUse = async () => {
                         const ok = await play.set(key, used + 1);
                         if (ok && fury) await play.set("state:fury", 1);
                         return ok;
                       };
-                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Rage" : "Use"} hold={fury && !!play.used["state:fury"]} />;
+                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} hold={fury && !!play.used["state:fury"]} />;
                     })()}
                   </li>
                 ))}

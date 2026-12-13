@@ -76,14 +76,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
     setDamageMsg(`${r.marked} hit ${r.marked === 1 ? "point" : "points"} marked; ${r.remaining} remaining.`);
   };
 
-  const raging = !!play.used["state:fury"];
-  const active = raging ? ["fury"] : [];
-  const gains = raging ? sheet.abilities.map((a) => stateGains(a.text)).find((g) => g?.state.toLowerCase() === "fury")?.items : undefined;
+  const inFury = !!play.used["state:fury"];
+  const active = inFury ? ["fury"] : [];
+  const gains = inFury ? sheet.abilities.map((a) => stateGains(a.text)).find((g) => g?.state.toLowerCase() === "fury")?.items : undefined;
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
   return (
-    <div className="cs" data-raging={raging || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
+    <div className="cs" data-inFury={inFury || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
       <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
 
       <section className="cs-despair-solo" aria-label="Despair">
@@ -91,15 +91,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
         <DespairChip value={values[pool] ?? 0} adventure={pool} />
       </section>
 
-      {raging && (
-        <div className="cs-rage" role="status">
+      {inFury && (
+        <div className="cs-fury" role="status">
           <div>
-            <p><strong>You are raging.</strong> Fury lasts 1 minute, and ends early if you run out of Hit Points, fall unconscious or fail to maintain it.</p>
+            <p><strong>You are in Fury.</strong> Fury lasts 1 minute, and ends early if you run out of Hit Points, fall unconscious or fail to maintain it.</p>
             {gains && (
               <ul>{gains.map((g) => <li key={g}>{g}</li>)}</ul>
             )}
           </div>
-          <button type="button" className="cs-rage-end" onClick={() => play.set("state:fury", 0)}>End rage</button>
+          <button type="button" className="cs-fury-end" onClick={() => play.set("state:fury", 0)}>End Fury</button>
         </div>
       )}
 
@@ -173,7 +173,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                           <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
                         </li>
                       ))}
-                      {fury && <li className={raging ? "cs-raging-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
+                      {fury && <li className={inFury ? "cs-inFury-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
                           <span>{c.kind} modifier</span>

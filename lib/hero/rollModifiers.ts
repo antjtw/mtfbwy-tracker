@@ -73,13 +73,13 @@ export function stateGains(text: string): { state: string; items: string[] } | n
   return items.length ? { state, items } : null;
 }
 
-/** What a state is called in the card: entering Fury is "raging" */
-const STATE_WORD: Record<string, string> = { fury: "raging" };
+/** What a state is called in the card: "while in Fury" */
+const STATE_WORD: Record<string, string> = {};
 
 /**
  * Reads Advantage and Disadvantage on skills and saving rolls from an ability's wording. Three things matter beyond the dice:
  * "Strength based skill and saving rolls" means every Strength skill and the Strength saving roll; a list under "enter Fury, gaining
- * the following" only holds while that state lasts, so it is conditional and reads "...while raging"; and an effect with its own
+ * the following" only holds while that state lasts, so it is conditional and reads "...while in Fury"; and an effect with its own
  * condition ("when concealing items") keeps it.
  */
 export function rollModifiers(abilities: { name: string; text: string }[]): RollModMap {
