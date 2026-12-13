@@ -56,6 +56,15 @@ export function conciseCondition(sentence: string, matchStart = 0): string {
   return `${core}.`;
 }
 
+/** What a state is called in the card: entering Fury is "raging" */
+const STATE_WORD: Record<string, string> = { fury: "raging" };
+
+/**
+ * Reads Advantage and Disadvantage on skills and saving rolls from an ability's wording. Three things matter beyond the dice:
+ * "Strength based skill and saving rolls" means every Strength skill and the Strength saving roll; a list under "enter Fury, gaining
+ * the following" only holds while that state lasts, so it is conditional and reads "...while raging"; and an effect with its own
+ * condition ("when concealing items") keeps it.
+ */
 export function rollModifiers(abilities: { name: string; text: string }[]): RollModMap {
   const out: RollModMap = { skills: {}, saves: {} };
   const note = (kind: "advantage" | "disadvantage", source: string, text: string, conditional: boolean, skill?: string, trait?: Trait) => {
@@ -63,20 +72,43 @@ export function rollModifiers(abilities: { name: string; text: string }[]): Roll
     if (!slot[kind].includes(source)) slot[kind].push(source);
     if (!slot.effects.some((e) => e.kind === kind && e.source === source)) slot.effects.push({ kind, source, text, conditional });
   };
+  const traitsIn = (segment: string) => TRAITS.filter((t) => new RegExp(`\\b${TRAIT_NAMES[t]}\\b`, "i").test(segment));
   for (const a of abilities) {
-    for (const sentence of a.text.split(/(?<=[.!?])\s+|\n/)) {
-      // Advantage given to someone else isn't yours
-      if (/\b(grant|gives?|allies|ally)\b/i.test(sentence) && !/\byou have\b/i.test(sentence)) continue;
-      for (const m of sentence.matchAll(/\b(dis)?advantage on ([^.;:]*?)\brolls?\b/gi)) {
-        const kind = m[1] ? "disadvantage" : "advantage";
-        const segment = m[2];
-        const start = m.index ?? 0;
-        const conditional = isConditional(sentence, start, start + m[0].length);
-        const text = conciseCondition(sentence, start);
-        if (/saving/i.test(segment)) {
-          for (const t of TRAITS) if (new RegExp(`\\b${TRAIT_NAMES[t]}\\b`, "i").test(segment)) note(kind, a.name, text, conditional, undefined, t);
-        } else {
-          for (const { name } of SKILLS) if (new RegExp(`\\b${name}\\b`, "i").test(segment)) note(kind, a.name, text, conditional, name);
+    let state = ""; // the state a list of gains belongs to, while we are inside that list
+    for (const rawLine of a.text.split("\n")) {
+      const isItem = /^\s*(\d+[.)]|[-•*])\s+/.test(rawLine);
+      const line = rawLine.replace(/^\s*(\d+[.)]|[-•*])\s+/, "");
+      const enter = line.match(/\benter (\w+)\b[^.]*\b(?:gain|gaining|giving|you gain)\b[^.]*following/i);
+      if (enter) state = enter[1];
+      else if (!isItem) state = "";
+      for (const sentence of line.split(/(?<=[.!?])\s+/)) {
+        // Advantage given to someone else isn't yours
+        if (/\b(grant|gives?|allies|ally)\b/i.test(sentence) && !/\byou have\b/i.test(sentence)) continue;
+        for (const m of sentence.matchAll(/\b(dis)?advantage on ([^.;:]*?)\brolls?\b/gi)) {
+          const kind = m[1] ? "disadvantage" : "advantage";
+          const segment = m[2];
+          const start = m.index ?? 0;
+          const inState = !!state && isItem;
+          const conditional = inState || isConditional(sentence, start, start + m[0].length);
+          let text = conciseCondition(sentence, start);
+          // "Strength based skill and saving rolls" reads as "Strength based rolls"
+          text = text.replace(/\b(skill|skills)\s+(and|or)\s+saving\b/i, "").replace(/\s{2,}/g, " ").replace(/ rolls\b/i, " rolls");
+          if (inState) {
+            const word = STATE_WORD[state.toLowerCase()] ?? `in ${state}`;
+            text = `${text.replace(/\.$/, "")} while ${word}.`;
+          }
+          const based = segment.match(/\b(\w+)[ -]based\b/i);
+          const basedTrait = based ? TRAITS.find((t) => TRAIT_NAMES[t].toLowerCase() === based[1].toLowerCase()) : undefined;
+          const wantsSave = /saving/i.test(segment);
+          const wantsSkill = /\bskills?\b/i.test(segment) || (!wantsSave && !!basedTrait);
+          if (basedTrait) {
+            if (wantsSkill) for (const sk of SKILLS) if (sk.trait === basedTrait) note(kind, a.name, text, conditional, sk.name);
+            if (wantsSave) note(kind, a.name, text, conditional, undefined, basedTrait);
+          } else if (wantsSave) {
+            for (const t of traitsIn(segment)) note(kind, a.name, text, conditional, undefined, t);
+          } else {
+            for (const { name } of SKILLS) if (new RegExp(`\\b${name}\\b`, "i").test(segment)) note(kind, a.name, text, conditional, name);
+          }
         }
       }
     }

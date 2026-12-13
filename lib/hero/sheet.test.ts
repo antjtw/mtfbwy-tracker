@@ -115,3 +115,15 @@ describe("shared uses", () => {
     expect(a!.text).not.toMatch(/listed in the Fury section/);
   });
 });
+
+describe("effects that hold while a state lasts", () => {
+  it("reads Frenzy Fury as Strength based rolls while raging, not as a standing bonus", () => {
+    const m = rollModifiers([{ name: "Frenzy Fury", text: "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls\n2. add additional Fury Damage to damage rolls\nFury lasts 1 minute, ending early if:\n- all Hit Point slots are expended" }]);
+    const ath = m.skills["Athletics"].effects[0];
+    expect(ath.conditional).toBe(true);
+    expect(ath.text).toBe("Advantage on Strength based rolls while raging.");
+    expect(m.skills["Coercion"].effects[0].conditional).toBe(true);
+    expect(m.saves.STR!.effects[0].text).toBe("Advantage on Strength based rolls while raging.");
+    expect(m.skills["Stealth"]).toBeUndefined();
+  });
+});
