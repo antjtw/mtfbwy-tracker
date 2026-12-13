@@ -75,8 +75,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
     setDamageMsg(`${r.marked} hit ${r.marked === 1 ? "point" : "points"} marked; ${r.remaining} remaining.`);
   };
 
+  const raging = !!play.used["state:fury"];
+  const active = raging ? ["fury"] : [];
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
-    askRoll({ kind, label: name, modifier, ...rollBonuses(mods) });
+    askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
   return (
     <div className="cs" data-active={view === "sheet" && overview ? "overview" : section}>
@@ -86,6 +88,13 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
         <h2 className="sr-only">Despair</h2>
         <DespairChip value={values[pool] ?? 0} adventure={pool} />
       </section>
+
+      {raging && (
+        <div className="cs-rage" role="status">
+          <p><strong>You are raging.</strong> Advantage from Fury is added to your rolls. Fury lasts 1 minute, and ends early if you run out of Hit Points, fall unconscious or fail to maintain it.</p>
+          <button type="button" className="cs-rage-end" onClick={() => play.set("state:fury", 0)}>End rage</button>
+        </div>
+      )}
 
       {!sheet.complete && (
         <div className="note unfinished" role="note">
@@ -197,7 +206,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                 </div>
 
                 <div className="cs-col" data-sec="skills">
-                  <SkillList sheet={sheet} onRoll={askRoll} />
+                  <SkillList sheet={sheet} onRoll={askRoll} active={active} />
                 </div>
               </div>
             </div>

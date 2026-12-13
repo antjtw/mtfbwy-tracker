@@ -20,7 +20,7 @@ const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Pe
  * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records
  * one use. The button waits while the save is in flight and stops at the limit; a failed save leaves the confirmed count as it was.
  */
-function UseRow({ name, max, used, per, onUse }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean> }) {
+function UseRow({ name, max, used, per, onUse, label = "Use", hold }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's word: "Rage" for Fury */ label?: string; /** Keeps the button off while something else is true (already raging) */ hold?: boolean }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const spent = used >= max;
@@ -34,7 +34,7 @@ function UseRow({ name, max, used, per, onUse }: { name: string; max: number; us
   };
   return (
     <div className="ability-uses">
-      <button type="button" className="ability-use-btn" disabled={pending || spent} onClick={press} aria-label={`Use ${name}`}>Use</button>
+      <button type="button" className="ability-use-btn" disabled={pending || spent || hold} onClick={press} aria-label={`${label}: ${name}`}>{label}</button>
       <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
       {failed && <p className="ability-count err-text" role="alert">Couldn’t save that use. Try again.</p>}
     </div>
@@ -73,7 +73,18 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
                     <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
                     <h3>{a.name}</h3>
                     <div className="ability-text"><RichText text={a.text} /></div>
-                    {a.per && <UseRow name={a.name} max={a.uses ?? 1} used={play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0} per={a.per} onUse={() => play.set(a.resourceKey ?? `ability:${a.key}`, (play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0) + 1)} />}
+                    {a.per && (() => {
+                      const key = a.resourceKey ?? `ability:${a.key}`;
+                      const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
+                      const used = play.used[key] ?? 0;
+                      // Entering Fury spends a use and puts the Hero in the raging state, which the sheet shows until they end it
+                      const onUse = async () => {
+                        const ok = await play.set(key, used + 1);
+                        if (ok && fury) await play.set("state:fury", 1);
+                        return ok;
+                      };
+                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Rage" : "Use"} hold={fury && !!play.used["state:fury"]} />;
+                    })()}
                   </li>
                 ))}
               </ul>

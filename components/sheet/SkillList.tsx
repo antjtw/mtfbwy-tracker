@@ -40,7 +40,7 @@ function RollStatus({ kind, label }: { kind: "advantage" | "disadvantage"; label
  * A status with a condition ("when concealing items") also shows the ability and its condition under the skill, and is not
  * added to the roll for the player: they add the die when it applies. Only the tier marker draws Mastery, and only if the data says so.
  */
-export function SkillList({ sheet, onRoll }: { sheet: Sheet; onRoll: (ask: RollAsk) => void }) {
+export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll: (ask: RollAsk) => void; /** States the Hero is in right now ("fury"): effects that hold in them count as sure */ active?: readonly string[] }) {
   return (
     <section className="cs-skills" aria-labelledby="cs-skills-h">
       <SectionHeading title="Skills" id="cs-skills-h" />
@@ -56,12 +56,12 @@ export function SkillList({ sheet, onRoll }: { sheet: Sheet; onRoll: (ask: RollA
               <div className="cs-skill-main">
                 <SkillTier step={s.step} />
                 <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
-                <Rollable target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={() => onRoll({ kind: "skill", label: s.skill, modifier: s.modifier, ...rollBonuses(mods) })} />
+                <Rollable target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={() => onRoll({ kind: "skill", label: s.skill, modifier: s.modifier, ...rollBonuses(mods, active) })} />
                 <span className="cs-skill-label"><span className="cs-skill-name">{s.skill}</span><span className="sr-only">, {TRAIT_NAMES[s.trait]}, {tier.toLowerCase()}</span></span>
                 {kinds.map((k) => {
                   const of = effects.filter((e) => e.kind === k);
                   const word = k === "advantage" ? "Advantage" : "Disadvantage";
-                  const sure = of.some((e) => !e.conditional);
+                  const sure = of.some((e) => !e.conditional || (!!e.state && active.includes(e.state)));
                   const label = `${word}${sure ? "" : " when the condition applies"}, from ${of.map((e) => e.source).join(", ")}`;
                   return <RollStatus key={k} kind={k} label={label} />;
                 })}

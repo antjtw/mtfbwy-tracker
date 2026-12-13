@@ -14,6 +14,8 @@ export interface RollEffect {
   text: string;
   /** True when the wording ties it to a situation (when, while, against, to do something). Those are never applied on their own. */
   conditional: boolean;
+  /** The state that makes it hold ("fury"): while the Hero is in that state it counts as unconditional */
+  state?: string;
 }
 export interface RollMods {
   advantage: string[];
@@ -67,10 +69,10 @@ const STATE_WORD: Record<string, string> = { fury: "raging" };
  */
 export function rollModifiers(abilities: { name: string; text: string }[]): RollModMap {
   const out: RollModMap = { skills: {}, saves: {} };
-  const note = (kind: "advantage" | "disadvantage", source: string, text: string, conditional: boolean, skill?: string, trait?: Trait) => {
+  const note = (kind: "advantage" | "disadvantage", source: string, text: string, conditional: boolean, skill?: string, trait?: Trait, state?: string) => {
     const slot = skill ? (out.skills[skill] ??= empty()) : (out.saves[trait!] ??= empty());
     if (!slot[kind].includes(source)) slot[kind].push(source);
-    if (!slot.effects.some((e) => e.kind === kind && e.source === source)) slot.effects.push({ kind, source, text, conditional });
+    if (!slot.effects.some((e) => e.kind === kind && e.source === source)) slot.effects.push({ kind, source, text, conditional, ...(state ? { state } : {}) });
   };
   const traitsIn = (segment: string) => TRAITS.filter((t) => new RegExp(`\\b${TRAIT_NAMES[t]}\\b`, "i").test(segment));
   for (const a of abilities) {
@@ -102,12 +104,12 @@ export function rollModifiers(abilities: { name: string; text: string }[]): Roll
           const wantsSave = /saving/i.test(segment);
           const wantsSkill = /\bskills?\b/i.test(segment) || (!wantsSave && !!basedTrait);
           if (basedTrait) {
-            if (wantsSkill) for (const sk of SKILLS) if (sk.trait === basedTrait) note(kind, a.name, text, conditional, sk.name);
-            if (wantsSave) note(kind, a.name, text, conditional, undefined, basedTrait);
+            if (wantsSkill) for (const sk of SKILLS) if (sk.trait === basedTrait) note(kind, a.name, text, conditional, sk.name, undefined, inState ? state.toLowerCase() : undefined);
+            if (wantsSave) note(kind, a.name, text, conditional, undefined, basedTrait, inState ? state.toLowerCase() : undefined);
           } else if (wantsSave) {
-            for (const t of traitsIn(segment)) note(kind, a.name, text, conditional, undefined, t);
+            for (const t of traitsIn(segment)) note(kind, a.name, text, conditional, undefined, t, inState ? state.toLowerCase() : undefined);
           } else {
-            for (const { name } of SKILLS) if (new RegExp(`\\b${name}\\b`, "i").test(segment)) note(kind, a.name, text, conditional, name);
+            for (const { name } of SKILLS) if (new RegExp(`\\b${name}\\b`, "i").test(segment)) note(kind, a.name, text, conditional, name, undefined, inState ? state.toLowerCase() : undefined);
           }
         }
       }

@@ -127,3 +127,10 @@ describe("effects that hold while a state lasts", () => {
     expect(m.skills["Stealth"]).toBeUndefined();
   });
 });
+
+describe("states", () => {
+  it("keeps the state an effect depends on", () => {
+    const m = rollModifiers([{ name: "Frenzy Fury", text: "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls" }]);
+    expect(m.skills["Athletics"].effects[0].state).toBe("fury");
+  });
+});

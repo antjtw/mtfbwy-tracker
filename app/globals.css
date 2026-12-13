@@ -1372,3 +1372,11 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-heading-rule i { display: block; height: 1px; background: var(--outline-navy-subdued); }
 .cs-heading-rule i:first-child { flex: 1 1 0; border-radius: 3px; }
 .cs-heading-rule i:not(:first-child) { flex: none; width: 4px; border-radius: 2px; }
+
+/* Raging: a red notice under the lockup, with the way out */
+.cs-rage { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pad-xs) var(--pad-sm); margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); background: #42101b; border: 1px solid #de3450; border-radius: 12px; color: #ffdfe2; }
+.cs-rage p { margin: 0; flex: 1 1 260px; font-size: 16px; line-height: 24px; }
+.cs-rage strong { color: #fff0f2; }
+.cs-rage-end { min-height: 44px; padding: 0 var(--pad-sm); background: transparent; color: #fff0f2; border: 1px solid #ff8598; border-radius: 8px; font: 700 16px/24px var(--font-body); cursor: pointer; }
+.cs-rage-end:hover { background: #781c2d; }
+.cs-rage-end:focus-visible { outline: 2px solid #fff0f2; outline-offset: 2px; }
