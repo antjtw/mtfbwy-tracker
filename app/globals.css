@@ -1403,7 +1403,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-passive-rows .cs-static-face { color: var(--text-default); }
 
 /* Sign in with another service */
-.social-buttons { margin-bottom: var(--pad-md); }
+.social-buttons { width: 100%; max-width: var(--input-max); margin-bottom: var(--pad-md); } /* the same width as the form fields */
 .social-buttons ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-md); }
 .social-btn { display: flex; align-items: center; justify-content: center; gap: var(--pad-xs); min-height: var(--target); padding: 0 var(--pad-sm); background: transparent; color: var(--text-default); border: 1px solid var(--outline-navy); border-radius: 24px; font: 700 16px/24px var(--font-body); text-decoration: none; }
 .social-btn:hover { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
