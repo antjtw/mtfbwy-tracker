@@ -25,7 +25,7 @@ export const PATHS: readonly PathDef[] = [
     weaponProficiency: "All physical weapons",
     minorThresholdBonus: 1,
     resource: { kind: "fury" },
-    archetypes: [arch("Berserker"), arch("Tank"), arch("Ravager", true)],
+    archetypes: [arch("Berserker"), arch("Tank"), arch("Zealot"), arch("Ravager", true)],
   },
   {
     id: "mystic",

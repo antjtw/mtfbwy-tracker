@@ -566,6 +566,105 @@
 ],
 [
 "Path of the",
+"Marauder",
+"Zealot",
+"1",
+"Litany",
+"Once per Short Rest, when you enter Fury, each ally within Near range who can hear you clears 1 WP.",
+"Fury",
+"No",
+"None"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"1",
+"Laying on of hands",
+"As a manoeuvre, mark off 1 WP and 1 HP slot (never below 1) to clear 1 HP slot on an ally within Close range.",
+"",
+"No",
+"1 (manoeuvre)"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"1",
+"Blood offering",
+"When you hit with a melee attack while in Fury, you may mark off 1 HP slot (never below 1) to add your Fury damage a second time.",
+"Fury",
+"No",
+"None"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"1",
+"Tag team",
+"As a Trigger move, once per Short Rest, when an ally within Near range hits an Adversary, you have advantage on your next attack roll against it.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"2",
+"Tithe of blood",
+"Penance clears 3 WP slots instead of 2.",
+"Fury",
+"No",
+"None"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"2",
+"Absolution",
+"As a Trigger move, when an ally within Near range would gain a condition, mark off 1 HP slot (never below 1) to prevent it.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"2",
+"Avenging mark",
+"As a Trigger move, when an Adversary damages an ally within Near range, name it your Sworn foe for a Countdown (6). You have advantage on attack rolls against it. You may have one Sworn foe at a time.",
+"Fury",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"3",
+"Eternal flame",
+"Martyr's blaze lasts a Countdown (6), and allies within Near range clear 1 WP when it begins.",
+"Martyr's blaze",
+"No",
+"None"
+],
+[
+"Path of the",
+"Marauder",
+"Zealot",
+"3",
+"Rite of renewal",
+"Once per Full Rest, when your Fury ends, clear 2 HP slots.",
+"Fury",
+"No",
+"None"
+],
+[
+"Path of the",
 "Mystic",
 "",
 "0",
@@ -1817,6 +1916,17 @@
 "",
 "Conditional",
 "1 per detonation (Trigger)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Operative",
+"1",
+"The upper hand",
+"You prefer to engage from a distance. You gain the following:\nWire bind: Make a Tech casting roll against a target you can see within Standard range. On a success, mark off 1 additional WP and the target is Immobilised.\nWire tow: Make a Tech casting roll against a target you can see within Standard range. On a success, mark off 1 additional WP and pull the target 3m toward you.\nRemote detonator: You may detonate your Sabotage charges from anywhere within Distant range, without needing to see them.",
+"",
+"Yes",
+"1 on success"
 ],
 [
 "Path of the",

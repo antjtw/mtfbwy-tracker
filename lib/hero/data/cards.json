@@ -840,6 +840,165 @@
   "sort": 50
  },
  {
+  "id": "marauder.zealot.litany",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 1,
+  "name": "Litany",
+  "content": "Once per Short Rest, when you enter Fury, each ally within Near range who can hear you clears 1 WP.",
+  "prerequisiteText": "Fury",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 51,
+  "prerequisite": {
+   "kind": "path_feature",
+   "name": "Fury"
+  }
+ },
+ {
+  "id": "marauder.zealot.laying-on-of-hands",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 1,
+  "name": "Laying on of hands",
+  "content": "As a manoeuvre, mark off 1 WP and 1 HP slot (never below 1) to clear 1 HP slot on an ally within Close range.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (manoeuvre)",
+  "sort": 52
+ },
+ {
+  "id": "marauder.zealot.blood-offering",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 1,
+  "name": "Blood offering",
+  "content": "When you hit with a melee attack while in Fury, you may mark off 1 HP slot (never below 1) to add your Fury damage a second time.",
+  "prerequisiteText": "Fury",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 53,
+  "prerequisite": {
+   "kind": "path_feature",
+   "name": "Fury"
+  }
+ },
+ {
+  "id": "marauder.zealot.tag-team",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 1,
+  "name": "Tag team",
+  "content": "As a Trigger move, once per Short Rest, when an ally within Near range hits an Adversary, you have advantage on your next attack roll against it.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 54
+ },
+ {
+  "id": "marauder.zealot.tithe-of-blood",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 2,
+  "name": "Tithe of blood",
+  "content": "Penance clears 3 WP slots instead of 2.",
+  "prerequisiteText": "Fury",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 55,
+  "prerequisite": {
+   "kind": "path_feature",
+   "name": "Fury"
+  }
+ },
+ {
+  "id": "marauder.zealot.absolution",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 2,
+  "name": "Absolution",
+  "content": "As a Trigger move, when an ally within Near range would gain a condition, mark off 1 HP slot (never below 1) to prevent it.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 56
+ },
+ {
+  "id": "marauder.zealot.avenging-mark",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 2,
+  "name": "Avenging mark",
+  "content": "As a Trigger move, when an Adversary damages an ally within Near range, name it your Sworn foe for a Countdown (6). You have advantage on attack rolls against it. You may have one Sworn foe at a time.",
+  "prerequisiteText": "Fury",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 57,
+  "prerequisite": {
+   "kind": "path_feature",
+   "name": "Fury"
+  }
+ },
+ {
+  "id": "marauder.zealot.eternal-flame",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 3,
+  "name": "Eternal flame",
+  "content": "Martyr's blaze lasts a Countdown (6), and allies within Near range clear 1 WP when it begins.",
+  "prerequisiteText": "Martyr's blaze",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 58,
+  "prerequisite": {
+   "kind": "unresolved",
+   "text": "Martyr's blaze"
+  }
+ },
+ {
+  "id": "marauder.zealot.rite-of-renewal",
+  "sourceType": "path",
+  "sourceName": "Marauder",
+  "path": "Marauder",
+  "archetype": "Zealot",
+  "tier": 3,
+  "name": "Rite of renewal",
+  "content": "Once per Full Rest, when your Fury ends, clear 2 HP slots.",
+  "prerequisiteText": "Fury",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 59,
+  "prerequisite": {
+   "kind": "path_feature",
+   "name": "Fury"
+  }
+ },
+ {
   "id": "mystic.none.foreseen-evade",
   "sourceType": "path",
   "sourceName": "Mystic",
@@ -852,7 +1011,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 51
+  "sort": 60
  },
  {
   "id": "mystic.none.sense-emotions",
@@ -867,7 +1026,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 52,
+  "sort": 61,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -886,7 +1045,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 53
+  "sort": 62
  },
  {
   "id": "mystic.none.improved-life-force-transfer",
@@ -901,7 +1060,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 54,
+  "sort": 63,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -920,7 +1079,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 55
+  "sort": 64
  },
  {
   "id": "mystic.none.force-barrier",
@@ -935,7 +1094,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 56
+  "sort": 65
  },
  {
   "id": "mystic.none.force-storm",
@@ -950,7 +1109,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 57,
+  "sort": 66,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -969,7 +1128,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 58,
+  "sort": 67,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -988,7 +1147,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 59
+  "sort": 68
  },
  {
   "id": "mystic.none.unbreakable-sight",
@@ -1003,7 +1162,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 60
+  "sort": 69
  },
  {
   "id": "mystic.none.attuned",
@@ -1018,7 +1177,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 61,
+  "sort": 70,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1037,7 +1196,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 62
+  "sort": 71
  },
  {
   "id": "mystic.cosmic.cognitive-teachings",
@@ -1052,7 +1211,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 63,
+  "sort": 72,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1071,7 +1230,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 64
+  "sort": 73
  },
  {
   "id": "mystic.cosmic.holocron-of-the-living-force",
@@ -1086,7 +1245,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Nudge fate Trigger)",
-  "sort": 65
+  "sort": 74
  },
  {
   "id": "mystic.cosmic.bend-the-current",
@@ -1101,7 +1260,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 66
+  "sort": 75
  },
  {
   "id": "sentinel.none.improved-evade",
@@ -1116,7 +1275,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Trigger + 1 additional)",
-  "sort": 67,
+  "sort": 76,
   "prerequisite": {
    "kind": "card",
    "name": "Basic Force powers",
@@ -1136,7 +1295,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 68
+  "sort": 77
  },
  {
   "id": "sentinel.none.momentus-attack",
@@ -1151,7 +1310,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 69
+  "sort": 78
  },
  {
   "id": "sentinel.none.resolute-focus",
@@ -1166,7 +1325,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 70
+  "sort": 79
  },
  {
   "id": "force-casting.none.trained-in-the-arts",
@@ -1181,7 +1340,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Stasis and Deflection Triggers); 1 on success (Repulse)",
-  "sort": 71,
+  "sort": 80,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1200,7 +1359,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 72,
+  "sort": 81,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1219,7 +1378,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 73
+  "sort": 82
  },
  {
   "id": "sentinel.none.battle-harmony",
@@ -1234,7 +1393,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 to switch stance",
-  "sort": 74
+  "sort": 83
  },
  {
   "id": "sentinel.none.calm-in-the-storm",
@@ -1249,7 +1408,7 @@
   "actionRoll": "No",
   "willpowerCost": null,
   "willpowerCostText": "None (clears 1)",
-  "sort": 75,
+  "sort": 84,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1268,7 +1427,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 76
+  "sort": 85
  },
  {
   "id": "sentinel.blademaster.saber-throw",
@@ -1283,7 +1442,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 77,
+  "sort": 86,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1302,7 +1461,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 78
+  "sort": 87
  },
  {
   "id": "sentinel.blademaster.holocron-of-the-forms",
@@ -1317,7 +1476,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 79,
+  "sort": 88,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Duelist",
@@ -1337,7 +1496,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Trigger + 1 additional), on top of Block",
-  "sort": 80,
+  "sort": 89,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Duelist",
@@ -1357,7 +1516,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 81
+  "sort": 90
  },
  {
   "id": "sentinel.striker.crippling-blow",
@@ -1372,7 +1531,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 82
+  "sort": 91
  },
  {
   "id": "sentinel.striker.guided-combat",
@@ -1387,7 +1546,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 83
+  "sort": 92
  },
  {
   "id": "sentinel.striker.successive-strikes",
@@ -1402,7 +1561,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 84
+  "sort": 93
  },
  {
   "id": "sentinel.striker.untouchable",
@@ -1417,7 +1576,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 85
+  "sort": 94
  },
  {
   "id": "sentinel.striker.concussive-combat",
@@ -1432,7 +1591,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 86,
+  "sort": 95,
   "prerequisite": {
    "kind": "casting",
    "tradition": "force"
@@ -1451,7 +1610,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 87
+  "sort": 96
  },
  {
   "id": "sorcerer.none.conceal-or-summon-weapon",
@@ -1466,7 +1625,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 88
+  "sort": 97
  },
  {
   "id": "sorcerer.none.spell-of-thought-touch",
@@ -1481,7 +1640,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 89
+  "sort": 98
  },
  {
   "id": "sorcerer.none.drain",
@@ -1496,7 +1655,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 90,
+  "sort": 99,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1515,7 +1674,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Graver whisper, Great Mother's chant); 1 on success (Drain essence)",
-  "sort": 91,
+  "sort": 100,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1534,7 +1693,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 92
+  "sort": 101
  },
  {
   "id": "sorcerer.none.curse-mark",
@@ -1549,7 +1708,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 93,
+  "sort": 102,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1568,7 +1727,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 94,
+  "sort": 103,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1587,7 +1746,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 95
+  "sort": 104
  },
  {
   "id": "sorcerer.embalmed.ichor-strength",
@@ -1602,7 +1761,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 96
+  "sort": 105
  },
  {
   "id": "sorcerer.embalmed.chant-of-empowerment",
@@ -1617,7 +1776,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 97
+  "sort": 106
  },
  {
   "id": "sorcerer.embalmed.magickal-inevitability",
@@ -1632,7 +1791,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 98
+  "sort": 107
  },
  {
   "id": "sorcerer.embalmed.resistance",
@@ -1647,7 +1806,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 99
+  "sort": 108
  },
  {
   "id": "sorcerer.embalmed.unearthly-attack",
@@ -1662,7 +1821,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 100
+  "sort": 109
  },
  {
   "id": "sorcerer.embalmed.eternal-flesh",
@@ -1677,7 +1836,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 101
+  "sort": 110
  },
  {
   "id": "sorcerer.embalmed.spiritual-salvation",
@@ -1692,7 +1851,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 102
+  "sort": 111
  },
  {
   "id": "sorcerer.embalmed.tome-of-the-lost",
@@ -1707,7 +1866,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Touch of the Kiin'Dray)",
-  "sort": 103,
+  "sort": 112,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1726,7 +1885,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 104
+  "sort": 113
  },
  {
   "id": "sorcerer.ichor-wielder.return-to-hand",
@@ -1741,7 +1900,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 105,
+  "sort": 114,
   "prerequisite": {
    "kind": "card",
    "name": "Summon weapon",
@@ -1761,7 +1920,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 per use",
-  "sort": 106,
+  "sort": 115,
   "prerequisite": {
    "kind": "card",
    "name": "Summon weapon",
@@ -1781,7 +1940,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 107,
+  "sort": 116,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1800,7 +1959,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 108
+  "sort": 117
  },
  {
   "id": "sorcerer.ichor-wielder.greater-enchant-weapon",
@@ -1815,7 +1974,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 109
+  "sort": 118
  },
  {
   "id": "sorcerer.shaman.force-lightning",
@@ -1830,7 +1989,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 110,
+  "sort": 119,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1849,7 +2008,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 111,
+  "sort": 120,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1868,7 +2027,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 per damage boost",
-  "sort": 112
+  "sort": 121
  },
  {
   "id": "sorcerer.shaman.the-great-mothers-embrace",
@@ -1883,7 +2042,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 113
+  "sort": 122
  },
  {
   "id": "sorcerer.shaman.chants-of-the-green-mist",
@@ -1898,7 +2057,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success (Hex of ill luck); 1 (Spirit ward)",
-  "sort": 114,
+  "sort": 123,
   "prerequisite": {
    "kind": "casting",
    "tradition": "magick"
@@ -1917,7 +2076,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Holo-decoy, Flashpoint)",
-  "sort": 115,
+  "sort": 124,
   "prerequisite": {
    "kind": "card",
    "name": "Basic Tech powers",
@@ -1937,7 +2096,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 (repair); 1 on success (disable)",
-  "sort": 116,
+  "sort": 125,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -1956,7 +2115,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 117
+  "sort": 126
  },
  {
   "id": "technologist.none.data-spike",
@@ -1971,7 +2130,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 118,
+  "sort": 127,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -1990,7 +2149,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 119
+  "sort": 128
  },
  {
   "id": "technologist.none.micro-ordnance-launcher",
@@ -2005,7 +2164,7 @@
   "actionRoll": "Yes",
   "willpowerCost": null,
   "willpowerCostText": "Optional: 1 per +1d4",
-  "sort": 120,
+  "sort": 129,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2024,7 +2183,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 121
+  "sort": 130
  },
  {
   "id": "technologist.none.defensive-protocols",
@@ -2039,7 +2198,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 122
+  "sort": 131
  },
  {
   "id": "technologist.none.overclocked-conduit",
@@ -2054,7 +2213,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 123,
+  "sort": 132,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2073,7 +2232,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 124
+  "sort": 133
  },
  {
   "id": "technologist.artillerist.incendiary-array",
@@ -2088,7 +2247,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 125,
+  "sort": 134,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2107,7 +2266,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 126
+  "sort": 135
  },
  {
   "id": "technologist.artillerist.turret-overdrive",
@@ -2122,7 +2281,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 127
+  "sort": 136
  },
  {
   "id": "technologist.artillerist.turret-upgrades",
@@ -2137,7 +2296,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 128,
+  "sort": 137,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Deployable turret",
@@ -2157,7 +2316,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 129,
+  "sort": 138,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2176,7 +2335,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 130
+  "sort": 139
  },
  {
   "id": "technologist.polestar.pinpoint-the-weakness",
@@ -2191,7 +2350,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 131
+  "sort": 140
  },
  {
   "id": "technologist.polestar.spotter",
@@ -2206,7 +2365,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 132
+  "sort": 141
  },
  {
   "id": "technologist.polestar.threat-anticipation",
@@ -2221,7 +2380,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Predictive screen: Trigger + 1 additional)",
-  "sort": 133,
+  "sort": 142,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2240,7 +2399,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Heat scan)",
-  "sort": 134,
+  "sort": 143,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Targeted navigator",
@@ -2260,7 +2419,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 135,
+  "sort": 144,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Targeted navigator",
@@ -2280,7 +2439,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 136
+  "sort": 145
  },
  {
   "id": "technologist.safety-net.field-medic",
@@ -2295,7 +2454,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 137
+  "sort": 146
  },
  {
   "id": "technologist.safety-net.reassurance",
@@ -2310,7 +2469,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 138
+  "sort": 147
  },
  {
   "id": "technologist.safety-net.systems-engineer",
@@ -2325,7 +2484,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 139
+  "sort": 148
  },
  {
   "id": "technologist.safety-net.emergency-recall",
@@ -2340,7 +2499,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Trigger + 1 additional)",
-  "sort": 140
+  "sort": 149
  },
  {
   "id": "technologist.safety-net.field-armourer",
@@ -2355,7 +2514,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 141
+  "sort": 150
  },
  {
   "id": "technologist.skeleton-key.run-the-building",
@@ -2370,7 +2529,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 142,
+  "sort": 151,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Security spike",
@@ -2390,7 +2549,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 143,
+  "sort": 152,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2409,7 +2568,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 144
+  "sort": 153
  },
  {
   "id": "technologist.skeleton-key.sk-1138-spike-library",
@@ -2424,7 +2583,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 145,
+  "sort": 154,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Security spike",
@@ -2444,7 +2603,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Trigger + 1 additional)",
-  "sort": 146,
+  "sort": 155,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2463,7 +2622,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 147,
+  "sort": 156,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2482,7 +2641,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Holo-decoy, Flashpoint)",
-  "sort": 148,
+  "sort": 157,
   "prerequisite": {
    "kind": "card",
    "name": "Basic Tech powers",
@@ -2502,7 +2661,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 149
+  "sort": 158
  },
  {
   "id": "wayfarer.none.loaded-darts",
@@ -2517,7 +2676,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success; optional extra 1 per +1d4",
-  "sort": 150,
+  "sort": 159,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2536,7 +2695,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 151
+  "sort": 160
  },
  {
   "id": "wayfarer.none.never-tell-me-the-odds",
@@ -2551,7 +2710,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 152
+  "sort": 161
  },
  {
   "id": "wayfarer.none.pyro-rig",
@@ -2566,7 +2725,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 153,
+  "sort": 162,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2585,7 +2744,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 154
+  "sort": 163
  },
  {
   "id": "wayfarer.none.light-on-your-feet",
@@ -2600,7 +2759,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 155
+  "sort": 164
  },
  {
   "id": "wayfarer.none.steady-aim",
@@ -2615,7 +2774,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 156
+  "sort": 165
  },
  {
   "id": "wayfarer.gunslinger.deadeye",
@@ -2630,7 +2789,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 157
+  "sort": 166
  },
  {
   "id": "wayfarer.gunslinger.defensive-measures",
@@ -2645,7 +2804,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Energy shield: Trigger + 1 additional); 1 on success (Wire bind)",
-  "sort": 158,
+  "sort": 167,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2664,7 +2823,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 159
+  "sort": 168
  },
  {
   "id": "wayfarer.gunslinger.call-out",
@@ -2679,7 +2838,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 160
+  "sort": 169
  },
  {
   "id": "wayfarer.gunslinger.point-blank",
@@ -2694,7 +2853,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 additional per boosted shot",
-  "sort": 161,
+  "sort": 170,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Quick fingered",
@@ -2714,7 +2873,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 162
+  "sort": 171
  },
  {
   "id": "wayfarer.operative.vanish",
@@ -2729,7 +2888,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 163
+  "sort": 172
  },
  {
   "id": "wayfarer.operative.sabotage-charges",
@@ -2744,7 +2903,22 @@
   "actionRoll": "Conditional",
   "willpowerCost": 1,
   "willpowerCostText": "1 per detonation (Trigger)",
-  "sort": 164
+  "sort": 173
+ },
+ {
+  "id": "wayfarer.operative.the-upper-hand",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Operative",
+  "tier": 1,
+  "name": "The upper hand",
+  "content": "You prefer to engage from a distance. You gain the following:\nWire bind: Make a Tech casting roll against a target you can see within Standard range. On a success, mark off 1 additional WP and the target is Immobilised.\nWire tow: Make a Tech casting roll against a target you can see within Standard range. On a success, mark off 1 additional WP and pull the target 3m toward you.\nRemote detonator: You may detonate your Sabotage charges from anywhere within Distant range, without needing to see them.",
+  "prerequisiteText": "",
+  "actionRoll": "Yes",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 on success",
+  "sort": 174
  },
  {
   "id": "wayfarer.operative.opening",
@@ -2759,7 +2933,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 165
+  "sort": 175
  },
  {
   "id": "wayfarer.operative.toxin-kit",
@@ -2774,7 +2948,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 166
+  "sort": 176
  },
  {
   "id": "wayfarer.gambler.sleight-of-hand",
@@ -2789,7 +2963,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 167
+  "sort": 177
  },
  {
   "id": "wayfarer.gambler.fast-talker",
@@ -2804,7 +2978,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 168
+  "sort": 178
  },
  {
   "id": "wayfarer.gambler.read-the-table",
@@ -2819,7 +2993,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (manoeuvre)",
-  "sort": 169
+  "sort": 179
  },
  {
   "id": "wayfarer.gambler.lucky-shot",
@@ -2834,7 +3008,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 170
+  "sort": 180
  },
  {
   "id": "wayfarer.gambler.hedge-the-bet",
@@ -2849,7 +3023,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 171
+  "sort": 181
  },
  {
   "id": "wayfarer.gambler.long-con",
@@ -2864,7 +3038,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 172,
+  "sort": 182,
   "prerequisite": {
    "kind": "card",
    "name": "Fast talker",
@@ -2884,7 +3058,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 173,
+  "sort": 183,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Double or nothing",
@@ -2904,7 +3078,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 174
+  "sort": 184
  },
  {
   "id": "wayfarer.gambler.lady-luck",
@@ -2919,7 +3093,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 175,
+  "sort": 185,
   "prerequisite": {
    "kind": "card",
    "name": "Luck of the draw",
@@ -2939,7 +3113,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 176
+  "sort": 186
  },
  {
   "id": "wayfarer.gambler.high-roller",
@@ -2954,7 +3128,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 177,
+  "sort": 187,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "All in",
@@ -2974,7 +3148,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 178
+  "sort": 188
  },
  {
   "id": "vanguard.none.steady-read",
@@ -2989,7 +3163,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 179,
+  "sort": 189,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3008,7 +3182,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 180,
+  "sort": 190,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3027,7 +3201,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Assess)",
-  "sort": 181,
+  "sort": 191,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3046,7 +3220,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 182
+  "sort": 192
  },
  {
   "id": "vanguard.spearhead.follow-me",
@@ -3061,7 +3235,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 183
+  "sort": 193
  },
  {
   "id": "vanguard.spearhead.lead-from-the-front",
@@ -3076,7 +3250,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 184,
+  "sort": 194,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Lead by Example",
@@ -3096,7 +3270,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2 per Step In use (Trigger + 1 additional)",
-  "sort": 185,
+  "sort": 195,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Step In",
@@ -3116,7 +3290,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 186
+  "sort": 196
  },
  {
   "id": "vanguard.spearhead.shoulder-to-shoulder",
@@ -3131,7 +3305,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 187
+  "sort": 197
  },
  {
   "id": "vanguard.spearhead.inspiring-victory",
@@ -3146,7 +3320,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 188
+  "sort": 198
  },
  {
   "id": "vanguard.spearhead.unbroken",
@@ -3161,7 +3335,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 189,
+  "sort": 199,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Hold the Line",
@@ -3181,7 +3355,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 190
+  "sort": 200
  },
  {
   "id": "vanguard.lifeline.combat-stims",
@@ -3196,7 +3370,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 191
+  "sort": 201
  },
  {
   "id": "vanguard.lifeline.triage-eye",
@@ -3211,7 +3385,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 192
+  "sort": 202
  },
  {
   "id": "vanguard.lifeline.well-stocked",
@@ -3226,7 +3400,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 193,
+  "sort": 203,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3246,7 +3420,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 194
+  "sort": 204
  },
  {
   "id": "vanguard.lifeline.adrenal-boost",
@@ -3261,7 +3435,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 additional (on top of Patch Up's 1)",
-  "sort": 195,
+  "sort": 205,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3281,7 +3455,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 196
+  "sort": 206
  },
  {
   "id": "vanguard.lifeline.bacta-veteran",
@@ -3296,7 +3470,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 197,
+  "sort": 207,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3316,7 +3490,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 198
+  "sort": 208
  },
  {
   "id": "vanguard.lifeline.second-life",
@@ -3331,7 +3505,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 per Not On My Watch use (Trigger)",
-  "sort": 199,
+  "sort": 209,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Not On My Watch",
@@ -3351,7 +3525,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 200
+  "sort": 210
  },
  {
   "id": "vanguard.spymaster.wired",
@@ -3366,7 +3540,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 201
+  "sort": 211
  },
  {
   "id": "vanguard.spymaster.read-the-tells",
@@ -3381,7 +3555,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 202,
+  "sort": 212,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3400,7 +3574,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 203
+  "sort": 213
  },
  {
   "id": "vanguard.spymaster.counter-intelligence",
@@ -3415,7 +3589,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 204
+  "sort": 214
  },
  {
   "id": "vanguard.spymaster.whisper-network",
@@ -3430,7 +3604,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 205
+  "sort": 215
  },
  {
   "id": "vanguard.spymaster.burn-notice",
@@ -3445,7 +3619,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 206
+  "sort": 216
  },
  {
   "id": "vanguard.spymaster.ghost-protocol",
@@ -3460,7 +3634,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 207,
+  "sort": 217,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Nothing is hidden",
@@ -3480,7 +3654,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 208
+  "sort": 218
  },
  {
   "id": "vanguard.academic.polyglot",
@@ -3495,7 +3669,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 209
+  "sort": 219
  },
  {
   "id": "vanguard.academic.excavators-eye",
@@ -3510,7 +3684,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 210
+  "sort": 220
  },
  {
   "id": "vanguard.academic.field-snares",
@@ -3525,7 +3699,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 211
+  "sort": 221
  },
  {
   "id": "vanguard.academic.field-guide",
@@ -3540,7 +3714,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 212,
+  "sort": 222,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Field Notes",
@@ -3560,7 +3734,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 213
+  "sort": 223
  },
  {
   "id": "vanguard.academic.peer-review",
@@ -3575,7 +3749,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 214
+  "sort": 224
  },
  {
   "id": "vanguard.academic.relic-handling",
@@ -3590,7 +3764,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 215
+  "sort": 225
  },
  {
   "id": "vanguard.academic.elementary",
@@ -3605,7 +3779,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 216
+  "sort": 226
  },
  {
   "id": "vanguard.academic.hearty-meal",
@@ -3620,7 +3794,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 217
+  "sort": 227
  },
  {
   "id": "vanguard.academic.universal-translator",
@@ -3635,7 +3809,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 218
+  "sort": 228
  },
  {
   "id": "vanguard.academic.lost-knowledge",
@@ -3650,6 +3824,6 @@
   "actionRoll": "Conditional",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 219
+  "sort": 229
  }
 ]

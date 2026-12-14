@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T19:05:52.415Z",
+ "generatedAt": "2026-12-14T19:52:17.511Z",
  "paths": [
   {
    "id": "devout",
@@ -81,7 +81,7 @@
    "sections": [
     {
      "title": "Fury",
-     "text": "All on the Marauder Path can utilise an ability known as Fury a physical and mental state that increases the effectiveness of your attacks.\nFury can be called upon by marking off 1 Willpower slot. The effectiveness of Fury grows the further you progress down your this Path.\n| Level 1 | Level 4 | Level 7 | Level 10\nDamage bonus | +2 | +3 | +4 | +5\nUsages | 2 | +1 | +1 | +1\nYou can further grow your Fury damage and usages through Path progression options."
+     "text": "All on the Marauder Path can utilise an ability known as Fury a physical and mental state that increases the effectiveness of your attacks.\nFury can be called upon by marking off 1 Willpower slot. The effectiveness of Fury grows the further you progress down your this Path.\n| Level 1 | Level 4 | Level 7 | Level 10\nDamage bonus | +2 | +3 | +4 | +5\nUsages | 2 | +1 | +1 | +1\nYou can further grow your Fury damage and usages through Path progression options.\nMaintaining Fury\nFury ends early if:\n- all Hit Point slots are expended\n- you fall unconscious or start dying\n- you lose your Focus, or end your Focus without making an attack roll or another action roll against an Adversary, unless you mark off 1 Willpower to sustain it\nWhenever you roll with Despair while Furious, the GM may end your Fury as the consequence."
     }
    ],
    "archetypes": [
@@ -94,7 +94,7 @@
       {
        "name": "Frenzy Fury",
        "level": 1,
-       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls\n2. add additional Fury Damage to damage rolls\n3. you may expend Willpower to use one attack roll against a number of targets in range equal to your Strength (STR) modifier\nFury lasts 1 minute, ending early if:\n- all Hit Point slots are expended\n- you fall unconscious or start dying\n- you fail to maintain Fury\nTo maintain Fury each turn, do one of the following:\n- Make an attack roll or another action roll against an Adversary\n- Mark off a Willpower to sustain it\nYou may use this feature a number of times as listed in the Fury section."
+       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls\n2. add additional Fury Damage to damage rolls\n3. you may expend Willpower to use one attack roll against a number of targets in range equal to your Strength (STR) modifier\nFury is maintained and ends as described in the Fury section.\nYou may use this feature a number of times as listed in the Fury section."
       },
       {
        "name": "Savage Fury",
@@ -117,7 +117,7 @@
       {
        "name": "Tunnel Vision Fury",
        "level": 1,
-       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. Advantage on Strength trait rolls\n2. Add additional Fury Damage to damage rolls\n3. Resistance to Energy and Physical damage\nFury lasts 1 minute, ending early if:\n- All Hit Point slots are expended\n- You fall unconscious or start dying\n- Or you fail to maintain Fury\nTo maintain Fury each turn, do one of the following:\n- Make an attack roll or another action roll against an Adversary\n- Mark off a Willpower to sustain it\nYou may use this feature a number of times as listed in the Fury section."
+       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. Advantage on Strength trait rolls\n2. Add additional Fury Damage to damage rolls\n3. Resistance to Energy and Physical damage\nFury is maintained and ends as described in the Fury section.\nYou may use this feature a number of times as listed in the Fury section."
       },
       {
        "name": "Stand firm",
@@ -130,6 +130,31 @@
        "text": "When you drop to 0 Willpower while Furious, you may continue fighting until your Fury ends. Afterward, you immediately fall Unconscious unless you gain Willpower during this period."
       }
      ]
+    },
+    {
+     "id": "zealot",
+     "name": "Zealot",
+     "available": true,
+     "blurb": "A Zealot fights on conviction. They spend their own blood to feed their resolve, and share that resolve with everyone standing beside them.",
+     "features": [
+      {
+       "name": "Fervent Fury",
+       "level": 1,
+       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls, and on saving rolls against Frightened and Influenced\n2. add additional Fury Damage to damage rolls\n3. Penance: as a manoeuvre, at no Willpower cost, mark off 1 Hit Point slot (never below 1) to clear 2 Willpower slots. You may do this a number of times each time you enter Fury equal to your Resilience (RES) modifier (minimum once)\nFury is maintained and ends as described in the Fury section. You may use Penance in place of marking off Willpower to sustain Fury.\nYou may use this feature a number of times as listed in the Fury section."
+      },
+      {
+       "name": "Shared burden",
+       "level": 5,
+       "text": "While Furious, each time you use Penance, every ally within Near range who can see you clears 1 Willpower slot."
+      },
+      {
+       "name": "Martyr’s blaze",
+       "level": 9,
+       "text": "Once per full rest, while Furious, mark off 2 Hit Point slots (never below 1) to blaze for a Countdown (4). While it runs, you and allies within Near range have advantage on action rolls."
+      }
+     ],
+     "updated": "14 Dec 2026",
+     "release": "v1.2"
     },
     {
      "id": "ravager",
