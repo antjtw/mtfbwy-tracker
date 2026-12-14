@@ -3,13 +3,14 @@
 import { useCallback, useRef, useState } from "react";
 
 /** Saves the parts of the sheet a player writes (weapons, items, credits, notes) as they change */
-export function useSheetSave(characterId: string) {
+export function useSheetSave(characterId: string, readOnly = false) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const save = useCallback(
     (body: Record<string, unknown>) => {
+      if (readOnly) return;
       // One at a time, in order, so a quick second change can't be overtaken by the first
       queue.current = queue.current.then(async () => {
         setSaving(true);
@@ -24,7 +25,7 @@ export function useSheetSave(characterId: string) {
         }
       });
     },
-    [characterId],
+    [characterId, readOnly],
   );
   return { save, error, saving };
 }

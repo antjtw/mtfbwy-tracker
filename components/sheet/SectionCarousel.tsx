@@ -77,7 +77,7 @@ export function SectionHeader({ active, onNext, onOverview }: { active: SectionK
 }
 
 /** The mobile dashboard: a vertical list of full-width tiles, one per section, with Breakdown set apart at the end */
-export function SectionOverview({ onOpen, onBreakdown, onRest }: { onOpen: (key: SectionKey) => void; onBreakdown: () => void; onRest: (kind: "short" | "full") => void }) {
+export function SectionOverview({ onOpen, onBreakdown, onRest, readOnly = false }: { onOpen: (key: SectionKey) => void; onBreakdown: () => void; onRest: (kind: "short" | "full") => void; readOnly?: boolean }) {
   return (
     <nav className="cs-overview" aria-label="Sections of the hero sheet">
       <h2>Hero sheet</h2>
@@ -93,16 +93,18 @@ export function SectionOverview({ onOpen, onBreakdown, onRest }: { onOpen: (key:
           </li>
         ))}
       </ul>
-      <ul className="cs-overview-rests">
-        {(["short", "full"] as const).map((k) => (
-          <li key={k}>
-            <button type="button" className="cs-overview-tile" onClick={() => onRest(k)}>
-              <span>{k === "short" ? "Short rest" : "Full rest"}</span>
-              <Chevron />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {!readOnly && (
+        <ul className="cs-overview-rests">
+          {(["short", "full"] as const).map((k) => (
+            <li key={k}>
+              <button type="button" className="cs-overview-tile" onClick={() => onRest(k)}>
+                <span>{k === "short" ? "Short rest" : "Full rest"}</span>
+                <Chevron />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <button type="button" className="cs-overview-tile cs-overview-breakdown" onClick={onBreakdown}>
         <span>Breakdown</span>
         <Chevron />

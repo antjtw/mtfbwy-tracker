@@ -11,12 +11,12 @@ export interface HeroChoice {
 }
 
 /**
- * Pick which of your Heroes goes to a group. Used to join from an invite link (mode "join") and to change your Hero afterwards (mode "change").
+ * Pick which of your Heroes goes to a group. Used to join from an invite link (mode "join") and to bring another Hero afterwards (mode "change").
  */
 export function HeroPicker({ mode, heroes, groupId, code, current }: { mode: "join" | "change"; heroes: HeroChoice[]; groupId?: string; code?: string; current?: string | null }) {
   const router = useRouter();
   const id = useId();
-  const [heroId, setHeroId] = useState(current ?? heroes[0]?.id ?? "");
+  const [heroId, setHeroId] = useState(mode === "change" ? heroes[0]?.id ?? "" : current ?? heroes[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -39,15 +39,15 @@ export function HeroPicker({ mode, heroes, groupId, code, current }: { mode: "jo
   return (
     <form onSubmit={submit} className="stack hero-picker" noValidate>
       <div className={`field ${error ? "error" : ""}`}>
-        <label htmlFor={id}>{mode === "join" ? "Which Hero are you bringing?" : "Choose a Hero"}</label>
+        <label htmlFor={id}>{mode === "join" ? "Which Hero are you bringing?" : "Which Hero?"}</label>
         <select id={id} value={heroId} onChange={(e) => setHeroId(e.target.value)}>
-          <option value="">{mode === "join" ? "None yet, I’ll add one later" : "None"}</option>
+          {mode === "join" && <option value="">None yet, I’ll add one later</option>}
           {heroes.map((h) => <option key={h.id} value={h.id}>{h.name}{h.description ? `, ${h.description}` : ""}</option>)}
         </select>
         {error && <div className="err" role="alert">{error}</div>}
       </div>
       <div className="actions">
-        <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : mode === "join" ? "Join this group" : "Save"}</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : mode === "join" ? "Join this group" : "Add to this group"}</button>
         {saved && <span className="hint" role="status">Saved</span>}
       </div>
     </form>

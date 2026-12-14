@@ -4,7 +4,7 @@ import Link from "next/link";
  * Portrait, name, the build line and the link to edit. The portrait is a 64 px square; a Hero has no picture yet, so it shows
  * the first letter of the name until one is supplied.
  */
-export function CharacterLockup({ name, build, editHref, portrait }: { name: string; build: React.ReactNode; editHref: string; portrait?: string | null }) {
+export function CharacterLockup({ name, build, editHref, portrait }: { name: string; build: React.ReactNode; editHref?: string; portrait?: string | null }) {
   const initial = name.trim().charAt(0).toUpperCase();
   return (
     <header className="cs-lockup">
@@ -19,7 +19,7 @@ export function CharacterLockup({ name, build, editHref, portrait }: { name: str
       <div className="cs-lockup-text">
         <h1 className="cs-lockup-name">{name}</h1>
         {build}
-        <Link className="cs-lockup-edit" href={editHref}>Edit this Hero</Link>
+        {editHref && <Link className="cs-lockup-edit" href={editHref}>Edit this Hero</Link>}
       </div>
     </header>
   );

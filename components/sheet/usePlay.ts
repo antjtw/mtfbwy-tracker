@@ -3,13 +3,14 @@
 import { useCallback, useRef, useState } from "react";
 
 /** Which once-per abilities and uses are spent, kept with the Hero and saved as you tick them */
-export function usePlay(characterId: string, initial: Record<string, number>) {
+export function usePlay(characterId: string, initial: Record<string, number>, readOnly = false) {
   const [used, setUsed] = useState(initial);
   const confirmed = useRef(initial); // the last counts the server confirmed: a failed save puts these back
   const [error, setError] = useState<string | null>(null);
 
   const send = useCallback(
     async (body: object, optimistic: (u: Record<string, number>) => Record<string, number>): Promise<boolean> => {
+      if (readOnly) return false;
       setUsed(optimistic(confirmed.current));
       setError(null);
       try {
@@ -25,7 +26,7 @@ export function usePlay(characterId: string, initial: Record<string, number>) {
         return false;
       }
     },
-    [characterId],
+    [characterId, readOnly],
   );
 
   const set = useCallback(

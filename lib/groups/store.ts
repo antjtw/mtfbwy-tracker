@@ -26,6 +26,17 @@ export interface Member {
   heroLine: string | null;
 }
 
+/** A Hero taking part in a group. Only the name is listed: species, origin and the like stay private. */
+export interface GroupHero {
+  heroId: string;
+  name: string;
+  ownerId: string;
+  username: string;
+  active: boolean;
+  /** 'gm': only the Games Master can read the sheet (always); 'group': the other players can too */
+  visibility: "gm" | "group";
+}
+
 export interface GroupDetail {
   id: string;
   title: string;
@@ -36,6 +47,7 @@ export interface GroupDetail {
   vttUrl: string;
   role: Role;
   members: Member[];
+  heroes: GroupHero[];
 }
 
 const toSummary = (r: Record<string, unknown>): GroupSummary => ({
@@ -114,6 +126,17 @@ export function groupStore(run: Run = withDatabase) {
           [id],
         ),
       );
+      const hs = await run((x) =>
+        x.all(
+          `select gh.hero_id, gh.user_id, gh.active, gh.visibility, h.name, p.username
+           from v2.group_heroes gh
+           join v2.heroes h on h.id = gh.hero_id and h.archived_at is null
+           left join v2.profiles p on p.user_id = gh.user_id
+           where gh.group_id = $1::uuid
+           order by gh.active desc, gh.added_at, h.name`,
+          [id],
+        ),
+      );
       return {
         id: g[0].id as string,
         title: g[0].title as string,
@@ -130,6 +153,14 @@ export function groupStore(run: Run = withDatabase) {
           heroId: (r.hero_id as string | null) ?? null,
           heroName: (r.hero_name as string | null) ?? null,
           heroLine: (r.hero_line as string | null) ?? null,
+        })),
+        heroes: hs.map((r) => ({
+          heroId: r.hero_id as string,
+          name: r.name as string,
+          ownerId: r.user_id as string,
+          username: (r.username as string | null) ?? "A player",
+          active: r.active as boolean,
+          visibility: r.visibility as "gm" | "group",
         })),
       };
     },
@@ -156,14 +187,94 @@ export function groupStore(run: Run = withDatabase) {
       const rows = await run((x) =>
         x.all("insert into v2.group_members (group_id, user_id, role, hero_id) values ($1::uuid, $2::uuid, 'player', $3) on conflict do nothing returning user_id", [groupId, user, heroId]),
       );
+      if (heroId) await run((x) => x.all("insert into v2.group_heroes (group_id, hero_id, user_id) values ($1::uuid, $2, $3::uuid) on conflict do nothing returning hero_id", [groupId, heroId, user]));
       return { groupId, joined: rows.length > 0 };
     },
 
-    /** Bring a Hero (or none) to a group you are in */
+    /** Bring one more of your Heroes to a group you are in. With no Hero it only checks that you are a member. */
     async setHero(groupId: string, user: string, heroId: string | null): Promise<boolean | "not_your_hero"> {
       if (heroId && !(await ownsHero(run, user, heroId))) return "not_your_hero";
-      const rows = await run((x) => x.all("update v2.group_members set hero_id = $3 where group_id = $1::uuid and user_id = $2::uuid returning user_id", [groupId, user, heroId]));
-      return rows.length > 0;
+      const member = await run((x) => x.all("select 1 as ok from v2.group_members where group_id = $1::uuid and user_id = $2::uuid", [groupId, user]));
+      if (!member[0]) return false;
+      if (heroId) {
+        await run((x) => x.all("insert into v2.group_heroes (group_id, hero_id, user_id) values ($1::uuid, $2, $3::uuid) on conflict do nothing returning hero_id", [groupId, heroId, user]));
+        await run((x) => x.all("update v2.group_members set hero_id = coalesce(hero_id, $3) where group_id = $1::uuid and user_id = $2::uuid returning user_id", [groupId, user, heroId]));
+      }
+      return true;
+    },
+
+    /**
+     * Change how a Hero takes part. Its owner can set both; the Games Master can only switch it active or inactive.
+     * False when the caller may not, or the Hero is not in the group.
+     */
+    async updateHero(groupId: string, heroId: string, actor: string, patch: { active?: boolean; visibility?: "gm" | "group" }): Promise<boolean> {
+      const found = await run((x) =>
+        x.all(
+          `select gh.user_id, (select m.role from v2.group_members m where m.group_id = gh.group_id and m.user_id = $3::uuid) as role
+           from v2.group_heroes gh where gh.group_id = $1::uuid and gh.hero_id = $2`,
+          [groupId, heroId, actor],
+        ),
+      );
+      const row = found[0];
+      if (!row) return false;
+      const owner = row.user_id === actor;
+      if (!owner && row.role !== "gm") return false;
+      if (patch.visibility !== undefined && !owner) return false;
+      const sets: string[] = [];
+      const args: unknown[] = [groupId, heroId];
+      if (patch.active !== undefined) {
+        args.push(patch.active);
+        sets.push(`active = $${args.length}`);
+      }
+      if (patch.visibility !== undefined) {
+        args.push(patch.visibility);
+        sets.push(`visibility = $${args.length}`);
+      }
+      if (sets.length) await run((x) => x.all(`update v2.group_heroes set ${sets.join(", ")} where group_id = $1::uuid and hero_id = $2 returning hero_id`, args));
+      return true;
+    },
+
+    /** Take a Hero out of a group: its owner or the Games Master can. The player stays in the group. */
+    async unassign(groupId: string, heroId: string, actor: string): Promise<boolean> {
+      const gone = await run((x) =>
+        x.all(
+          `delete from v2.group_heroes gh
+           where gh.group_id = $1::uuid and gh.hero_id = $2
+             and (gh.user_id = $3::uuid or exists (select 1 from v2.group_members m where m.group_id = gh.group_id and m.user_id = $3::uuid and m.role = 'gm'))
+           returning gh.user_id`,
+          [groupId, heroId, actor],
+        ),
+      );
+      if (!gone[0]) return false;
+      // The member's single "current Hero" follows whatever is left of theirs
+      await run((x) =>
+        x.all(
+          `update v2.group_members m set hero_id = (select gh.hero_id from v2.group_heroes gh where gh.group_id = m.group_id and gh.user_id = m.user_id order by gh.active desc, gh.added_at limit 1)
+           where m.group_id = $1::uuid and m.user_id = $2::uuid and m.hero_id = $3 returning m.user_id`,
+          [groupId, gone[0].user_id, heroId],
+        ),
+      );
+      return true;
+    },
+
+    /**
+     * Whether someone may open a Hero's sheet to read it, and why. The Games Master of a group the Hero is in always can; another
+     * player of such a group can when the owner has made it visible. (The owner's own access is checked elsewhere.)
+     */
+    async readAccess(heroId: string, viewer: string): Promise<"gm" | "group" | null> {
+      const rows = await run((x) =>
+        x.all(
+          `select gh.visibility, m.role
+           from v2.group_heroes gh
+           join v2.group_members m on m.group_id = gh.group_id and m.user_id = $2::uuid
+           join v2.adventure_groups g on g.id = gh.group_id and g.archived_at is null
+           where gh.hero_id = $1`,
+          [heroId, viewer],
+        ),
+      );
+      if (rows.some((r) => r.role === "gm")) return "gm";
+      if (rows.some((r) => r.visibility === "group")) return "group";
+      return null;
     },
 
     /** The Games Master changes the title, year, era or description */
@@ -209,6 +320,7 @@ export function groupStore(run: Run = withDatabase) {
     /** Leave a group. The Games Master cannot leave their own group. */
     async leave(groupId: string, user: string): Promise<boolean> {
       const rows = await run((x) => x.all("delete from v2.group_members where group_id = $1::uuid and user_id = $2::uuid and role <> 'gm' returning user_id", [groupId, user]));
+      if (rows.length > 0) await run((x) => x.all("delete from v2.group_heroes where group_id = $1::uuid and user_id = $2::uuid returning hero_id", [groupId, user]));
       return rows.length > 0;
     },
 
@@ -223,6 +335,7 @@ export function groupStore(run: Run = withDatabase) {
           [groupId, gm, target],
         ),
       );
+      if (rows.length > 0) await run((x) => x.all("delete from v2.group_heroes where group_id = $1::uuid and user_id = $2::uuid returning hero_id", [groupId, target]));
       return rows.length > 0;
     },
   };

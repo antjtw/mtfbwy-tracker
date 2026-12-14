@@ -9,13 +9,14 @@ export type SyncState = "synced" | "saving" | "offline";
  * Keeps a character (or a map of all characters) in sync: optimistic local edits,
  * PATCH to the server, and polling so other devices' changes show up within a couple of seconds.
  */
-export function usePolledCharacters(initial: Character[], url: string, intervalMs = 2000) {
+export function usePolledCharacters(initial: Character[], url: string, intervalMs = 2000, readOnly = false) {
   const [chars, setChars] = useState<Character[]>(initial);
   const [sync, setSync] = useState<SyncState>("synced");
   const inFlight = useRef(0);
   const lastEdit = useRef(0);
 
   const refresh = useCallback(async () => {
+    if (readOnly) return;
     // Don't let a poll that started before an edit overwrite it
     if (inFlight.current > 0 || Date.now() - lastEdit.current < 1500) return;
     try {
@@ -30,7 +31,7 @@ export function usePolledCharacters(initial: Character[], url: string, intervalM
     } catch {
       setSync("offline");
     }
-  }, [url]);
+  }, [url, readOnly]);
 
   useEffect(() => {
     const t = setInterval(refresh, intervalMs);
@@ -46,6 +47,7 @@ export function usePolledCharacters(initial: Character[], url: string, intervalM
 
   const patch = useCallback(
     async (id: string, p: CharacterPatch) => {
+      if (readOnly) return; // someone reading another player's sheet changes nothing
       let failed = false;
       lastEdit.current = Date.now();
       inFlight.current++;
@@ -70,7 +72,7 @@ export function usePolledCharacters(initial: Character[], url: string, intervalM
       }
       if (failed) await refresh(); // roll back to server truth
     },
-    [refresh],
+    [refresh, readOnly],
   );
 
   return { chars, patch, sync };

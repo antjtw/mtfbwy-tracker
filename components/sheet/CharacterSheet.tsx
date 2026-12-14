@@ -35,13 +35,13 @@ import { useSheetSave } from "./useSheetSave";
 /** The order the design lists saving rolls in, two to a row */
 const SAVE_ORDER = ["STR", "RES", "AGI", "FOR", "INT", "PRE"] as const;
 
-export function CharacterSheet({ initial, despair, sheet, conditions }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[] }) {
-  const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`);
+export function CharacterSheet({ initial, despair, sheet, conditions, readOnly = false, readerNote }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[]; /** Someone reading another player's sheet: nothing they do here is saved, and the edit and rest links are left out */ readOnly?: boolean; readerNote?: string }) {
+  const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`, 2000, readOnly);
   const ch = chars[0] ?? initial;
   const pool = despairPool(ch);
   const { values, add: addDespair } = usePolledDespair(despair);
-  const play = usePlay(initial.id, sheet.used);
-  const { save, error: saveError } = useSheetSave(initial.id);
+  const play = usePlay(initial.id, sheet.used, readOnly);
+  const { save, error: saveError } = useSheetSave(initial.id, readOnly);
   const [view, setView] = useState<"sheet" | "breakdown" | "short" | "full">("sheet");
   const [section, setSection] = useState<SectionKey>("stats"); // the open section of the small-screen sheet
   const [overview, setOverview] = useState(false); // the small-screen dashboard of sections
@@ -83,8 +83,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
   return (
-    <div className="cs" data-fury={inFury || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
-      <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={`/c/${ch.id}/edit`} />
+    <div className="cs" data-readonly={readOnly || undefined} data-fury={inFury || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
+      <CharacterLockup name={ch.name} build={<CharacterBuild ch={ch} />} editHref={readOnly ? undefined : `/c/${ch.id}/edit`} />
+
+      {readOnly && <p className="note cs-readonly-note" role="note">{readerNote ?? "You are reading this sheet. You can look around and roll, but nothing you do here is saved."}</p>}
 
       <section className="cs-despair-solo" aria-label="Despair">
         <h2 className="sr-only">Despair</h2>
@@ -103,7 +105,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
         </div>
       )}
 
-      {!sheet.complete && (
+      {!sheet.complete && !readOnly && (
         <div className="note unfinished" role="note">
           This Hero isn’t finished, so some numbers may be missing. <Link className="standalone" href={`/c/${ch.id}/edit`}>Finish {sheet.name || "your Hero"}</Link>
         </div>
@@ -130,7 +132,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
           <ConditionNotice ch={ch} />
 
           <SectionHeader active={section} onNext={() => setSection(nextSection(section))} onOverview={() => setOverview(true)} />
-          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} onRest={(k) => { setOverview(false); setView(k); }} />
+          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} onRest={(k) => { setOverview(false); setView(k); }} readOnly={readOnly} />
 
           <div className="cs-layout">
             <div className="cs-left">
@@ -226,7 +228,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                   <WillpowerPenalty used={ch.wp_used} />
                 </section>
 
-                <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { setActiveConditions(ids); save({ conditions: ids }); }} />
+                <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { if (readOnly) return; setActiveConditions(ids); save({ conditions: ids }); }} />
 
                 <div className="cs-stack">
                   <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
@@ -278,14 +280,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                 characterId={ch.id}
                 sheet={{ ...sheet, notes }}
                 play={play}
-                save={(b) => { if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
-                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { setWeapons(next); save({ loadout: next }); }, onRoll: askRoll }}
+                save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
+                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll }}
               />
             </div>
           </div>
           <p className="cs-more-links">
-            <button type="button" className="link-action" onClick={() => setView("short")}>Short rest</button>
-            <button type="button" className="link-action" onClick={() => setView("full")}>Full rest</button>
+            {!readOnly && <button type="button" className="link-action" onClick={() => setView("short")}>Short rest</button>}
+            {!readOnly && <button type="button" className="link-action" onClick={() => setView("full")}>Full rest</button>}
             <button type="button" className="link-action" onClick={() => setView("breakdown")}>Breakdown</button>
           </p>
           <section className="cs-imagery" data-sec="imagery" aria-labelledby="cs-imagery-h">

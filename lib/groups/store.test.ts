@@ -89,4 +89,70 @@ describe("adventure groups", () => {
     expect(await s.remove(id, GM, P1)).toBe(true);
     expect(await s.leave(id, P1)).toBe(false);
   });
+
+  describe("Heroes in a group", () => {
+    async function withHeroes() {
+      const { db, run } = await setup();
+      const s = groupStore(run);
+      const id = await s.create(GM, input);
+      const code = (await s.get(id, GM))!.inviteCode;
+      for (const [hid, owner, name] of [["u-a", P1, "Kess"], ["u-b", P1, "Dorn"], ["u-c", P2, "Vee"]]) {
+        await db.query("insert into v2.heroes (id, owner_id, name, hero, tracker) values ($1, $2, $3, '{}', '{}')", [hid, owner, name]);
+      }
+      await s.join(code, P1, "u-a");
+      await s.join(code, P2, null);
+      return { s, id, db };
+    }
+
+    it("holds several Heroes per player, active or inactive, and lists active ones first", async () => {
+      const { s, id } = await withHeroes();
+      expect(await s.setHero(id, P1, "u-b")).toBe(true);
+      expect(await s.setHero(id, P2, "u-c")).toBe(true);
+      expect(await s.updateHero(id, "u-b", P1, { active: false })).toBe(true);
+      const g = await s.get(id, GM);
+      expect(g?.heroes.map((h) => [h.name, h.active, h.visibility])).toEqual([["Kess", true, "gm"], ["Vee", true, "gm"], ["Dorn", false, "gm"]]);
+    });
+
+    it("lets the owner set visibility and active, the Games Master only active, and nobody else anything", async () => {
+      const { s, id } = await withHeroes();
+      expect(await s.updateHero(id, "u-a", P1, { visibility: "group" })).toBe(true);
+      expect(await s.updateHero(id, "u-a", GM, { visibility: "gm" })).toBe(false);
+      expect(await s.updateHero(id, "u-a", GM, { active: false })).toBe(true);
+      expect(await s.updateHero(id, "u-a", P2, { active: true })).toBe(false);
+      expect(await s.updateHero(id, "u-nope", P1, { active: true })).toBe(false);
+      const h = (await s.get(id, P1))!.heroes[0];
+      expect([h.active, h.visibility]).toEqual([false, "group"]);
+    });
+
+    it("unassigns a Hero for its owner or the Games Master, leaving the player in the group", async () => {
+      const { s, id } = await withHeroes();
+      expect(await s.unassign(id, "u-a", P2)).toBe(false);
+      expect(await s.unassign(id, "u-a", P1)).toBe(true);
+      expect(await s.unassign(id, "u-a", P1)).toBe(false);
+      await s.setHero(id, P2, "u-c");
+      expect(await s.unassign(id, "u-c", GM)).toBe(true);
+      const g = await s.get(id, P1);
+      expect(g?.heroes).toEqual([]);
+      expect(g?.members.map((m) => m.role)).toEqual(["gm", "player", "player"]);
+    });
+
+    it("lets the Games Master always read a sheet, other players only when it is visible, and strangers never", async () => {
+      const { s, id } = await withHeroes();
+      const STRANGER = "00000000-0000-0000-0000-00000000000d";
+      expect(await s.readAccess("u-a", GM)).toBe("gm");
+      expect(await s.readAccess("u-a", P2)).toBeNull();
+      await s.updateHero(id, "u-a", P1, { visibility: "group" });
+      expect(await s.readAccess("u-a", P2)).toBe("group");
+      expect(await s.readAccess("u-a", STRANGER)).toBeNull();
+    });
+
+    it("drops a player's Heroes when they leave or are removed", async () => {
+      const { s, id } = await withHeroes();
+      await s.setHero(id, P2, "u-c");
+      expect(await s.leave(id, P2)).toBe(true);
+      expect((await s.get(id, GM))?.heroes.map((h) => h.name)).toEqual(["Kess"]);
+      expect(await s.remove(id, GM, P1)).toBe(true);
+      expect((await s.get(id, GM))?.heroes).toEqual([]);
+    });
+  });
 });

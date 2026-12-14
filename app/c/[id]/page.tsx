@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { accessFor } from "@/lib/accounts/heroAccess";
-import { isOwnedHeroId } from "@/lib/accounts/heroStore";
+import { accountsConfigured } from "@/lib/accounts/clients";
+import { isOwnedHeroId, ownedHeroStore, readableHero } from "@/lib/accounts/heroStore";
+import { getAccount } from "@/lib/accounts/session";
+import { getStore } from "@/lib/store";
+import { groupStore } from "@/lib/groups/store";
 import { Tracker } from "@/components/Tracker";
 import { CharacterSheet } from "@/components/sheet/CharacterSheet";
 import { buildSheet } from "@/lib/hero/sheet";
@@ -21,6 +25,34 @@ export default async function TrackerPage({
   const { id } = await params;
   const { tab } = await searchParams;
   const here = `/c/${id}${tab ? `?tab=${encodeURIComponent(tab)}` : ""}`;
+  // Someone else's Hero, read through an adventure group: the Games Master always, other players when its owner allows it
+  if (isOwnedHeroId(id) && accountsConfigured()) {
+    const account = await getAccount();
+    if (account && !(await ownedHeroStore(account.userId).character(id).catch(() => null))) {
+      const why = await groupStore().readAccess(id, account.userId).catch(() => null);
+      const theirs = why ? await readableHero(id).catch(() => null) : null;
+      if (why && theirs && theirs.character.tracked) {
+        const base = getStore();
+        const [despair, cards] = await Promise.all([base.despair(), base.cards()]);
+        return (
+          <main id="main">
+            <div className="col wide cs-page">
+              <CharacterSheet
+                initial={theirs.character}
+                despair={despair}
+                playerName={theirs.ownerName}
+                sheet={buildSheet(theirs.hero, cards)}
+                conditions={ruleConditions()}
+                readOnly
+                readerNote={`You are reading ${theirs.ownerName}’s sheet${why === "gm" ? " as the Games Master" : ""}. You can look around, but you can’t change anything.`}
+              />
+              <p className="section"><Link className="standalone" href="/adventure-groups">Back to adventure groups</Link></p>
+            </div>
+          </main>
+        );
+      }
+    }
+  }
   const access = await accessFor(id);
   if (!access) redirect(`${isOwnedHeroId(id) ? "/log-in" : "/code"}?next=${encodeURIComponent(here)}`);
   const { store, ownerName } = access;

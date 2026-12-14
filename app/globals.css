@@ -1157,6 +1157,31 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .group-open { display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); color: var(--text-gold); }
 .group-open:hover { color: var(--text-default); }
 .group-block .hint { margin-bottom: var(--pad-xs); }
+.group-eyebrow { display: flex; align-items: center; gap: var(--pad-xs); }
+.group-eyebrow .eyebrow { margin: 0; }
+.group-tag { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: 1px solid var(--outline-navy); border-radius: 14px; color: var(--text-subdued); font: 600 14px/20px var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
+.group-heroes { list-style: none; margin: var(--pad-2xs) 0 0; padding: 0; border-top: 1px solid var(--outline-navy); }
+.group-heroes li { display: flex; align-items: center; gap: var(--pad-sm); min-height: 72px; padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy); }
+.group-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.group-hero-link { font: 700 19px/28px var(--font-body); color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.group-player, .group-player-name { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.group-edit-link { font-size: 19px; line-height: 28px; color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; padding: calc((var(--target) - 28px) / 2) 0; }
+.group-inactive { margin-top: var(--pad-2xl); }
+.group-inactive .group-hero-link { color: var(--text-subdued); }
+.group-invite { margin-top: var(--pad-2xl); }
+.hero-switches { border-top: 1px solid var(--outline-navy); margin-top: var(--pad-lg); }
+.hero-switches .switch { display: flex; width: 100%; padding: var(--pad-sm) 0; border-bottom: 1px solid var(--outline-navy); }
+.hero-actions { display: flex; align-items: center; gap: var(--pad-sm); flex-wrap: wrap; margin-top: var(--pad-lg); }
+.hint.block { display: block; margin-top: 2px; }
+.cs-readonly-note { margin: 0 0 var(--pad-md); }
+.cs[data-readonly] textarea, .cs[data-readonly] input:not([type="checkbox"]), .cs[data-readonly] .cs-inventory form, .cs[data-readonly] .cs-add-equipment { pointer-events: none; }
+.cs[data-readonly] .cs-inventory form, .cs[data-readonly] .cs-add-equipment { display: none; }
+.confirm-dialog { border: 1px solid var(--outline-navy); border-radius: 12px; background: var(--surface-navy-lighter); color: var(--text-default); padding: 0; max-width: min(560px, calc(100vw - 32px)); width: 100%; }
+.confirm-dialog::backdrop { background: rgba(10, 12, 14, 0.72); }
+.confirm-body { padding: var(--pad-lg); }
+.confirm-body h2 { margin: 0 0 var(--pad-xs); }
+.confirm-body ul { margin: var(--pad-xs) 0 0; padding-left: 20px; }
+.confirm-body .actions { display: flex; gap: var(--pad-sm); flex-wrap: wrap; margin-top: var(--pad-lg); }
 .group-side { grid-area: side; position: sticky; top: var(--pad-lg); }
 .group-launch { display: flex; flex-direction: column; justify-content: space-between; gap: var(--pad-xl); min-height: 160px; padding: var(--pad-md); border: 1px solid var(--outline-gold); border-radius: 8px; background: var(--surface-navy-lighter); color: var(--text-default); text-decoration: none; font: 850 var(--h-md)/var(--h-md-lh) var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
 .group-launch:hover { background: var(--surface-gold-darker); }

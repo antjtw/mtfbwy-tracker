@@ -60,3 +60,16 @@ export function ownedHeroStore(owner: string, run: Run = withDatabase) {
 }
 
 export type OwnedHeroStore = ReturnType<typeof ownedHeroStore>;
+
+/** A Hero for reading, whoever owns it. Callers must already have checked the reader may see it (see groupStore.readAccess). */
+export async function readableHero(id: string, run: Run = withDatabase): Promise<{ character: Character; hero: Hero; ownerName: string } | null> {
+  const rows = await run((x) =>
+    x.all(
+      `select h.tracker, h.hero, p.username from v2.heroes h left join v2.profiles p on p.user_id = h.owner_id
+       where h.id = $1 and h.archived_at is null`,
+      [id],
+    ),
+  );
+  const r = rows[0];
+  return r ? { character: r.tracker as Character, hero: r.hero as Hero, ownerName: (r.username as string | null) ?? "A player" } : null;
+}
