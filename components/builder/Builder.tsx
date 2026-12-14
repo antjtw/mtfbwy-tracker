@@ -262,7 +262,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
   const copy = step === "species" || step === "origin" || step === "career" || step === "path" ? partCopy(part, hero, step) : null;
 
-  const lockedEdit = !!edit && edit.hero.levelLog.length > 0; // a Hero that has taken a level keeps its build
+  // A Hero that has taken a level keeps its build, unless it was brought in from the old tracker and is not finished yet (it still needs choices made)
+  const lockedEdit = !!edit && edit.hero.levelLog.length > 0 && !edit.hero.imported;
   if (edit && (!params.get("step") || (lockedEdit && LOCKED_AT_LEVEL_2.includes(step)))) {
     return (
       <EditOverview

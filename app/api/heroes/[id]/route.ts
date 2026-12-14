@@ -28,8 +28,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const equipmentChanged = !!tiered && JSON.stringify(tiered.equipment ?? {}) !== JSON.stringify(stored.equipment ?? {});
   const hero = tiered && (equipmentChanged ? applyEquipment(tiered) : tiered);
   if (!hero) return NextResponse.json({ error: "invalid_hero" }, { status: 400 });
-  // Once a Hero has taken a level, who they are is settled: species, origin, career and path stay as they were
-  if (stored.levelLog.length > 0 && (hero.species.id !== stored.species.id || hero.origin.id !== stored.origin.id || hero.career.id !== stored.career.id || hero.path.id !== stored.path.id || hero.path.archetypeId !== stored.path.archetypeId)) {
+  // Once a Hero has taken a level, who they are is settled: species, origin, career and path stay as they were (a Hero brought in from the old tracker and not yet complete is still open)
+  if (stored.levelLog.length > 0 && !stored.imported && (hero.species.id !== stored.species.id || hero.origin.id !== stored.origin.id || hero.career.id !== stored.career.id || hero.path.id !== stored.path.id || hero.path.archetypeId !== stored.path.archetypeId)) {
     return NextResponse.json({ error: "locked", issues: [{ message: "Species, origin, career and path are locked once a Hero has taken a level" }] }, { status: 400 });
   }
   // An account's Hero can keep a species whose pack was later switched off, but can't switch to one it doesn't have
