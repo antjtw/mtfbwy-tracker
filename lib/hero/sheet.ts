@@ -49,6 +49,8 @@ export interface SheetResource {
 
 export interface Sheet {
   name: string;
+  /** The Hero's picture, a path under /portraits */
+  portrait?: string;
   level: number;
   complete: boolean;
   issues: string[];
@@ -257,6 +259,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
 
   return {
     name: hero.identity.name,
+    portrait: /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(hero.identity.portrait ?? "") ? hero.identity.portrait : undefined,
     level: d.characterLevel,
     complete: d.issues.length === 0,
     issues: d.issues.map((i) => i.message),

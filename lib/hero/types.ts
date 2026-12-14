@@ -181,7 +181,7 @@ export interface Hero {
   /** Answers to Source choices, keyed `${sourceId}.${choiceId}`; skills are arrays, trait picks strings, text strings */
   choices: Record<string, string | string[]>;
   levelLog: LevelEntry[];
-  identity: { name: string; backstory: string; languages: string; notes: string };
+  identity: { name: string; backstory: string; languages: string; notes: string; /** A picture kept with the site, e.g. "/portraits/solina.png". Set by an admin, never from the browser. */ portrait?: string };
   /** Set on Heroes rebuilt from the tracker's records: their decisions are only partly known */
   imported?: boolean;
   /** The weapon and armour chosen from the item list (ids from content/items). Armour feeds Evasion. */

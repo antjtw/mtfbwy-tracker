@@ -33,6 +33,8 @@ export interface GroupHero {
   ownerId: string;
   username: string;
   active: boolean;
+  /** A picture under /portraits, when the Hero has one */
+  portrait?: string;
   /** 'gm': only the Games Master can read the sheet (always); 'group': the other players can too */
   visibility: "gm" | "group";
 }
@@ -128,7 +130,7 @@ export function groupStore(run: Run = withDatabase) {
       );
       const hs = await run((x) =>
         x.all(
-          `select gh.hero_id, gh.user_id, gh.active, gh.visibility, h.name, p.username
+          `select gh.hero_id, gh.user_id, gh.active, gh.visibility, h.name, h.hero->'identity'->>'portrait' as portrait, p.username
            from v2.group_heroes gh
            join v2.heroes h on h.id = gh.hero_id and h.archived_at is null
            left join v2.profiles p on p.user_id = gh.user_id
@@ -160,6 +162,7 @@ export function groupStore(run: Run = withDatabase) {
           ownerId: r.user_id as string,
           username: (r.username as string | null) ?? "A player",
           active: r.active as boolean,
+          ...(typeof r.portrait === "string" && /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(r.portrait) ? { portrait: r.portrait } : {}),
           visibility: r.visibility as "gm" | "group",
         })),
       };

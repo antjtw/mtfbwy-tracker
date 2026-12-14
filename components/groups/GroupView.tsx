@@ -31,7 +31,7 @@ export function GroupView({ group, userId, heroes }: { group: GroupDetail; userI
     return (
       <li key={h.heroId}>
         {/* No Hero has a picture yet, so the avatar shows the first letter of the name until one is supplied */}
-        <span className="group-avatar" aria-hidden="true"><span>{h.name.trim().charAt(0).toUpperCase()}</span></span>
+        <span className="group-avatar" aria-hidden="true">{h.portrait ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={h.portrait} alt="" width={48} height={56} /> : <span>{h.name.trim().charAt(0).toUpperCase()}</span>}</span>
         <div className="group-who">
           <Link className="group-hero-link" href={`/c/${h.heroId}`}>{h.name}</Link>
           <span className="group-player">{h.username}{mine ? <span> · You</span> : null}</span>
