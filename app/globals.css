@@ -1061,6 +1061,22 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-right .cs-tabs { margin-top: 0; }
 .cs-status { display: flex; flex-direction: column; gap: var(--pad-lg); padding: var(--pad-md); border: 1px solid var(--outline-navy-subdued); border-radius: 12px; }
 .cs-loadout-bare .cs-loadout { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+/* Loadout cards (Abilities, Moves): divider-separated rows on the panel's own surface; 16 above and below, the parent owns the gutters */
+.cs-lo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cs-lo-card { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--outline-navy-subdued); min-width: 0; }
+.cs-lo-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pad-sm); width: 100%; }
+.cs-lo-slot { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-gold-subdued); }
+.cs-lo-edit { font-size: 16px; line-height: 24px; min-height: 0; padding: 10px 0; margin: -10px 0; } /* a 44px target that adds no height */
+.cs-lo-name { margin: 0 0 4px; font: 700 19px/28px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--text-default); overflow-wrap: anywhere; }
+.cs-lo-desc { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-subdued); }
+.cs-lo-tags { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.cs-lo-tag { display: inline-flex; align-items: center; height: 25px; padding: 0 8px; border-radius: 4px; background: var(--surface-navy-lighter); color: var(--text-subdued); font: 500 12px/16px var(--font-body); }
+.cs-lo-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 16px; padding: 4px 0 12px; }
+.cs-lo-btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 8px 24px; border: 1px solid var(--outline-gold); border-radius: 20px; background: transparent; color: var(--text-gold); font: 700 19px/28px var(--font-body); cursor: pointer; }
+.cs-lo-btn.ghost { border-color: transparent; }
+.cs-lo-btn:hover { background: rgba(225, 223, 184, 0.08); }
+.cs-lo-btn:active { background: rgba(225, 223, 184, 0.16); }
+.cs-lo-card .cs-weapon-form { width: 100%; }
 .cs-chips { list-style: none; margin: 0 0 var(--pad-xs); padding: 0; display: flex; flex-wrap: wrap; gap: var(--pad-2xs); }
 .cs-chip { min-height: 32px; padding: 0 var(--pad-xs); border: 1px solid var(--outline-navy); border-radius: 16px; background: transparent; color: var(--text-default); font: 500 16px/24px var(--font-body); cursor: pointer; }
 .cs-chip:hover { border-color: var(--outline-gold); }

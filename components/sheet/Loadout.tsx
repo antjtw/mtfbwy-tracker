@@ -1,57 +1,58 @@
 "use client";
 
 import { useState } from "react";
-import { attackModifier, LOADOUT_SLOTS, parseDamage } from "@/lib/hero/playData";
+import { loadoutCard } from "@/lib/hero/loadoutCard";
+import { attackModifier, parseDamage } from "@/lib/hero/playData";
 import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
 import type { RollAsk } from "./StatsTab";
-import { Panel, Rollable, sign } from "./parts";
+import { sign } from "./parts";
 
-/** Weapons: press the attack to roll it, press the damage to roll that. Each slot can be edited. */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, bare }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+/**
+ * The loadout cards that open Abilities, Moves: Unarmed attack, Primary weapon, Secondary weapon, as divider-separated rows with no
+ * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
+ * slot can still be edited, from the link on the label line.
+ */
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
 
-  const Wrap = ({ children }: { children: React.ReactNode }) => (bare ? <div className="cs-loadout-bare">{children}</div> : <Panel title="Load out" id="cs-loadout">{children}</Panel>);
   return (
-    <Wrap>
-      <ul className="cs-loadout">
-        {weapons.map((w, i) => {
-          const slot = LOADOUT_SLOTS[i];
-          const atk = attackModifier(w, traits, proficiencyBonus);
-          const dmg = parseDamage(w.damage);
-          const name = w.name || slot;
-          const flat = dmg?.flat ?? 0;
-          const hasDice = !!dmg && Object.keys(dmg.dice).length > 0;
-          return (
-            <li key={w.id} className="cs-weapon">
-              <div className="cs-weapon-head">
-                <p className="cs-weapon-name">{w.name || <span className="muted">{slot}</span>}</p>
-                {w.kind && <p className="cs-weapon-kind">{w.kind}</p>}
-                {w.note && <p className="cs-weapon-kind">{w.note}</p>}
-              </div>
-              <div className="cs-weapon-rolls">
-                <Rollable value={sign(atk)} label={`Roll ${name} attack, ${sign(atk)}`} onRoll={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk })} />
-                {dmg ? (
-                  hasDice ? (
-                    <Rollable tone="damage" value={w.damage.replace(/\s+/g, "")} label={`Roll ${name} damage, ${w.damage}`} onRoll={() => onRoll({ kind: "die", label: `${name} damage`, modifier: flat, dice: dmg.dice })} />
-                  ) : (
-                    <span className="cs-value" title="Flat damage">{flat}</span>
-                  )
-                ) : (
-                  <span className="cs-weapon-none">No damage set</span>
+    <ul className="cs-lo" aria-label="Load out">
+      {weapons.map((w, i) => {
+        const card = loadoutCard(w, i);
+        const atk = attackModifier(w, traits, proficiencyBonus);
+        const dmg = parseDamage(w.damage);
+        const name = card.name || card.slot;
+        const flat = dmg?.flat ?? 0;
+        return (
+          <li key={w.id} className="cs-lo-card">
+            <div className="cs-lo-head">
+              <p className="cs-lo-slot">{card.slot}</p>
+              <button type="button" className="link-action cs-lo-edit" aria-expanded={editing === i} onClick={() => setEditing(editing === i ? null : i)}>
+                {editing === i ? "Done" : "Edit"}<span className="sr-only"> {card.slot}</span>
+              </button>
+            </div>
+            <h4 className={`cs-lo-name${card.name ? "" : " muted"}`}>{card.name || "Nothing equipped"}</h4>
+            {card.description && <p className="cs-lo-desc">{card.description}</p>}
+            {card.tags.length > 0 && (
+              <ul className="cs-lo-tags" aria-label={`${name} details`}>
+                {card.tags.map((t, k) => <li key={`${t}-${k}`} className="cs-lo-tag">{t}</li>)}
+              </ul>
+            )}
+            {!card.empty && (
+              <div className="cs-lo-actions">
+                <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}`} onClick={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk })}>Roll to hit</button>
+                {dmg && (
+                  <button type="button" className="cs-lo-btn ghost" aria-label={`Roll ${name} damage, ${w.damage}`} onClick={() => onRoll({ kind: "die", label: `${name} damage`, modifier: flat, dice: dmg.dice })}>Roll damage</button>
                 )}
               </div>
-              <p className="cs-weapon-slot">{slot}</p>
-              <button type="button" className="link-action cs-weapon-edit" aria-expanded={editing === i} onClick={() => setEditing(editing === i ? null : i)}>
-                {editing === i ? "Done" : "Edit"}<span className="sr-only"> {slot}</span>
-              </button>
-              {editing === i && <WeaponForm w={w} slot={slot} onChange={(next) => update(i, next)} />}
-            </li>
-          );
-        })}
-      </ul>
-    </Wrap>
+            )}
+            {editing === i && <WeaponForm w={w} slot={card.slot} onChange={(next) => update(i, next)} />}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

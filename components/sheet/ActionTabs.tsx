@@ -47,20 +47,13 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
   const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
   return (
     <>
-      {!carousel && (
-        <>
-          <h3 className="cs-sub cs-sub-first">Load out</h3>
-          <Loadout bare {...loadout} />
-          <h3 className="cs-sub">What you can do</h3>
-        </>
-      )}
-      <Tabs tabs={tabs} initial="passive" label="How you act" small>
+      <Tabs tabs={tabs} initial="move" label="How you act" small>
         {(kind: AbilityKind) => {
           const mine = sheet.abilities.filter((a) => a.kind === kind);
           const chips = kind === "move" && hasCasting ? ["Attack", "Cast a power", ...BASIC_ACTIONS.move.slice(1)] : [...BASIC_ACTIONS[kind]];
           return (
             <div className="cs-abilities">
-              {carousel && kind === "move" && <Loadout bare {...loadout} />}
+              {kind === "move" && <Loadout bare {...loadout} />}
               {chips.length > 0 && (
                 <ul className="chips basic-chips" aria-label={`${KIND_LABEL[kind]} everyone has`}>
                   {chips.map((c) => <li key={c} className="chip">{c}</li>)}
