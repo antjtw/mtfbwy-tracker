@@ -165,19 +165,19 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                   </Panel>
 
                   <Panel title="Bonuses" id="cs-bonuses">
-                    <ul className="cs-rows">
+                    <ul className="cs-rows cs-bonus-rows">
                       <li><span>Proficiency bonus</span><Plain value={sign(sheet.proficiencyBonus)} /></li>
                       {dice.map((r) => (
                         <li key={r.key}>
                           <span>{r.name}</span>
-                          <Rollable value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
+                          <Rollable target value={`${r.count}d4`} label={`Roll ${r.name}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
                         </li>
                       ))}
                       {fury && <li className={inFury ? "cs-fury-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
                           <span>{c.kind} modifier</span>
-                          <Rollable value={sign(c.modifier)} label={`Roll ${c.kind}, ${sign(c.modifier)}`} onRoll={() => askRoll({ kind: "casting", label: c.kind, modifier: c.modifier })} />
+                          <Rollable target value={sign(c.modifier)} label={`Roll ${c.kind}, ${sign(c.modifier)}`} onRoll={() => askRoll({ kind: "casting", label: c.kind, modifier: c.modifier })} />
                         </li>
                       ))}
                     </ul>
