@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * Where emailed links land. Supabase adds ?code=...; we trade it for a session, then:
  * - flow=verify: sign out again and go to Log in with a "verified" banner (the design's flow)
  * - flow=reset: stay signed in briefly and go to the new-password form
- * - flow=oauth: signed in with another service. Someone with no profile yet finishes joining (username, invite code) first
+ * - flow=oauth: signed in with another service. Someone with no profile yet finishes joining (a username) first
  * - flow=link: another service was connected to the signed-in account; back to the account page
  * Anything wrong (expired, already used) goes back to the relevant form with a flag the page words kindly.
  */
