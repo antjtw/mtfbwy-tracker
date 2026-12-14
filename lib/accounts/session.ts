@@ -19,19 +19,22 @@ export const getAccount = cache(async (): Promise<Account | null> => {
   if (!accountsConfigured()) return null;
   try {
     const sb = await authClient();
-    const { data } = await sb.auth.getUser();
-    if (!data.user) return null;
+    // Checks the token's signature and expiry here, without asking Supabase Auth over the network on every page.
+    // A suspended account is still caught below, by the profile's status.
+    const { data: claims } = await sb.auth.getClaims();
+    const userId = claims?.claims.sub;
+    if (!userId) return null;
     // A profile that can't be read (database trouble) shouldn't sign someone out or break the page
     let readable = true;
-    const profile = await profileFor(data.user.id).catch((e) => {
+    const profile = await profileFor(userId).catch((e) => {
       console.error("profile lookup failed", (e as Error).message);
       readable = false;
       return null;
     });
     // A suspended account is treated as signed out everywhere, straight away
     if (profile?.status === "suspended") return null;
-    const email = data.user.email ?? "";
-    return { userId: data.user.id, email, profile, needsUsername: readable && !profile, isAdmin: isAdmin(profile, email) };
+    const email = (claims?.claims.email as string | undefined) ?? "";
+    return { userId, email, profile, needsUsername: readable && !profile, isAdmin: isAdmin(profile, email) };
   } catch (e) {
     unstable_rethrow(e); // Next uses thrown signals (e.g. "this page reads cookies"); those must not be swallowed
     console.error("account lookup failed", (e as Error).message);
