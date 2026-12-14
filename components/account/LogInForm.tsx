@@ -17,8 +17,8 @@ export function LogInForm() {
   const [show, setShow] = useState(false);
   const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({});
   const [problem, setProblem] = useState<Problem>(null);
-  const [banner, setBanner] = useState<"verified" | "reset" | "invalid" | null>(
-    params.get("verified") ? "verified" : params.get("reset") ? "reset" : params.get("link") === "invalid" ? "invalid" : null,
+  const [banner, setBanner] = useState<"verified" | "reset" | "invalid" | "social" | "suspended" | null>(
+    params.get("verified") ? "verified" : params.get("reset") ? "reset" : params.get("link") === "invalid" ? "invalid" : params.get("social") === "failed" ? "social" : params.get("suspended") ? "suspended" : null,
   );
   const { busy, setBusy } = useBusy();
 
@@ -55,6 +55,8 @@ export function LogInForm() {
       {banner === "verified" && <Notice tone="ok" title="Email verified" onClose={() => setBanner(null)}>Your account is active. Log in to continue.</Notice>}
       {banner === "reset" && <Notice tone="ok" title="Password changed" onClose={() => setBanner(null)}>Log in with your new password.</Notice>}
       {banner === "invalid" && <Notice title="That link didn’t work" onClose={() => setBanner(null)}>It may have expired or already been used. Log in, or ask for a new email.</Notice>}
+      {banner === "social" && <Notice title="That sign-in didn’t finish" onClose={() => setBanner(null)}>It may have been cancelled, or the service couldn’t be reached. Try again, or log in with your email.</Notice>}
+      {banner === "suspended" && <Notice title="Account suspended" onClose={() => setBanner(null)}>This account can’t be used right now.</Notice>}
       {problem && (
         <Notice title={problem.title} onClose={() => setProblem(null)}>
           {problem.text}

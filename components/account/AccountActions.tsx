@@ -5,7 +5,7 @@ import { useState } from "react";
 import { EMAIL_UPDATES_WORDING } from "@/lib/accounts/rules";
 import { Field, NETWORK_NOTICE, Notice, postJson, useBusy } from "./parts";
 
-export function AccountActions({ emailUpdates }: { emailUpdates: boolean }) {
+export function AccountActions({ emailUpdates, hasPassword = true, username = "" }: { emailUpdates: boolean; /** An account that only signs in with Google or Discord has no password to confirm with: it types its username instead */ hasPassword?: boolean; username?: string }) {
   const router = useRouter();
   const [updates, setUpdates] = useState(emailUpdates);
   const [saved, setSaved] = useState(false);
@@ -24,10 +24,10 @@ export function AccountActions({ emailUpdates }: { emailUpdates: boolean }) {
 
   async function remove(e: React.FormEvent) {
     e.preventDefault();
-    if (!password) return setError("You must enter your password");
+    if (!password) return setError(hasPassword ? "You must enter your password" : "Type your username to confirm");
     setError(null);
     setBusy(true);
-    const { status, data } = await postJson("/api/account/delete", { password });
+    const { status, data } = await postJson("/api/account/delete", hasPassword ? { password } : { confirmUsername: password });
     setBusy(false);
     if (status === 200) {
       router.push("/log-in");
@@ -69,7 +69,7 @@ export function AccountActions({ emailUpdates }: { emailUpdates: boolean }) {
         ) : (
           <form onSubmit={remove} noValidate className="stack">
             {error && <Notice title="Couldn’t delete your account" onClose={() => setError(null)}>{error}</Notice>}
-            <Field label="Enter your password to confirm" name="password" type="password" value={password} onChange={setPassword} autoComplete="current-password" autoFocus />
+            <Field label={hasPassword ? "Enter your password to confirm" : `Type your username (${username}) to confirm`} name="password" type={hasPassword ? "password" : "text"} value={password} onChange={setPassword} autoComplete={hasPassword ? "current-password" : "off"} autoFocus />
             <div className="actions">
               <button className="btn" type="submit" disabled={busy}>
                 {busy ? "Deleting…" : "Delete my account for good"}

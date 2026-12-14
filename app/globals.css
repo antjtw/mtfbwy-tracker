@@ -1401,3 +1401,18 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-passive-rows li { min-height: 52px; padding: var(--pad-3xs) var(--pad-3xs) var(--pad-3xs) var(--pad-3xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); border-bottom: 0; }
 .cs-passive-rows .cs-passive-name { color: var(--text-default); }
 .cs-passive-rows .cs-static-face { color: var(--text-default); }
+
+/* Sign in with another service */
+.social-buttons { margin-bottom: var(--pad-md); }
+.social-buttons ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); }
+.social-btn { display: flex; align-items: center; justify-content: center; gap: var(--pad-xs); min-height: var(--target); padding: 0 var(--pad-sm); background: transparent; color: var(--text-default); border: 1px solid var(--outline-navy); border-radius: 24px; font: 700 16px/24px var(--font-body); text-decoration: none; }
+.social-btn:hover { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
+.social-btn:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
+.social-or { display: flex; align-items: center; gap: var(--pad-xs); margin: var(--pad-sm) 0 0; color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.social-or::before, .social-or::after { content: ""; flex: 1; border-top: 1px solid var(--outline-navy-subdued); }
+.connected { list-style: none; margin: 0 0 var(--pad-sm); padding: 0; }
+.connected li { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-sm); min-height: 52px; border-bottom: 1px solid var(--outline-navy-subdued); }
+.connected .who { min-width: 0; text-align: left; }
+.connected .who p { display: block; margin: 0; padding: 0; text-align: left; }
+.connected .who-name { font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.connected .who-detail { color: var(--text-subdued); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
