@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
-import { identifierKind, maskEmail, passwordMessage } from "@/lib/accounts/rules";
-import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
+import { emailProblem, identifierKind, maskEmail, passwordMessage } from "@/lib/accounts/rules";
+import { Field, focusFirstInvalid, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
 
 export function ForgotForm() {
   const router = useRouter();
@@ -41,22 +42,40 @@ export function ForgotForm() {
   );
 }
 
-/** "Resend" with the confirmation notification the design describes: a repeat press closes and reloads it */
+/** How long to wait between emails: Supabase refuses a second one to the same address inside a minute, so we count it down rather than let a press fail */
+const COOLDOWN_SECONDS = 60;
+
+/** "Resend" with the confirmation notification the design describes: a repeat press closes and reloads it, and the button waits out the cooldown */
 function useResend(send: () => Promise<{ status: number; data: Record<string, unknown> }>) {
   const [state, setState] = useState<{ n: number; ok: boolean; text: string } | null>(null);
+  const [until, setUntil] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   const { busy, setBusy } = useBusy();
+  useEffect(() => {
+    if (until <= Date.now()) return;
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, [until]);
+  const wait = Math.max(0, Math.ceil((until - now) / 1000));
   async function resend() {
+    if (busy || wait > 0) return;
     setState(null); // closes the old notice so a repeat reloads it
     setBusy(true);
     const { status, data } = await send();
     setBusy(false);
+    // The request was accepted, not delivered: the wording says "sent", and the wait starts either way unless nothing got through
+    if (status !== 0) {
+      setNow(Date.now());
+      setUntil(Date.now() + COOLDOWN_SECONDS * 1000);
+    }
     setState({ n: Date.now(), ok: status === 200, text: status === 200 ? "Email sent again. It can take a minute to arrive." : status === 0 ? NETWORK_NOTICE.text : String(data.message ?? "We couldn’t send that. Try again in a moment.") });
   }
-  return { state, resend, busy };
+  const label = busy ? "Sending…" : wait > 0 ? `Send again in ${wait}s` : "Resend email";
+  return { state, resend, busy, wait, label };
 }
 
 export function ResetSent() {
-  const { state, resend, busy } = useResend(() => postJson("/api/account/forgot", { identifier: pending.get().identifier ?? "" }));
+  const { state, resend, busy, wait, label } = useResend(() => postJson("/api/account/forgot", { identifier: pending.get().identifier ?? "" }));
   // Only an address the person typed themselves is shown back (masked). A username is never turned into an address.
   const [shown, setShown] = useState<string | null>(null);
   useEffect(() => {
@@ -73,27 +92,51 @@ export function ResetSent() {
       </PageHeading>
       {state && <Notice key={state.n} tone={state.ok ? "ok" : "error"} title={state.ok ? "Email sent" : "Couldn’t send"}>{state.text}</Notice>}
       <div className="actions-only">
-        <button className="btn" type="button" onClick={resend} disabled={busy}>
-          {busy ? "Sending…" : "Resend email"}
+        <button className="btn" type="button" onClick={resend} disabled={busy || wait > 0}>
+          {label}
         </button>
       </div>
     </>
   );
 }
 
-export function ConfirmEmailActions() {
-  const { state, resend, busy } = useResend(async () => {
-    const email = pending.get().email;
-    return email ? postJson("/api/account/resend", { email }) : { status: 400, data: { message: "We’ve lost track of your address. Sign up again, or log in with your email to get a new link." } };
+/**
+ * Under "Confirm email": send the activation email again. When the link has expired (or was already used) there may be no address
+ * remembered in this browser, so it is asked for. "Request accepted" is never worded as "delivered", and help is one click away.
+ */
+export function ConfirmEmailActions({ expired = false, contact }: { expired?: boolean; contact?: string }) {
+  const [typed, setTyped] = useState("");
+  const [typedError, setTypedError] = useState<string | undefined>();
+  const [remembered, setRemembered] = useState(true);
+  useEffect(() => setRemembered(Boolean(pending.get().email)), []);
+  const askForAddress = expired || !remembered;
+  const { state, resend, busy, wait, label } = useResend(async () => {
+    const email = askForAddress ? typed.trim() : pending.get().email;
+    return email ? postJson("/api/account/resend", { email }) : { status: 400, data: { message: "We’ve lost track of your address. Enter it to get a new link." } };
   });
+  function press() {
+    if (askForAddress) {
+      const problem = emailProblem(typed);
+      setTypedError(problem ?? undefined);
+      if (problem) return focusFirstInvalid();
+    }
+    void resend();
+  }
   return (
     <>
+      {expired && <Notice title="That link has expired or was already used">If your account is already active, <Link href="/log-in">log in</Link>. If not, we’ll send you a new link.</Notice>}
       {state && <Notice key={state.n} tone={state.ok ? "ok" : "error"} title={state.ok ? "Email sent" : "Couldn’t send"}>{state.text}</Notice>}
+      {askForAddress && (
+        <div className="stack">
+          <Field label="Email address" name="email" type="email" inputMode="email" value={typed} onChange={setTyped} error={typedError} autoComplete="email" autoFocus={expired} />
+        </div>
+      )}
       <div className="actions-only">
-        <button className="btn" type="button" onClick={resend} disabled={busy}>
-          {busy ? "Sending…" : "Resend email"}
+        <button className="btn" type="button" onClick={press} disabled={busy || wait > 0}>
+          {label}
         </button>
       </div>
+      {contact && <p className="sub">Still nothing after a few minutes? <a href={`mailto:${contact}`}>Contact us</a>.</p>}
     </>
   );
 }

@@ -5,6 +5,7 @@ import { accountsConfigured } from "@/lib/accounts/clients";
 import { profileFull } from "@/lib/accounts/db";
 import { getAccount } from "@/lib/accounts/session";
 import { authClient } from "@/lib/accounts/clients";
+import { UsernameForm } from "@/components/account/UsernameForm";
 import { ConnectedAccounts } from "@/components/account/ConnectedAccounts";
 import { signInMethods } from "@/lib/accounts/identities";
 import { enabledProviders } from "@/lib/accounts/oauth";
@@ -27,7 +28,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <p className="sub">{account.email}</p>
           <p className="sub">Admin access: {account.isAdmin ? "on" : "off"}</p>
         </PageHeading>
-        <ConnectedAccounts methods={methods} available={enabledProviders()} flash={q.linked ? "linked" : q.link === "failed" ? "failed" : undefined} />
+        {profile && <UsernameForm current={profile.username} />}
+        <ConnectedAccounts methods={methods} available={enabledProviders()} flash={q.linked ? "linked" : q.link === "failed" ? "failed" : q.link === "noemail" ? "noemail" : undefined} />
         <AccountActions emailUpdates={profile?.email_updates ?? false} hasPassword={methods.some((m) => m.provider === "email")} username={profile?.username ?? ""} />
       </div>
     </main>

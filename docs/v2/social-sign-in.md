@@ -26,6 +26,19 @@ Sign-in with another service is built but stays hidden until a provider is switc
 - Anyone signed in with no profile is sent back to `/welcome` from any page (the layout checks, using the page address that `middleware.ts` passes on). Sign-in pages, `/auth`, `/legal` and `/welcome` itself are exempt. A profile that can't be read because of database trouble is not treated as "no username".
 - Copy follows the auth handoff: "You must choose a username", "This username is already in use", "You must enter a valid email address", and so on.
 
+## Usernames
+
+- 3 to 20 characters: letters, numbers, dots, hyphens and underscores; no dot or hyphen at either end. Unique ignoring case, shown as typed.
+- Anyone can change theirs from the Account page (a few changes an hour). The new name is the one to log in with.
+- `lib/accounts/usernameFilter.ts` blocks names that pass for staff or the game and offensive names in English, Spanish, Portuguese, French, German, Italian, Dutch, Russian, Polish, Turkish, Arabic and Hindi (Latin spellings). The name is flattened first (accents, look-alike letters, digits and symbols read as letters, separators and repeats dropped). Long, unmistakable words block anywhere in a name; short ones only as a whole part, so names like Scunthorpe, Therapist and Monique pass. The message is the same either way ("This username isn't available"). It is a plain list, not a complete one: an admin can rename or suspend what slips through. A fuller multilingual library (such as allprofanity) would widen coverage, but needs a dependency adding.
+
+## Email problems
+
+- **A service gives no email** (Discord can): sign-in stops with "We need an email address", pointing to email sign-up. After that, Connect Discord on the Account page works.
+- **Activation links**: an expired or already-used link goes to Confirm email with an email box to get a new one, plus "log in" if the account is already active. Resend counts down 60 seconds (Supabase refuses a second email to the same address sooner). The footer contact address, when set, shows as "Contact us".
+- **Link lifetime is a Supabase setting** (Authentication, Email, one expiry for sign-up and reset links). Proposed: 24 hours.
+- If the activation email fails to send at sign-up, the account can exist without a profile. They then reach "Hello there" after verifying and choose a username there.
+
 ## Not done yet
 
 - Apple.

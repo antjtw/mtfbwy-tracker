@@ -105,6 +105,17 @@ export async function profileFull(userId: string): Promise<ProfileFull | null> {
   }
 }
 
+/** Changes someone's username: "changed", or "username_taken" if another account has it. Case-only changes of their own name are fine. */
+export async function setUsername(userId: string, username: string): Promise<"changed" | "username_taken"> {
+  try {
+    await withDatabase((x) => x.all("update v2.profiles set username = $2, username_lower = $3, updated_at = now() where user_id = $1", [userId, username, username.toLowerCase()]));
+    return "changed";
+  } catch (e) {
+    if ((e as { code?: string }).code === "23505") return "username_taken";
+    throw e;
+  }
+}
+
 /** Opting in or out is recorded with when, and which wording they saw */
 export async function setEmailUpdates(userId: string, on: boolean): Promise<void> {
   await withDatabase((x) =>

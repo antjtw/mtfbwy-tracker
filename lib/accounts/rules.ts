@@ -1,3 +1,5 @@
+import { usernameBlocked } from "./usernameFilter";
+
 /** Field rules for accounts. The same checks run in the browser (for helpful messages) and on the server (for real). */
 
 export const PASSWORD_RULES = ["At least 8 characters", "At least one number", "At least one uppercase letter"] as const;
@@ -17,7 +19,7 @@ export function passwordMessage(password: string): string | null {
   return "Use at least 8 characters, including one number and one uppercase letter.";
 }
 
-export const USERNAME_HINT = "3 to 20 characters: letters, numbers and underscores";
+export const USERNAME_HINT = "3 to 20 characters: letters, numbers, dots, hyphens and underscores";
 
 export function normaliseUsername(raw: string): string {
   return raw.trim();
@@ -26,7 +28,10 @@ export function normaliseUsername(raw: string): string {
 export function usernameProblem(raw: string): string | null {
   const u = normaliseUsername(raw);
   if (!u) return "You must choose a username";
-  if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return `Use ${USERNAME_HINT}`;
+  // Dots and hyphens are allowed, but not at either end
+  if (!/^(?![.-])[A-Za-z0-9_.-]{3,20}(?<![.-])$/.test(u)) return `Use ${USERNAME_HINT}, and don’t start or end with a dot or hyphen`;
+  // Said the same way for a reserved and an offensive name, so the reason isn't a guide to getting round it
+  if (usernameBlocked(u)) return "This username isn’t available";
   return null;
 }
 

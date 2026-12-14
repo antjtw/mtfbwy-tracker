@@ -49,3 +49,18 @@ describe("safeNext", () => {
     expect(safeNext(null)).toBe("/");
   });
 });
+
+describe("usernames: rules and blocking", () => {
+  it("allows dots and hyphens, but not at the ends", () => {
+    expect(usernameProblem("ant.w")).toBeNull();
+    expect(usernameProblem("ant-w_1")).toBeNull();
+    expect(usernameProblem(".ant")).not.toBeNull();
+    expect(usernameProblem("ant-")).not.toBeNull();
+  });
+  it("blocks reserved and offensive names, in several languages, with one neutral message", () => {
+    for (const bad of ["admin", "Admin", "M.T.F.B.W.Y", "fuck_you", "f.u.c.k", "fuuuck", "sh1t", "merde42", "Scheisse", "kurwa", "blyat-man", "big.cock", "hitler"]) expect(usernameProblem(bad), bad).toBe("This username isn’t available");
+  });
+  it("lets ordinary names through, including ones that contain a blocked word", () => {
+    for (const ok of ["Scunthorpe", "Therapist", "Monique", "Unique", "Computable", "Figaro", "cockpit", "Assassin", "classic", "Hancock", "Dickens", "Wookiee", "Kessa-Vorn", "Ortem.Pyar", "Titan", "Analyst", "Passion"]) expect(usernameProblem(ok), ok).toBeNull();
+  });
+});

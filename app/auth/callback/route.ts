@@ -20,15 +20,23 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const fail = NextResponse.redirect(new URL(flow === "reset" ? "/forgot-password?expired=1" : flow === "oauth" ? "/log-in?social=failed" : flow === "link" ? "/account?link=failed" : "/log-in?link=invalid", url.origin));
-  // The service said no (they pressed Cancel, or turned the request down)
-  if (url.searchParams.get("error")) return fail;
+  // The service said no: they pressed Cancel, or turned the request down, or it had no email address to give us
+  if (url.searchParams.get("error")) {
+    const why = `${url.searchParams.get("error_description") ?? ""} ${url.searchParams.get("error_code") ?? ""}`;
+    if ((flow === "oauth" || flow === "link") && /email/i.test(why)) return NextResponse.redirect(new URL(flow === "link" ? "/account?link=noemail" : "/log-in?social=noemail", url.origin));
+    return fail;
+  }
   if (!accountsConfigured() || (!code && !tokenHash)) return fail;
   const sb = await authClient();
   // The email link carries a token hash (works from any browser or device, and for resets an admin starts), or the older ?code= form
   const { error } = tokenHash
     ? await sb.auth.verifyOtp({ token_hash: tokenHash, type: flow === "reset" ? "recovery" : "signup" })
     : await sb.auth.exchangeCodeForSession(code!);
-  if (error) return fail;
+  if (error) {
+    // An email link that has run out (or was already used) goes to a page that can send a new one
+    if (flow === "verify" && (error.code === "otp_expired" || /expired|invalid/i.test(error.message))) return NextResponse.redirect(new URL("/confirm-email?expired=1", url.origin));
+    return fail;
+  }
   if (flow === "link") return NextResponse.redirect(new URL("/account?linked=1", url.origin));
   if (flow === "oauth") {
     const next = safeNext(url.searchParams.get("next"), "");

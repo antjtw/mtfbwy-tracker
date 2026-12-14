@@ -8,7 +8,7 @@ import { NETWORK_NOTICE, Notice, postJson } from "./parts";
 import { SocialButtons } from "./SocialButtons";
 
 /** The account page's "Sign-in methods": what can be used to sign in, with the means to connect another or disconnect one */
-export function ConnectedAccounts({ methods, available, flash }: { methods: SignInMethod[]; available: readonly Provider[]; flash?: "linked" | "failed" }) {
+export function ConnectedAccounts({ methods, available, flash }: { methods: SignInMethod[]; available: readonly Provider[]; flash?: "linked" | "failed" | "noemail" }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -29,6 +29,7 @@ export function ConnectedAccounts({ methods, available, flash }: { methods: Sign
       <h2 id="methods-h">Sign-in methods</h2>
       {flash === "linked" && <Notice tone="ok" title="Connected">You can now sign in with it.</Notice>}
       {flash === "failed" && <Notice title="That didn’t connect">It may have been cancelled, or it’s already attached to another account.</Notice>}
+      {flash === "noemail" && <Notice title="We need an email address">That service didn’t share one. Add and verify an email on your account there, then try connecting again.</Notice>}
       {error && <Notice title="Couldn’t disconnect" onClose={() => setError(null)}>{error}</Notice>}
       <ul className="connected">
         {methods.map((m) => (
