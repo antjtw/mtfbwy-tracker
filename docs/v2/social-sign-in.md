@@ -20,6 +20,12 @@ Sign-in with another service is built but stays hidden until a provider is switc
 - Scopes: Discord asks for `identify email` only. Guilds or a bot need a separate, later "Connect a Discord server" step.
 - The Discord user ID is held by Supabase on the identity (`identity_data.provider_id`); a later Discord feature can read it from there.
 
+## Username step and the guard
+
+- `/welcome` ("Hello there") asks only for a username and the optional "Stay up to date" consent.
+- Anyone signed in with no profile is sent back to `/welcome` from any page (the layout checks, using the page address that `middleware.ts` passes on). Sign-in pages, `/auth`, `/legal` and `/welcome` itself are exempt. A profile that can't be read because of database trouble is not treated as "no username".
+- Copy follows the auth handoff: "You must choose a username", "This username is already in use", "You must enter a valid email address", and so on.
+
 ## Not done yet
 
 - Apple.

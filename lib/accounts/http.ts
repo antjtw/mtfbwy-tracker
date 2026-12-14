@@ -16,4 +16,4 @@ export async function readBody(req: Request): Promise<Record<string, unknown>> {
 export const str = (v: unknown, max = 300) => (typeof v === "string" ? v.slice(0, max) : "");
 
 export const THROTTLED = { error: "throttled", message: "Too many tries. Wait a few minutes and try again." };
-export const BAD_LOGIN = { error: "invalid_login", message: "Check your details and try again." };
+export const BAD_LOGIN = { error: "invalid_login", message: "The username or password you entered is incorrect. Please try again or reset your password." };

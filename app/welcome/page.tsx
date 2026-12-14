@@ -15,12 +15,13 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
     const { data } = await sb.auth.getUser();
     if (!data.user) redirect(`/log-in${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`);
     if (await profileFor(data.user.id).catch(() => null)) redirect(next);
-    const provider = data.user.app_metadata?.provider;
+    const raw = data.user.app_metadata?.provider;
+    const provider = typeof raw === "string" && raw !== "email" ? raw[0].toUpperCase() + raw.slice(1) : undefined;
     return (
-      <AuthPage title="Welcome aboard" lede="Choose how the table will know you." redirectIfSignedIn={false}>
-        <WelcomeForm next={next} provider={typeof provider === "string" && provider !== "email" ? provider[0].toUpperCase() + provider.slice(1) : undefined} />
+      <AuthPage title="Hello there" lede={provider ? `You’re signed in with ${provider}. One last step: choose a username to finish setting up your account.` : "One last step: choose a username to finish setting up your account."} redirectIfSignedIn={false}>
+        <WelcomeForm next={next} />
       </AuthPage>
     );
   }
-  return <AuthPage title="Welcome aboard" redirectIfSignedIn={false}>{null}</AuthPage>;
+  return <AuthPage title="Hello there" redirectIfSignedIn={false}>{null}</AuthPage>;
 }

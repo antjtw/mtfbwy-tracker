@@ -14,8 +14,9 @@ describe("password rules", () => {
 describe("password message", () => {
   it("names only what is missing", () => {
     expect(passwordMessage("Abcdefg1")).toBeNull();
-    expect(passwordMessage("abc")).toBe("You must enter a password with at least 8 characters, one number and one uppercase letter");
-    expect(passwordMessage("abcdefgh1")).toBe("You must enter a password with one uppercase letter");
+    expect(passwordMessage("")).toBe("You must create a password");
+    expect(passwordMessage("abc")).toBe("Use at least 8 characters, including one number and one uppercase letter.");
+    expect(passwordMessage("abcdefgh1")).toBe("Use at least 8 characters, including one number and one uppercase letter.");
   });
 });
 

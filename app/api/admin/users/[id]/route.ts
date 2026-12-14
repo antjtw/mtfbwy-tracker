@@ -55,7 +55,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
   if (Object.keys(patch).length) {
     const result = await updateProfile(id, patch);
-    if (result === "username_taken") return json({ error: "validation", fields: { username: "That username is taken" } }, 400);
+    if (result === "username_taken") return json({ error: "validation", fields: { username: "This username is already in use" } }, 400);
     if (result === "no_user") return json({ error: "not_found" }, 404);
   }
   return json({ ok: true, user: await getUser(id) });

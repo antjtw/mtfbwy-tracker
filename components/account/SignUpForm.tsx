@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { emailProblem, maskEmail, passwordMessage, usernameProblem, EMAIL_UPDATES_WORDING } from "@/lib/accounts/rules";
-import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
+import { emailProblem, maskEmail, passwordMessage, usernameProblem } from "@/lib/accounts/rules";
+import { EmailUpdatesField, Field, focusFirstInvalid, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
 
 type Errors = { username?: string; email?: string; password?: string };
 
@@ -29,7 +29,7 @@ export function SignUpForm({ next = "" }: { next?: string }) {
     if (p) local.password = p;
     setErrors(local);
     setNotice(null);
-    if (Object.keys(local).length) return;
+    if (Object.keys(local).length) return focusFirstInvalid();
     setBusy(true);
     const { status, data } = await postJson("/api/account/signup", { username, email, password, emailUpdates: updates, next });
     setBusy(false);
@@ -37,7 +37,10 @@ export function SignUpForm({ next = "" }: { next?: string }) {
       pending.set({ email: email.trim() });
       return router.push(`/confirm-email?to=${encodeURIComponent(maskEmail(email.trim()))}`);
     }
-    if (status === 400 && data.fields) return setErrors(data.fields as Errors);
+    if (status === 400 && data.fields) {
+      setErrors(data.fields as Errors);
+      return focusFirstInvalid();
+    }
     setNotice(status === 429 ? String(data.message ?? "Too many tries. Wait a few minutes and try again.") : status === 0 ? NETWORK_NOTICE.text : String(data.message ?? "We couldn’t create the account. Try again in a moment."));
   }
 
@@ -61,16 +64,7 @@ export function SignUpForm({ next = "" }: { next?: string }) {
         autoComplete="new-password"
       />
       <ShowPassword checked={show} onChange={setShow} />
-      <div className="field">
-        <p className="label-like">Stay up to date</p>
-        <p className="hint">
-          We may use your email address to send updates about rule changes and new features, and will not use it for anything else. If we plan to use your email for other purposes, we’ll ask for your consent again
-        </p>
-        <label className="check">
-          <input type="checkbox" checked={updates} onChange={(e) => setUpdates(e.target.checked)} aria-label={EMAIL_UPDATES_WORDING} />
-          I consent to emails
-        </label>
-      </div>
+      <EmailUpdatesField checked={updates} onChange={setUpdates} />
       <div className="actions">
         <button className="btn" type="submit" disabled={busy}>
           {busy ? "Signing up…" : "Sign up"}

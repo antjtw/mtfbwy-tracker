@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   if (e) fields.email = e;
   const p = passwordMessage(password);
   if (p) fields.password = p;
-  if (!u && (await usernameTaken(username))) fields.username = "That username is taken";
+  if (!u && (await usernameTaken(username))) fields.username = "This username is already in use";
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
 
   const sb = await authClient();
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   }
   if (data?.user) {
     const made = await createProfile(data.user.id, username, emailUpdates);
-    if (made === "username_taken") return json({ error: "validation", fields: { username: "That username is taken" } }, 400);
+    if (made === "username_taken") return json({ error: "validation", fields: { username: "This username is already in use" } }, 400);
   }
   return json({ ok: true, maskedEmail: maskEmail(email) });
 }

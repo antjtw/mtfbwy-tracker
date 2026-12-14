@@ -25,11 +25,11 @@ export async function POST(req: Request) {
   const fields: Record<string, string> = {};
   const u = usernameProblem(username);
   if (u) fields.username = u;
-  if (!u && (await usernameTaken(username))) fields.username = "That username is taken";
+  if (!u && (await usernameTaken(username))) fields.username = "This username is already in use";
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
 
   const made = await createProfile(data.user.id, username, body.emailUpdates === true);
-  if (made === "username_taken") return json({ error: "validation", fields: { username: "That username is taken" } }, 400);
+  if (made === "username_taken") return json({ error: "validation", fields: { username: "This username is already in use" } }, 400);
   if (made !== "created") return json({ error: "failed", message: "We couldn’t finish setting up your account. Try again in a moment." }, 502);
   return json({ ok: true, next });
 }

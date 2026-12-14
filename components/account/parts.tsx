@@ -115,6 +115,27 @@ export const pending = {
   },
 };
 
+/** After a failed submit, put focus on the first field that is flagged, once the errors are on screen */
+export function focusFirstInvalid() {
+  setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
+}
+
+/** "Stay up to date": the optional consent for emails, the same wherever it is asked */
+export function EmailUpdatesField({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="field">
+      <p className="label-like">Stay up to date</p>
+      <p className="hint">
+        We may use your email address to send updates about rule changes and new features, and will not use it for anything else. If we plan to use your email for other purposes, we’ll ask for your consent again
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label="Email me occasional updates about MTFBWY. I can unsubscribe at any time." />
+        I consent to emails
+      </label>
+    </div>
+  );
+}
+
 export function useBusy() {
   const [busy, setBusy] = useState(false);
   return { busy, setBusy };

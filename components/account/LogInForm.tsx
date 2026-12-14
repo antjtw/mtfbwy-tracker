@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { identifierKind, maskEmail, safeNext } from "@/lib/accounts/rules";
-import { Field, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
+import { emailProblem, identifierKind, maskEmail, safeNext } from "@/lib/accounts/rules";
+import { Field, focusFirstInvalid, NETWORK_NOTICE, Notice, pending, postJson, ShowPassword, useBusy } from "./parts";
 
 type Problem = null | { title: string; text: string; resend?: boolean };
 
@@ -25,11 +25,13 @@ export function LogInForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const local: typeof errors = {};
+    // Only something clearly meant as an email (it has an @) is held to email rules; a username never is
     if (identifierKind(identifier) === "empty") local.identifier = "You must enter your username or email address";
+    else if (identifierKind(identifier) === "email" && emailProblem(identifier)) local.identifier = "You must enter a valid email address";
     if (!password) local.password = "You must enter your password";
     setErrors(local);
     setProblem(null);
-    if (Object.keys(local).length) return;
+    if (Object.keys(local).length) return focusFirstInvalid();
     setBusy(true);
     const { status, data } = await postJson("/api/account/login", { identifier, password, next });
     setBusy(false);
@@ -47,13 +49,13 @@ export function LogInForm() {
     if (status === 0) return setProblem({ title: NETWORK_NOTICE.title, text: NETWORK_NOTICE.text });
     if (status >= 500) return setProblem({ title: "Something went wrong", text: String(data.message ?? "Something went wrong on our side, not with your details. Try again in a moment.") });
     if (status === 429) return setProblem({ title: "Slow down", text: String(data.message ?? "Too many tries. Wait a few minutes and try again.") });
-    setProblem({ title: "We couldn’t log you in", text: "Check your details and try again." });
+    setProblem({ title: "We couldn’t log you in", text: String(data.message ?? "The username or password you entered is incorrect. Please try again or reset your password.") });
   }
 
   return (
     <>
       {banner === "verified" && <Notice tone="ok" title="Email verified" onClose={() => setBanner(null)}>Your account is active. Log in to continue.</Notice>}
-      {banner === "reset" && <Notice tone="ok" title="Password changed" onClose={() => setBanner(null)}>Log in with your new password.</Notice>}
+      {banner === "reset" && <Notice tone="ok" title="Password reset" onClose={() => setBanner(null)}>Log in with your new password.</Notice>}
       {banner === "invalid" && <Notice title="That link didn’t work" onClose={() => setBanner(null)}>It may have expired or already been used. Log in, or ask for a new email.</Notice>}
       {banner === "social" && <Notice title="That sign-in didn’t finish" onClose={() => setBanner(null)}>It may have been cancelled, or the service couldn’t be reached. Try again, or log in with your email.</Notice>}
       {banner === "suspended" && <Notice title="Account suspended" onClose={() => setBanner(null)}>This account can’t be used right now.</Notice>}

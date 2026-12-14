@@ -10,15 +10,11 @@ export function passwordProblems(password: string): string[] {
   return out;
 }
 
-/** One sentence naming only what is missing: "You must enter a password with at least 8 characters and one number" */
+/** The password message: empty says to create one; a weak one restates the whole rule, as designed */
 export function passwordMessage(password: string): string | null {
-  const parts: string[] = [];
-  if (password.length < 8) parts.push("at least 8 characters");
-  if (!/[0-9]/.test(password)) parts.push("one number");
-  if (!/[A-Z]/.test(password)) parts.push("one uppercase letter");
-  if (!parts.length) return null;
-  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-  return `You must enter a password with ${list}`;
+  if (!password) return "You must create a password";
+  if (!passwordProblems(password).length) return null;
+  return "Use at least 8 characters, including one number and one uppercase letter.";
 }
 
 export const USERNAME_HINT = "3 to 20 characters: letters, numbers and underscores";
@@ -29,15 +25,15 @@ export function normaliseUsername(raw: string): string {
 
 export function usernameProblem(raw: string): string | null {
   const u = normaliseUsername(raw);
-  if (!u) return "Enter a username";
+  if (!u) return "You must choose a username";
   if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return `Use ${USERNAME_HINT}`;
   return null;
 }
 
 export function emailProblem(raw: string): string | null {
   const e = raw.trim();
-  if (!e) return "Enter your email address";
-  if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return "Enter a valid email address";
+  if (!e) return "You must enter an email address";
+  if (e.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return "You must enter a valid email address";
   return null;
 }
 

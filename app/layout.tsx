@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import "./globals.css";
 import { SiteHeader } from "@/components/shell/SiteHeader";
+import { accountsConfigured } from "@/lib/accounts/clients";
+import { getAccount } from "@/lib/accounts/session";
 import { GAME_NAME, SHORT_DISCLAIMER } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -18,7 +22,18 @@ export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#12171c" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/** Pages a signed-in person with no username can still reach: finishing up, signing out, and the plain information pages */
+const OPEN_TO_UNFINISHED = ["/welcome", "/auth", "/log-in", "/sign-up", "/forgot-password", "/new-password", "/confirm-email", "/legal"];
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Someone who signed in with Google or Discord and left before choosing a username goes back to finish, wherever they land
+  if (accountsConfigured()) {
+    const path = (await headers()).get("x-path") ?? "/";
+    if (!OPEN_TO_UNFINISHED.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`))) {
+      const account = await getAccount();
+      if (account?.needsUsername) redirect(`/welcome${path !== "/" ? `?next=${encodeURIComponent(path)}` : ""}`);
+    }
+  }
   return (
     <html lang="en-GB">
       <head>
