@@ -38,7 +38,7 @@ export async function GET(req: Request) {
       await sb.auth.signOut();
       return NextResponse.redirect(new URL("/log-in?suspended=1", url.origin));
     }
-    // A first sign-in with a service has no profile yet: choose a username (and give the invite code) before going on
+    // A first sign-in with a service has no profile yet: choose a username before going on
     if (!profile) return NextResponse.redirect(new URL(`/welcome${next ? `?next=${encodeURIComponent(next)}` : ""}`, url.origin));
     return NextResponse.redirect(new URL(next || "/", url.origin));
   }

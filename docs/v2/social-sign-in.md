@@ -13,7 +13,7 @@ Sign-in with another service is built but stays hidden until a provider is switc
 
 ## How it behaves
 
-- **First sign-in with a service** goes to `/welcome`: pick a username and, while `BETA_INVITE_CODES` is set, give an invite code. The same rules as signing up by email, so it is no way round the closed beta. Until that is done the person has no profile.
+- **First sign-in with a service** goes to `/welcome`: pick a username. The same rules as signing up by email. Until that is done the person has no profile. (Account invite codes were removed when the beta opened; adventure-group invite links are separate and stay.)
 - **Same verified email as an existing account**: Supabase joins them, so they land in their existing account. An unverified email (Discord can send one) is never joined.
 - **Account page, Sign-in methods**: connect another service, or disconnect one. The last method can't be disconnected.
 - **Delete account**: someone with no password confirms by typing their username.

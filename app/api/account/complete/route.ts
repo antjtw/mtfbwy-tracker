@@ -1,15 +1,14 @@
 import { authClient } from "@/lib/accounts/clients";
 import { createProfile, profileFor, usernameTaken } from "@/lib/accounts/db";
 import { json, notConfigured, readBody, str, THROTTLED } from "@/lib/accounts/http";
-import { inviteOk } from "@/lib/accounts/invite";
 import { clientKey, tooMany } from "@/lib/accounts/rateLimit";
 import { normaliseUsername, safeNext, usernameProblem } from "@/lib/accounts/rules";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Finishes joining after a first sign-in with Google or Discord: a username and, in the closed beta, the invite code, which
- * the service itself can't supply. The same rules as signing up by email, so signing in this way isn't a way round them.
+ * Finishes joining after a first sign-in with Google or Discord: a username, which the service itself can't supply, and the
+ * optional consent for emails. The same username rules as signing up by email.
  */
 export async function POST(req: Request) {
   const off = notConfigured();
@@ -23,11 +22,9 @@ export async function POST(req: Request) {
 
   const body = await readBody(req);
   const username = normaliseUsername(str(body.username, 60));
-  const invite = str(body.invite, 100);
   const fields: Record<string, string> = {};
   const u = usernameProblem(username);
   if (u) fields.username = u;
-  if (!inviteOk(invite)) fields.invite = invite.trim() ? "That invite code isn’t right" : "Enter your invite code";
   if (!u && (await usernameTaken(username))) fields.username = "That username is taken";
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
 
