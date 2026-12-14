@@ -1,5 +1,6 @@
 import { armourById } from "./data/itemSource";
 import { PATH_BY_ID, SPECIES_BY_ID } from "./data";
+import { ancestryOf } from "./ancestry";
 import { computeHero } from "./engine";
 import type { Character, PathBuild } from "../types";
 import { describeBuild } from "../build";
@@ -11,7 +12,8 @@ const slug = (n: string) => n.toLowerCase().replace(/[’']/g, "").replace(/[^a-
 function buildOf(hero: Hero) {
   const d = computeHero(hero);
   const species = SPECIES_BY_ID[hero.species.id];
-  const sub = species?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
+  const anc = ancestryOf(hero);
+  const sub = anc.primary;
   const paths: PathBuild[] = d.paths.map((p) => {
     const def = PATH_BY_ID[p.pathId];
     return {
@@ -20,7 +22,7 @@ function buildOf(hero: Hero) {
     };
   });
   const build = {
-    species: sub && species?.subspeciesLabel === "Ancestral origin" ? `${species.name} (${sub.name})` : species?.name ?? "",
+    species: sub && species?.subspeciesLabel === "Ancestral origin" ? `${species.name} (${anc.name})` : species?.name ?? "",
     origin: ORIGIN_BY_ID[hero.origin.id]?.name ?? "",
     career: CAREER_BY_ID[hero.career.id]?.name ?? "",
     paths,

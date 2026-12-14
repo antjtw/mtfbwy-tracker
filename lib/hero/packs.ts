@@ -52,7 +52,9 @@ export const pathAllowed = (id: string, enabled: ReadonlySet<string>) => !!pathS
  */
 export function packProblems(hero: Hero, enabled: ReadonlySet<string>, stored?: Pick<Hero, "origin" | "career" | "path"> & { species?: Hero["species"] }): string[] {
   const out: string[] = [];
-  if (hero.species.subspeciesId && hero.species.subspeciesId !== stored?.species?.subspeciesId && !subspeciesAllowed(hero.species.id, hero.species.subspeciesId, enabled)) out.push("That ancestral origin comes from a content pack your account doesn’t have yet");
+  const newOrigin = (id: string | undefined, was: (string | undefined)[]) => !!id && !was.includes(id) && !subspeciesAllowed(hero.species.id, id, enabled);
+  const had = [stored?.species?.subspeciesId, stored?.species?.mixedWithId];
+  if (newOrigin(hero.species.subspeciesId, had) || newOrigin(hero.species.mixedWithId, had)) out.push("That ancestral origin comes from a content pack your account doesn’t have yet");
   if (hero.origin.id && hero.origin.id !== stored?.origin.id && !originAllowed(hero.origin.id, enabled)) out.push("That origin comes from a content pack your account doesn’t have yet");
   if (hero.career.id && hero.career.id !== stored?.career.id && !careerAllowed(hero.career.id, enabled)) out.push("That career comes from a content pack your account doesn’t have yet");
   if (hero.path.id && hero.path.id !== stored?.path.id && !pathAllowed(hero.path.id, enabled)) out.push("That path comes from a content pack your account doesn’t have yet");

@@ -660,6 +660,22 @@
        }
       ],
       "book": "Allies and adversaries"
+     },
+     {
+      "id": "stewjonian",
+      "name": "Stewjonian",
+      "summary": "Humans of Stewjon, a temperate grassland world in the Deep Core, where farmers and Jedi alike grow up patient, stubborn and steady under pressure.",
+      "facts": {
+       "Ancestral origin": "Stewjon. A temperate grassland world in the Deep Core",
+       "Trait increases": "Strength (STR) +1"
+      },
+      "features": [
+       {
+        "name": "Fields and flocks",
+        "text": "Proficiency in Animal handling"
+       }
+      ],
+      "book": "Allies and adversaries"
      }
     ]
    },

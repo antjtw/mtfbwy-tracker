@@ -350,6 +350,9 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .new-character { margin: 0 0 var(--pad-xl); }
 .step-count { margin: var(--pad-2xs) 0 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .builder-form { display: flex; flex-direction: column; gap: var(--pad-lg); }
+.ancestry-mix { margin: 0 0 16px; }
+.ancestry-mix .lang-text { display: flex; flex-direction: column; gap: 4px; }
+.ancestry-heading { margin: 32px 0 8px; font: 850 19px/28px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-default); }
 .choice-set { border: 0; margin: 0; padding: 0; min-width: 0; }
 .choice-set legend { padding: 0; font: 850 19px/28px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-default); }
 .choice-hint { margin: var(--pad-3xs) 0 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }

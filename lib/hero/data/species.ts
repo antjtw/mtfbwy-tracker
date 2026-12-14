@@ -51,6 +51,7 @@ export const SPECIES: readonly Species[] = [
       sub("Hynestian", [t("RES"), sk("Astrogation")], [], "Allies and adversaries"),
       sub("Lothalite", [t("AGI"), sk("Skulduggery")], [], "Allies and adversaries"),
       sub("Corellian", [t("INT"), sk("Technology")], [], "Allies and adversaries"),
+      sub("Stewjonian", [t("STR"), sk("Animal Handling")], [], "Allies and adversaries"),
     ],
   }),
   species("Bith", 3, [t("INT", 2), sk("Investigation")], { choices: [{ id: "instrument", label: "A musical instrument", kind: "text" }] }),

@@ -1,3 +1,4 @@
+import { ancestryOf } from "./ancestry";
 import { equippedArmour } from "./equipment";
 import { tierOf } from "./tier";
 import { ARCHETYPE_FEATURES, archetypeKey, BRANCH_FROM_LEVEL, CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
@@ -136,14 +137,16 @@ function build(hero: Hero, log: readonly LevelEntry[]): Built {
   }
   if (!career) issues.push({ code: "missing", message: "Choose a career" });
 
-  const subspecies = species?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
-  if (species?.subspecies && !subspecies) issues.push({ code: "missing", message: `Choose ${species.subspeciesLabel?.toLowerCase() ?? "a kind"}` });
+  const ancestry = ancestryOf(hero);
+  const subspecies = ancestry.source;
+  if (species?.subspecies && !ancestry.primary) issues.push({ code: "missing", message: `Choose ${species.subspeciesLabel?.toLowerCase() ?? "a kind"}` });
+  if (ancestry.problem) issues.push({ code: "choice", message: ancestry.problem });
 
   // ---- Grants from each source, in the order skills are applied
   type Keyed = { key: string; name: string; source: Source | Career | undefined };
   const keyed: Keyed[] = [
     { key: species ? speciesKey(species.id) : "", name: species?.name ?? "", source: species },
-    { key: species && subspecies ? subspeciesKey(species.id, subspecies.id) : "", name: subspecies?.name ?? "", source: subspecies },
+    { key: species && ancestry.primary ? subspeciesKey(species.id, ancestry.primary.id) : "", name: subspecies?.name ?? "", source: subspecies },
     { key: origin ? originKey(origin.id) : "", name: origin?.name ?? "", source: origin },
   ];
   const careerKeyed: Keyed = { key: career ? careerKey(career.id) : "", name: career?.name ?? "", source: career };

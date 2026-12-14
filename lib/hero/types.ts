@@ -172,7 +172,7 @@ export interface InventoryItem {
 export interface Hero {
   rulesVersion: string;
   startingLevel: number;
-  species: { id: string; subspeciesId?: string };
+  species: { id: string; subspeciesId?: string; /** Mixed ancestry: the second ancestral origin (the first gives the trait increase, this one the proficiency or feature) */ mixedWithId?: string };
   origin: { id: string };
   path: { id: string; archetypeId: string };
   career: { id: string };

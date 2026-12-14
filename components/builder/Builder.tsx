@@ -6,7 +6,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { CAREER_BLURBS, ORIGIN_BLURBS, SPECIES_BLURBS } from "@/lib/hero/data/blurbs";
 import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "@/lib/hero/data/features";
+import { ancestryOf } from "@/lib/hero/ancestry";
 import { bookOf, SPECIES_BY_BOOK, type Book } from "@/lib/hero/data/species";
+import { AncestryPicker } from "./AncestryPicker";
 import { careerAllowed, originAllowed, packOfBook, pathAllowed } from "@/lib/hero/packs";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREERS, ORIGINS, PATHS, PATH_BY_ID, SPECIES_BY_ID, CAREER_BY_ID, ORIGIN_BY_ID } from "@/lib/hero/data";
 import { describeGrants, grantTags, oneLine, playerNotes } from "@/lib/hero/describe";
@@ -312,12 +314,11 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
         {step === "species" && (
           part.kind === "kind" && species?.subspecies ? (
-            <PickRows
-              legend={species.subspeciesLabel ?? "Kind"}
-              noun={(species.subspeciesLabel ?? "kind").toLowerCase()}
-              value={hero.species.subspeciesId}
-              onSelect={(id) => choose((h) => (id === h.species.subspeciesId ? h : { ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
-              items={species.subspecies.filter((s) => !s.book || !packs || packs.includes(packOfBook(s.book as Book)) || s.id === hero.species.subspeciesId).map((s) => ({ id: s.id, name: s.name, blurb: s.summary, tags: grantTags(s.grants, true) }))}
+            <AncestryPicker
+              species={species}
+              value={hero.species}
+              available={species.subspecies.filter((s) => !s.book || !packs || packs.includes(packOfBook(s.book as Book)) || s.id === hero.species.subspeciesId || s.id === hero.species.mixedWithId)}
+              onChange={(next) => choose((h) => (next.subspeciesId === h.species.subspeciesId && next.mixedWithId === h.species.mixedWithId ? h : { ...h, species: next, choices: dropChoices(h, "subspecies:") }))}
             />
           ) : part.kind === "languages" ? (
             languagesPage(part)
@@ -560,7 +561,7 @@ function Review({ hero, d, adventure, editing, characterId, hideAdventure, onCha
       <h2 className="review-name">{hero.identity.name || "Unnamed Hero"}</h2>
       <dl className="summary-list">
         {([
-          ["species", "Species", sub ? `${species?.name} (${sub.name})` : species?.name],
+          ["species", "Species", sub ? `${species?.name} (${ancestryOf(hero).name})` : species?.name],
           ["origin", "Origin", ORIGIN_BY_ID[hero.origin.id]?.name],
           ["path", "Path", path ? `${path.name} (${arch?.name ?? "no archetype"} 1)` : undefined],
           ["career", "Career", CAREER_BY_ID[hero.career.id]?.name],

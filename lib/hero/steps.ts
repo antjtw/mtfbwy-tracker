@@ -1,3 +1,4 @@
+import { ancestryOf } from "./ancestry";
 import { choiceKey, careerKey, computeHero, originKey, pathKey, speciesKey, subspeciesKey, TIER0_KEY, validateTraitArray } from "./engine";
 import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { type Choice, type Hero, type SkillName, SKILLS, type Source, TRAITS } from "./types";
@@ -40,10 +41,11 @@ export function stepProblems(hero: Hero, step: StepKey): string[] {
       const sp = SPECIES_BY_ID[hero.species.id];
       if (!sp) return ["Choose a species"];
       const out: string[] = [];
-      if (sp.subspecies && !sp.subspecies.some((s) => s.id === hero.species.subspeciesId)) out.push(`Choose ${(sp.subspeciesLabel ?? "a kind").toLowerCase()}`);
+      const anc = ancestryOf(hero);
+      if (sp.subspecies && !anc.primary) out.push(`Choose ${(sp.subspeciesLabel ?? "a kind").toLowerCase()}`);
+      if (anc.problem) out.push(anc.problem);
       out.push(...choiceProblems(hero, speciesKey(sp.id), sp.choices));
-      const sub = sp.subspecies?.find((s) => s.id === hero.species.subspeciesId);
-      if (sub) out.push(...choiceProblems(hero, subspeciesKey(sp.id, sub.id), sub.choices));
+      if (anc.primary && anc.source) out.push(...choiceProblems(hero, subspeciesKey(sp.id, anc.primary.id), anc.source.choices));
       return out;
     }
     case "origin": {
@@ -85,8 +87,8 @@ export const sourcesOf = (hero: Hero): { key: string; source: Source }[] => {
   const sp = SPECIES_BY_ID[hero.species.id];
   if (sp) {
     out.push({ key: speciesKey(sp.id), source: sp });
-    const sub = sp.subspecies?.find((s) => s.id === hero.species.subspeciesId);
-    if (sub) out.push({ key: subspeciesKey(sp.id, sub.id), source: sub });
+    const anc = ancestryOf(hero);
+    if (anc.primary && anc.source) out.push({ key: subspeciesKey(sp.id, anc.primary.id), source: anc.source });
   }
   const o = ORIGIN_BY_ID[hero.origin.id];
   if (o) out.push({ key: originKey(o.id), source: o });

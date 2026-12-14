@@ -1,4 +1,5 @@
 import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
+import { ancestryOf } from "./ancestry";
 import { careerKey, choiceKey, originKey, pathKey, speciesKey, subspeciesKey } from "./engine";
 import { choiceProblems, stepProblems, type StepKey } from "./steps";
 import { isLanguageChoice } from "./data/languages";
@@ -53,12 +54,13 @@ export function partsFor(hero: Hero, step: StepKey): Part[] {
   if (step === "species") {
     const sp = SPECIES_BY_ID[hero.species.id];
     if (!sp) return [PICK];
-    const sub = sp.subspecies?.find((s) => s.id === hero.species.subspeciesId);
+    const anc = ancestryOf(hero);
+    const sub = anc.source;
     return [
       PICK,
       ...(sp.subspecies ? [{ key: "kind", kind: "kind" } as Part] : []),
       ...choiceParts("s", speciesKey(sp.id), sp.name, sp.choices),
-      ...(sub ? choiceParts("k", subspeciesKey(sp.id, sub.id), sub.name, sub.choices) : []),
+      ...(sub && anc.primary ? choiceParts("k", subspeciesKey(sp.id, anc.primary.id), sub.name, sub.choices) : []),
     ];
   }
   if (step === "origin") {
@@ -91,7 +93,9 @@ export function partProblems(hero: Hero, step: StepKey, part: Part): string[] {
   }
   if (part.kind === "kind") {
     const sp = SPECIES_BY_ID[hero.species.id];
-    return sp?.subspecies?.some((s) => s.id === hero.species.subspeciesId) ? [] : [`Choose ${(sp?.subspeciesLabel ?? "a kind").toLowerCase()}`];
+    const anc = ancestryOf(hero);
+    if (!anc.primary) return [`Choose ${(sp?.subspeciesLabel ?? "a kind").toLowerCase()}`];
+    return anc.problem ? [anc.problem] : [];
   }
   if (step === "species") return SPECIES_BY_ID[hero.species.id] ? [] : ["Choose a species"];
   if (step === "origin") return ORIGIN_BY_ID[hero.origin.id] ? [] : ["Choose an origin"];

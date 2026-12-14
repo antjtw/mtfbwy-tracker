@@ -1,3 +1,4 @@
+import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import { SPECIES_LANGUAGES } from "./data/languages";
 import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "./data/features";
@@ -130,7 +131,9 @@ export function languagesOf(hero: Hero): { speaks: string[]; understands: string
     .filter(([k]) => LANGUAGE_ANSWER.test(k))
     .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
     .filter((v): v is string => typeof v === "string");
-  return { speaks: uniq([...base.speaks, ...chosen]), understands: uniq(base.understands ?? []) };
+  const anc = ancestryOf(hero);
+  const fromOrigins = [anc.primary, anc.other].flatMap((o) => (o && ORIGIN_LANGUAGES[o.id] ? [ORIGIN_LANGUAGES[o.id]] : []));
+  return { speaks: uniq([...base.speaks, ...fromOrigins, ...chosen]), understands: uniq(base.understands ?? []) };
 }
 
 /** Phrases like "immune to poison and disease" or "resistance to CLD damage" lifted from ability text */

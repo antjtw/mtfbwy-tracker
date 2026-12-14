@@ -1,5 +1,6 @@
 import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { SPECIES_FEATURES, ORIGIN_FEATURES, CAREER_FEATURES } from "./data/features";
+import { ancestryOf } from "./ancestry";
 import { grantTags } from "./describe";
 import { choiceKey, computeHero, pathKey, TIER0_KEY } from "./engine";
 import { firstOpenPart } from "./parts";
@@ -67,7 +68,8 @@ function equipmentRow(hero: Hero): Task {
 /** What each task shows, worked out from the draft Hero. A chosen row reads like the Figma: the choice, its stats, then a link to change it. */
 export function tasksFor(hero: Hero): Task[] {
   const sp = SPECIES_BY_ID[hero.species.id];
-  const sub = sp?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
+  const anc = ancestryOf(hero);
+  const sub = anc.source;
   const origin = ORIGIN_BY_ID[hero.origin.id];
   const path = PATH_BY_ID[hero.path.id];
   const arch = path?.archetypes.find((a) => a.id === hero.path.archetypeId);
@@ -93,7 +95,7 @@ export function tasksFor(hero: Hero): Task[] {
       "Species",
       sp
         ? {
-            title: sub && sp.subspeciesLabel === "Ancestral origin" ? `${sp.name} (${sub.name})` : sub ? `${sp.name} (${sub.name})` : sp.name,
+            title: sub ? `${sp.name} (${anc.name})` : sp.name,
             summary: unique([...grantTags([...sp.grants, ...(sub?.grants ?? [])], true), `Damage ${sp.threshold}`, ...(SPECIES_FEATURES[sp.id] ?? []).map((f) => f.name)]).join(", "),
           }
         : null,
