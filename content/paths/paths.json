@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T21:11:20.042Z",
+ "generatedAt": "2026-12-14T19:05:52.415Z",
  "paths": [
   {
    "id": "devout",
@@ -696,6 +696,31 @@
      ],
      "updated": "7 Apr 2026",
      "release": "v1.1"
+    },
+    {
+     "id": "gambler",
+     "name": "Gambler",
+     "available": true,
+     "blurb": "The Gambler relies on risk, luck, and manipulation, bending probability to their favour. Perfect for grifters, con artists, and sabacc-playing rogues.",
+     "features": [
+      {
+       "name": "Double or nothing",
+       "level": 1,
+       "text": "As a manoeuvre, mark off 1 Willpower and call a gamble before you make an action roll. If the roll is with Balance, clear 2 additional Willpower slots. If it is with Despair, the GM gains 1 additional Despair. You may do this a number of times equal to your Presence (PRE) Trait modifier per short rest (minimum once)."
+      },
+      {
+       "name": "Reshuffle the deck",
+       "level": 5,
+       "text": "Once per full rest, when you fail an action roll or saving roll, you may reroll it and keep the new result. If the reroll succeeds, clear 1 Willpower slot."
+      },
+      {
+       "name": "All in",
+       "level": 9,
+       "text": "Once per full rest, mark off 2 Willpower to go all in for a Countdown (6). While it runs, you have advantage on your action rolls. Whenever you roll with Balance, clear 2 additional Willpower slots, and whenever you roll with Despair, the GM gains 2 additional Despair."
+      }
+     ],
+     "updated": "14 Dec 2026",
+     "release": "v1.2"
     }
    ],
    "book": "Core rules"

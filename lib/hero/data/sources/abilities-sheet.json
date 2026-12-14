@@ -1,5 +1,7 @@
 {
 "range": "Abilities!A1:I1086",
+"source": "Google Sheet 1Q8Wy0XjuBmY8igkEOCZtLlYg1RYz1EpNzwljccpRlaI, tab Abilities (card source of truth, spec D2)",
+"pulledOn": "2026-11-15",
 "values": [
 [
 "Source",
@@ -1840,6 +1842,127 @@
 ],
 [
 "Path of the",
+"Wayfarer",
+"Gambler",
+"1",
+"Sleight of hand",
+"Nimble fingers and a straight face. You have advantage on Skulduggery rolls to palm, plant or swap an item, and on Deception rolls to bluff.",
+"",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"1",
+"Fast talker",
+"Once per Short Rest, make a Negotiation roll against an NPC or Adversary within Close range. On a success, mark off 1 additional WP and they gain the Influenced condition for a Countdown (4). Commanders and Nemeses are unaffected.",
+"",
+"Yes",
+"1 on success"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"1",
+"Read the table",
+"You have advantage on Insight rolls to spot a bluff, lie or tell. As a manoeuvre, once per Short Rest, mark off 1 WP to ask the GM whether someone present is hiding something. The GM must answer truthfully.",
+"",
+"No",
+"1 (manoeuvre)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"2",
+"Lucky shot",
+"When you hit with an attack and either Dyad Die shows 12, the attack uses no ammunition and deals 1d6 extra damage.",
+"",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"2",
+"Hedge the bet",
+"As a Trigger move, once per Short Rest, when an ally within Near range makes an action roll, you back them. They reroll one Dyad Die and keep the new result.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"2",
+"Long con",
+"Fast talker's Influenced condition lasts for a Countdown (6), and you may use Fast talker twice per Short Rest.",
+"Fast talker",
+"Yes",
+"1 on success"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"2",
+"Double down",
+"When a Double or nothing roll is with Balance, clear 3 additional WP instead of 2.",
+"Double or nothing",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"3",
+"Loaded dice",
+"As a Trigger move, once per Full Rest, after you roll Dyad Dice for an action roll, swap the results of the two dice.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"3",
+"Lady luck",
+"Luck of the draw also rerolls 3s. Once per Full Rest, you may reroll double 1s.",
+"Luck of the draw",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"3",
+"Cash out",
+"As a Trigger move, once per Full Rest, when the GM would gain Despair from your action roll, they gain none from it and you clear 2 WP.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Gambler",
+"3",
+"High roller",
+"Your All in lasts for a Countdown (8) instead of (6).",
+"All in",
+"No",
+"None"
+],
+[
+"Path of the",
 "Vanguard",
 "",
 "0",
@@ -2300,7 +2423,5 @@
 "Conditional",
 "None"
 ]
-],
-"source": "Google Sheet 1Q8Wy0XjuBmY8igkEOCZtLlYg1RYz1EpNzwljccpRlaI, tab Abilities (card source of truth, spec D2)",
-"pulledOn": "2026-11-15"
+]
 }

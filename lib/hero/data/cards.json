@@ -2777,6 +2777,191 @@
   "sort": 166
  },
  {
+  "id": "wayfarer.gambler.sleight-of-hand",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 1,
+  "name": "Sleight of hand",
+  "content": "Nimble fingers and a straight face. You have advantage on Skulduggery rolls to palm, plant or swap an item, and on Deception rolls to bluff.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 167
+ },
+ {
+  "id": "wayfarer.gambler.fast-talker",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 1,
+  "name": "Fast talker",
+  "content": "Once per Short Rest, make a Negotiation roll against an NPC or Adversary within Close range. On a success, mark off 1 additional WP and they gain the Influenced condition for a Countdown (4). Commanders and Nemeses are unaffected.",
+  "prerequisiteText": "",
+  "actionRoll": "Yes",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 on success",
+  "sort": 168
+ },
+ {
+  "id": "wayfarer.gambler.read-the-table",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 1,
+  "name": "Read the table",
+  "content": "You have advantage on Insight rolls to spot a bluff, lie or tell. As a manoeuvre, once per Short Rest, mark off 1 WP to ask the GM whether someone present is hiding something. The GM must answer truthfully.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (manoeuvre)",
+  "sort": 169
+ },
+ {
+  "id": "wayfarer.gambler.lucky-shot",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 2,
+  "name": "Lucky shot",
+  "content": "When you hit with an attack and either Dyad Die shows 12, the attack uses no ammunition and deals 1d6 extra damage.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 170
+ },
+ {
+  "id": "wayfarer.gambler.hedge-the-bet",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 2,
+  "name": "Hedge the bet",
+  "content": "As a Trigger move, once per Short Rest, when an ally within Near range makes an action roll, you back them. They reroll one Dyad Die and keep the new result.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 171
+ },
+ {
+  "id": "wayfarer.gambler.long-con",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 2,
+  "name": "Long con",
+  "content": "Fast talker's Influenced condition lasts for a Countdown (6), and you may use Fast talker twice per Short Rest.",
+  "prerequisiteText": "Fast talker",
+  "actionRoll": "Yes",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 on success",
+  "sort": 172,
+  "prerequisite": {
+   "kind": "card",
+   "name": "Fast talker",
+   "cardId": "wayfarer.gambler.fast-talker"
+  }
+ },
+ {
+  "id": "wayfarer.gambler.double-down",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 2,
+  "name": "Double down",
+  "content": "When a Double or nothing roll is with Balance, clear 3 additional WP instead of 2.",
+  "prerequisiteText": "Double or nothing",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 173,
+  "prerequisite": {
+   "kind": "archetype_feature",
+   "name": "Double or nothing",
+   "featureKey": "wayfarer/gambler:double-or-nothing"
+  }
+ },
+ {
+  "id": "wayfarer.gambler.loaded-dice",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 3,
+  "name": "Loaded dice",
+  "content": "As a Trigger move, once per Full Rest, after you roll Dyad Dice for an action roll, swap the results of the two dice.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 174
+ },
+ {
+  "id": "wayfarer.gambler.lady-luck",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 3,
+  "name": "Lady luck",
+  "content": "Luck of the draw also rerolls 3s. Once per Full Rest, you may reroll double 1s.",
+  "prerequisiteText": "Luck of the draw",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 175,
+  "prerequisite": {
+   "kind": "card",
+   "name": "Luck of the draw",
+   "cardId": "wayfarer.none.luck-of-the-draw"
+  }
+ },
+ {
+  "id": "wayfarer.gambler.cash-out",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 3,
+  "name": "Cash out",
+  "content": "As a Trigger move, once per Full Rest, when the GM would gain Despair from your action roll, they gain none from it and you clear 2 WP.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 176
+ },
+ {
+  "id": "wayfarer.gambler.high-roller",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Gambler",
+  "tier": 3,
+  "name": "High roller",
+  "content": "Your All in lasts for a Countdown (8) instead of (6).",
+  "prerequisiteText": "All in",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 177,
+  "prerequisite": {
+   "kind": "archetype_feature",
+   "name": "All in",
+   "featureKey": "wayfarer/gambler:all-in"
+  }
+ },
+ {
   "id": "vanguard.none.first-look",
   "sourceType": "path",
   "sourceName": "Vanguard",
@@ -2789,7 +2974,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 167
+  "sort": 178
  },
  {
   "id": "vanguard.none.steady-read",
@@ -2804,7 +2989,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 168,
+  "sort": 179,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -2823,7 +3008,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 169,
+  "sort": 180,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -2842,7 +3027,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Assess)",
-  "sort": 170,
+  "sort": 181,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -2861,7 +3046,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 171
+  "sort": 182
  },
  {
   "id": "vanguard.spearhead.follow-me",
@@ -2876,7 +3061,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 172
+  "sort": 183
  },
  {
   "id": "vanguard.spearhead.lead-from-the-front",
@@ -2891,7 +3076,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 173,
+  "sort": 184,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Lead by Example",
@@ -2911,7 +3096,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2 per Step In use (Trigger + 1 additional)",
-  "sort": 174,
+  "sort": 185,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Step In",
@@ -2931,7 +3116,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 175
+  "sort": 186
  },
  {
   "id": "vanguard.spearhead.shoulder-to-shoulder",
@@ -2946,7 +3131,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 176
+  "sort": 187
  },
  {
   "id": "vanguard.spearhead.inspiring-victory",
@@ -2961,7 +3146,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 177
+  "sort": 188
  },
  {
   "id": "vanguard.spearhead.unbroken",
@@ -2976,7 +3161,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 178,
+  "sort": 189,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Hold the Line",
@@ -2996,7 +3181,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 179
+  "sort": 190
  },
  {
   "id": "vanguard.lifeline.combat-stims",
@@ -3011,7 +3196,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 180
+  "sort": 191
  },
  {
   "id": "vanguard.lifeline.triage-eye",
@@ -3026,7 +3211,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 181
+  "sort": 192
  },
  {
   "id": "vanguard.lifeline.well-stocked",
@@ -3041,7 +3226,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 182,
+  "sort": 193,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3061,7 +3246,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 183
+  "sort": 194
  },
  {
   "id": "vanguard.lifeline.adrenal-boost",
@@ -3076,7 +3261,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 additional (on top of Patch Up's 1)",
-  "sort": 184,
+  "sort": 195,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3096,7 +3281,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 185
+  "sort": 196
  },
  {
   "id": "vanguard.lifeline.bacta-veteran",
@@ -3111,7 +3296,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 186,
+  "sort": 197,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3131,7 +3316,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 187
+  "sort": 198
  },
  {
   "id": "vanguard.lifeline.second-life",
@@ -3146,7 +3331,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 per Not On My Watch use (Trigger)",
-  "sort": 188,
+  "sort": 199,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Not On My Watch",
@@ -3166,7 +3351,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 189
+  "sort": 200
  },
  {
   "id": "vanguard.spymaster.wired",
@@ -3181,7 +3366,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 190
+  "sort": 201
  },
  {
   "id": "vanguard.spymaster.read-the-tells",
@@ -3196,7 +3381,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 191,
+  "sort": 202,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3215,7 +3400,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 192
+  "sort": 203
  },
  {
   "id": "vanguard.spymaster.counter-intelligence",
@@ -3230,7 +3415,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 193
+  "sort": 204
  },
  {
   "id": "vanguard.spymaster.whisper-network",
@@ -3245,7 +3430,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 194
+  "sort": 205
  },
  {
   "id": "vanguard.spymaster.burn-notice",
@@ -3260,7 +3445,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 195
+  "sort": 206
  },
  {
   "id": "vanguard.spymaster.ghost-protocol",
@@ -3275,7 +3460,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 196,
+  "sort": 207,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Nothing is hidden",
@@ -3295,7 +3480,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 197
+  "sort": 208
  },
  {
   "id": "vanguard.academic.polyglot",
@@ -3310,7 +3495,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 198
+  "sort": 209
  },
  {
   "id": "vanguard.academic.excavators-eye",
@@ -3325,7 +3510,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 199
+  "sort": 210
  },
  {
   "id": "vanguard.academic.field-snares",
@@ -3340,7 +3525,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 200
+  "sort": 211
  },
  {
   "id": "vanguard.academic.field-guide",
@@ -3355,7 +3540,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 201,
+  "sort": 212,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Field Notes",
@@ -3375,7 +3560,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 202
+  "sort": 213
  },
  {
   "id": "vanguard.academic.peer-review",
@@ -3390,7 +3575,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 203
+  "sort": 214
  },
  {
   "id": "vanguard.academic.relic-handling",
@@ -3405,7 +3590,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 204
+  "sort": 215
  },
  {
   "id": "vanguard.academic.elementary",
@@ -3420,7 +3605,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 205
+  "sort": 216
  },
  {
   "id": "vanguard.academic.hearty-meal",
@@ -3435,7 +3620,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 206
+  "sort": 217
  },
  {
   "id": "vanguard.academic.universal-translator",
@@ -3450,7 +3635,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 207
+  "sort": 218
  },
  {
   "id": "vanguard.academic.lost-knowledge",
@@ -3465,6 +3650,6 @@
   "actionRoll": "Conditional",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 208
+  "sort": 219
  }
 ]
