@@ -143,3 +143,17 @@ describe("stateGains", () => {
     expect(stateGains("Once per full rest, you may reroll")).toBeNull();
   });
 });
+
+describe("dropped starter-pack items", () => {
+  it("leaves them off the carried gear, and out of the slot count", () => {
+    const h = emptyHero();
+    h.career = { id: "freedom-fighter" };
+    const all = buildSheet(h).gear.pack!.items.map((i) => i.name);
+    expect(all).toContain("Bedroll");
+    h.play = { used: {}, droppedPack: ["bedroll", "Glowrod"] };
+    const kept = buildSheet(h).gear.pack!.items.map((i) => i.name);
+    expect(kept).not.toContain("Bedroll");
+    expect(kept).not.toContain("Glowrod");
+    expect(kept.length).toBe(all.length - 2);
+  });
+});

@@ -192,6 +192,8 @@ export interface Hero {
     /** Weapons the Hero carries: unarmed, primary and secondary */
     loadout?: Weapon[];
     inventory?: InventoryItem[];
+    /** Starter-pack items (by name) the Hero does not carry, so they take no slot and are not listed */
+    droppedPack?: string[];
     credits?: number;
     notes?: string;
     /** Ids of conditions the Hero has right now (from the rules' Conditions section) */

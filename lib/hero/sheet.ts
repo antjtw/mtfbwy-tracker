@@ -120,6 +120,14 @@ export function usesOf(text: string): number {
   return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
 }
 
+/** The career's gear, less any starter-pack items the Hero has set aside (play.droppedPack) */
+function carriedGear(hero: Hero) {
+  const gear = careerGear(hero.career.id);
+  const dropped = new Set((hero.play?.droppedPack ?? []).map((n) => n.trim().toLowerCase()));
+  if (!gear.pack || dropped.size === 0) return gear;
+  return { ...gear, pack: { ...gear.pack, items: gear.pack.items.filter((i) => !dropped.has(i.name.toLowerCase())) } };
+}
+
 const LANGUAGE_ANSWER = /\.language(-\d+)?$|\.languages$/;
 const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))];
 
@@ -295,7 +303,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     inventory: hero.play?.inventory ?? [],
     speciesId: hero.species.id,
     careerId: hero.career.id,
-    gear: careerGear(hero.career.id),
+    gear: carriedGear(hero),
     armour: (() => {
       const a = equippedArmour(hero);
       return a ? { name: a.name, protection: a.protection, evasion: a.evasion } : null;
