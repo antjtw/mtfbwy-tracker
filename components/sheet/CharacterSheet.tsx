@@ -192,7 +192,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions }: { initia
                   <Panel title="Passive senses" id="cs-passives">
                     <ul className="cs-rows cs-passive-rows">
                       {sheet.passives.map((p) => (
-                        <li key={p.name}><b className="cs-skill-trait" aria-hidden="true">{p.trait}</b><span className="cs-passive-value">{p.value}</span><span className="cs-passive-name">{p.name}<span className="sr-only">, {TRAIT_NAMES[p.trait]}</span></span></li>
+                        <li key={p.name}><b className="cs-skill-trait" aria-hidden="true">{p.trait}</b><span className="cs-value-box"><span className="cs-roll-face cs-static-face">{p.value}</span></span><span className="cs-passive-name">{p.name}<span className="sr-only">, {TRAIT_NAMES[p.trait]}</span></span></li>
                       ))}
                     </ul>
                   </Panel>

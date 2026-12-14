@@ -40,7 +40,10 @@ export function Rollable({ value, label, onRoll, tone, target }: { value: string
   );
 }
 
-export const Plain = ({ value }: { value: string | number }) => <b className="cs-value">{value}</b>;
+/** A value that is only read: the same 44 × 44 footprint and 44 × 28 face as a rollable modifier, so the two line up in a column */
+export const Plain = ({ value }: { value: string | number }) => (
+  <b className="cs-value-box"><span className="cs-roll-face cs-static-face">{value}</span></b>
+);
 
 /** A row of tabs with arrow-key movement. Content is given as a function so only the open tab is drawn. */
 export function Tabs<K extends string>({ tabs, initial, label, small, value, hideBar, children }: { tabs: readonly { key: K; label: string }[]; initial: K; label: string; small?: boolean; /** Set to let something else choose the open tab */ value?: K; /** Hide the tab bar itself (the open tab is chosen elsewhere) */ hideBar?: boolean; children: (key: K) => ReactNode }) {
