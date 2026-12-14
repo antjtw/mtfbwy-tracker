@@ -1161,11 +1161,17 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .group-eyebrow .eyebrow { margin: 0; }
 .group-tag { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border: 1px solid var(--outline-navy); border-radius: 14px; color: var(--text-subdued); font: 600 14px/20px var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
 .group-heroes { list-style: none; margin: var(--pad-2xs) 0 0; padding: 0; border-top: 1px solid var(--outline-navy); }
-.group-heroes li { display: flex; align-items: center; gap: var(--pad-sm); min-height: 72px; padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy); }
+.group-heroes li { display: flex; align-items: flex-start; gap: var(--pad-sm); min-height: 72px; padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy); }
+.group-avatar { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 56px; overflow: hidden; background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 4px; color: var(--text-subdued); font: 850 20px/28px var(--font-heading); }
+.group-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.group-inactive .group-avatar { opacity: 0.7; }
 .group-who { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .group-hero-link { font: 700 19px/28px var(--font-body); color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .group-player, .group-player-name { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
-.group-edit-link { font-size: 19px; line-height: 28px; color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; padding: calc((var(--target) - 28px) / 2) 0; }
+.group-edit-link { font-size: 19px; line-height: 28px; color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.group-gm { display: flex; flex-direction: column; margin: 0 0 var(--pad-sm); }
+.group-gm-label { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.group-gm strong { font: 700 19px/28px var(--font-body); overflow-wrap: anywhere; }
 .group-inactive { margin-top: var(--pad-2xl); }
 .group-inactive .group-hero-link { color: var(--text-subdued); }
 .group-invite { margin-top: var(--pad-2xl); }

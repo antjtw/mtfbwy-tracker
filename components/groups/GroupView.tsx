@@ -23,12 +23,15 @@ export function GroupView({ group, userId, heroes }: { group: GroupDetail; userI
   const inactive = group.heroes.filter((h) => !h.active);
   const taken = new Set(group.heroes.map((h) => h.heroId));
   const spare = heroes.filter((h) => !taken.has(h.id));
+  const gmName = group.members.find((m) => m.role === "gm")?.username;
   const waiting = group.members.filter((m) => m.role !== "gm" && !group.heroes.some((h) => h.ownerId === m.userId));
 
   const row = (h: GroupHero) => {
     const mine = h.ownerId === userId;
     return (
       <li key={h.heroId}>
+        {/* No Hero has a picture yet, so the avatar shows the first letter of the name until one is supplied */}
+        <span className="group-avatar" aria-hidden="true"><span>{h.name.trim().charAt(0).toUpperCase()}</span></span>
         <div className="group-who">
           <Link className="group-hero-link" href={`/c/${h.heroId}`}>{h.name}</Link>
           <span className="group-player">{h.username}{mine ? <span> · You</span> : null}</span>
@@ -98,6 +101,7 @@ export function GroupView({ group, userId, heroes }: { group: GroupDetail; userI
           )}
 
           <aside className="group-side" aria-label="Play">
+            {gmName && <p className="group-gm"><span className="group-gm-label">Games Master</span><strong>{gmName}{userId === group.members.find((m) => m.role === "gm")?.userId ? <span className="muted"> · You</span> : null}</strong></p>}
             {group.vttUrl ? (
               <a className="group-launch" href={group.vttUrl} target="_blank" rel="noopener noreferrer">
                 <span>Launch game</span>
