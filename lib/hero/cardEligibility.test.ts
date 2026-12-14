@@ -28,7 +28,11 @@ describe("card eligibility", () => {
     expect(byName(options, "Foresight")?.eligible).toBe(true); // Mystic Path, Tier 1
     expect(byName(options, "Battle meditation")?.eligible).toBe(true); // Cosmic Archetype, Tier 1
     expect(byName(options, "Foreseen evade")?.eligible).toBe(true); // Tier 0 is below the ceiling
-    expect(options.every((o) => o.card.path === "Mystic")).toBe(true);
+    // Path cards, plus the Force casting list the Hero has access to (but not its Basic bundle, which they already have)
+    expect(options.every((o) => o.card.path === "Mystic" || o.card.sourceType === "tradition")).toBe(true);
+    expect(byName(options, "Force movement")?.eligible).toBe(true);
+    expect(byName(options, "Basic Force powers")).toBeUndefined();
+    expect(options.some((o) => o.card.sourceName.startsWith("Tech"))).toBe(false);
     expect(options.some((o) => o.card.archetype === "Guardian")).toBe(false);
   });
 

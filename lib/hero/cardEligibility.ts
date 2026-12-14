@@ -17,6 +17,8 @@ export interface CardOption {
   reason?: string;
 }
 
+const traditionOf = (s: string): Tradition | null => (/^force/i.test(s) ? "force" : /^magick/i.test(s) ? "magick" : /^tech/i.test(s) ? "tech" : null);
+
 /** The first character level at which a tier opens up */
 const TIER_FROM_LEVEL: Record<number, number> = { 0: 1, 1: 2, 2: 5, 3: 9 };
 
@@ -49,9 +51,14 @@ export function cardOptions(base: Hero, entry: LevelEntry, cards: readonly Card[
   const entered = due.pathId !== base.path.id; // a Path reached by Multi-path
   const ceiling = Math.max(0, tierOf(level) - (entered ? 1 : 0));
 
-  const pool = cards.filter(
-    (c) => c.sourceType === "path" && slug(c.path) === slug(path?.name ?? "") && (c.archetype === "" || slug(c.archetype) === slug(archetype?.name ?? due.archetypeId)),
-  );
+  const inPath = (c: Card) => c.sourceType === "path" && slug(c.path) === slug(path?.name ?? "") && (c.archetype === "" || slug(c.archetype) === slug(archetype?.name ?? due.archetypeId));
+  // "You can only take cards tied to your Path, your Path archetype, or a casting list you have access to": the Basic bundle is already
+  // yours, so the casting list offers its other cards
+  const inCastingList = (c: Card) => {
+    const t = c.sourceType === "tradition" ? traditionOf(c.sourceName) : null;
+    return !!t && after.powers.traditions.includes(t) && !/\.basic-[a-z]+-powers$/.test(c.id);
+  };
+  const pool = cards.filter((c) => inPath(c) || inCastingList(c));
 
   const hasFeature = (featureKey: string) => {
     const [arch, slugName] = featureKey.split(":");
