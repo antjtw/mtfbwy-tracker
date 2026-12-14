@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PageHeading } from "@/components/PageHeading";
 import { CAREER_BLURBS, ORIGIN_BLURBS, SPECIES_BLURBS } from "@/lib/hero/data/blurbs";
 import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "@/lib/hero/data/features";
-import { bookOf, SPECIES_BY_BOOK } from "@/lib/hero/data/species";
+import { bookOf, SPECIES_BY_BOOK, type Book } from "@/lib/hero/data/species";
 import { careerAllowed, originAllowed, packOfBook, pathAllowed } from "@/lib/hero/packs";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREERS, ORIGINS, PATHS, PATH_BY_ID, SPECIES_BY_ID, CAREER_BY_ID, ORIGIN_BY_ID } from "@/lib/hero/data";
 import { describeGrants, grantTags, oneLine, playerNotes } from "@/lib/hero/describe";
@@ -317,7 +317,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
               noun={(species.subspeciesLabel ?? "kind").toLowerCase()}
               value={hero.species.subspeciesId}
               onSelect={(id) => choose((h) => (id === h.species.subspeciesId ? h : { ...h, species: { ...h.species, subspeciesId: id }, choices: dropChoices(h, "subspecies:") }))}
-              items={species.subspecies.map((s) => ({ id: s.id, name: s.name, blurb: s.summary, tags: grantTags(s.grants, true) }))}
+              items={species.subspecies.filter((s) => !s.book || !packs || packs.includes(packOfBook(s.book as Book)) || s.id === hero.species.subspeciesId).map((s) => ({ id: s.id, name: s.name, blurb: s.summary, tags: grantTags(s.grants, true) }))}
             />
           ) : part.kind === "languages" ? (
             languagesPage(part)

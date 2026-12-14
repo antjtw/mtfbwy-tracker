@@ -32,6 +32,12 @@ export function speciesAllowed(speciesId: string, enabled: ReadonlySet<string>):
   return !!s && enabled.has(packOfBook(bookOf(s)));
 }
 
+/** An add-on ancestral origin or kind (Hynestian, for Human) comes with its book; the ones with no book are part of the species */
+export function subspeciesAllowed(speciesId: string, subspeciesId: string | undefined, enabled: ReadonlySet<string>): boolean {
+  const book = SPECIES_BY_ID[speciesId]?.subspecies?.find((k) => k.id === subspeciesId)?.book;
+  return !book || enabled.has(slug(book));
+}
+
 const BASE_BOOK = BOOKS[0];
 const inPack = (book: string | undefined, enabled: ReadonlySet<string>) => enabled.has(slug(book || BASE_BOOK));
 
@@ -44,8 +50,9 @@ export const pathAllowed = (id: string, enabled: ReadonlySet<string>) => !!pathS
  * What a Hero uses from packs the account doesn't have. A choice the Hero already holds in the stored copy is left alone, so a pack
  * switched off later doesn't break an existing Hero; only new choices are refused. Species has its own check.
  */
-export function packProblems(hero: Hero, enabled: ReadonlySet<string>, stored?: Pick<Hero, "origin" | "career" | "path">): string[] {
+export function packProblems(hero: Hero, enabled: ReadonlySet<string>, stored?: Pick<Hero, "origin" | "career" | "path"> & { species?: Hero["species"] }): string[] {
   const out: string[] = [];
+  if (hero.species.subspeciesId && hero.species.subspeciesId !== stored?.species?.subspeciesId && !subspeciesAllowed(hero.species.id, hero.species.subspeciesId, enabled)) out.push("That ancestral origin comes from a content pack your account doesn’t have yet");
   if (hero.origin.id && hero.origin.id !== stored?.origin.id && !originAllowed(hero.origin.id, enabled)) out.push("That origin comes from a content pack your account doesn’t have yet");
   if (hero.career.id && hero.career.id !== stored?.career.id && !careerAllowed(hero.career.id, enabled)) out.push("That career comes from a content pack your account doesn’t have yet");
   if (hero.path.id && hero.path.id !== stored?.path.id && !pathAllowed(hero.path.id, enabled)) out.push("That path comes from a content pack your account doesn’t have yet");

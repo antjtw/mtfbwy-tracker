@@ -36,7 +36,7 @@ function species(
   };
 }
 
-const sub = (name: string, grants: Grant[] = [], choices: Choice[] = []): Source => ({ id: slug(name), name, grants, choices });
+const sub = (name: string, grants: Grant[] = [], choices: Choice[] = [], book?: string): Source => ({ id: slug(name), name, grants, choices, ...(book ? { book } : {}) });
 
 export const SPECIES: readonly Species[] = [
   species("Human", 3, [], {
@@ -47,6 +47,10 @@ export const SPECIES: readonly Species[] = [
       sub("Coruscanti", [t("PRE"), sk("Insight")]),
       sub("Ghorman", [t("PRE"), sk("Coordination")]),
       sub("Onderonian", [t("RES"), sk("Survival")]),
+      // Add-on ancestral origins: they join Human when the account has the book
+      sub("Hynestian", [t("RES"), sk("Astrogation")], [], "Allies and adversaries"),
+      sub("Lothalite", [t("AGI"), sk("Skulduggery")], [], "Allies and adversaries"),
+      sub("Corellian", [t("INT"), sk("Technology")], [], "Allies and adversaries"),
     ],
   }),
   species("Bith", 3, [t("INT", 2), sk("Investigation")], { choices: [{ id: "instrument", label: "A musical instrument", kind: "text" }] }),

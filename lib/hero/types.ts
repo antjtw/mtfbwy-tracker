@@ -72,6 +72,8 @@ export interface Source {
   choices: readonly Choice[];
   /** Rules entry stamp, e.g. "21 Oct 2026" */
   lastUpdated?: string;
+  /** The source book an add-on kind or ancestral origin comes from; it shows only when the account has that pack */
+  book?: string;
 }
 
 export interface Species extends Source {

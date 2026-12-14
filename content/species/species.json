@@ -612,6 +612,54 @@
         "text": "Proficiency in Survival"
        }
       ]
+     },
+     {
+      "id": "hynestian",
+      "name": "Hynestian",
+      "summary": "Once renowned across the galaxy as far-ranging travellers and the occasional conqueror, the people of frozen Hynestia Prime later settled into farming gherlian fur, a lichen that grows like a pelt.",
+      "facts": {
+       "Ancestral origin": "Hynestia Prime. A frozen world in the Colonies",
+       "Trait increases": "Resilience (RES) +1"
+      },
+      "features": [
+       {
+        "name": "Ancestry of prospectors",
+        "text": "Proficiency in Astrogation"
+       }
+      ],
+      "book": "Allies and adversaries"
+     },
+     {
+      "id": "lothalite",
+      "name": "Lothalite",
+      "summary": "Humans of the grassy Outer Rim world of Lothal, many with a coppery sheen to their skin. Hard living far from the Core taught them to read a room and slip a lock.",
+      "facts": {
+       "Ancestral origin": "Lothal. A grassland world on the Outer Rim",
+       "Trait increases": "Agility (AGI) +1"
+      },
+      "features": [
+       {
+        "name": "Outer Rim scrapper",
+        "text": "Proficiency in Skulduggery"
+       }
+      ],
+      "book": "Allies and adversaries"
+     },
+     {
+      "id": "corellian",
+      "name": "Corellian",
+      "summary": "Humans of Corellia, a temperate Core World of forests, jungles and industrial cities. Its people are known across the galaxy for shipbuilding, and for a knack with engines that borders on instinct.",
+      "facts": {
+       "Ancestral origin": "Corellia. A Core World of shipyards and forests",
+       "Trait increases": "Intelligence (INT) +1"
+      },
+      "features": [
+       {
+        "name": "Natural engineers",
+        "text": "Proficiency in Technology"
+       }
+      ],
+      "book": "Allies and adversaries"
      }
     ]
    },
