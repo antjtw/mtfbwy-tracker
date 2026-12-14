@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T20:56:21.675Z",
+ "generatedAt": "2026-12-14T18:21:08.194156Z",
  "species": [
   {
    "id": "anomid",
@@ -702,7 +702,7 @@
    "book": "Khargon’s Collection",
    "blurb": "Near-humans from Kiffu and Kiffex, marked by clan tattoos across the face and blood a deeper red than most. The Force tends to slide off a Kiffar, and a rare few can read the memories left in objects with a single touch.",
    "facts": {
-    "Ancestral origin": "Quarzite. A world of underground cities, locked in a long war with the surface-dwelling Belugans",
+    "Ancestral origin": "Kiffu or Kiffex. Twin worlds of feuding clans",
     "Trait increases": "Presence (PRE) +1 and one other trait of choice +1",
     "Species Damage Threshold": "3",
     "Size": "Medium. You can squeeze through small spaces",
@@ -710,7 +710,7 @@
     "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
     "Lifespan": "Around 100 years, reach adulthood in late teens and are considered venerable from 80"
    },
-   "languages": "",
+   "languages": "Galactic Basic and two others of choice",
    "kinds": null,
    "features": [
     {
@@ -726,7 +726,7 @@
      "text": "Kiffar wear clan tattoos across the face, given in childhood and passed down the mother's line. The marks carry no mechanical effect, but any Kiffar can read them at a glance"
     }
    ],
-   "updated": "21 Oct 2026",
+   "updated": "14 Dec 2026",
    "release": "v1.2",
    "source": "Luminous Beings Collection"
   },
@@ -1543,6 +1543,36 @@
     }
    ],
    "updated": "21 Oct 2026",
+   "release": "v1.2",
+   "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "kage",
+   "name": "Kage",
+   "book": "Beyond the Stormwall",
+   "blurb": "Pale, striking near-humans from the subterranean cities of Quarzite, raised on a warrior culture forged in endless war with the Belugans above. Kage are quick, athletic and remember almost everything, from very nearly the day they were born.",
+   "facts": {
+    "Ancestral origin": "Quarzite. A world of underground cities, locked in a long war with the surface-dwelling Belugans",
+    "Trait increases": "Strength (STR) +1 and Agility (AGI) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.8m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 90 years, reach adulthood in late teens and are considered venerable from 70"
+   },
+   "languages": "Galactic Basic, Kage and one other of choice",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Athletic",
+     "text": "You are proficient in Athletics, and have advantage on Agility (AGI) saving rolls"
+    },
+    {
+     "name": "Born remembering (Optional)",
+     "text": "Kage form memories almost from birth, which is why Kage taken young, such as Jedi, feel the loss of their families so keenly. This carries no mechanical effect"
+    }
+   ],
+   "updated": "14 Dec 2026",
    "release": "v1.2",
    "source": "Luminous Beings Collection"
   }

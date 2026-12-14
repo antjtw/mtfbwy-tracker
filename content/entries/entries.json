@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T20:57:33.300Z",
+ "generatedAt": "2026-12-14T18:21:18.516806Z",
  "entries": [
   {
    "id": "ambassador",
@@ -427,6 +427,38 @@
    ],
    "updated": "5 May 2026",
    "release": "v1.1",
+   "page": "Galactic Occupations"
+  },
+  {
+   "id": "nihil-cloud",
+   "kind": "career",
+   "name": "Nihil Cloud",
+   "book": "Beyond the Stormwall",
+   "blurb": "You kept the Strikes in line and the storm moving, and nobody rode with the Nihil without learning your name.",
+   "features": [
+    {
+     "name": "Starting equipment",
+     "text": "Any weapon and armour, a Spacer's pack, a breath mask, and Armourer's tools"
+    },
+    {
+     "name": "Cloud over them",
+     "text": "Once per Short Rest, when you hit an adversary with an attack, you may mark off 1 additional Willpower slot. They gain the Frightened condition with you as the source"
+    },
+    {
+     "name": "Masked raider",
+     "text": "While you wear your breath mask, you have advantage on Resilience (RES) saving rolls against gas, smoke, spores and other airborne hazards"
+    },
+    {
+     "name": "Stormmark (Optional)",
+     "text": "Many Nihil wear the Eye of the Storm on their armour or skin. The mark carries no mechanical effect, but any Nihil can read it at a glance"
+    },
+    {
+     "name": "Proficiencies",
+     "text": "Coercion (Expertise if already proficient) and Armourer's tools"
+    }
+   ],
+   "updated": "14 Dec 2026",
+   "release": "v1.2",
    "page": "Galactic Occupations"
   },
   {

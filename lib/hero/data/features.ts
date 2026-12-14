@@ -90,6 +90,9 @@ const HAND_SPECIES_FEATURES: Record<string, FeatureText[]> = {
     { name: "Slippery tongue", text: "Once per short rest, when you fail a Deception or Negotiation roll, you may reroll and use the new result." },
     { name: "Sharpened teeth and nails", text: "Your teeth and nails act as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 PHY damage." },
   ],
+  "kage": [
+    { name: "Athletic", text: "You are proficient in Athletics, and have advantage on Agility (AGI) saving rolls" },
+  ],
   "ikkrukkian": [
     { name: "Brave", text: "Advantage on all rolls to avoid being coerced or frightened" },
     { name: "Skull bulges", text: "Your skull bulges can be used as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 phy damage" },
@@ -274,6 +277,10 @@ const HAND_CAREER_FEATURES: Record<string, FeatureText[]> = {
   "jedi-wayseeker": [
     { name: "Trained in the Jedi Arts", text: "Gain access to Basic Force Powers. You may select an additional Tier 0 Force Power if you gain this feature from your Origin or Path" },
     { name: "Guided by the Force", text: "Whilst travelling unfamiliar terrain or making your way to a destination you have not visited before, you have Advantage on Survival rolls. Once per Full Rest, when you would fail an Insight or Survival roll whilst seeking a path, person, or truth, you may reroll and take the higher result" },
+  ],
+  "nihil-cloud": [
+    { name: "Cloud over them", text: "Once per Short Rest, when you hit an adversary with an attack, you may mark off 1 additional Willpower slot. They gain the Frightened condition with you as the source" },
+    { name: "Masked raider", text: "While you wear your breath mask, you have advantage on Resilience (RES) saving rolls against gas, smoke, spores and other airborne hazards" },
   ],
   "gladiator": [
     { name: "Blood and Sand", text: "When you reduce an adversary to 0 Hit Point slots with a Minor Critical Success, clear 2 Willpower slots as adrenaline and the roar of the crowd surge through you" },

@@ -59,6 +59,7 @@ export const CAREERS: readonly Career[] = [
     jedi: true,
     notes: "Basic Force powers and an extra Tier 0 Force power",
   }),
+  career("nihil-cloud", "Nihil Cloud", "Coercion", "Armourer’s tools", "Spacer’s", "Any weapon and armour", { fixedKit: ["Breath mask"] }),
   career("gladiator", "Gladiator", "Coercion", "Armourer’s tools", "Streetwise", "Any melee physical weapon, a shield or armour"),
   career("labourer", "Labourer", "Athletics", "A toolkit of your choice", "Tradesperson’s", "Any standard weapon", {
     fixedKit: ["Work clothes"],

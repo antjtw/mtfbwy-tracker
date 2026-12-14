@@ -72,6 +72,7 @@ export const SPECIES: readonly Species[] = [
   species("Togorian", 3, [t("STR")], { choices: [oneOf("Perception", "Stealth")] }),
   species("Tusken", 3, [t("RES"), sk("Survival"), sk("Animal Handling")]),
   species("Evereni", 3, [t("PRE"), sk("Insight")]),
+  species("Kage", 3, [t("STR"), t("AGI"), sk("Athletics")], { choices: [language("One language")] }),
   species("Ikkrukkian", 4, [t("PRE")], { choices: [language("One language")] }),
   species("Pooba", 4, [t("STR"), sk("Coercion")], { choices: [language("One language (understand only)")], notes: ["Cannot squeeze through small spaces"] }),
   species("Tynnan", 3, [t("INT"), sk("Survival"), sk("History")], { notes: ["Small"] }),
@@ -164,7 +165,7 @@ put("Core rules", "Human", "Bith", "Cerean", "Rodian", "Twi’lek", "Wookiee");
 put("Myths and Fables", "Chironian");
 put("B. Clandis and V. Khargon’s Unlikely Intergalactic Collection", "Anzellan", "Besalisk", "Clawdite", "Dashade", "Kalleran", "Kiffar", "Lasat", "Mon Calamari", "Nautolan", "Nikto", "Tiss’shar", "Trandoshan", "Zabrak");
 put("The Essential Guide to Droids", "Droid, second class", "Droid, third class", "Droid, fourth class");
-put("Beyond the Stormwall", "Evereni", "Ikkrukkian", "Pooba", "Tynnan", "Vintian");
+put("Beyond the Stormwall", "Evereni", "Ikkrukkian", "Kage", "Pooba", "Tynnan", "Vintian");
 put("Allies and adversaries", "Aqualish", "Barabel", "Gand", "Pantoran", "Pkorian", "Togorian", "Tusken");
 put("Luthen Rael’s antiques and objects of interest", "Anomid", "Mustafarian");
 

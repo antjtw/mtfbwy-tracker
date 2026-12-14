@@ -40,7 +40,7 @@ describe("rebuilding tracker characters as half-built Heroes", () => {
   });
 
   it("names the parts of a build the rules data doesn't cover yet", () => {
-    expect(heroFromCharacter(by("Vesh Caldrin")).unmapped).toContain("species Kage");
+    expect(heroFromCharacter(by("Vesh Caldrin")).unmapped).not.toContain("species Kage"); // Kage is in the rules data now
     expect(heroFromCharacter(by("Vesh Caldrin")).unmapped).toContain("archetype Crusader (Devout)");
     expect(heroFromCharacter(by("Eisor Trius")).unmapped).toContain("career Nihil Cloud Enforcer");
   });

@@ -41,6 +41,7 @@ export const CAREER_EQUIPMENT: Record<string, EquipmentRule> = {
   "force-scholar": { weapon: [{ family: "blaster" }], armour: null, text: "Any blaster" },
   dj: { weapon: [{ family: "blaster", standard: true }], armour: null, text: "Any standard blaster" },
   "jedi-wayseeker": { weapon: [{ family: "kyber" }], armour: null, text: "Any kyber weapon" },
+  "nihil-cloud": { weapon: [ANY_NON_KYBER], armour: "any", text: "Any weapon and armour" },
   gladiator: { weapon: [{ family: "physical", melee: true }], armour: "any", shield: true, text: "Any melee physical weapon, a shield or armour" },
   labourer: { weapon: [{ standard: true, except: "kyber" }], armour: null, text: "Any standard weapon" },
   meknek: { weapon: null, armour: "any", text: "Any armour" },
