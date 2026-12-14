@@ -114,7 +114,8 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
   const setChoice = (key: string, v: string | string[]) => patch((h) => ({ ...h, choices: { ...h.choices, [key]: v } }));
   const dropChoices = (h: Hero, ...prefixes: string[]) => Object.fromEntries(Object.entries(h.choices).filter(([k]) => !prefixes.some((p) => k.startsWith(p))));
 
-  const go = (key: StepKey, partKey?: string) => router.push(`?step=${key}${partKey && partKey !== "pick" ? `&part=${partKey}` : ""}`);
+  // Only the address changes, so this stays in the browser: router.push would ask the server to render the whole page again for every step
+  const go = (key: StepKey, partKey?: string) => window.history.pushState(null, "", `?step=${key}${partKey && partKey !== "pick" ? `&part=${partKey}` : ""}`);
   /** Move on from this page: the next page of the step, or the overview (or the next step) when that was the last */
   const advanceFrom = (h: Hero) => {
     const ps = partsFor(h, step);

@@ -139,7 +139,8 @@ export function LevelUp({ characterId, characterName, hero, level, cards, draft:
 
   const withEntry = useMemo(() => (entry ? computeHero({ ...info.base, levelLog: [...info.base.levelLog, entry] }) : null), [entry, info.base]);
 
-  const go = (key: StepKey) => router.push(`?level=${level}&step=${key}`);
+  // Only the address changes, so this stays in the browser rather than asking the server to render the page again
+  const go = (key: StepKey) => window.history.pushState(null, "", `?level=${level}&step=${key}`);
   const next = (e: React.FormEvent) => {
     e.preventDefault();
     // The picks step only asks for picks when you're advancing an archetype
