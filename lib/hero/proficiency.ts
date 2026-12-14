@@ -12,6 +12,9 @@ export function isProficient(weapon: WeaponItem, proficiencies: readonly string[
   const name = weapon.name.toLowerCase();
   return clauses.some((c) => {
     if (c.includes(name)) return true;
+    // "Vibroweapons" and "energy bows" name a kind of item by its own wording
+    if (/\bvibro(weapons?|blades?)?\b/.test(c) && /\bvibro/.test(name)) return true;
+    if (/\benergy bows?\b/.test(c) && /\benergy bow\b/.test(name)) return true;
     const matchesKind =
       (/\bblasters?\b/.test(c) && family === "blaster") ||
       (/\bkyber\b/.test(c) && family === "kyber") ||

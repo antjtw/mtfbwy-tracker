@@ -35,3 +35,20 @@ describe("loadout card", () => {
     expect(loadoutCard(w({ id: "slot2" }), 2)).toMatchObject({ empty: true, tags: [], name: "" });
   });
 });
+
+import { isProficient } from "./proficiency";
+import { weaponById } from "./data/itemSource";
+
+describe("proficiency picks written by kind", () => {
+  it("reads vibroweapons and energy bows as the items that carry those names", () => {
+    const dagger = weaponById("improved-vibrodagger")!;
+    const axe = weaponById("improved-vibrobattle-ax")!;
+    const bow = weaponById("advanced-energy-bow")!;
+    const torch = weaponById("welding-torch")!;
+    expect(isProficient(dagger, ["Vibroweapons"])).toBe(true);
+    expect(isProficient(axe, ["vibroweapons"])).toBe(true);
+    expect(isProficient(torch, ["Vibroweapons"])).toBe(false);
+    expect(isProficient(bow, ["Energy bows"])).toBe(true);
+    expect(isProficient(dagger, ["Energy bows"])).toBe(false);
+  });
+});
