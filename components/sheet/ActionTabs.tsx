@@ -214,7 +214,7 @@ function CareerGearList({ sheet }: { sheet: Sheet }) {
         {sheet.armour && <li><span className="cs-item-name">{sheet.armour.name}</span><span className="cs-item-qty">Armour {sheet.armour.protection}{sheet.armour.evasion ? `, Evasion ${sheet.armour.evasion > 0 ? "+" : "−"}${Math.abs(sheet.armour.evasion)}` : ""}</span></li>}
         {tool && <li><span className="cs-item-name">{tool.name}</span></li>}
         {toolText && <li><span className="cs-item-name">{toolText}</span></li>}
-        {kit.filter((k) => !sheet.armour || !norm(k).startsWith(norm(sheet.armour.name))).map((k) => <li key={k}><span className="cs-item-name">{k}</span></li>)}
+        {kit.filter((k) => !ARMOUR.some((a) => norm(k).startsWith(norm(a.name)))).map((k) => <li key={k}><span className="cs-item-name">{k}</span></li>)}
         {pack && <li><span className="cs-item-name">{pack.name}</span><span className="cs-item-qty">{pack.storage.name}, +{pack.storage.capacity} slots</span></li>}
         {pack?.items.map((i) => <li key={i.name} className="cs-gear-sub"><span className="cs-item-name">{i.name}{i.note ? ` (${i.note})` : ""}</span><span className="cs-item-qty">{i.qty > 1 ? `× ${i.qty}` : ""}</span></li>)}
       </ul>

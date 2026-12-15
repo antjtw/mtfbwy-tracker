@@ -315,7 +315,8 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     notes: hero.play?.notes ?? "",
     conditions: hero.play?.conditions ?? [],
     ...protectionsOf(abilities),
-    rollMods: rollModifiers(abilities),
+    // Worn armour can carry a roll effect too (the Hooded Jedi Mantle: Advantage on Stealth rolls)
+    rollMods: rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]),
     resources,
     abilities,
     used: hero.play?.used ?? {},
