@@ -51,7 +51,7 @@ export const PATHS: readonly PathDef[] = [
     casting: { kind: "Force casting", trait: "FOR", tradition: "force" },
     basicPowers: "force",
     resource: { kind: "die", name: "Sentinel Die" },
-    archetypes: [arch("Blademaster"), arch("Striker"), arch("Protector", true)],
+    archetypes: [arch("Blademaster"), arch("Striker"), arch("Shadowblade"), arch("Protector", true)],
   },
   {
     id: "sorcerer",

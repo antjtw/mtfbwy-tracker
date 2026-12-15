@@ -394,6 +394,31 @@
      "release": "v1.1"
     },
     {
+     "id": "shadowblade",
+     "name": "Shadowblade",
+     "available": true,
+     "blurb": "Shadowblades are rogues of the Force. They let the Force carry their feet, hands and eyes, slipping through a fight like a rumour and striking before anyone sees the blade.",
+     "features": [
+      {
+       "name": "Flow of the Force",
+       "level": 1,
+       "text": "The Force moves your body before you think.\n- Guided: you may use your Force (FOR) modifier in place of Agility (AGI) for Coordination, Skulduggery and Stealth rolls, for AGI saving rolls, and for melee attack rolls with a light weapon.\n- Opening: when you hit with a melee attack while you have Advantage, add your Sentinel Die to the damage roll. Only one path die can be added to a hit from features and cards of this kind (such as Empowered attack). If more than one applies, choose which one."
+      },
+      {
+       "name": "Slip the blade",
+       "level": 5,
+       "text": "You gain access to the Slip the blade trigger move:\n- Slip the blade: in response to being hit by an attack, reduce the damage by rolling your Sentinel die and move up to Close range. If you end behind cover or in darkness, you become Hidden."
+      },
+      {
+       "name": "Death from the dark",
+       "level": 9,
+       "text": "Once per Full Rest, when you hit a target that is unaware of you or cannot see you, mark off 2 Willpower. Roll the damage dice of that hit twice and add both results. You remain Hidden."
+      }
+     ],
+     "updated": "15 Dec 2026",
+     "release": "Closed Beta v1.2"
+    },
+    {
      "id": "protector",
      "name": "Protector",
      "available": false,

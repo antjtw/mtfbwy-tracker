@@ -1,7 +1,7 @@
 {
-"range": "Abilities!A1:I1086",
+"range": "Abilities!A1:I1116",
 "source": "Google Sheet 1Q8Wy0XjuBmY8igkEOCZtLlYg1RYz1EpNzwljccpRlaI, tab Abilities (card source of truth, spec D2)",
-"pulledOn": "2026-11-15",
+"pulledOn": "2026-12-15",
 "values": [
 [
 "Source",
@@ -992,6 +992,96 @@
 "Duelist",
 "Yes",
 "2 (Trigger + 1 additional), on top of Block"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"0",
+"Silent blade",
+"You ignite and quench your lightsaber as part of the same move, and doing so does not reveal you.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"1",
+"Shadow step",
+"Mark off 1 WP to move to a point you can see within Near range, ignoring creatures and obstacles between. If you end out of sight of every Adversary, you are Hidden.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"1",
+"Quiet breath",
+"Once per Short Rest, when you become Hidden, clear 2 WP.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"1",
+"Light fingers",
+"When you use Disarm from Force finesse, the object lands in your free hand. You may also lift a small unattended object within Close range as part of any move.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"2",
+"Feint",
+"Mark off 1 WP and make a Deception (PRE) roll against an Adversary within Close range. On a success, your next attack against it has Advantage.",
+"",
+"Yes"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"2",
+"Afterimage",
+"When Slip the blade reduces damage, you may mark off 1 additional WP to become Hidden even if you have no cover or darkness, and the attacker has Disadvantage on its next action roll against you.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"2",
+"Honour among thieves",
+"Once per Full Rest, when you hand an ally something you took (a key, a datapad, a secret) or pull them out of danger, you both clear 2 WP.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"3",
+"Heart seeker",
+"Mark off 1 additional WP when you hit with Opening from Flow of the Force. Roll your Sentinel Die twice and keep both results. If the hit reduces the target to 0 HP, clear 2 WP.",
+"",
+"No"
+],
+[
+"Path of the",
+"Sentinel",
+"Shadowblade",
+"3",
+"Cloak of night",
+"Once per Full Rest, mark off 2 WP to start a Countdown (4). While it runs, Shadow step costs no WP and your lightsaber's glow does not reveal you.",
+"",
+"No"
 ],
 [
 "Path of the",
