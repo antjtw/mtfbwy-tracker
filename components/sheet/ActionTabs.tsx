@@ -153,10 +153,14 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
   const career: ItemEntry[] = [
     ...(tool ? [{ key: "c-tool", origin: "career" as const, name: tool.name, qty: 1, note: "", category: "Tool" as const, tool, description: tool.description }] : toolText ? [{ key: "c-tooltext", origin: "career" as const, name: toolText, qty: 1, note: "", category: "Tool" as const }] : []),
     ...kit.filter((k) => !ARMOUR.some((a) => norm(k).startsWith(norm(a.name)))).map((k) => ({ key: `c-kit-${k}`, origin: "career" as const, name: k, qty: 1, note: "", category: "Item" as const })),
-    ...(pack ? [{ key: "c-pack", origin: "career" as const, name: pack.name, qty: 1, note: "", category: "Starter pack" as const, extra: [pack.storage.name, `+${pack.storage.capacity} inventory slots`], description: "Your career’s starter pack. What’s in it is listed below, and its storage adds the slots." }] : []),
+    // A starter pack isn't an item: it's what you start with. Its storage is, and its contents are listed as the items they are.
+    ...(pack ? [{ key: "c-storage", origin: "career" as const, name: pack.storage.name, qty: 1, note: "", category: "Item" as const, extra: [`+${pack.storage.capacity} inventory slots`], description: `Storage from your ${pack.name}. It adds ${pack.storage.capacity} inventory slots.` }] : []),
     ...(pack?.items ?? []).map((i) => ({ key: `c-pack-${i.name}`, origin: "career" as const, name: i.name, qty: i.qty, note: i.note ?? "", category: "Item" as const })),
   ];
-  const open = [...entries, ...career].find((e) => e.key === openKey) ?? null;
+  // One list: what's in hand and worn first, then everything else carried, whether the career gave it or the player added it
+  const inHand = entries.filter((e) => e.origin !== "inventory");
+  const everything = [...inHand, ...career, ...entries.filter((e) => e.origin === "inventory")];
+  const open = everything.find((e) => e.key === openKey) ?? null;
 
   const closeAndLand = () => {
     setOpenKey(null);
@@ -274,15 +278,9 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
           }}
         />
       </div>
-      {career.length > 0 && (
-        <>
-          <h3 className="cs-sub">From your career</h3>
-          <ul className="inv-list">{career.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>
-        </>
-      )}
       <h3 className="cs-sub" id="cs-inv-h" tabIndex={-1}>Inventory</h3>
       <p className="cs-add-equipment"><Link className="btn quiet" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
-      {entries.length === 0 ? <p className="muted">Nothing carried yet.</p> : <ul className="inv-list">{entries.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
+      {everything.length === 0 ? <p className="muted">Nothing carried yet.</p> : <ul className="inv-list">{everything.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
       <form onSubmit={add} className="cs-add-item">
         <div className="field">
           <label htmlFor="cs-item-name">Add an item</label>

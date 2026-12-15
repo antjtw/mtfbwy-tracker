@@ -1518,3 +1518,12 @@ html.item-sheet-open { overflow: hidden; }
 }
 @keyframes item-sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes item-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+/* On large screens the item sheet is a modal in the centre of the screen rather than a sheet from the bottom */
+@media (min-width: 769px) {
+  .item-sheet { inset: 0; margin: auto; height: fit-content; max-width: 480px; max-height: min(720px, calc(100dvh - 64px)); border-radius: 32px; }
+  .item-sheet-in { min-height: 0; padding-bottom: 24px; }
+}
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  .item-sheet[open] { animation: item-modal-in 0.18s ease-out; }
+}
+@keyframes item-modal-in { from { transform: scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
