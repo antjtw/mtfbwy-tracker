@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
 import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
@@ -9,6 +10,8 @@ import { MAX_ITEMS } from "@/lib/hero/playData";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
 import { Loadout } from "./Loadout";
+import { ItemSheet, type ItemSheetAction } from "./ItemSheet";
+import { armourNote, carriedEntries, entryDescription, entryTags, equipArmour, equipWeapon, removeFromSlot, unequipArmour, unequipWeapon, weaponNote, type ItemEntry } from "@/lib/hero/inventoryItems";
 import type { RollAsk } from "./StatsTab";
 import { RichText } from "@/components/RichText";
 import type { Play } from "./usePlay";
@@ -91,12 +94,34 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
 }
 
 /** Credits, and a list of what the Hero carries */
-function Inventory({ characterId, sheet, save, weapons }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; weapons: Weapon[] }) {
+/** One row of the inventory: the whole row opens the item. Tags sit under the name; a count sits on the right. */
+function ItemRow({ entry, onOpen }: { entry: ItemEntry; onOpen: () => void }) {
+  const tags = entryTags(entry).filter((t) => !t.startsWith("Quantity"));
+  return (
+    <li>
+      <button type="button" className="inv-row" onClick={onOpen} aria-haspopup="dialog">
+        <span className="inv-main">
+          <span className="inv-name">{entry.name}</span>
+          {tags.length > 0 && <span className="inv-tags">{tags.map((t, i) => <span key={`${t}-${i}`} className={`inv-tag${t === "Equipped" ? " equipped" : ""}`}>{t}</span>)}</span>}
+        </span>
+        {entry.qty > 1 && <span className="inv-qty"><span aria-hidden="true">× {entry.qty}</span><span className="sr-only">Quantity {entry.qty}</span></span>}
+      </button>
+    </li>
+  );
+}
+
+type Worn = { id: string; fixed: boolean } | null;
+
+function Inventory({ characterId, sheet, save, loadout }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
+  const router = useRouter();
+  const weapons = loadout.weapons;
   const [credits, setCredits] = useState(String(sheet.credits));
   const [items, setItems] = useState<InventoryItem[]>(sheet.inventory);
+  const [worn, setWorn] = useState<Worn>(sheet.armour ? { id: sheet.armour.id, fixed: sheet.armour.fixed } : null);
   const [name, setName] = useState("");
   const [qty, setQty] = useState("1");
   const [pick, setPick] = useState("");
+  const [openKey, setOpenKey] = useState<string | null>(null);
 
   const commit = (next: InventoryItem[]) => {
     setItems(next);
@@ -107,13 +132,7 @@ function Inventory({ characterId, sheet, save, weapons }: { characterId: string;
     const w = kind === "w" ? WEAPONS.find((x) => x.id === id) : undefined;
     const a = kind === "a" ? ARMOUR.find((x) => x.id === id) : undefined;
     const t = kind === "t" ? TOOLS.find((x) => x.id === id) : undefined;
-    const entry = w
-      ? { name: w.name, note: [`${w.damage} ${w.damageType}`, w.trait, w.distance, ...w.properties].join(", ") }
-      : a
-        ? { name: a.name, note: `Armour ${a.protection}${a.evasion ? `, Evasion ${a.evasion > 0 ? "+" : "−"}${Math.abs(a.evasion)}` : ""}` }
-        : t
-          ? { name: t.name, note: "" }
-          : null;
+    const entry = w ? { name: w.name, note: weaponNote(w), itemId: w.id } : a ? { name: a.name, note: armourNote(a), itemId: a.id } : t ? { name: t.name, note: "", itemId: t.id } : null;
     if (!entry || items.length >= MAX_ITEMS) return;
     commit([...items, { id: `i${Date.now().toString(36)}`, qty: 1, ...entry }]);
     setPick("");
@@ -128,6 +147,105 @@ function Inventory({ characterId, sheet, save, weapons }: { characterId: string;
   };
 
   const carry = carrying(sheet.speciesId, sheet.careerId, sheet.gear, items, weapons);
+  const proficiencies = sheet.proficiencies.weapons;
+  const entries = carriedEntries({ loadout: weapons, armour: worn, inventory: items, weaponProficiencies: proficiencies });
+  const { pack, tool, toolText, kit } = sheet.gear;
+  const career: ItemEntry[] = [
+    ...(tool ? [{ key: "c-tool", origin: "career" as const, name: tool.name, qty: 1, note: "", category: "Tool" as const, tool, description: tool.description }] : toolText ? [{ key: "c-tooltext", origin: "career" as const, name: toolText, qty: 1, note: "", category: "Tool" as const }] : []),
+    ...kit.filter((k) => !ARMOUR.some((a) => norm(k).startsWith(norm(a.name)))).map((k) => ({ key: `c-kit-${k}`, origin: "career" as const, name: k, qty: 1, note: "", category: "Item" as const })),
+    ...(pack ? [{ key: "c-pack", origin: "career" as const, name: pack.name, qty: 1, note: "", category: "Starter pack" as const, extra: [pack.storage.name, `+${pack.storage.capacity} inventory slots`], description: "Your career’s starter pack. What’s in it is listed below, and its storage adds the slots." }] : []),
+    ...(pack?.items ?? []).map((i) => ({ key: `c-pack-${i.name}`, origin: "career" as const, name: i.name, qty: i.qty, note: i.note ?? "", category: "Item" as const })),
+  ];
+  const open = [...entries, ...career].find((e) => e.key === openKey) ?? null;
+
+  const closeAndLand = () => {
+    setOpenKey(null);
+    // The row the sheet came from may be gone, so focus lands on the heading rather than on nothing
+    setTimeout(() => document.getElementById("cs-inv-h")?.focus(), 0);
+  };
+
+  const sendArmour = async (armourId: string, nextItems: InventoryItem[]) => {
+    const res = await fetch(`/api/heroes/${characterId}/sheet`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ armourId, inventory: nextItems }) });
+    if (!res.ok) return false;
+    setItems(nextItems);
+    setWorn(armourId ? { id: armourId, fixed: false } : null);
+    router.refresh();
+    return true;
+  };
+
+  const actionsFor = (e: ItemEntry): { main?: ItemSheetAction; remove?: ItemSheetAction; removeConfirm?: string } => {
+    const fail = { error: "That didn’t save. Nothing has changed. Check your connection and try again." };
+    if (e.origin === "inventory" && e.weapon) {
+      const plan = equipWeapon(e, weapons, items, proficiencies);
+      return {
+        main: { label: "Equip", blocked: plan.ok ? undefined : plan.reason, run: () => {
+          if (!plan.ok) return;
+          loadout.onChange(plan.loadout);
+          commit(plan.inventory);
+          setOpenKey(`slot-${[1, 2].find((i) => !weapons[i]?.name.trim())}`);
+          return { done: `${e.name} equipped` };
+        } },
+        ...removeEntry(e),
+      };
+    }
+    if (e.origin === "inventory" && e.armour) {
+      const plan = equipArmour(e, worn, items);
+      return {
+        main: { label: "Equip", blocked: plan.ok ? undefined : plan.reason, run: async () => {
+          if (!plan.ok) return;
+          if (!(await sendArmour(plan.armourId, plan.inventory))) return fail;
+          setOpenKey("worn-armour");
+          return { done: `${e.name} equipped` };
+        } },
+        ...removeEntry(e),
+      };
+    }
+    if (e.origin === "loadout") {
+      const plan = unequipWeapon(e, weapons, items);
+      return {
+        ...(e.weapon ? { main: { label: "Un-equip", run: () => {
+          if (!plan.ok) return { error: plan.reason };
+          loadout.onChange(plan.loadout);
+          commit(plan.inventory);
+          const back = plan.inventory.find((x) => x.itemId === e.weapon!.id);
+          if (back) setOpenKey(back.id);
+          return { done: `${e.name} un-equipped` };
+        } } } : {}),
+        remove: { label: "Remove", run: () => {
+          loadout.onChange(removeFromSlot(e, weapons));
+          return { done: `${e.name} removed` };
+        } },
+      };
+    }
+    if (e.origin === "worn" && !e.fixed) {
+      const plan = unequipArmour(e, items);
+      return {
+        main: { label: "Un-equip", run: async () => {
+          if (!plan.ok) return { error: plan.reason };
+          if (!(await sendArmour(plan.armourId, plan.inventory))) return fail;
+          const back = plan.inventory[plan.inventory.length - 1];
+          setOpenKey(back.id);
+          return { done: `${e.name} taken off` };
+        } },
+        remove: { label: "Remove", run: async () => {
+          if (!(await sendArmour("", items))) return fail;
+          return { done: `${e.name} removed` };
+        } },
+      };
+    }
+    if (e.origin === "inventory") return removeEntry(e);
+    return {};
+  };
+  const removeEntry = (e: ItemEntry): { remove: ItemSheetAction; removeConfirm?: string } => ({
+    remove: { label: e.qty > 1 ? "Remove all" : "Remove", run: () => {
+      commit(items.filter((x) => x.id !== e.invId));
+      return { done: `${e.name} removed` };
+    } },
+    // How many to remove from a stack isn't decided yet, so a stack goes whole, and only after asking
+    ...(e.qty > 1 ? { removeConfirm: `Remove all ${e.qty} from your inventory? This takes the whole stack.` } : {}),
+  });
+
+  const acts = open ? actionsFor(open) : null;
 
   return (
     <div className="cs-inventory">
@@ -156,24 +274,15 @@ function Inventory({ characterId, sheet, save, weapons }: { characterId: string;
           }}
         />
       </div>
-      <CareerGearList sheet={sheet} />
-      <h3 className="cs-sub">Inventory</h3>
-      <p className="cs-add-equipment"><Link className="btn quiet" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
-      {items.length === 0 ? (
-        <p className="muted">Nothing carried yet.</p>
-      ) : (
-        <ul className="cs-items">
-          {items.map((it) => (
-            <li key={it.id}>
-              <span className="cs-item-name">{it.name}{it.note ? <span className="cs-item-note">{it.note}</span> : null}</span>
-              <span className="cs-item-qty">{it.qty > 1 ? `× ${it.qty}` : ""}</span>
-              <button type="button" className="link-action" onClick={() => commit(items.filter((x) => x.id !== it.id))}>
-                Remove<span className="sr-only"> {it.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {career.length > 0 && (
+        <>
+          <h3 className="cs-sub">From your career</h3>
+          <ul className="inv-list">{career.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>
+        </>
       )}
+      <h3 className="cs-sub" id="cs-inv-h" tabIndex={-1}>Inventory</h3>
+      <p className="cs-add-equipment"><Link className="btn quiet" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
+      {entries.length === 0 ? <p className="muted">Nothing carried yet.</p> : <ul className="inv-list">{entries.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
       <form onSubmit={add} className="cs-add-item">
         <div className="field">
           <label htmlFor="cs-item-name">Add an item</label>
@@ -197,30 +306,12 @@ function Inventory({ characterId, sheet, save, weapons }: { characterId: string;
         </div>
         <button type="button" className="btn quiet" disabled={!pick || items.length >= MAX_ITEMS} onClick={addPicked}>Add</button>
       </div>
+      {open && acts && <ItemSheet key="item-sheet" title={open.name} tags={entryTags(open)} description={entryDescription(open)} main={acts.main} remove={acts.remove} removeConfirm={acts.removeConfirm} onClose={() => setOpenKey(null)} onRemoved={closeAndLand} />}
     </div>
   );
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "");
-
-/** The starter pack, tool and fixed kit a career gives. Read-only: it follows the career. */
-function CareerGearList({ sheet }: { sheet: Sheet }) {
-  const { pack, tool, toolText, kit } = sheet.gear;
-  if (!pack && !tool && !toolText && !kit.length && !sheet.armour) return null;
-  return (
-    <>
-      <h3 className="cs-sub">From your career</h3>
-      <ul className="cs-items cs-gear">
-        {sheet.armour && <li><span className="cs-item-name">{sheet.armour.name}</span><span className="cs-item-qty">Armour {sheet.armour.protection}{sheet.armour.evasion ? `, Evasion ${sheet.armour.evasion > 0 ? "+" : "−"}${Math.abs(sheet.armour.evasion)}` : ""}</span></li>}
-        {tool && <li><span className="cs-item-name">{tool.name}</span></li>}
-        {toolText && <li><span className="cs-item-name">{toolText}</span></li>}
-        {kit.filter((k) => !ARMOUR.some((a) => norm(k).startsWith(norm(a.name)))).map((k) => <li key={k}><span className="cs-item-name">{k}</span></li>)}
-        {pack && <li><span className="cs-item-name">{pack.name}</span><span className="cs-item-qty">{pack.storage.name}, +{pack.storage.capacity} slots</span></li>}
-        {pack?.items.map((i) => <li key={i.name} className="cs-gear-sub"><span className="cs-item-name">{i.name}{i.note ? ` (${i.note})` : ""}</span><span className="cs-item-qty">{i.qty > 1 ? `× ${i.qty}` : ""}</span></li>)}
-      </ul>
-    </>
-  );
-}
 
 function Notes({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown>) => void }) {
   const [text, setText] = useState(sheet.notes);
@@ -258,7 +349,7 @@ export function ActionTabs({ characterId, sheet, play, save, loadout, section, c
     <div className="cs-details" data-sec={section ?? "none"}>
       <Tabs tabs={TOP} initial="action" label="Hero details" value={carousel && section ? TOP_OF[section] : undefined} hideBar={carousel}>
         {(key) =>
-          key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} weapons={loadout.weapons} /> : <Notes sheet={sheet} save={save} />
+          key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
         }
       </Tabs>
     </div>

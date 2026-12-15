@@ -84,7 +84,7 @@ export interface Sheet {
   /** The starter pack, tool and fixed kit the career gives */
   gear: CareerGear;
   /** The armour worn (chosen, or fixed by the career), with what it does */
-  armour: { name: string; protection: number; evasion: number } | null;
+  armour: { id: string; name: string; protection: number; evasion: number; /** Comes with the career, so it can't be taken off */ fixed: boolean } | null;
   credits: number;
   notes: string;
   /** Ids of the conditions the Hero has right now */
@@ -309,7 +309,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     gear: carriedGear(hero),
     armour: (() => {
       const a = equippedArmour(hero);
-      return a ? { name: a.name, protection: a.protection, evasion: a.evasion } : null;
+      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion, fixed: !hero.equipment?.armourId } : null;
     })(),
     credits: hero.play?.credits ?? 0,
     notes: hero.play?.notes ?? "",

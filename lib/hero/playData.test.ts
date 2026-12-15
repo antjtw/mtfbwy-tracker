@@ -31,3 +31,12 @@ describe("what the sheet keeps", () => {
     expect(attackModifier({ id: "1", name: "", kind: "", trait: "STR", proficient: false, damage: "" }, traits, 2)).toBe(2);
   });
 });
+
+describe("inventory item ids", () => {
+  it("keeps a catalogue id and drops anything that isn't one", async () => {
+    const { sanitizeInventory } = await import("./playData");
+    const out = sanitizeInventory([{ id: "a", name: "Lightsaber", qty: 1, note: "", itemId: "lightsaber" }, { id: "b", name: "Thing", qty: 1, note: "", itemId: "<script>" }]);
+    expect(out?.[0].itemId).toBe("lightsaber");
+    expect(out?.[1].itemId).toBeUndefined();
+  });
+});

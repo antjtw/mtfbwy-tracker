@@ -57,7 +57,8 @@ export function sanitizeInventory(raw: unknown): InventoryItem[] | null {
     const o = r as Record<string, unknown>;
     const name = str(o.name, 80).trim();
     if (!name) continue;
-    out.push({ id: str(o.id, 40) || `i${out.length}`, name, qty: Math.max(1, Math.min(9999, Math.floor(Number(o.qty)) || 1)), note: str(o.note, 200).trim() });
+    const itemId = typeof o.itemId === "string" && /^[a-z0-9-]{1,80}$/.test(o.itemId) ? o.itemId : undefined;
+    out.push({ id: str(o.id, 40) || `i${out.length}`, ...(itemId ? { itemId } : {}), name, qty: Math.max(1, Math.min(9999, Math.floor(Number(o.qty)) || 1)), note: str(o.note, 200).trim() });
   }
   return out;
 }

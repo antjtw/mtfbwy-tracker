@@ -164,6 +164,8 @@ export interface Weapon {
 
 export interface InventoryItem {
   id: string;
+  /** The id of the weapon, armour or tool card this entry was made from, when it was added from the item list */
+  itemId?: string;
   name: string;
   qty: number;
   note: string;

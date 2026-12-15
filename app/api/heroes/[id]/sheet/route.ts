@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
 import { ruleConditions } from "@/lib/rules/conditions";
+import { armourById } from "@/lib/hero/data/itemSource";
+import { armourPatch } from "@/lib/hero/applyEquipment";
 import { sanitizeConditions, sanitizeCredits, sanitizeInventory, sanitizeLoadout, sanitizeNotes } from "@/lib/hero/playData";
 
 export const dynamic = "force-dynamic";
 
-/** Saves what a player keeps on the sheet: { loadout?, inventory?, credits?, notes? }. Only the parts sent change. */
+/** Saves what a player keeps on the sheet: { loadout?, inventory?, credits?, notes?, conditions?, armourId? }. Only the parts sent change. armourId is the armour worn ("" for none). */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await accessFor(id);
@@ -45,9 +47,21 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     play.conditions = v;
     changed = true;
   }
+  let equipment = hero.equipment;
+  let characterPatch: ReturnType<typeof armourPatch>;
+  if ("armourId" in body) {
+    const v = body.armourId;
+    if (v !== "" && !(typeof v === "string" && armourById(v))) return NextResponse.json({ error: "invalid_armour" }, { status: 400 });
+    const next = { ...(hero.equipment ?? {}) };
+    if (v === "") delete next.armourId;
+    else next.armourId = v as string;
+    characterPatch = armourPatch(hero.equipment, next);
+    equipment = next;
+    changed = true;
+  }
   if (!changed) return NextResponse.json({ error: "invalid" }, { status: 400 });
   try {
-    await access.store.saveHero(id, { ...hero, play });
+    await access.store.saveHero(id, { ...hero, play, ...(equipment ? { equipment } : {}) }, characterPatch);
   } catch {
     return NextResponse.json({ error: "save_failed" }, { status: 500 });
   }
