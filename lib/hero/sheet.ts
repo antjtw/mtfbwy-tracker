@@ -164,6 +164,23 @@ function unarmedDefault(abilities: SheetAbility[]): string {
   return "1";
 }
 
+/**
+ * Unarmed attack changes a feature gives: Shon-Ju (Guardian) uses Faith, the Devout trait, and the Devout die for damage;
+ * Living Weapon (Striker) uses Force and deals 1d6 + the Force modifier.
+ */
+function unarmedFeature(abilities: readonly SheetAbility[], resources: readonly SheetResource[], traits: Record<Trait, number>): { trait: Trait; damage: string; note?: string } | null {
+  const has = (name: string) => abilities.some((a) => a.name === name);
+  if (has("Shon-Ju")) {
+    const die = resources.find((r) => r.name === "Devout Die");
+    return { trait: "FOR", damage: `${Math.max(1, die?.count ?? 1)}d4`, note: "Shon-Ju: Faith and the Devout die" };
+  }
+  if (has("Living Weapon")) {
+    const f = traits.FOR;
+    return { trait: "FOR", damage: f ? `1d6${f > 0 ? "+" : "-"}${Math.abs(f)}` : "1d6", note: "Living Weapon" };
+  }
+  return null;
+}
+
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
@@ -301,6 +318,12 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       const card = saved ? weaponById(saved.id) : undefined;
       // A weapon from the item list becomes proficient when the Hero gains the proficiency; a player's own tick is kept
       if (saved && card && !saved.proficient && isProficient(card, d.weaponProficiencies)) return { ...saved, proficient: true };
+      if (i === 0) {
+        // Features that change the unarmed attack (Shon-Ju, Living Weapon) apply while the player hasn't edited it
+        const untouched = !saved || (saved.id === "slot0" && saved.name === "Unarmed" && saved.trait === "STR" && ["", "1"].includes(saved.damage));
+        const own = untouched ? unarmedFeature(abilities, resources, d.traits) : null;
+        if (own) return { ...(saved ?? { id: "slot0", name: "Unarmed", kind: "Close, PHY", proficient: true }), ...own };
+      }
       return saved ?? { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: i === 0 ? unarmedDefault(abilities) : "" };
     }),
     inventory: hero.play?.inventory ?? [],
