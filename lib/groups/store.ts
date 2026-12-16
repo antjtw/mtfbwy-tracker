@@ -86,6 +86,7 @@ export function groupStore(run: Run = withDatabase) {
       throw new Error("Could not make an invite code");
     },
 
+    /** In timeline order: 200 BBY, 100 BBY, 0, 100 ABY, 200 ABY */
     async listFor(user: string): Promise<GroupSummary[]> {
       const rows = await run((x) =>
         x.all(
@@ -93,7 +94,7 @@ export function groupStore(run: Run = withDatabase) {
                   (select count(*) from v2.group_members c where c.group_id = g.id) as members
            from v2.adventure_groups g join v2.group_members m on m.group_id = g.id
            where m.user_id = $1::uuid and g.archived_at is null
-           order by g.created_at desc`,
+           order by (case when g.era = 'BBY' then -g.year else g.year end), g.title`,
           [user],
         ),
       );
