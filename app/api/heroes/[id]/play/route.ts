@@ -18,8 +18,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   if (body.rest === "short" || body.rest === "full") {
     for (const k of keysToClear(sheet, body.rest)) delete used[k];
-    delete used["state:fury"]; // a rest ends Fury
-  } else if (typeof body.key === "string" && /^state:[a-z]+$/.test(body.key) && (body.value === 0 || body.value === 1)) {
+    for (const k of Object.keys(used)) if (k.startsWith("state:")) delete used[k]; // a rest ends Fury and every other state
+  } else if (typeof body.key === "string" && /^state:[a-z]+(?:[:-][a-z]+)*$/.test(body.key) && (body.value === 0 || body.value === 1)) {
     // A state the Hero is in right now, such as Fury: on or off, and only the player ends it
     if (body.value === 0) delete used[body.key];
     else used[body.key] = 1;

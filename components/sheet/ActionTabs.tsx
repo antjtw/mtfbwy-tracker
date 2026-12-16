@@ -23,7 +23,7 @@ const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Pe
  * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records
  * one use. The button waits while the save is in flight and stops at the limit; a failed save leaves the confirmed count as it was.
  */
-function UseRow({ name, max, used, per, onUse, label = "Use", hold }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean }) {
+function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean; /** Reading someone else's sheet: nothing can be spent */ locked?: boolean }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const spent = used >= max;
@@ -37,7 +37,7 @@ function UseRow({ name, max, used, per, onUse, label = "Use", hold }: { name: st
   };
   return (
     <div className="ability-uses">
-      <button type="button" className="ability-use-btn" disabled={pending || spent || hold} onClick={press} aria-label={`${label}: ${name}`}>{label}</button>
+      <button type="button" className="ability-use-btn" disabled={pending || spent || hold || locked} onClick={press} aria-label={`${label}: ${name}`}>{label}</button>
       <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
       {failed && <p className="ability-count err-text" role="alert">Couldn’t save that use. Try again.</p>}
     </div>
@@ -79,7 +79,7 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
                         if (ok && fury) await play.set("state:fury", 1);
                         return ok;
                       };
-                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} hold={fury && !!play.used["state:fury"]} />;
+                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} hold={fury && !!play.used["state:fury"]} locked={play.readOnly} />;
                     })()}
                   </li>
                 ))}

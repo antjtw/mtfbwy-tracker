@@ -40,7 +40,7 @@ export function usePlay(characterId: string, initial: Record<string, number>, re
     [send],
   );
   const rest = useCallback((r: "short" | "full") => send({ rest: r }, (u) => u), [send]);
-  return { used, set, rest, error };
+  return { used, set, rest, error, readOnly };
 }
 
 export type Play = ReturnType<typeof usePlay>;
