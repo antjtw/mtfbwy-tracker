@@ -25,11 +25,27 @@
     {
      "id": "crusader",
      "name": "Crusader",
-     "available": false,
+     "available": true,
      "blurb": "A warrior devoted to a higher cause, blending martial skill with the Force. Crusaders charge headlong into danger, breaking adversary lines and inspiring allies through unshakable faith and unrelenting strength.",
-     "features": [],
-     "updated": "17 Feb 2026",
-     "release": "v1.1"
+     "features": [
+      {
+       "name": "Banner of Conviction",
+       "level": 1,
+       "text": "You raise your weapon or a symbol of your cause, and those who follow it fight harder. When you take the Focus, choose up to two allies within Near range. Each adds your Force (FOR) Trait modifier to their next attack roll or saving roll. You can use this feature a number of times equal to your Force (FOR) Trait modifier (minimum once) per short rest."
+      },
+      {
+       "name": "Smite of the Crusader",
+       "level": 5,
+       "text": "When you hit with a melee attack, you may mark off 1 additional Willpower to deal extra damage equal to a roll of your Devout Die. You may declare the smite after seeing the result of the attack roll, before damage is rolled. If the attack deals Major damage or greater, the target becomes Frightened with you as the source."
+      },
+      {
+       "name": "Wrath of the Crusader",
+       "level": 9,
+       "text": "Once per full rest, mark off 1 Willpower as a manoeuvre to enter a Wrath and start a Countdown (4). While it runs:\n- you have advantage on Strength saving rolls\n- your melee weapon attacks deal an extra 1d8 damage\n- when you are reduced to 0 Willpower slots, you may make one final melee attack before you fall Unconscious"
+      }
+     ],
+     "updated": "16 Dec 2026",
+     "release": "v1.2"
     },
     {
      "id": "cultist",

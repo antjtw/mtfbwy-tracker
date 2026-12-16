@@ -14,7 +14,7 @@ export const PATHS: readonly PathDef[] = [
     minorThresholdBonus: 1,
     casting: { kind: "Faith", trait: "FOR" },
     resource: { kind: "die", name: "Devout Die" },
-    archetypes: [arch("Guardian"), arch("Crusader", true), arch("Cultist", true)],
+    archetypes: [arch("Guardian"), arch("Crusader"), arch("Cultist", true)],
   },
   {
     id: "marauder",

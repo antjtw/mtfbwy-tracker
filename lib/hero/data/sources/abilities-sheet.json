@@ -1,5 +1,5 @@
 {
-"range": "Abilities!A1:I1116",
+"range": "Abilities!A1:I1133",
 "source": "Google Sheet 1Q8Wy0XjuBmY8igkEOCZtLlYg1RYz1EpNzwljccpRlaI, tab Abilities (card source of truth, spec D2)",
 "pulledOn": "2026-12-16",
 "values": [
@@ -332,6 +332,105 @@
 "Shon-Ju",
 "No",
 "1 (Trigger)"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"1",
+"Zealous momentum",
+"When you take the Charge combat action and move at least 3m, you have Advantage on the first melee attack you make during the charge. If it hits, you may push the target 1.5m away from you.",
+"",
+"Yes",
+"None"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"1",
+"Name the heretic",
+"As a manoeuvre, mark off 1 WP to name one Adversary within Far range as your anathema. It cannot be Hidden from you, you have Advantage on Coercion rolls against it, and your melee attacks against it deal extra damage equal to your Force (FOR) Trait modifier (minimum 1). You can have one anathema at a time. The mark ends when it is defeated or when you take a rest.",
+"",
+"No",
+"1 (Manoeuvre)"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"1",
+"Forceful rally",
+"Once per Full Rest, when you or an ally within Near range would be reduced to 0 WP, that Hero is left with 1d4 WP instead. This Trigger move costs you no WP.",
+"",
+"No",
+"None (Trigger, free)"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"2",
+"Unstoppable advance",
+"When you reduce an Adversary to 0 HP, or push one with Zealous momentum, you may immediately move up to 3m without provoking opportunity attacks.",
+"Zealous momentum",
+"No",
+"None"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"2",
+"Aura of resolve",
+"Allies who start their turn within Close range (3m) of you halve their WP roll penalties (rounded down) while you are conscious.",
+"",
+"No",
+"None"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"2",
+"Vindication",
+"When you reduce your anathema to 0 HP, you clear 2 WP, and you and allies within Close range clear the Frightened condition.",
+"Name the heretic",
+"No",
+"None"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"3",
+"Zeal unending",
+"Your Wrath of the Crusader starts at Countdown (6) instead of (4).",
+"Wrath of the Crusader",
+"No",
+"None"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"3",
+"Fuel the fire",
+"While in Wrath, when you reduce an Adversary to 0 HP, increase the Countdown by 1. You can do this once per Focus.",
+"Wrath of the Crusader",
+"No",
+"None"
+],
+[
+"Path of the",
+"Devout",
+"Crusader",
+"3",
+"Unbroken faith",
+"Once per Full Rest, when your Wrath ends, you may mark off 1 WP to continue it for Countdown (2).",
+"Wrath of the Crusader",
+"No",
+"1 (on use)"
 ],
 [
 "Path of the",
@@ -671,8 +770,7 @@
 "Cut a path",
 "As a Trigger move, once per Fury, when you reduce an Adversary to 0 HP, move up to Near range without making an action roll.",
 "Fury",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -682,8 +780,7 @@
 "Wide swing",
 "When a Whirling Fury attack hits two or more Adversaries, add your Strength (STR) modifier to the damage against each.",
 "Whirling Fury",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -693,8 +790,7 @@
 "Terror tactics",
 "While in Fury, you have Advantage on Coercion rolls, and your Fury damage against Frightened Adversaries increases by 1.",
 "Fury",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -704,8 +800,7 @@
 "Storm surge",
 "Once per Fury, when a single attack roll hits three or more Adversaries, regain 1 WP.",
 "Whirling Fury",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -715,8 +810,7 @@
 "Shatter the line",
 "When Whirling Fury deals Major or greater damage to an Adversary, it is knocked Prone.",
 "Whirling Fury",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -726,8 +820,7 @@
 "Blood-drunk",
 "Gain one extra Fury usage.",
 "Fury",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -737,8 +830,7 @@
 "System shatterer",
 "While in Fury, mark off 1 WP as a manoeuvre, once per Fury, to slam the ground or roar with primal force. Make an attack roll against each Adversary within Near range. On a hit, deal your Fury damage and knock them Prone.",
 "Fury",
-"Yes",
-""
+"Yes"
 ],
 [
 "Path of the",
@@ -748,8 +840,7 @@
 "Eye of the storm",
 "When you start Storm of Blades, regain one expended Fury usage and start the Countdown at (5) instead of (4).",
 "Storm of Blades",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1089,8 +1180,7 @@
 "Silent blade",
 "You ignite and quench your lightsaber as part of the same move, and doing so does not reveal you.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1100,8 +1190,7 @@
 "Shadow step",
 "Mark off 1 WP to move to a point you can see within Near range, ignoring creatures and obstacles between. If you end out of sight of every Adversary, you are Hidden.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1111,8 +1200,7 @@
 "Quiet breath",
 "Once per Short Rest, when you become Hidden, clear 2 WP.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1122,8 +1210,7 @@
 "Light fingers",
 "When you use Disarm from Force finesse, the object lands in your free hand. You may also lift a small unattended object within Close range as part of any move.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1133,8 +1220,7 @@
 "Feint",
 "Mark off 1 WP and make a Deception (PRE) roll against an Adversary within Close range. On a success, your next attack against it has Advantage.",
 "",
-"Yes",
-""
+"Yes"
 ],
 [
 "Path of the",
@@ -1144,8 +1230,7 @@
 "Afterimage",
 "When Slip the blade reduces damage, you may mark off 1 additional WP to become Hidden even if you have no cover or darkness, and the attacker has Disadvantage on its next action roll against you.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1155,8 +1240,7 @@
 "Honour among thieves",
 "Once per Full Rest, when you hand an ally something you took (a key, a datapad, a secret) or pull them out of danger, you both clear 2 WP.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1166,8 +1250,7 @@
 "Heart seeker",
 "Mark off 1 additional WP when you hit with Opening from Flow of the Force. Roll your Sentinel Die twice and keep both results. If the hit reduces the target to 0 HP, clear 2 WP.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
@@ -1177,8 +1260,7 @@
 "Cloak of night",
 "Once per Full Rest, mark off 2 WP to start a Countdown (4). While it runs, Shadow step costs no WP and your lightsaber's glow does not reveal you.",
 "",
-"No",
-""
+"No"
 ],
 [
 "Path of the",
