@@ -1,3 +1,4 @@
+import { effectRows, type EffectRow } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import { SPECIES_LANGUAGES } from "./data/languages";
@@ -96,6 +97,8 @@ export interface Sheet {
   rollMods: RollModMap;
   resources: SheetResource[];
   abilities: SheetAbility[];
+  /** What abilities add to Evasion and the thresholds; rows with a state count only while that state is on (see withStates) */
+  effects: EffectRow[];
   used: Record<string, number>;
 }
 
@@ -274,6 +277,13 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     a.text = a.text.replace(/\s*You may use this feature a number of times[^.]*\blisted in the \w+ section\.?/i, "").trim();
   }
 
+  // What abilities add to Evasion and the thresholds: the always-on rows are in the numbers, the rest wait for their state
+  const effects = effectRows(hero, abilities, d.traits);
+  const always = (t: EffectRow["target"]) => effects.filter((r) => r.target === t && !r.state);
+  const sum = (rows: EffectRow[]) => rows.reduce((n, r) => n + r.amount, 0);
+  const ledgerOf = (rows: EffectRow[]) => rows.map((r) => ({ source: r.source, amount: r.amount, level: 1 }));
+  const major = d.thresholds.major + sum(always("threshold.major"));
+
   return {
     name: hero.identity.name,
     portrait: /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(hero.identity.portrait ?? "") ? hero.identity.portrait : undefined,
@@ -289,12 +299,12 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       { name: "Perception", trait: "PRE", value: 12 + (d.skills.find((s) => s.skill === "Perception")?.modifier ?? 0) },
     ],
     proficiencyBonus: d.proficiencyBonus,
-    evasion: d.evasion,
+    evasion: d.evasion + sum(always("evasion")),
     speed,
     casting: d.casting.map((c) => ({ kind: c.kind, modifier: c.modifier })),
     languages: [...languagesOf(hero).speaks, ...languagesOf(hero).understands.map((l) => `${l} (understands)`)].join(", ") || hero.identity.languages,
-    thresholds: d.thresholds,
-    ledgers: { traits: d.traitLedger, minor: d.thresholdLedger.minor, major: d.thresholdLedger.major, evasion: d.evasionLedger, proficiency: d.proficiencyLedger },
+    thresholds: { minor: d.thresholds.minor + sum(always("threshold.minor")), major, severe: major * 2, massive: major * 4 },
+    ledgers: { traits: d.traitLedger, minor: [...d.thresholdLedger.minor, ...ledgerOf(always("threshold.minor"))], major: [...d.thresholdLedger.major, ...ledgerOf(always("threshold.major"))], evasion: [...d.evasionLedger, ...ledgerOf(always("evasion"))], proficiency: d.proficiencyLedger },
     progress: hero.levelLog.map((e) => {
       const options = progressionFor(e.pathId);
       const path = PATH_BY_ID[e.pathId]?.name ?? e.pathId;
@@ -342,6 +352,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     rollMods: rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]),
     resources,
     abilities,
+    effects,
     used: hero.play?.used ?? {},
   };
 }

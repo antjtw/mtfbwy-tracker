@@ -1,5 +1,6 @@
 import type { Sheet } from "@/lib/hero/sheet";
 import { TRAITS, TRAIT_NAMES, type LedgerRow } from "@/lib/hero/types";
+import { stateLabel } from "@/lib/hero/effectsApply";
 import { Panel, sign } from "./parts";
 
 /** "Starting array" reads as the base score; each source after that is a line of its own */
@@ -48,6 +49,16 @@ export function Breakdown({ sheet }: { sheet: Sheet }) {
           <Ledger id="bd-pb" title="Proficiency bonus" rows={sheet.ledgers.proficiency} total={sheet.proficiencyBonus} />
         </div>
         <p className="hint cs-derived">Severe is twice Major, so {sheet.thresholds.severe}. Massive is twice Severe, so {sheet.thresholds.massive}.</p>
+        {sheet.effects.some((r) => r.state) && (
+          <>
+            <h3 className="cs-derived">Only in a state</h3>
+            <ul className="row-list">
+              {sheet.effects.filter((r) => r.state).map((r, i) => (
+                <li key={i}><span>{r.source}: {r.target === "evasion" ? "Evasion" : r.target === "threshold.major" ? "Major threshold" : "Minor threshold"}</span><span>{r.amount > 0 ? "+" : ""}{r.amount} while {stateLabel(r.state!).toLowerCase()}</span></li>
+              ))}
+            </ul>
+          </>
+        )}
       </Panel>
       <Panel title="Path progress" id="bd-progress">
         {sheet.progress.length === 0 ? (

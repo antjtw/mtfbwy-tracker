@@ -16,6 +16,7 @@ import { ActionTabs } from "./ActionTabs";
 import { Breakdown } from "./Breakdown";
 import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
+import { stateLabel, withStates } from "@/lib/hero/effectsApply";
 import { rollBonuses, type RollAsk } from "./StatsTab";
 import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
@@ -78,6 +79,13 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
   const inFury = !!play.used["state:fury"];
   const active = inFury ? ["fury"] : [];
+  // Abilities that add to Evasion or the thresholds only in a state: the ones switched on count, the rest wait
+  const effectStates = [...new Set(sheet.effects.map((r) => r.state).filter((x): x is string => !!x))];
+  const onStates = effectStates.filter((x) => !!play.used[`state:${x}`]);
+  const evasion = withStates(sheet.evasion, sheet.effects, "evasion", onStates);
+  const major = withStates(sheet.thresholds.major, sheet.effects, "threshold.major", onStates);
+  const thresholds = { minor: withStates(sheet.thresholds.minor, sheet.effects, "threshold.minor", onStates), major, severe: major * 2, massive: major * 4 };
+  const toggleStates = effectStates.filter((x) => x !== "fury");
   const gains = inFury ? sheet.abilities.map((a) => stateGains(a.text)).find((g) => g?.state.toLowerCase() === "fury")?.items : undefined;
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
@@ -233,7 +241,17 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 <div className="cs-stack">
                   <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
                     <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
-                    <p className="cs-big">{sheet.evasion}</p>
+                    <p className="cs-big">{evasion}</p>
+                    {toggleStates.length > 0 && (
+                      <div className="cs-states" role="group" aria-label="States that change Evasion and thresholds">
+                        {toggleStates.map((x) => {
+                          const on = !!play.used[`state:${x}`];
+                          const rows = sheet.effects.filter((r) => r.state === x);
+                          const tip = rows.map((r) => `${r.source}: ${r.amount > 0 ? "+" : ""}${r.amount} ${r.target.replace("threshold.", "").replace("evasion", "Evasion")}`).join(", ");
+                          return <button key={x} type="button" className="cs-state" aria-pressed={on} title={tip} disabled={readOnly} onClick={() => play.set(`state:${x}`, on ? 0 : 1)}>{stateLabel(x)}</button>;
+                        })}
+                      </div>
+                    )}
                   </section>
 
                   <section className="cs-tile cs-speed" aria-labelledby="cs-speed-h">
@@ -263,9 +281,9 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                   <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => { buzz(n > ch.hp_used); if (n > ch.hp_used) setFlash((f) => f + 1); patch(ch.id, { hp_used: n }); }} />
                   <div className="cs-damage">
                     {DAMAGE_SEVERITIES.map((d) => (
-                      <button key={d.key} type="button" className="cs-hit" aria-label={`${d.label} damage, threshold ${sheet.thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
+                      <button key={d.key} type="button" className="cs-hit" aria-label={`${d.label} damage, threshold ${thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
                         <span>{d.label}</span>
-                        <b>{sheet.thresholds[d.key]}</b>
+                        <b>{thresholds[d.key]}</b>
                       </button>
                     ))}
                   </div>

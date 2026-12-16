@@ -1102,6 +1102,10 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-tile-text { margin: 0; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
 .cs-tile-note { margin: 0; color: var(--text-subdued); font-size: 14px; line-height: 20px; }
 .cs-big { margin: 0; font: 850 28px/32px var(--font-heading); }
+.cs-states { display: flex; flex-wrap: wrap; gap: var(--pad-3xs); margin-top: var(--pad-2xs); }
+.cs-state { min-height: 32px; padding: 0 var(--pad-xs); border: 1px solid var(--outline-navy-subdued); border-radius: 16px; background: transparent; color: var(--text-subdued); font: 600 14px/20px var(--font-body, inherit); cursor: pointer; }
+.cs-state[aria-pressed="true"] { border-color: var(--text-gold); color: var(--text-gold); }
+.cs-state:disabled { cursor: default; opacity: 0.6; }
 .cs-wp { grid-column: span 6; }
 .cs-conditions-tile { grid-column: span 6; }
 .cs-despair { grid-column: span 2; align-items: flex-start; }
