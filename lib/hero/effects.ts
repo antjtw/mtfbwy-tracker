@@ -20,6 +20,7 @@ export type EffectTarget =
   | "hp"
   | "wp"
   | "speed"
+  | "roll"
   | "attack"
   | "damage"
   | "unarmed.trait"
@@ -64,6 +65,8 @@ export interface IndexEntry extends AbilityRef {
   /** The state this holds only in, when the whole ability is temporary */
   temporary?: string;
   effects: Effect[];
+  /** Why it is narrative, or what the effects leave out (a trigger move, a cost, an effect on allies) */
+  note?: string;
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

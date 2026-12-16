@@ -19,6 +19,7 @@ const entries: IndexEntry[] = enumerateAbilities().map((a) => {
     review: prev?.review ?? "todo",
     ...(prev?.temporary ? { temporary: prev.temporary } : {}),
     effects: prev?.effects ?? [],
+    ...(prev?.note ? { note: prev.note } : {}),
   };
 });
 
