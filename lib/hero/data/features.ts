@@ -93,6 +93,11 @@ const HAND_SPECIES_FEATURES: Record<string, FeatureText[]> = {
   "kage": [
     { name: "Athletic", text: "You are proficient in Athletics, and have advantage on Agility (AGI) saving rolls" },
   ],
+  "iktotchi": [
+    { name: "Flicker of foresight", text: "Once per short rest, when an attack targets you, add 1d6 to your Evasion against it" },
+    { name: "Touch of minds", text: "You can speak mind to mind with a willing creature within Near range, with no shared language needed" },
+    { name: "Watchful", text: "You are proficient in Perception" },
+  ],
   "ikkrukkian": [
     { name: "Brave", text: "Advantage on all rolls to avoid being coerced or frightened" },
     { name: "Skull bulges", text: "Your skull bulges can be used as an unarmed attack, with which you are proficient. Attack modifier is Strength (STR), 1 target, close range, 1d6 phy damage" },

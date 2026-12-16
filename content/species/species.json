@@ -1639,6 +1639,38 @@
    "updated": "14 Dec 2026",
    "release": "v1.2",
    "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "iktotchi",
+   "name": "Iktotchi",
+   "book": "Allies and adversaries",
+   "blurb": "Horned, grey-skinned people from the rocky moon of Iktotch, whose minds brush against others more easily than most. An Iktotchi can feel a blow coming a heartbeat before it lands.",
+   "facts": {
+    "Ancestral origin": "Iktotch. A rocky moon, home to a people with a gift for foresight",
+    "Trait increases": "Presence (PRE) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long"
+   },
+   "languages": "Galactic Basic and Iktotchese",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Flicker of foresight",
+     "text": "Once per short rest, when an attack targets you, add 1d6 to your Evasion against it"
+    },
+    {
+     "name": "Touch of minds",
+     "text": "You can speak mind to mind with a willing creature within Near range, with no shared language needed"
+    },
+    {
+     "name": "Watchful",
+     "text": "You are proficient in Perception"
+    }
+   ],
+   "updated": "16 Dec 2026",
+   "release": "v1.2",
+   "source": "Luminous Beings Collection"
   }
  ]
 }

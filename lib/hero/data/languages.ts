@@ -173,6 +173,7 @@ export const SPECIES_LANGUAGES: Record<string, { speaks: string[]; understands?:
   Tusken: { speaks: ["Tusken", "Tusken sign language"], understands: ["Galactic Basic"] },
   Evereni: { speaks: ["Galactic Basic", "Evereni"] },
   Kage: { speaks: ["Galactic Basic", "Kage"] },
+  Iktotchi: { speaks: ["Galactic Basic", "Iktotchese"] },
   Kiffar: { speaks: ["Galactic Basic"] },
   Ikkrukkian: { speaks: ["Galactic Basic"] },
   Chironian: { speaks: ["Galactic Basic", "Chironian"] },

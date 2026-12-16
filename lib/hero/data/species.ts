@@ -142,6 +142,7 @@ export const SPECIES: readonly Species[] = [
     notes: ["The rules entry gives this as “Animal Handling and Perception, or Athletics”; it is offered as a choice"],
   }),
   species("Tiss’shar", 3, [t("PRE")], { choices: [oneOf("Negotiation", "Deception")] }),
+  species("Iktotchi", 3, [t("PRE"), sk("Perception")], { notes: ["Flicker of foresight and Touch of minds are on the sheet as features"] }),
   species("Droid, second class", 2, [t("INT")], { id: "droid-2", notes: ["Small", "4 module slots", "Cannot wear armour"] }),
   species("Droid, third class", 3, [t("INT")], { id: "droid-3", choices: [{ id: "languages", label: "Five extra languages", kind: "text" }], notes: ["3 module slots"] }),
   species("Droid, fourth class", 3, [t("STR"), t("AGI")], { id: "droid-4", notes: ["2 module slots", "Plating armour 2"] }),
@@ -171,7 +172,7 @@ put("Myths and Fables", "Chironian");
 put("B. Clandis and V. Khargon’s Unlikely Intergalactic Collection", "Anzellan", "Besalisk", "Clawdite", "Dashade", "Kalleran", "Kiffar", "Lasat", "Mon Calamari", "Nautolan", "Nikto", "Tiss’shar", "Trandoshan", "Zabrak");
 put("The Essential Guide to Droids", "Droid, second class", "Droid, third class", "Droid, fourth class");
 put("Beyond the Stormwall", "Evereni", "Ikkrukkian", "Kage", "Pooba", "Tynnan", "Vintian");
-put("Allies and adversaries", "Aqualish", "Barabel", "Gand", "Pantoran", "Pkorian", "Togorian", "Tusken");
+put("Allies and adversaries", "Iktotchi", "Aqualish", "Barabel", "Gand", "Pantoran", "Pkorian", "Togorian", "Tusken");
 put("Luthen Rael’s antiques and objects of interest", "Anomid", "Mustafarian");
 
 export const bookOf = (s: Species): Book => BOOK_OF[s.name] ?? "Core rules";
