@@ -159,9 +159,27 @@
     {
      "id": "ravager",
      "name": "Ravager",
-     "available": false,
+     "available": true,
      "blurb": "A Ravager is a whirlwind of destruction, sacrificing defence and precision for chaos and raw devastation. Area control, wide arcs, intimidation.",
-     "features": []
+     "features": [
+      {
+       "name": "Whirling Fury",
+       "level": 1,
+       "text": "Mark off a Willpower to enter Fury, gaining the following:\n1. advantage on Strength based skill and saving rolls\n2. add additional Fury Damage to damage rolls\n3. your melee attack rolls target every adversary within Close range. Make one roll and compare it to each Difficulty\n4. your Evasion is reduced by 2\nFury is maintained and ends as described in the Fury section.\nYou may use this feature a number of times as listed in the Fury section."
+      },
+      {
+       "name": "Carnage",
+       "level": 5,
+       "text": "As a trigger move, once per Fury, when you reduce an adversary to 0 Hit Point slots, make a Coercion roll against each other adversary within Near range. On a success, they become Frightened."
+      },
+      {
+       "name": "Storm of Blades",
+       "level": 9,
+       "text": "Once per full rest, while Furious, mark off 2 Willpower as a manoeuvre to start a Countdown (4). While it runs:\n- Whirling Fury reaches Near range instead of Close range\n- the Evasion reduction from Whirling Fury does not apply\n- each melee attack roll you make ticks the Countdown down by 1"
+      }
+     ],
+     "updated": "16 Dec 2026",
+     "release": "v1.2"
     }
    ],
    "book": "Core rules"

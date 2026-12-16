@@ -6,7 +6,7 @@ import { CAREERS } from "./data/careers";
 
 describe("item catalogue", () => {
   it("holds every card from the item sheet with unique ids", () => {
-    expect([WEAPONS.length, ARMOUR.length, TOOLS.length]).toEqual([73, 22, 13]);
+    expect([WEAPONS.length, ARMOUR.length, TOOLS.length]).toEqual([74, 22, 13]);
     for (const list of [WEAPONS, ARMOUR, TOOLS]) expect(new Set(list.map((i) => i.id)).size).toBe(list.length);
   });
 
