@@ -6,7 +6,7 @@ import { AvatarStrip } from "@/components/groups/GroupView";
 import { groupStore, type GroupSummary } from "@/lib/groups/store";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Adventure groups" };
+export const metadata = { title: "Groups" };
 
 export default async function AdventureGroupsPage() {
   const account = accountsConfigured() ? await getAccount() : null;
@@ -24,8 +24,8 @@ export default async function AdventureGroupsPage() {
   return (
     <main id="main">
       <div className="col">
-        <PageHeading title="Adventure groups">
-          <p className="lede">{account ? (groups.length ? "Your groups, and the adventures they’re playing." : "No groups yet. Start one and invite your players.") : "Gather your table, share an invite link and bring your Heroes together."}</p>
+        <PageHeading title="Groups" eyebrow="Groups">
+          <p className="lede">Every adventure starts with the right mix of people</p>
         </PageHeading>
 
         {!account && (
@@ -35,14 +35,21 @@ export default async function AdventureGroupsPage() {
           </div>
         )}
 
-        {setupNeeded && <p className="sub" role="alert">Adventure groups aren’t switched on yet. The GM needs to press Update the database on the set-up page first.</p>}
+        {setupNeeded && <p className="sub" role="alert">Groups aren’t switched on yet. The GM needs to press Update the database on the set-up page first.</p>}
+
+        {account && !setupNeeded && groups.length === 0 && (
+          <div className="empty-card">
+            <h2 className="group-h">Your next adventure awaits</h2>
+            <p>Start a new group, invite your friends and explore the galaxy far, far away….</p>
+          </div>
+        )}
 
         {account && groups.length > 0 && (
-          <ul className="list">
+          <ul className="group-rows">
             {groups.map((g) => (
               <li key={g.id}>
-                <Link href={`/adventure-groups/${g.id}`} className="name">{g.title}</Link>
-                <span className="meta">{g.adventures} {g.adventures === 1 ? "adventure" : "adventures"} · {g.role === "gm" ? "Games Master" : g.role === "spectator" ? "Spectator" : "Player"}</span>
+                <Link href={`/adventure-groups/${g.id}`} className="adv-title">{g.title}</Link>
+                {g.blurb ? <p className="adv-blurb">{g.blurb}</p> : null}
                 <AvatarStrip people={g.players} />
               </li>
             ))}
@@ -51,7 +58,7 @@ export default async function AdventureGroupsPage() {
 
         {account && !setupNeeded && (
           <div className="actions-only">
-            <Link className="btn" href="/adventure-groups/new">Create a group</Link>
+            <Link className="btn" href="/adventure-groups/new">Start a new group</Link>
           </div>
         )}
       </div>

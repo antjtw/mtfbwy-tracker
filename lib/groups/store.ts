@@ -39,6 +39,8 @@ export interface Adventure {
   /** How many Heroes are in it, and their pictures */
   heroCount: number;
   heroes: Avatar[];
+  /** Ids of the Heroes in it */
+  heroIds: string[];
   /** The viewer's part in it: the Games Master of the group, a player with a Hero in it, or nothing */
   viewerRole: "gm" | "player" | null;
 }
@@ -226,6 +228,7 @@ export function groupStore(run: Run = withDatabase) {
           vttUrl: (a.vtt_url as string) ?? "",
           active: a.active as boolean,
           heroCount: hs2.length,
+          heroIds: hs2.map((h) => h.id),
           heroes: hs2.map((h) => ({ name: h.name, ...(isPortrait(h.portrait) ? { portrait: h.portrait } : {}) })),
           viewerRole: g[0].role === "gm" ? "gm" : hs2.some((h) => h.owner === user) ? "player" : null,
         };
@@ -289,13 +292,21 @@ export function groupStore(run: Run = withDatabase) {
     },
 
     /** Bring one more of your Heroes to a group you are in. With no Hero it only checks that you are a member. */
-    async setHero(groupId: string, user: string, heroId: string | null): Promise<boolean | "not_your_hero"> {
+    async setHero(groupId: string, user: string, heroId: string | null, adventureId?: string): Promise<boolean | "not_your_hero"> {
       if (heroId && !(await ownsHero(run, user, heroId))) return "not_your_hero";
       const member = await run((x) => x.all("select 1 as ok from v2.group_members where group_id = $1::uuid and user_id = $2::uuid", [groupId, user]));
       if (!member[0]) return false;
       if (heroId) {
         await run((x) => x.all("insert into v2.group_heroes (group_id, hero_id, user_id) values ($1::uuid, $2, $3::uuid) on conflict do nothing returning hero_id", [groupId, heroId, user]));
         await run((x) => x.all("update v2.group_members set hero_id = coalesce(hero_id, $3) where group_id = $1::uuid and user_id = $2::uuid returning user_id", [groupId, user, heroId]));
+        if (adventureId) {
+          await run((x) =>
+            x.all(
+              "insert into v2.adventure_heroes (adventure_id, hero_id) select a.id, $3 from v2.adventures a where a.id = $2::uuid and a.group_id = $1::uuid on conflict do nothing returning hero_id",
+              [groupId, adventureId, heroId],
+            ),
+          );
+        }
       }
       return true;
     },

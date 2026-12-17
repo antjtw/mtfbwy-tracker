@@ -6,7 +6,7 @@ import { accountsConfigured } from "@/lib/accounts/clients";
 import { getAccount } from "@/lib/accounts/session";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Create an adventure group" };
+export const metadata = { title: "Start a new group" };
 
 export default async function NewGroupPage() {
   if (!accountsConfigured()) redirect("/adventure-groups");
@@ -14,11 +14,11 @@ export default async function NewGroupPage() {
   return (
     <main id="main">
       <div className="col">
-        <PageHeading title="Create an adventure group" eyebrow="Adventure groups">
-          <p className="lede">Name your adventure, set when it happens, then invite your players.</p>
+        <PageHeading title="Start a new group" eyebrow="Groups">
+          <p className="lede">Name your group, then invite your players. You can start adventures inside it once it exists.</p>
         </PageHeading>
         <NewGroupForm />
-        <p className="section"><Link className="standalone" href="/adventure-groups">Back to adventure groups</Link></p>
+        <p className="section"><Link className="standalone" href="/adventure-groups">Back to groups</Link></p>
       </div>
     </main>
   );

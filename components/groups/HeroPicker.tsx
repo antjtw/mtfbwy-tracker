@@ -13,7 +13,7 @@ export interface HeroChoice {
 /**
  * Pick which of your Heroes goes to a group. Used to join from an invite link (mode "join") and to bring another Hero afterwards (mode "change").
  */
-export function HeroPicker({ mode, heroes, groupId, code, current }: { mode: "join" | "change"; heroes: HeroChoice[]; groupId?: string; code?: string; current?: string | null }) {
+export function HeroPicker({ mode, heroes, groupId, adventureId, code, current }: { mode: "join" | "change"; heroes: HeroChoice[]; groupId?: string; adventureId?: string; code?: string; current?: string | null }) {
   const router = useRouter();
   const id = useId();
   const [heroId, setHeroId] = useState(mode === "change" ? heroes[0]?.id ?? "" : current ?? heroes[0]?.id ?? "");
@@ -26,7 +26,7 @@ export function HeroPicker({ mode, heroes, groupId, code, current }: { mode: "jo
     setBusy(true);
     setError(null);
     setSaved(false);
-    const res = mode === "join" ? await postJson("/api/groups/join", { code, heroId }) : await putJson(`/api/groups/${groupId}/hero`, { heroId });
+    const res = mode === "join" ? await postJson("/api/groups/join", { code, heroId }) : await putJson(`/api/groups/${groupId}/hero`, { heroId, adventureId });
     setBusy(false);
     if (res.status === 200) {
       if (mode === "join") return router.push(`/adventure-groups/${res.data.id}`);
@@ -47,7 +47,7 @@ export function HeroPicker({ mode, heroes, groupId, code, current }: { mode: "jo
         {error && <div className="err" role="alert">{error}</div>}
       </div>
       <div className="actions">
-        <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : mode === "join" ? "Join this group" : "Add to this group"}</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : mode === "join" ? "Join this group" : adventureId ? "Add to this adventure" : "Add to this group"}</button>
         {saved && <span className="hint" role="status">Saved</span>}
       </div>
     </form>
