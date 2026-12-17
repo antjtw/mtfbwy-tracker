@@ -25,7 +25,7 @@ export default async function AdventureGroupsPage() {
     <main id="main">
       <div className="col">
         <PageHeading title="Groups" eyebrow="Groups">
-          <p className="lede">Every adventure starts with the right mix of people</p>
+          <p className="lede">Even Han Solo needed a Wookiee. Gather your crew.</p>
         </PageHeading>
 
         {!account && (
@@ -40,7 +40,7 @@ export default async function AdventureGroupsPage() {
         {account && !setupNeeded && groups.length === 0 && (
           <div className="empty-card">
             <h2 className="group-h">Your next adventure awaits</h2>
-            <p>Start a new group, invite your friends and explore the galaxy far, far away….</p>
+            <p>Start a new group, invite your friends and explore the galaxy far, far away…</p>
           </div>
         )}
 
