@@ -1189,7 +1189,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .group-hero-link { font: 700 19px/28px var(--font-body); color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .group-player, .group-player-name { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 .group-edit-link { font-size: 19px; line-height: 28px; color: var(--text-gold); text-decoration: underline; text-underline-offset: 3px; padding: 0; }
-.group-gm { display: flex; flex-direction: column; margin: 0 0 var(--pad-sm); }
+.group-gm { display: flex; flex-direction: row; align-items: center; gap: var(--pad-xs); margin: 0; text-align: left; }
 .group-gm-label { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 .group-gm strong { font: 700 19px/28px var(--font-body); overflow-wrap: anywhere; }
 .group-inactive { margin-top: var(--pad-2xl); }
@@ -1554,7 +1554,7 @@ html.item-sheet-open { overflow: hidden; }
 .empty-card { border: 1px dashed var(--outline-navy); border-radius: 8px; padding: var(--pad-lg); margin-bottom: var(--pad-lg); }
 .empty-card p { margin: var(--pad-2xs) 0 0; color: var(--text-subdued); font-size: 19px; line-height: 28px; }
 .group-add { margin-top: var(--pad-lg); }
-.despair-pill { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: var(--pad-xs) var(--pad-sm); border-radius: 8px; background: var(--chip-bg, #89162e); color: var(--chip-text, #ff98a0); font: 700 16px/24px var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 300ms ease-out, color 300ms ease-out; }
+.despair-pill { display: flex; align-items: center; justify-content: space-between; margin: 0; min-height: 36px; padding: 0 var(--pad-sm); border-radius: 8px; background: var(--chip-bg, #89162e); color: var(--chip-text, #ff98a0); font: 700 16px/24px var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 300ms ease-out, color 300ms ease-out; }
 .despair-pill strong { font-size: 19px; }
 .toggle-row { display: flex; align-items: center; gap: var(--pad-xs); }
 .toggle-row input { width: 24px; height: 24px; }
@@ -1572,7 +1572,6 @@ html.item-sheet-open { overflow: hidden; }
 .group-side .invite-row input { min-width: 0; width: 100%; padding: 0 var(--pad-sm); }
 .group-side .invite-row .btn { align-self: flex-start; }
 .group-side .link-action, .group-side .danger-link { margin-top: var(--pad-3xs); }
-.group-side .despair-pill { padding: var(--pad-sm) var(--pad-md); }
 .group-side .group-launch { margin: 0; }
 .member-list li { min-height: 40px; }
 .member-list .link-action { flex: none; margin-left: var(--pad-xs); }
@@ -1590,3 +1589,5 @@ html.item-sheet-open { overflow: hidden; }
 .add-hero summary { display: inline-flex; list-style: none; cursor: pointer; }
 .add-hero summary::-webkit-details-marker { display: none; }
 .add-hero-body { margin-top: var(--pad-sm); }
+
+.group-gm .member-who { align-items: flex-start; text-align: left; }

@@ -83,7 +83,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
             <AdventureDespair initial={despair} adventureId={adventure.id} title={adventure.title} />
             <p className="group-gm">
               <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
-              <span className="member-who"><span className="member-name">{adventure.gmName}{adventure.gmId === userId ? " (you)" : ""}</span><span className="member-meta">Games Master</span></span>
+              <span className="member-who"><span className="member-name">{adventure.gmName}</span><span className="member-meta">Games Master</span></span>
             </p>
             {vtt ? (
               <a className="group-launch" href={vtt} target="_blank" rel="noopener noreferrer">
