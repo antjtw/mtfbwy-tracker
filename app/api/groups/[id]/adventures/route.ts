@@ -5,7 +5,7 @@ import { groupStore } from "@/lib/groups/store";
 
 export const dynamic = "force-dynamic";
 
-/** The Games Master starts an adventure in the group: { title, year, era, blurb, active } */
+/** A member starts an adventure and becomes its Games Master in the group: { title, year, era, blurb, active } */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const off = notConfigured();
   if (off) return off;
@@ -17,7 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
   try {
     const made = await groupStore().createAdventure(id, account.userId, cleanAdventure(body));
-    return made ? json({ id: made }, 201) : json({ error: "forbidden", message: "Only the Games Master can start an adventure." }, 403);
+    return made ? json({ id: made }, 201) : json({ error: "forbidden", message: "Join the group to start an adventure in it." }, 403);
   } catch (e) {
     console.error("adventure create failed", (e as Error).message);
     return json({ error: "server", message: "We couldn’t start the adventure. Try again in a moment." }, 500);

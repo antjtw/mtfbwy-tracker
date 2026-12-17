@@ -16,12 +16,11 @@ export default async function NewAdventurePage({ params }: { params: Promise<{ i
   if (!account) redirect(`/log-in?next=${encodeURIComponent(`/adventure-groups/${id}/adventures/new`)}`);
   const group = await groupStore().get(id, account.userId);
   if (!group) notFound();
-  if (group.role !== "gm") redirect(`/adventure-groups/${id}`);
   return (
     <main id="main">
       <div className="col">
         <PageHeading title="Start a new adventure" eyebrow={group.title}>
-          <p className="lede">Name it, place it in the timeline and it joins your group. Your active Heroes come along.</p>
+          <p className="lede">Name it and place it in the timeline. You will be its Games Master, and players bring their own Heroes.</p>
         </PageHeading>
         <NewAdventureForm groupId={group.id} />
         <p className="section"><Link className="standalone" href={`/adventure-groups/${group.id}`}>Back to {group.title}</Link></p>

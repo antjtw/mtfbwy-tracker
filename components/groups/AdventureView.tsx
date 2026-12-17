@@ -15,13 +15,13 @@ export interface HeroChoice {
  * sheet; Edit is for its owner and the Games Master.
  */
 export function AdventureView({ group, adventure, userId, heroes, despair }: { group: GroupDetail; adventure: Adventure; userId: string; heroes: HeroChoice[]; despair: number | null }) {
-  const isGm = group.role === "gm";
+  const isGm = adventure.viewerRole === "gm";
+  const isOwner = group.role === "gm";
   const inIt = (h: GroupHero) => adventure.heroIds.includes(h.heroId);
   const resting = new Set(adventure.inactiveHeroIds);
   const active = group.heroes.filter((h) => inIt(h) && !resting.has(h.heroId));
   const inactive = group.heroes.filter((h) => inIt(h) && resting.has(h.heroId));
   const spare = heroes.filter((h) => !adventure.heroIds.includes(h.id));
-  const gm = group.members.find((m) => m.role === "gm");
   const canJoin = !isGm;
 
   const row = (h: GroupHero) => {
@@ -77,12 +77,10 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
             {despair !== null && (
               <p className="despair-pill"><span>GM Despair</span><strong>{despair}</strong></p>
             )}
-            {gm && (
-              <p className="group-gm">
-                <span className="group-avatar mini" aria-hidden="true">{gm.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={gm.avatar} alt="" /> : <span>{gm.username.trim().charAt(0).toUpperCase()}</span>}</span>
-                <span className="member-who"><span className="member-name">{gm.username}{gm.userId === userId ? " (you)" : ""}</span><span className="member-meta">Games Master</span></span>
-              </p>
-            )}
+            <p className="group-gm">
+              <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
+              <span className="member-who"><span className="member-name">{adventure.gmName}{adventure.gmId === userId ? " (you)" : ""}</span><span className="member-meta">Games Master</span></span>
+            </p>
             {vtt ? (
               <a className="group-launch" href={vtt} target="_blank" rel="noopener noreferrer">
                 <span>Launch game</span>
@@ -90,7 +88,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : null}
-            {isGm && (
+            {isOwner && (
               <section aria-labelledby="edit-h" className="group-block">
                 <h2 id="edit-h" className="group-h">Edit group</h2>
                 <p className="group-note">Manage this group’s details, permissions and settings.</p>

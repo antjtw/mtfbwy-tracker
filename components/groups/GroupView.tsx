@@ -49,7 +49,7 @@ function AdventureRow({ a, groupId }: { a: Adventure; groupId: string }) {
  * which holds the Heroes.
  */
 export function GroupView({ group, userId }: { group: GroupDetail; userId: string }) {
-  const isGm = group.role === "gm";
+  const isOwner = group.role === "gm";
   const edit = `/adventure-groups/${group.id}/edit`;
   const current = group.adventures.filter((a) => a.active);
   const past = group.adventures.filter((a) => !a.active);
@@ -66,8 +66,8 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
         <div className="group-layout">
           <div className="group-roster-area">
             <section aria-label="Current adventures">
-              {current.length > 0 ? <ul className="adv-list">{current.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul> : <p className="hint">{isGm ? "No adventures are running. Start a new one." : "No adventures are running."}</p>}
-              {isGm && <p className="group-start"><Link className="btn" href={`/adventure-groups/${group.id}/adventures/new`}>Start a new adventure</Link></p>}
+              {current.length > 0 ? <ul className="adv-list">{current.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul> : <p className="hint">No adventures are running. Start a new one.</p>}
+              <p className="group-start"><Link className="btn" href={`/adventure-groups/${group.id}/adventures/new`}>Start a new adventure</Link></p>
             </section>
 
             {past.length > 0 && (
@@ -89,18 +89,16 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
                     <span className="member-who">
                       <span className="member-name">{m.username}{m.userId === userId ? " (you)" : ""}</span>
                       <span className="member-meta">
-                        {m.role === "gm" || m.adventureCount === null
-                          ? `${m.owner ? "Owner · " : ""}${group.adventures.length} ${group.adventures.length === 1 ? "adventure" : "adventures"}`
-                          : m.adventureCount === 0 ? "Spectator" : `${m.adventureCount} ${m.adventureCount === 1 ? "adventure" : "adventures"}`}
+                        {m.owner ? "Owner · " : ""}{m.adventureCount === 0 ? "Spectator" : `${m.adventureCount ?? 0} ${m.adventureCount === 1 ? "adventure" : "adventures"}`}
                       </span>
                     </span>
-                    {isGm && m.role !== "gm" && <MemberAction kind="remove" groupId={group.id} userId={m.userId} who={m.username} />}
+                    {isOwner && m.role !== "gm" && <MemberAction kind="remove" groupId={group.id} userId={m.userId} who={m.username} />}
                   </li>
                 ))}
               </ul>
             </section>
 
-            {isGm && (
+            {isOwner && (
               <section aria-labelledby="invite-h" className="group-block">
                 <h2 id="invite-h" className="group-h">Invite members</h2>
                 <p className="group-note">Share this link. Players log in or sign up to join.</p>
@@ -108,7 +106,7 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
               </section>
             )}
 
-            {isGm && (
+            {isOwner && (
               <section aria-labelledby="edit-h" className="group-block">
                 <h2 id="edit-h" className="group-h">Edit group</h2>
                 <p className="group-note">Change this group’s title and description.</p>
@@ -116,7 +114,7 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
               </section>
             )}
 
-            {!isGm && (
+            {!isOwner && (
               <section aria-labelledby="leave-h" className="group-block">
                 <h2 id="leave-h" className="group-h">Leave group</h2>
                 <p className="group-note">Sometimes we need to retire from our adventures. Your Heroes will be removed from each adventure.</p>
@@ -124,7 +122,7 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
               </section>
             )}
 
-            {isGm && (
+            {isOwner && (
               <section aria-labelledby="disband-h" className="group-block">
                 <h2 id="disband-h" className="group-h">Disband group</h2>
                 <p className="group-note">Players and Heroes will be ejected, and the galaxy will continue to spiral into despair.</p>

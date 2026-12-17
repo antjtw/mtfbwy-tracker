@@ -21,7 +21,7 @@ export default async function GroupHeroPage({ params, searchParams }: { params: 
   if (!group || !hero) notFound();
   const adventure = group.adventures.find((a) => a.id === adventureId && a.heroIds.includes(heroId));
   const owner = hero.ownerId === account.userId;
-  if (!owner && group.role !== "gm") notFound();
+  if (!owner && group.role !== "gm" && adventure?.gmId !== account.userId) notFound();
   return (
     <main>
       <div className="col">
