@@ -85,7 +85,7 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
               <ul className="member-list">
                 {group.members.map((m) => (
                   <li key={m.userId}>
-                    <span className="group-avatar mini" aria-hidden="true"><span>{m.username.trim().charAt(0).toUpperCase()}</span></span>
+                    <span className="group-avatar mini" aria-hidden="true">{m.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.avatar} alt="" /> : <span>{m.username.trim().charAt(0).toUpperCase()}</span>}</span>
                     <span className="member-who">
                       <span className="member-name">{m.username}{m.userId === userId ? " (you)" : ""}</span>
                       <span className="member-meta">

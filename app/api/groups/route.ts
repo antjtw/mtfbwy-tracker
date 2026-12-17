@@ -19,6 +19,6 @@ export async function POST(req: Request) {
     return json({ id }, 201);
   } catch (e) {
     console.error("group create failed", (e as Error).message);
-    return json({ error: "server", message: (e as { code?: string }).code === "42P01" ? "Adventure groups aren’t switched on yet. The GM needs to press Update the database first." : "We couldn’t create the group. Try again in a moment." }, 500);
+    return json({ error: "server", message: (e as { code?: string }).code === "42P01" ? "Groups aren’t switched on yet. The GM needs to press Update the database first." : "We couldn’t create the group. Try again in a moment." }, 500);
   }
 }

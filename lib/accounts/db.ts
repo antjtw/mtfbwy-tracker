@@ -125,3 +125,14 @@ export async function setEmailUpdates(userId: string, on: boolean): Promise<void
     ),
   );
 }
+
+/** A small picture shown beside someone's name in groups: a data URL the browser resized, or null to remove it */
+export const AVATAR_PATTERN = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+export const AVATAR_MAX = 60_000;
+export async function setAvatar(userId: string, avatar: string | null): Promise<void> {
+  await withDatabase((x) => x.all("update v2.profiles set avatar = $2, updated_at = now() where user_id = $1 returning user_id", [userId, avatar]));
+}
+export async function avatarFor(userId: string): Promise<string | null> {
+  const rows = await withDatabase((x) => x.all("select avatar from v2.profiles where user_id = $1", [userId])).catch(() => []);
+  return (rows[0]?.avatar as string | null | undefined) ?? null;
+}

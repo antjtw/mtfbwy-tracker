@@ -17,8 +17,9 @@ export interface HeroChoice {
 export function AdventureView({ group, adventure, userId, heroes, despair }: { group: GroupDetail; adventure: Adventure; userId: string; heroes: HeroChoice[]; despair: number | null }) {
   const isGm = group.role === "gm";
   const inIt = (h: GroupHero) => adventure.heroIds.includes(h.heroId);
-  const active = group.heroes.filter((h) => inIt(h) && h.active);
-  const inactive = group.heroes.filter((h) => inIt(h) && !h.active);
+  const resting = new Set(adventure.inactiveHeroIds);
+  const active = group.heroes.filter((h) => inIt(h) && !resting.has(h.heroId));
+  const inactive = group.heroes.filter((h) => inIt(h) && resting.has(h.heroId));
   const spare = heroes.filter((h) => !adventure.heroIds.includes(h.id));
   const gm = group.members.find((m) => m.role === "gm");
   const canJoin = !isGm;
@@ -33,7 +34,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
           <span className="group-player">{mine ? "You" : h.username}</span>
         </div>
         {(mine || isGm) && (
-          <Link className="group-edit-link" href={`/adventure-groups/${group.id}/heroes/${encodeURIComponent(h.heroId)}`} aria-label={`Edit ${h.name}`}>Edit</Link>
+          <Link className="group-edit-link" href={`/adventure-groups/${group.id}/heroes/${encodeURIComponent(h.heroId)}?adventure=${adventure.id}`} aria-label={`Edit ${h.name}`}>Edit</Link>
         )}
       </li>
     );
@@ -78,7 +79,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
             )}
             {gm && (
               <p className="group-gm">
-                <span className="group-avatar mini" aria-hidden="true"><span>{gm.username.trim().charAt(0).toUpperCase()}</span></span>
+                <span className="group-avatar mini" aria-hidden="true">{gm.avatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={gm.avatar} alt="" /> : <span>{gm.username.trim().charAt(0).toUpperCase()}</span>}</span>
                 <span className="member-who"><span className="member-name">{gm.username}{gm.userId === userId ? " (you)" : ""}</span><span className="member-meta">Games Master</span></span>
               </p>
             )}

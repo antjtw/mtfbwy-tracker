@@ -39,8 +39,9 @@ export interface Adventure {
   /** How many Heroes are in it, and their pictures */
   heroCount: number;
   heroes: Avatar[];
-  /** Ids of the Heroes in it */
+  /** Ids of the Heroes in it, and which of those are inactive in it */
   heroIds: string[];
+  inactiveHeroIds: string[];
   /** The viewer's part in it: the Games Master of the group, a player with a Hero in it, or nothing */
   viewerRole: "gm" | "player" | null;
 }
@@ -55,6 +56,8 @@ export interface Member {
   /** How many of the group's adventures they have a Hero in; 0 makes a player a spectator. Null for the Games Master. */
   adventureCount: number | null;
   owner: boolean;
+  /** Their profile picture (a small data URL), when they have set one */
+  avatar?: string;
 }
 
 /** A Hero taking part in a group. Only the name is listed: species, origin and the like stay private. */
@@ -83,6 +86,8 @@ export interface GroupDetail {
   heroes: GroupHero[];
   adventures: Adventure[];
 }
+
+const isAvatar = (v: unknown): v is string => typeof v === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
 
 const toSummary = (r: Record<string, unknown>): GroupSummary => ({
   id: r.id as string,
@@ -147,15 +152,20 @@ export function groupStore(run: Run = withDatabase) {
       });
       const out = rows.map(toSummary);
       if (!out.length) return out;
-      const people = await run((x) =>
-        x.all(
-          `select m.group_id, coalesce(p.username, 'Player') as name
-           from v2.group_members m left join v2.profiles p on p.user_id = m.user_id
-           where m.group_id = any($1::uuid[]) and m.role <> 'gm' order by m.joined_at`,
-          [out.map((g) => g.id)],
-        ),
-      );
-      for (const g of out) g.players = people.filter((r) => r.group_id === g.id).map((r) => ({ name: r.name as string }));
+      const peopleQuery = (withAvatar: boolean) =>
+        run((x) =>
+          x.all(
+            `select m.group_id, coalesce(p.username, 'Player') as name, ${withAvatar ? "p.avatar" : "null::text as avatar"}
+             from v2.group_members m left join v2.profiles p on p.user_id = m.user_id
+             where m.group_id = any($1::uuid[]) and m.role <> 'gm' order by m.joined_at`,
+            [out.map((g) => g.id)],
+          ),
+        );
+      const people = await peopleQuery(true).catch((e) => {
+        if ((e as { code?: string }).code === "42703") return peopleQuery(false);
+        throw e;
+      });
+      for (const g of out) g.players = people.filter((r) => r.group_id === g.id).map((r) => ({ name: r.name as string, ...(isAvatar(r.avatar) ? { portrait: r.avatar } : {}) }));
       return out;
     },
 
@@ -178,7 +188,7 @@ export function groupStore(run: Run = withDatabase) {
       if (!g[0]) return null;
       const ms = await run((x) =>
         x.all(
-          `select m.user_id, m.role, m.hero_id, p.username, h.name as hero_name, h.tracker->>'description' as hero_line,
+          `select m.user_id, m.role, m.hero_id, p.username, p.avatar, h.name as hero_name, h.tracker->>'description' as hero_line,
                   (select count(distinct ah.adventure_id) from v2.adventure_heroes ah
                      join v2.adventures a on a.id = ah.adventure_id and a.group_id = m.group_id
                      join v2.heroes hh on hh.id = ah.hero_id and hh.owner_id = m.user_id) as adventure_count,
@@ -205,9 +215,9 @@ export function groupStore(run: Run = withDatabase) {
       const ads = await run((x) =>
         x.all(
           `select a.id, a.title, a.year, a.era, a.blurb, a.vtt_url, a.active,
-                  coalesce((select json_agg(json_build_object('id', ah.hero_id, 'name', h.name, 'portrait', h.hero->'identity'->>'portrait', 'owner', h.owner_id) order by ah.added_at)
+                  coalesce((select json_agg(json_build_object('id', ah.hero_id, 'name', h.name, 'portrait', h.hero->'identity'->>'portrait', 'owner', h.owner_id, 'active', ah.active) order by ah.added_at)
                             from v2.adventure_heroes ah join v2.heroes h on h.id = ah.hero_id and h.archived_at is null
-                            where ah.adventure_id = a.id and ah.active), '[]'::json) as heroes
+                            where ah.adventure_id = a.id), '[]'::json) as heroes
            from v2.adventures a where a.group_id = $1::uuid
            order by (case when a.era = 'BBY' then -a.year else a.year end), a.title`,
           [id],
@@ -218,7 +228,7 @@ export function groupStore(run: Run = withDatabase) {
       });
       const isPortrait = (v: unknown): v is string => typeof v === "string" && /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(v);
       const adventures: Adventure[] = ads.map((a) => {
-        const hs2 = (a.heroes as { id: string; name: string; portrait: string | null; owner: string }[]) ?? [];
+        const hs2 = (a.heroes as { id: string; name: string; portrait: string | null; owner: string; active: boolean }[]) ?? [];
         return {
           id: a.id as string,
           title: a.title as string,
@@ -227,9 +237,10 @@ export function groupStore(run: Run = withDatabase) {
           blurb: a.blurb as string,
           vttUrl: (a.vtt_url as string) ?? "",
           active: a.active as boolean,
-          heroCount: hs2.length,
+          heroCount: hs2.filter((h) => h.active).length,
           heroIds: hs2.map((h) => h.id),
-          heroes: hs2.map((h) => ({ name: h.name, ...(isPortrait(h.portrait) ? { portrait: h.portrait } : {}) })),
+          inactiveHeroIds: hs2.filter((h) => !h.active).map((h) => h.id),
+          heroes: hs2.filter((h) => h.active).map((h) => ({ name: h.name, ...(isPortrait(h.portrait) ? { portrait: h.portrait } : {}) })),
           viewerRole: g[0].role === "gm" ? "gm" : hs2.some((h) => h.owner === user) ? "player" : null,
         };
       });
@@ -251,6 +262,7 @@ export function groupStore(run: Run = withDatabase) {
           heroLine: (r.hero_line as string | null) ?? null,
           adventureCount: r.role === "gm" ? null : Number(r.adventure_count ?? 0),
           owner: r.is_owner === true,
+          ...(isAvatar(r.avatar) ? { avatar: r.avatar } : {}),
         })),
         heroes: hs.map((r) => ({
           heroId: r.hero_id as string,
@@ -315,7 +327,7 @@ export function groupStore(run: Run = withDatabase) {
      * Change how a Hero takes part. Its owner can set both; the Games Master can only switch it active or inactive.
      * False when the caller may not, or the Hero is not in the group.
      */
-    async updateHero(groupId: string, heroId: string, actor: string, patch: { active?: boolean; visibility?: "gm" | "group" }): Promise<boolean> {
+    async updateHero(groupId: string, heroId: string, actor: string, patch: { active?: boolean; visibility?: "gm" | "group" }, adventureId?: string): Promise<boolean> {
       const found = await run((x) =>
         x.all(
           `select gh.user_id, (select m.role from v2.group_members m where m.group_id = gh.group_id and m.user_id = $3::uuid) as role
@@ -330,7 +342,15 @@ export function groupStore(run: Run = withDatabase) {
       if (patch.visibility !== undefined && !owner) return false;
       const sets: string[] = [];
       const args: unknown[] = [groupId, heroId];
-      if (patch.active !== undefined) {
+      if (patch.active !== undefined && adventureId) {
+        // Active or inactive is per adventure: a Hero can be resting in one and playing in another
+        await run((x) =>
+          x.all(
+            "update v2.adventure_heroes set active = $3 where adventure_id = $2::uuid and hero_id = $1 and exists (select 1 from v2.adventures a where a.id = $2::uuid and a.group_id = $4::uuid) returning hero_id",
+            [heroId, adventureId, patch.active, groupId],
+          ),
+        );
+      } else if (patch.active !== undefined) {
         args.push(patch.active);
         sets.push(`active = $${args.length}`);
       }

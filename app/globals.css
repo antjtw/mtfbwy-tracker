@@ -1558,3 +1558,5 @@ html.item-sheet-open { overflow: hidden; }
 .despair-pill strong { font-size: 19px; }
 .toggle-row { display: flex; align-items: center; gap: var(--pad-xs); }
 .toggle-row input { width: 24px; height: 24px; }
+.avatar-edit { display: flex; align-items: center; gap: var(--pad-sm); flex-wrap: wrap; }
+.group-avatar.mini.big { width: 64px; height: 64px; font-size: 24px; line-height: 32px; margin-left: 0; }

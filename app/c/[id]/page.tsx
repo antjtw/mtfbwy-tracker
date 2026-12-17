@@ -46,7 +46,7 @@ export default async function TrackerPage({
                 readOnly
                 readerNote={`You are reading ${theirs.ownerName}’s sheet${why === "gm" ? " as the Games Master" : ""}. You can look around, but you can’t change anything.`}
               />
-              <p className="section"><Link className="standalone" href="/adventure-groups">Back to adventure groups</Link></p>
+              <p className="section"><Link className="standalone" href="/adventure-groups">Back to groups</Link></p>
             </div>
           </main>
         );

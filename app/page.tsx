@@ -44,9 +44,9 @@ export default async function HomePage() {
               <span className="go">{heroCount === 0 ? "Create a Hero" : "Open my Heroes"}</span>
             </Link>
             <Link href="/adventure-groups" className="tile">
-              <strong>Adventure groups</strong>
-              <span>Join your table and roll together.</span>
-              <span className="go">Coming soon</span>
+              <strong>Groups</strong>
+              <span>Gather your players and run your adventures.</span>
+              <span className="go">Open my groups</span>
             </Link>
           </section>
         )}

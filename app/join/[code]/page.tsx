@@ -24,7 +24,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
           <PageHeading title="Invite not found">
             <p className="lede">That invite link isn’t right, or the Games Master has replaced it. Ask for a new one.</p>
           </PageHeading>
-          <p className="section"><Link className="standalone" href="/adventure-groups">Go to adventure groups</Link></p>
+          <p className="section"><Link className="standalone" href="/adventure-groups">Go to groups</Link></p>
         </div>
       </main>
     );

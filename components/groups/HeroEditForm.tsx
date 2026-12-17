@@ -17,8 +17,8 @@ async function send(method: "PATCH" | "DELETE", url: string, body?: unknown): Pr
  * How one Hero takes part in an adventure group. Its owner switches it active or inactive and chooses whether the other players
  * can read the sheet; the Games Master can switch it active or inactive and take it out of the group, but never changes a sheet.
  */
-export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, active: startActive, visible: startVisible, ownerName }: {
-  groupId: string; groupTitle: string; heroId: string; heroName: string; owner: boolean; active: boolean; visible: boolean; ownerName: string;
+export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, active: startActive, visible: startVisible, ownerName, adventureId }: {
+  adventureId?: string; groupId: string; groupTitle: string; heroId: string; heroName: string; owner: boolean; active: boolean; visible: boolean; ownerName: string;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -28,14 +28,14 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const url = `/api/groups/${groupId}/heroes/${encodeURIComponent(heroId)}`;
-  const back = `/adventure-groups/${groupId}`;
+  const back = adventureId ? `/adventure-groups/${groupId}/adventures/${adventureId}` : `/adventure-groups/${groupId}`;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
     setSaved(false);
-    const res = await send("PATCH", url, owner ? { active, visibility: visible ? "group" : "gm" } : { active });
+    const res = await send("PATCH", url, owner ? { active, visibility: visible ? "group" : "gm", adventureId } : { active, adventureId });
     setBusy(false);
     if (res.status === 200) {
       setSaved(true);

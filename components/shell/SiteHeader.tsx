@@ -8,7 +8,7 @@ import { PhaseBanner } from "./PhaseBanner";
 const ITEMS: NavItem[] = [
   { href: "/rules", label: "Rules" },
   { href: "/heroes", label: "Heroes" },
-  { href: "/adventure-groups", label: "Adventure groups" },
+  { href: "/adventure-groups", label: "Groups" },
 ];
 
 /** Beta banner and masthead, as designed: logo, the main links, and either your username or "Login or sign up" */
