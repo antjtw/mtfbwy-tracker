@@ -1560,3 +1560,30 @@ html.item-sheet-open { overflow: hidden; }
 .toggle-row input { width: 24px; height: 24px; }
 .avatar-edit { display: flex; align-items: center; gap: var(--pad-sm); flex-wrap: wrap; }
 .group-avatar.mini.big { width: 64px; height: 64px; font-size: 24px; line-height: 32px; margin-left: 0; }
+
+/* Padding pass on the group pages: the right-hand column gets even 32px gaps, and rows get room to breathe */
+.group-side { display: flex; flex-direction: column; gap: var(--pad-xl); }
+.group-side > * { margin: 0; }
+.group-side .group-block .group-h { margin: 0 0 var(--pad-2xs); }
+.group-side .group-note { margin: 0 0 var(--pad-sm); }
+.group-side .member-list { margin: var(--pad-sm) 0 0; gap: var(--pad-sm); }
+.group-side .invite { margin-top: var(--pad-sm); gap: var(--pad-xs); }
+.group-side .invite-row { gap: var(--pad-xs); }
+.group-side .invite-row input { min-width: 0; width: 100%; padding: 0 var(--pad-sm); }
+.group-side .invite-row .btn { align-self: flex-start; }
+.group-side .link-action, .group-side .danger-link { margin-top: var(--pad-3xs); }
+.group-side .despair-pill { padding: var(--pad-sm) var(--pad-md); }
+.group-side .group-launch { margin: 0; }
+.member-list li { min-height: 40px; }
+.member-list .link-action { flex: none; margin-left: var(--pad-xs); }
+.adv-row { padding: var(--pad-md) 0; }
+.adv-blurb, .adv-meta { margin-top: var(--pad-2xs); }
+.adv-meta + .avatar-strip, .adv-blurb + .avatar-strip { margin-top: var(--pad-xs); }
+.group-rows li { padding: var(--pad-md) 0; }
+.group-rows .avatar-strip { margin-top: var(--pad-xs); }
+.group-start { margin-top: var(--pad-xl); }
+.group-past { margin-top: var(--pad-3xl); }
+.group-add { margin-top: var(--pad-xl); }
+.group-heroes li { padding: var(--pad-sm) 0; }
+.group-layout { gap: var(--pad-2xl); }
+@media (max-width: 760px) { .group-layout { gap: var(--pad-xl); } .group-side { position: static; } }

@@ -28,6 +28,7 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const url = `/api/groups/${groupId}/heroes/${encodeURIComponent(heroId)}`;
+  const fromAdventure = Boolean(adventureId);
   const back = adventureId ? `/adventure-groups/${groupId}/adventures/${adventureId}` : `/adventure-groups/${groupId}`;
 
   async function save(e: React.FormEvent) {
@@ -46,14 +47,14 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
 
   async function unassign() {
     setBusy(true);
-    const res = await send("DELETE", url);
+    const res = await send("DELETE", adventureId ? `${url}?adventure=${adventureId}` : url);
     setBusy(false);
     if (res.status === 200) return router.push(back);
     dialog.current?.close();
     setError(res.status === 0 ? NETWORK_NOTICE.text : "Couldn’t do that. Try again.");
   }
 
-  const verb = owner ? "Unassign" : "Remove";
+  const verb = "Remove";
   return (
     <>
       <form onSubmit={save} className="stack" noValidate>
@@ -78,29 +79,29 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
         {error && <div className="err" role="alert">{error}</div>}
         <div className="actions hero-actions">
           <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
-          <button className="btn quiet" type="button" onClick={() => router.push(back)}>Back to the group</button>
+          <button className="btn quiet" type="button" onClick={() => router.push(back)}>{fromAdventure ? "Back to the adventure" : "Back to the group"}</button>
           {saved && <span className="hint" role="status">Saved</span>}
         </div>
       </form>
 
       <div className="danger-zone">
-        <h2 className="group-h">{owner ? "Unassign" : "Remove from the group"}</h2>
-        <p className="hint">{owner ? `Take ${heroName} out of this adventure group.` : `Takes ${heroName} out of this group. ${ownerName} can bring them back.`}</p>
+        <h2 className="group-h">{fromAdventure ? "Remove from the adventure" : "Remove from the group"}</h2>
+        <p className="hint">{owner ? `Takes ${heroName} out of ${fromAdventure ? "this adventure" : "this group"}.` : `Takes ${heroName} out of ${fromAdventure ? "this adventure" : "this group"}. ${ownerName} can bring them back.`}</p>
         <button className="btn danger" type="button" onClick={() => dialog.current?.showModal()}>{verb} {heroName}</button>
       </div>
 
       <dialog ref={dialog} className="confirm-dialog" aria-labelledby="confirm-h" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>
         <div className="confirm-body">
           <h2 id="confirm-h">{verb} {heroName}?</h2>
-          <p>{heroName} will leave {groupTitle}.</p>
+          <p>{heroName} will leave {fromAdventure ? "this adventure" : groupTitle}.</p>
           <ul>
             <li>They won’t be available in the VTT for this game.</li>
-            <li>The Games Master and other players will no longer see them in the group.</li>
+            <li>The Games Master and other players will no longer see them {fromAdventure ? "in the adventure" : "in the group"}.</li>
             <li>Nothing on their sheet changes, and they can be assigned again later.</li>
           </ul>
           <div className="actions">
             <button className="btn danger" type="button" onClick={unassign} disabled={busy}>{busy ? "Working…" : verb}</button>
-            <button className="btn quiet" type="button" onClick={() => dialog.current?.close()}>Keep assigned</button>
+            <button className="btn quiet" type="button" onClick={() => dialog.current?.close()}>Keep them in</button>
           </div>
         </div>
       </dialog>

@@ -20,12 +20,16 @@ export async function PATCH(req: Request, { params }: Ctx) {
   return (await groupStore().updateHero(id, heroId, account.userId, patch, typeof body.adventureId === "string" && /^[0-9a-f-]{36}$/i.test(body.adventureId) ? body.adventureId : undefined)) ? json({ ok: true }) : json({ error: "not_allowed" }, 403);
 }
 
-/** Take a Hero out of the group: its owner or the Games Master */
-export async function DELETE(_req: Request, { params }: Ctx) {
+/** Take a Hero out of one adventure (?adventure=id), or out of the whole group when none is given */
+export async function DELETE(req: Request, { params }: Ctx) {
   const off = notConfigured();
   if (off) return off;
   const account = await getAccount();
   if (!account) return json({ error: "unauthorised" }, 401);
   const { id, heroId } = await params;
+  const adventure = new URL(req.url).searchParams.get("adventure");
+  if (adventure && /^[0-9a-f-]{36}$/i.test(adventure)) {
+    return (await groupStore().removeFromAdventure(id, adventure, heroId, account.userId)) ? json({ ok: true }) : json({ error: "not_allowed" }, 403);
+  }
   return (await groupStore().unassign(id, heroId, account.userId)) ? json({ ok: true }) : json({ error: "not_allowed" }, 403);
 }

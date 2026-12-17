@@ -161,7 +161,7 @@ export function groupStore(run: Run = withDatabase) {
           x.all(
             `select m.group_id, coalesce(p.username, 'Player') as name, ${withAvatar ? "p.avatar" : "null::text as avatar"}
              from v2.group_members m left join v2.profiles p on p.user_id = m.user_id
-             where m.group_id = any($1::uuid[]) and m.role <> 'gm' order by m.joined_at`,
+             where m.group_id = any($1::uuid[]) order by (m.role = 'gm') desc, m.joined_at`,
             [out.map((g) => g.id)],
           ),
         );
@@ -369,6 +369,25 @@ export function groupStore(run: Run = withDatabase) {
       }
       if (sets.length) await run((x) => x.all(`update v2.group_heroes set ${sets.join(", ")} where group_id = $1::uuid and hero_id = $2 returning hero_id`, args));
       return true;
+    },
+
+    /**
+     * Take a Hero out of one adventure (its owner, that adventure's Games Master or the group owner can). The Hero stays in the group and in
+     * its other adventures.
+     */
+    async removeFromAdventure(groupId: string, adventureId: string, heroId: string, actor: string): Promise<boolean> {
+      const gone = await run((x) =>
+        x.all(
+          `delete from v2.adventure_heroes ah using v2.adventures a
+           where ah.adventure_id = a.id and a.id = $2::uuid and a.group_id = $1::uuid and ah.hero_id = $3
+             and (a.gm_id = $4::uuid
+                  or exists (select 1 from v2.heroes h where h.id = ah.hero_id and h.owner_id = $4::uuid)
+                  or exists (select 1 from v2.group_members m where m.group_id = a.group_id and m.user_id = $4::uuid and m.role = 'gm'))
+           returning ah.hero_id`,
+          [groupId, adventureId, heroId, actor],
+        ),
+      );
+      return gone.length > 0;
     },
 
     /** Take a Hero out of a group: its owner or the Games Master can. The player stays in the group. */

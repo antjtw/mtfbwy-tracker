@@ -215,6 +215,25 @@ describe("adventure groups", () => {
       expect((await db.query("select count(*)::int as n from v2.heroes")).rows[0]).toEqual({ n: 1 });
     });
 
+    it("takes a Hero out of one adventure only, and shows the owner among the players", async () => {
+      const { db, run } = await setup();
+      const s = groupStore(run);
+      const id = await s.create(GM, input);
+      const code = (await s.get(id, GM))!.inviteCode;
+      await db.query("insert into v2.heroes (id, owner_id, name, hero, tracker) values ('u-a', $1, 'Kess', '{}', '{}')", [P1]);
+      await s.join(code, P1, "u-a");
+      const one = (await s.createAdventure(id, GM, adv("One", 1, "ABY"))) as string;
+      const two = (await s.createAdventure(id, GM, adv("Two", 2, "ABY"))) as string;
+      await s.setHero(id, P1, "u-a", one);
+      await s.setHero(id, P1, "u-a", two);
+      expect(await s.removeFromAdventure(id, one, "u-a", P2)).toBe(false);
+      expect(await s.removeFromAdventure(id, one, "u-a", GM)).toBe(true);
+      const g = await s.get(id, GM);
+      expect(g?.adventures.map((a) => [a.title, a.heroCount])).toEqual([["One", 0], ["Two", 1]]);
+      expect(g?.heroes.map((h) => h.heroId)).toEqual(["u-a"]);
+      expect((await s.listFor(GM))[0].players).toHaveLength(2);
+    });
+
     it("lists groups by where their adventures sit on the timeline", async () => {
       const { run } = await setup();
       const s = groupStore(run);
