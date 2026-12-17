@@ -35,3 +35,13 @@ describe("adventure group input", () => {
     expect(a).not.toMatch(/[01oil]/);
   });
 });
+
+describe("parseYear", () => {
+  it("reads years with or without an era", async () => {
+    const { parseYear } = await import("./rules");
+    expect(parseYear("19 BBY")).toEqual({ year: 19, era: "BBY" });
+    expect(parseYear("3aby")).toEqual({ year: 3, era: "ABY" });
+    expect(parseYear("7")).toEqual({ year: 7, era: "BBY" });
+    expect(parseYear("soon")).toBeNull();
+  });
+});

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
 import { accountsConfigured } from "@/lib/accounts/clients";
 import { getAccount } from "@/lib/accounts/session";
-import { formatYear } from "@/lib/groups/rules";
+import { AvatarStrip } from "@/components/groups/GroupView";
 import { groupStore, type GroupSummary } from "@/lib/groups/store";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ export default async function AdventureGroupsPage() {
     <main id="main">
       <div className="col">
         <PageHeading title="Adventure groups">
-          <p className="lede">{account ? (groups.length ? "Your tables, and the adventures they’re playing." : "No groups yet. Start one and invite your players.") : "Gather your table, share an invite link and bring your Heroes together."}</p>
+          <p className="lede">{account ? (groups.length ? "Your groups, and the adventures they’re playing." : "No groups yet. Start one and invite your players.") : "Gather your table, share an invite link and bring your Heroes together."}</p>
         </PageHeading>
 
         {!account && (
@@ -42,7 +42,8 @@ export default async function AdventureGroupsPage() {
             {groups.map((g) => (
               <li key={g.id}>
                 <Link href={`/adventure-groups/${g.id}`} className="name">{g.title}</Link>
-                <span className="meta">{formatYear(g.year, g.era)} · {g.role === "gm" ? "Games Master" : "Player"} · {g.members} {g.members === 1 ? "member" : "members"}</span>
+                <span className="meta">{g.adventures} {g.adventures === 1 ? "adventure" : "adventures"} · {g.role === "gm" ? "Games Master" : g.role === "spectator" ? "Spectator" : "Player"}</span>
+                <AvatarStrip people={g.players} />
               </li>
             ))}
           </ul>
@@ -50,7 +51,7 @@ export default async function AdventureGroupsPage() {
 
         {account && !setupNeeded && (
           <div className="actions-only">
-            <Link className="btn" href="/adventure-groups/new">Create an adventure group</Link>
+            <Link className="btn" href="/adventure-groups/new">Create a group</Link>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 import { json, notConfigured, readBody } from "@/lib/accounts/http";
 import { getAccount } from "@/lib/accounts/session";
-import { cleanGroup, groupProblems } from "@/lib/groups/rules";
+import { cleanGroup, groupOnlyProblems } from "@/lib/groups/rules";
 import { groupStore } from "@/lib/groups/store";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const account = await getAccount();
   if (!account) return json({ error: "unauthorised" }, 401);
   const body = await readBody(req);
-  const fields = groupProblems(body);
+  const fields = groupOnlyProblems(body);
   if (Object.keys(fields).length) return json({ error: "validation", fields }, 400);
   try {
     const id = await groupStore().create(account.userId, cleanGroup(body));

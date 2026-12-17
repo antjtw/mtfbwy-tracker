@@ -1,11 +1,17 @@
 import type { Executor } from "../migrate";
 import { withDatabase } from "../pgExecutor";
 import { newInviteCode } from "./invite";
-import type { Era, GroupInput } from "./rules";
+import type { AdventureInput, Era, GroupInput } from "./rules";
 
 type Run = <T>(fn: (x: Executor) => Promise<T>) => Promise<T>;
 
 export type Role = "gm" | "player" | "spectator";
+
+export interface Avatar {
+  name: string;
+  /** A picture under /portraits, when there is one; otherwise the first letter shows */
+  portrait?: string;
+}
 
 export interface GroupSummary {
   id: string;
@@ -15,6 +21,26 @@ export interface GroupSummary {
   blurb: string;
   role: Role;
   members: number;
+  adventures: number;
+  /** The players, for the avatar strip on the list */
+  players: Avatar[];
+}
+
+/** One adventure inside a group */
+export interface Adventure {
+  id: string;
+  title: string;
+  year: number;
+  era: Era;
+  blurb: string;
+  vttUrl: string;
+  /** Running now (current) or finished (past) */
+  active: boolean;
+  /** How many Heroes are in it, and their pictures */
+  heroCount: number;
+  heroes: Avatar[];
+  /** The viewer's part in it: the Games Master of the group, a player with a Hero in it, or nothing */
+  viewerRole: "gm" | "player" | null;
 }
 
 export interface Member {
@@ -24,6 +50,9 @@ export interface Member {
   heroId: string | null;
   heroName: string | null;
   heroLine: string | null;
+  /** How many of the group's adventures they have a Hero in; 0 makes a player a spectator. Null for the Games Master. */
+  adventureCount: number | null;
+  owner: boolean;
 }
 
 /** A Hero taking part in a group. Only the name is listed: species, origin and the like stay private. */
@@ -50,6 +79,7 @@ export interface GroupDetail {
   role: Role;
   members: Member[];
   heroes: GroupHero[];
+  adventures: Adventure[];
 }
 
 const toSummary = (r: Record<string, unknown>): GroupSummary => ({
@@ -60,6 +90,8 @@ const toSummary = (r: Record<string, unknown>): GroupSummary => ({
   blurb: r.blurb as string,
   role: r.role as Role,
   members: Number(r.members),
+  adventures: Number(r.adventures ?? 0),
+  players: [],
 });
 
 /** The tables behind adventure groups. Every call says who is asking, and only members see a group. */
@@ -86,19 +118,43 @@ export function groupStore(run: Run = withDatabase) {
       throw new Error("Could not make an invite code");
     },
 
-    /** In timeline order: 200 BBY, 100 BBY, 0, 100 ABY, 200 ABY */
+    /** Groups ordered by where their adventures sit on the timeline: 200 BBY, 100 BBY, 0, 100 ABY, 200 ABY */
     async listFor(user: string): Promise<GroupSummary[]> {
       const rows = await run((x) =>
         x.all(
           `select g.id, g.title, g.year, g.era, g.blurb, m.role,
-                  (select count(*) from v2.group_members c where c.group_id = g.id) as members
+                  (select count(*) from v2.group_members c where c.group_id = g.id) as members,
+                  (select count(*) from v2.adventures a where a.group_id = g.id) as adventures,
+                  (select min(case when a.era = 'BBY' then -a.year else a.year end) from v2.adventures a where a.group_id = g.id) as sort_key
            from v2.adventure_groups g join v2.group_members m on m.group_id = g.id
            where m.user_id = $1::uuid and g.archived_at is null
-           order by (case when g.era = 'BBY' then -g.year else g.year end), g.title`,
+           order by sort_key nulls last, g.title`,
           [user],
         ),
+      ).catch((e) => {
+        if ((e as { code?: string }).code !== "42P01") throw e;
+        return run((x) =>
+          x.all(
+            `select g.id, g.title, g.year, g.era, g.blurb, m.role, (select count(*) from v2.group_members c where c.group_id = g.id) as members
+             from v2.adventure_groups g join v2.group_members m on m.group_id = g.id
+             where m.user_id = $1::uuid and g.archived_at is null
+             order by (case when g.era = 'BBY' then -g.year else g.year end), g.title`,
+            [user],
+          ),
+        );
+      });
+      const out = rows.map(toSummary);
+      if (!out.length) return out;
+      const people = await run((x) =>
+        x.all(
+          `select m.group_id, coalesce(p.username, 'Player') as name
+           from v2.group_members m left join v2.profiles p on p.user_id = m.user_id
+           where m.group_id = any($1::uuid[]) and m.role <> 'gm' order by m.joined_at`,
+          [out.map((g) => g.id)],
+        ),
       );
-      return rows.map(toSummary);
+      for (const g of out) g.players = people.filter((r) => r.group_id === g.id).map((r) => ({ name: r.name as string }));
+      return out;
     },
 
     /** A group and its members, for a member. Anyone else gets null. */
@@ -120,7 +176,11 @@ export function groupStore(run: Run = withDatabase) {
       if (!g[0]) return null;
       const ms = await run((x) =>
         x.all(
-          `select m.user_id, m.role, m.hero_id, p.username, h.name as hero_name, h.tracker->>'description' as hero_line
+          `select m.user_id, m.role, m.hero_id, p.username, h.name as hero_name, h.tracker->>'description' as hero_line,
+                  (select count(distinct ah.adventure_id) from v2.adventure_heroes ah
+                     join v2.adventures a on a.id = ah.adventure_id and a.group_id = m.group_id
+                     join v2.heroes hh on hh.id = ah.hero_id and hh.owner_id = m.user_id) as adventure_count,
+                  (m.user_id = (select g.owner_id from v2.adventure_groups g where g.id = m.group_id)) as is_owner
            from v2.group_members m
            left join v2.profiles p on p.user_id = m.user_id
            left join v2.heroes h on h.id = m.hero_id and h.archived_at is null
@@ -140,6 +200,36 @@ export function groupStore(run: Run = withDatabase) {
           [id],
         ),
       );
+      const ads = await run((x) =>
+        x.all(
+          `select a.id, a.title, a.year, a.era, a.blurb, a.vtt_url, a.active,
+                  coalesce((select json_agg(json_build_object('id', ah.hero_id, 'name', h.name, 'portrait', h.hero->'identity'->>'portrait', 'owner', h.owner_id) order by ah.added_at)
+                            from v2.adventure_heroes ah join v2.heroes h on h.id = ah.hero_id and h.archived_at is null
+                            where ah.adventure_id = a.id and ah.active), '[]'::json) as heroes
+           from v2.adventures a where a.group_id = $1::uuid
+           order by (case when a.era = 'BBY' then -a.year else a.year end), a.title`,
+          [id],
+        ),
+      ).catch((e) => {
+        if ((e as { code?: string }).code === "42P01") return [];
+        throw e;
+      });
+      const isPortrait = (v: unknown): v is string => typeof v === "string" && /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(v);
+      const adventures: Adventure[] = ads.map((a) => {
+        const hs2 = (a.heroes as { id: string; name: string; portrait: string | null; owner: string }[]) ?? [];
+        return {
+          id: a.id as string,
+          title: a.title as string,
+          year: Number(a.year),
+          era: a.era as Era,
+          blurb: a.blurb as string,
+          vttUrl: (a.vtt_url as string) ?? "",
+          active: a.active as boolean,
+          heroCount: hs2.length,
+          heroes: hs2.map((h) => ({ name: h.name, ...(isPortrait(h.portrait) ? { portrait: h.portrait } : {}) })),
+          viewerRole: g[0].role === "gm" ? "gm" : hs2.some((h) => h.owner === user) ? "player" : null,
+        };
+      });
       return {
         id: g[0].id as string,
         title: g[0].title as string,
@@ -156,6 +246,8 @@ export function groupStore(run: Run = withDatabase) {
           heroId: (r.hero_id as string | null) ?? null,
           heroName: (r.hero_name as string | null) ?? null,
           heroLine: (r.hero_line as string | null) ?? null,
+          adventureCount: r.role === "gm" ? null : Number(r.adventure_count ?? 0),
+          owner: r.is_owner === true,
         })),
         heroes: hs.map((r) => ({
           heroId: r.hero_id as string,
@@ -166,6 +258,7 @@ export function groupStore(run: Run = withDatabase) {
           ...(typeof r.portrait === "string" && /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(r.portrait) ? { portrait: r.portrait } : {}),
           visibility: r.visibility as "gm" | "group",
         })),
+        adventures,
       };
     },
 
@@ -250,6 +343,7 @@ export function groupStore(run: Run = withDatabase) {
         ),
       );
       if (!gone[0]) return false;
+      await dropFromAdventures(run, groupId, { heroId });
       // The member's single "current Hero" follows whatever is left of theirs
       await run((x) =>
         x.all(
@@ -301,6 +395,39 @@ export function groupStore(run: Run = withDatabase) {
       return rows.length > 0;
     },
 
+    /** The Games Master starts an adventure in their group. The group's active Heroes join it; false when the caller is not the Games Master. */
+    async createAdventure(groupId: string, gm: string, input: AdventureInput): Promise<string | false> {
+      const isGm = await run((x) => x.all("select 1 as ok from v2.group_members where group_id = $1::uuid and user_id = $2::uuid and role = 'gm'", [groupId, gm]));
+      if (!isGm[0]) return false;
+      const rows = await run((x) =>
+        x.all(
+          `insert into v2.adventures (group_id, title, year, era, blurb, vtt_url, active) values ($1::uuid, $2, $3, $4, $5, $6, $7) returning id`,
+          [groupId, input.title, input.year, input.era, input.blurb, input.vttUrl, input.active],
+        ),
+      );
+      const id = rows[0].id as string;
+      await run((x) =>
+        x.all(
+          `insert into v2.adventure_heroes (adventure_id, hero_id, active) select $1::uuid, gh.hero_id, true from v2.group_heroes gh where gh.group_id = $2::uuid and gh.active on conflict do nothing returning hero_id`,
+          [id, groupId],
+        ),
+      );
+      return id;
+    },
+
+    /** Only the Games Master can disband a group: its adventures, members and Hero links go; the Heroes themselves stay with their owners */
+    async disband(groupId: string, gm: string): Promise<boolean> {
+      const rows = await run((x) =>
+        x.all(
+          `delete from v2.adventure_groups g
+           where g.id = $1::uuid and exists (select 1 from v2.group_members m where m.group_id = g.id and m.user_id = $2::uuid and m.role = 'gm')
+           returning g.id`,
+          [groupId, gm],
+        ),
+      );
+      return rows.length > 0;
+    },
+
     /** Only the Games Master can replace the invite code, which stops the old link working */
     async resetInvite(groupId: string, user: string): Promise<string | null> {
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -324,7 +451,10 @@ export function groupStore(run: Run = withDatabase) {
     /** Leave a group. The Games Master cannot leave their own group. */
     async leave(groupId: string, user: string): Promise<boolean> {
       const rows = await run((x) => x.all("delete from v2.group_members where group_id = $1::uuid and user_id = $2::uuid and role <> 'gm' returning user_id", [groupId, user]));
-      if (rows.length > 0) await run((x) => x.all("delete from v2.group_heroes where group_id = $1::uuid and user_id = $2::uuid returning hero_id", [groupId, user]));
+      if (rows.length > 0) {
+        await dropFromAdventures(run, groupId, { userId: user });
+        await run((x) => x.all("delete from v2.group_heroes where group_id = $1::uuid and user_id = $2::uuid returning hero_id", [groupId, user]));
+      }
       return rows.length > 0;
     },
 
@@ -339,10 +469,29 @@ export function groupStore(run: Run = withDatabase) {
           [groupId, gm, target],
         ),
       );
-      if (rows.length > 0) await run((x) => x.all("delete from v2.group_heroes where group_id = $1::uuid and user_id = $2::uuid returning hero_id", [groupId, target]));
+      if (rows.length > 0) {
+        await dropFromAdventures(run, groupId, { userId: target });
+        await run((x) => x.all("delete from v2.group_heroes where group_id = $1::uuid and user_id = $2::uuid returning hero_id", [groupId, target]));
+      }
       return rows.length > 0;
     },
   };
+}
+
+/** A Hero taken out of a group leaves its adventures too */
+async function dropFromAdventures(run: Run, groupId: string, where: { heroId?: string; userId?: string }) {
+  await run((x) =>
+    x.all(
+      `delete from v2.adventure_heroes ah using v2.adventures a
+       where ah.adventure_id = a.id and a.group_id = $1::uuid
+         and ($2::text is null or ah.hero_id = $2)
+         and ($3::uuid is null or ah.hero_id in (select h.id from v2.heroes h where h.owner_id = $3::uuid))
+       returning ah.hero_id`,
+      [groupId, where.heroId ?? null, where.userId ?? null],
+    ),
+  ).catch((e) => {
+    if ((e as { code?: string }).code !== "42P01") throw e;
+  });
 }
 
 async function ownsHero(run: Run, user: string, heroId: string): Promise<boolean> {

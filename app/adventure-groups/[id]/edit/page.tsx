@@ -9,7 +9,7 @@ import { groupStore } from "@/lib/groups/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Edit adventure group" };
 
-/** The Games Master changes a group's title, year or description */
+/** The Games Master changes a group's title or description */
 export default async function EditGroupPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!accountsConfigured()) redirect("/adventure-groups");
@@ -23,9 +23,9 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
     <main id="main">
       <div className="col">
         <PageHeading title="Edit adventure group" eyebrow={group.title}>
-          <p className="lede">Change the title, year, description or tabletop link. Your invite link stays the same.</p>
+          <p className="lede">Change the title, description or tabletop link. Your invite link stays the same.</p>
         </PageHeading>
-        <NewGroupForm group={{ id: group.id, title: group.title, year: group.year, era: group.era, blurb: group.blurb, vttUrl: group.vttUrl }} />
+        <NewGroupForm group={{ id: group.id, title: group.title, blurb: group.blurb, vttUrl: group.vttUrl }} />
         <p className="section"><Link className="standalone" href={`/adventure-groups/${group.id}`}>Back to the group</Link></p>
       </div>
     </main>

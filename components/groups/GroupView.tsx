@@ -3,7 +3,7 @@ import { HeroPicker } from "@/components/groups/HeroPicker";
 import { InviteLink } from "@/components/groups/InviteLink";
 import { MemberAction } from "@/components/groups/MemberActions";
 import { formatYear } from "@/lib/groups/rules";
-import type { GroupDetail, GroupHero } from "@/lib/groups/store";
+import type { Adventure, Avatar, GroupDetail, GroupHero } from "@/lib/groups/store";
 
 export interface HeroChoice {
   id: string;
@@ -16,11 +16,47 @@ export interface HeroChoice {
  * into the game on the right. Only names are listed: species, origin, path and career stay private. Each Hero's name opens its sheet
  * (the Games Master can always read it, other players when its owner allows it); "Edit" is for its owner and the Games Master.
  */
+export function AvatarStrip({ people, max = 6 }: { people: Avatar[]; max?: number }) {
+  if (!people.length) return null;
+  const shown = people.slice(0, max);
+  const more = people.length - shown.length;
+  return (
+    <span className="avatar-strip">
+      {shown.map((p, i) => (
+        <span key={i} className="group-avatar mini" title={p.name}>
+          {p.portrait ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.portrait} alt="" /> : <span aria-hidden="true">{p.name.trim().charAt(0).toUpperCase()}</span>}
+          <span className="sr-only">{p.name}</span>
+        </span>
+      ))}
+      {more > 0 && <span className="avatar-more">+{more}</span>}
+    </span>
+  );
+}
+
+function AdventureRow({ a }: { a: Adventure }) {
+  return (
+    <li className="adv-row">
+      <div className="adv-main">
+        <span className="adv-title">{a.title}</span>
+        <span className="meta">
+          {formatYear(a.year, a.era)}
+          {a.viewerRole ? ` · ${a.viewerRole === "gm" ? "Games Master" : "Player"}` : ""}
+          {` · ${a.heroCount} ${a.heroCount === 1 ? "player" : "players"}`}
+        </span>
+      </div>
+      <AvatarStrip people={a.heroes} />
+      {a.active && a.vttUrl ? <a className="link-action" href={a.vttUrl} target="_blank" rel="noopener noreferrer">Launch<span className="sr-only"> {a.title} (opens in a new tab)</span></a> : null}
+    </li>
+  );
+}
+
 export function GroupView({ group, userId, heroes }: { group: GroupDetail; userId: string; heroes: HeroChoice[] }) {
   const isGm = group.role === "gm";
   const edit = `/adventure-groups/${group.id}/edit`;
   const active = group.heroes.filter((h) => h.active);
   const inactive = group.heroes.filter((h) => !h.active);
+  const currentAdv = group.adventures.filter((a) => a.active);
+  const pastAdv = group.adventures.filter((a) => !a.active);
   const taken = new Set(group.heroes.map((h) => h.heroId));
   const spare = heroes.filter((h) => !taken.has(h.id));
   const gmName = group.members.find((m) => m.role === "gm")?.username;
@@ -55,6 +91,20 @@ export function GroupView({ group, userId, heroes }: { group: GroupDetail; userI
           {group.blurb ? <p className="group-blurb">{group.blurb}</p> : isGm ? <p className="group-blurb muted">No description yet. <Link href={edit}>Add one</Link></p> : null}
           {isGm && <p className="group-edit"><Link className="standalone" href={edit}>Edit group details</Link></p>}
         </header>
+
+        <section aria-labelledby="adv-h" className="group-adventures">
+          <div className="group-adv-head">
+            <h2 id="adv-h" className="group-h">Current adventures</h2>
+            {isGm && <Link className="btn" href={`/adventure-groups/${group.id}/adventures/new`}>Start a new adventure</Link>}
+          </div>
+          {currentAdv.length > 0 ? <ul className="adv-list">{currentAdv.map((a) => <AdventureRow key={a.id} a={a} />)}</ul> : <p className="hint">{isGm ? "No adventures are running. Start a new one." : "No adventures are running."}</p>}
+          {pastAdv.length > 0 && (
+            <div className="group-inactive">
+              <h2 className="group-h">Past adventures</h2>
+              <ul className="adv-list">{pastAdv.map((a) => <AdventureRow key={a.id} a={a} />)}</ul>
+            </div>
+          )}
+        </section>
 
         <div className="group-layout">
           <section aria-labelledby="active-h" className="group-roster-area">
@@ -117,8 +167,25 @@ export function GroupView({ group, userId, heroes }: { group: GroupDetail; userI
           </aside>
         </div>
 
+        <section aria-labelledby="members-h" className="group-block">
+          <h2 id="members-h" className="group-h">Members</h2>
+          <ul className="adv-list">
+            {group.members.map((m) => (
+              <li key={m.userId} className="adv-row">
+                <div className="adv-main">
+                  <span className="adv-title">{m.username}{m.userId === userId ? " (you)" : ""}</span>
+                  <span className="meta">{m.owner ? "Owner · " : ""}{m.role === "gm" ? "Games Master" : m.adventureCount === 0 ? "Spectator" : `Player · ${m.adventureCount} ${m.adventureCount === 1 ? "adventure" : "adventures"}`}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <p className="section"><Link className="standalone" href="/adventure-groups">Back to adventure groups</Link></p>
-        {!isGm && <p className="danger-zone"><MemberAction kind="leave" groupId={group.id} /></p>}
+        <p className="danger-zone">
+          {!isGm && <MemberAction kind="leave" groupId={group.id} />}
+          {isGm && <MemberAction kind="disband" groupId={group.id} />}
+        </p>
       </div>
     </main>
   );
