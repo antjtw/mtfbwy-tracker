@@ -69,13 +69,18 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
             {canJoin && (
               <section aria-labelledby="add-h" className="group-add">
                 <h2 id="add-h" className="sr-only">Add another hero</h2>
-                {heroes.length === 0 ? <p className="hint">You haven’t made a Hero yet. <Link href="/heroes/new">Create a Hero</Link>, then come back and bring them here.</p> : spare.length === 0 ? <p className="hint">All your Heroes are already in this adventure.</p> : <HeroPicker mode="change" heroes={spare} groupId={group.id} adventureId={adventure.id} current="" />}
+                <details className="add-hero">
+                  <summary className="btn quiet">Add another hero</summary>
+                  <div className="add-hero-body">
+                    {heroes.length === 0 ? <p className="hint">You haven’t made a Hero yet. <Link href="/heroes/new">Create a Hero</Link>, then come back and bring them here.</p> : spare.length === 0 ? <p className="hint">All your Heroes are already in this adventure.</p> : <HeroPicker mode="change" heroes={spare} groupId={group.id} adventureId={adventure.id} current="" />}
+                  </div>
+                </details>
               </section>
             )}
           </div>
 
           <aside className="group-side" aria-label="Play">
-            <AdventureDespair initial={despair} adventureId={adventure.id} title={adventure.title} canEdit={isGm} frozen={!adventure.active} />
+            <AdventureDespair initial={despair} adventureId={adventure.id} title={adventure.title} />
             <p className="group-gm">
               <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
               <span className="member-who"><span className="member-name">{adventure.gmName}{adventure.gmId === userId ? " (you)" : ""}</span><span className="member-meta">Games Master</span></span>

@@ -1554,7 +1554,7 @@ html.item-sheet-open { overflow: hidden; }
 .empty-card { border: 1px dashed var(--outline-navy); border-radius: 8px; padding: var(--pad-lg); margin-bottom: var(--pad-lg); }
 .empty-card p { margin: var(--pad-2xs) 0 0; color: var(--text-subdued); font-size: 19px; line-height: 28px; }
 .group-add { margin-top: var(--pad-lg); }
-.despair-pill { display: flex; align-items: center; justify-content: space-between; margin: 0 0 var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); border-radius: 8px; background: #8d192e; color: #ff9199; font: 700 16px/24px var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; }
+.despair-pill { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: var(--pad-xs) var(--pad-sm); border-radius: 8px; background: var(--chip-bg, #89162e); color: var(--chip-text, #ff98a0); font: 700 16px/24px var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 300ms ease-out, color 300ms ease-out; }
 .despair-pill strong { font-size: 19px; }
 .toggle-row { display: flex; align-items: center; gap: var(--pad-xs); }
 .toggle-row input { width: 24px; height: 24px; }
@@ -1587,3 +1587,6 @@ html.item-sheet-open { overflow: hidden; }
 .group-heroes li { padding: var(--pad-sm) 0; }
 .group-layout { gap: var(--pad-2xl); }
 @media (max-width: 760px) { .group-layout { gap: var(--pad-xl); } .group-side { position: static; } }
+.add-hero summary { display: inline-flex; list-style: none; cursor: pointer; }
+.add-hero summary::-webkit-details-marker { display: none; }
+.add-hero-body { margin-top: var(--pad-sm); }
