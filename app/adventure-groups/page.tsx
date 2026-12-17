@@ -25,7 +25,7 @@ export default async function AdventureGroupsPage() {
     <main id="main">
       <div className="col">
         <PageHeading title="Groups" eyebrow="Groups">
-          <p className="lede">Even Han Solo needed a Wookiee. Gather your crew.</p>
+          <p className="lede">Every adventure starts with a few brave fools. Gather yours.</p>
         </PageHeading>
 
         {!account && (
