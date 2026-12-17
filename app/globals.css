@@ -1591,3 +1591,10 @@ html.item-sheet-open { overflow: hidden; }
 .add-hero-body { margin-top: var(--pad-sm); }
 
 .group-gm .member-who { align-items: flex-start; text-align: left; }
+
+/* Heading XL (Figma): 48/32px own padding top and bottom, 8px under the caption, title and lead flush, half-column wide */
+.group-head { padding: var(--pad-2xl) 0; margin-bottom: 0; max-width: 530px; }
+.group-head .eyebrow { margin: 0 0 var(--pad-2xs); }
+.group-head h1 { margin: 0; overflow-wrap: anywhere; }
+.group-head .group-blurb { margin: 0; max-width: none; color: var(--text-subdued); font-size: 24px; line-height: 32px; }
+@media (max-width: 768px) { .group-head { max-width: none; } }
