@@ -234,6 +234,25 @@ describe("adventure groups", () => {
       expect((await s.listFor(GM))[0].players).toHaveLength(2);
     });
 
+    it("points a Hero at the adventure it is playing in, and says who runs each adventure", async () => {
+      const { db, run } = await setup();
+      const s = groupStore(run);
+      const id = await s.create(GM, input);
+      const code = (await s.get(id, GM))!.inviteCode;
+      await db.query("insert into v2.heroes (id, owner_id, name, hero, tracker) values ('u-a', $1, 'Kess', '{}', '{}')", [P1]);
+      await s.join(code, P1, "u-a");
+      expect(await s.poolForHero("u-a")).toBeNull();
+      const old = (await s.createAdventure(id, GM, adv("Old", 1, "BBY", false))) as string;
+      await s.setHero(id, P1, "u-a", old);
+      expect(await s.poolForHero("u-a")).toMatchObject({ adventureId: old, current: false });
+      const live = (await s.createAdventure(id, GM, adv("Live", 5, "ABY"))) as string;
+      await s.setHero(id, P1, "u-a", live);
+      expect(await s.poolForHero("u-a")).toMatchObject({ adventureId: live, title: "Live", current: true });
+      expect(await s.adventureAccess(live, GM)).toEqual({ gm: true, active: true });
+      expect(await s.adventureAccess(live, P1)).toEqual({ gm: false, active: true });
+      expect(await s.adventureAccess(old, GM)).toEqual({ gm: true, active: false });
+    });
+
     it("lists groups by where their adventures sit on the timeline", async () => {
       const { run } = await setup();
       const s = groupStore(run);

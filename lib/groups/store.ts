@@ -458,6 +458,33 @@ export function groupStore(run: Run = withDatabase) {
       return rows.length > 0;
     },
 
+    /**
+     * The adventure whose Despair pool a Hero's rolls feed: the one they are active in now (newest if several). With none running, the most
+     * recent past one, which is shown but frozen (`current` false). Null when the Hero is in no adventure.
+     */
+    async poolForHero(heroId: string): Promise<{ adventureId: string; title: string; current: boolean } | null> {
+      const rows = await run((x) =>
+        x.all(
+          `select a.id, a.title, (a.active and ah.active) as current
+           from v2.adventure_heroes ah join v2.adventures a on a.id = ah.adventure_id
+           where ah.hero_id = $1
+           order by (a.active and ah.active) desc, ah.added_at desc, (case when a.era = 'BBY' then -a.year else a.year end) desc
+           limit 1`,
+          [heroId],
+        ),
+      ).catch((e) => {
+        if ((e as { code?: string }).code === "42P01") return [];
+        throw e;
+      });
+      return rows[0] ? { adventureId: rows[0].id as string, title: rows[0].title as string, current: rows[0].current === true } : null;
+    },
+
+    /** Whether someone is the Games Master of an adventure, and whether it is running. Null when there is no such adventure. */
+    async adventureAccess(adventureId: string, user: string): Promise<{ gm: boolean; active: boolean } | null> {
+      const rows = await run((x) => x.all("select (gm_id = $2::uuid) as gm, active from v2.adventures where id = $1::uuid", [adventureId, user]));
+      return rows[0] ? { gm: rows[0].gm === true, active: rows[0].active === true } : null;
+    },
+
     /** Anyone in the group can start an adventure and be its Games Master. Players then bring their own Heroes. False when the caller is not in the group. */
     async createAdventure(groupId: string, creator: string, input: AdventureInput): Promise<string | false> {
       const member = await run((x) => x.all("select 1 as ok from v2.group_members where group_id = $1::uuid and user_id = $2::uuid", [groupId, creator]));

@@ -33,13 +33,14 @@ export default async function TrackerPage({
       const theirs = why ? await readableHero(id).catch(() => null) : null;
       if (why && theirs && theirs.character.tracked) {
         const base = getStore();
-        const [despair, cards] = await Promise.all([base.despair(), base.cards()]);
+        const [despair, cards, pool] = await Promise.all([base.despair(), base.cards(), groupStore().poolForHero(id).catch(() => null)]);
         return (
           <main id="main">
             <div className="col wide cs-page">
               <CharacterSheet
                 initial={theirs.character}
                 despair={despair}
+                pool={pool ? { key: pool.adventureId, label: pool.title } : undefined}
                 playerName={theirs.ownerName}
                 sheet={buildSheet(theirs.hero, cards)}
                 conditions={ruleConditions()}
@@ -58,6 +59,7 @@ export default async function TrackerPage({
   const { store, ownerName } = access;
   const [ch, despair, players, hero, cards] = await Promise.all([store.character(id), store.despair(), store.players(), store.hero(id), store.cards()]);
   if (!ch || !ch.tracked) notFound();
+  const pool = isOwnedHeroId(id) ? await groupStore().poolForHero(id).catch(() => null) : null;
 
   const sheet = hero ? buildSheet(hero, cards) : undefined;
   const playerName = ownerName ?? players.find((p) => p.id === ch.player_id)?.name ?? "";
@@ -70,7 +72,7 @@ export default async function TrackerPage({
     return (
       <main id="main">
         <div className="col wide cs-page">
-          <CharacterSheet initial={ch} despair={despair} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
+          <CharacterSheet initial={ch} despair={despair} pool={pool ? { key: pool.adventureId, label: pool.title } : undefined} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
           {back}
         </div>
       </main>

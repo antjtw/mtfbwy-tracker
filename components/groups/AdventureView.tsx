@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdventureDespair } from "@/components/groups/AdventureDespair";
 import { HeroPicker } from "@/components/groups/HeroPicker";
 import { formatYear } from "@/lib/groups/rules";
 import type { Adventure, GroupDetail, GroupHero } from "@/lib/groups/store";
@@ -14,7 +15,7 @@ export interface HeroChoice {
  * the GM Despair pool and the Games Master. Only names are listed: species, origin, path and career stay private. A Hero's name opens its
  * sheet; Edit is for its owner and the Games Master.
  */
-export function AdventureView({ group, adventure, userId, heroes, despair }: { group: GroupDetail; adventure: Adventure; userId: string; heroes: HeroChoice[]; despair: number | null }) {
+export function AdventureView({ group, adventure, userId, heroes, despair }: { group: GroupDetail; adventure: Adventure; userId: string; heroes: HeroChoice[]; despair: Record<string, number> }) {
   const isGm = adventure.viewerRole === "gm";
   const isOwner = group.role === "gm";
   const inIt = (h: GroupHero) => adventure.heroIds.includes(h.heroId);
@@ -74,9 +75,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
           </div>
 
           <aside className="group-side" aria-label="Play">
-            {despair !== null && (
-              <p className="despair-pill"><span>GM Despair</span><strong>{despair}</strong></p>
-            )}
+            <AdventureDespair initial={despair} adventureId={adventure.id} title={adventure.title} canEdit={isGm} frozen={!adventure.active} />
             <p className="group-gm">
               <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
               <span className="member-who"><span className="member-name">{adventure.gmName}{adventure.gmId === userId ? " (you)" : ""}</span><span className="member-meta">Games Master</span></span>

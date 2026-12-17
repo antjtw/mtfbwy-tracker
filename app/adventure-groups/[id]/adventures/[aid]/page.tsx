@@ -19,11 +19,6 @@ export default async function AdventurePage({ params }: { params: Promise<{ id: 
   const adventure = group?.adventures.find((a) => a.id === aid);
   if (!group || !adventure) notFound();
   const heroes = (await ownedHeroStore(account.userId).list().catch(() => [])).map((h) => ({ id: h.id, name: h.name, description: h.description ?? "" }));
-  // The old despair pools are keyed by adventure name; until Despair moves onto the adventure, show the pool that matches its title
-  const despair = await getStore().despair().then((d) => {
-    const title = adventure.title.toLowerCase();
-    const key = Object.keys(d).filter((k) => k.toLowerCase() !== "other" && title.includes(k.toLowerCase())).sort((a, b) => b.length - a.length)[0];
-    return key !== undefined ? d[key] : null;
-  }).catch(() => null);
+  const despair = await getStore().despair().catch(() => ({}) as Record<string, number>);
   return <AdventureView group={group} adventure={adventure} userId={account.userId} heroes={heroes} despair={despair} />;
 }

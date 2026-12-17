@@ -36,10 +36,11 @@ import { useSheetSave } from "./useSheetSave";
 /** The order the design lists saving rolls in, two to a row */
 const SAVE_ORDER = ["STR", "RES", "AGI", "FOR", "INT", "PRE"] as const;
 
-export function CharacterSheet({ initial, despair, sheet, conditions, readOnly = false, readerNote }: { initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[]; /** Someone reading another player's sheet: nothing they do here is saved, and the edit and rest links are left out */ readOnly?: boolean; readerNote?: string }) {
+export function CharacterSheet({ initial, despair, sheet, conditions, readOnly = false, readerNote, pool: shared }: { /** The adventure whose Despair this Hero feeds, when it is in one */ pool?: { key: string; label: string }; initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[]; /** Someone reading another player's sheet: nothing they do here is saved, and the edit and rest links are left out */ readOnly?: boolean; readerNote?: string }) {
   const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`, 2000, readOnly);
   const ch = chars[0] ?? initial;
-  const pool = despairPool(ch);
+  const pool = shared?.key ?? despairPool(ch);
+  const poolLabel = shared?.label ?? pool;
   const { values, add: addDespair } = usePolledDespair(despair);
   const play = usePlay(initial.id, sheet.used, readOnly);
   const { save, error: saveError } = useSheetSave(initial.id, readOnly);
@@ -98,7 +99,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
       <section className="cs-despair-solo" aria-label="Despair">
         <h2 className="sr-only">Despair</h2>
-        <DespairChip value={values[pool] ?? 0} adventure={pool} />
+        <DespairChip value={values[pool] ?? 0} adventure={poolLabel} />
       </section>
 
       {inFury && (
