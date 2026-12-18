@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DespairControls } from "@/components/vtt/DespairControls";
 import { VitalsTable } from "@/components/vtt/VitalsTable";
-import { despairHistory, logAdventure, vitalsFor } from "@/lib/groups/dashboard";
+import { despairHistory, feedSince, logAdventure, vitalsFor } from "@/lib/groups/dashboard";
 import { loadAdventure } from "@/lib/groups/loadAdventure";
 import { getStore } from "@/lib/store";
 
@@ -14,7 +14,6 @@ const VIEWS = [
   { id: "adversaries", label: "Adversaries", note: "A searchable list of adversaries, and a builder for new ones. Coming soon." },
   { id: "environments", label: "Environments", note: "Environments you can place in a scene. Coming soon." },
   { id: "vitals", label: "Vitals", note: "Every active Hero at a glance: HP, WP, armour and conditions. Coming soon." },
-  { id: "despair", label: "Despair", note: "Adjust the adventure's Despair pool and see its history. Coming soon." },
   { id: "items", label: "Items", note: "Create items and assign them to Heroes. Coming soon." },
   { id: "log", label: "Log", note: "The full record of rolls, spends and changes. Coming soon." },
 ] as const;
@@ -27,19 +26,16 @@ export default async function DashboardPage({ params, searchParams }: { params: 
   const current = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
   const resting = new Set(adventure.inactiveHeroIds);
   const active = group.heroes.filter((h) => adventure.heroIds.includes(h.heroId) && !resting.has(h.heroId));
-  let despair: Record<string, number> = {};
-  let history: Awaited<ReturnType<typeof despairHistory>> = [];
-  if (current.id === "despair") {
-    despair = await getStore().despair().catch(() => ({}) as Record<string, number>);
-    // The first time the Games Master opens it: 1 Despair per active Hero, as the rules say. After that only they change it.
-    if (despair[aid] === undefined) {
-      const start = active.length;
-      await getStore().setDespair(aid, start).catch(() => undefined);
-      await logAdventure(aid, userId, "despair", { source: "start", delta: start, value: start });
-      despair = { ...despair, [aid]: start };
-    }
-    history = await despairHistory(aid);
+  // Despair shows on every view. The first time the Games Master opens the dashboard: 1 per active Hero, as the rules say. After that only they change it.
+  let despair = await getStore().despair().catch(() => ({}) as Record<string, number>);
+  if (despair[aid] === undefined) {
+    const start = active.length;
+    await getStore().setDespair(aid, start).catch(() => undefined);
+    await logAdventure(aid, userId, "despair", { source: "start", delta: start, value: start });
+    despair = { ...despair, [aid]: start };
   }
+  const history = current.id === "log" ? await despairHistory(aid) : [];
+  const feed = current.id === "log" ? (await feedSince(aid, null, 100).catch(() => [])).reverse() : [];
   const vitals = current.id === "vitals" ? await vitalsFor(active) : [];
   const base = `/adventure-groups/${id}/adventures/${aid}/dashboard`;
   return (
@@ -56,12 +52,23 @@ export default async function DashboardPage({ params, searchParams }: { params: 
         <Link className="standalone" href={`/adventure-groups/${id}/adventures/${aid}`}>Back to the adventure</Link>
       </nav>
       <section className="gm-dash-main" aria-labelledby="gm-dash-h">
+        <DespairControls initial={despair} adventureId={aid} />
         <h1 id="gm-dash-h">{current.label}</h1>
-        {current.id === "despair" ? (
+        {current.id === "log" ? (
           <>
-            <p className="lede">The pool every Hero in this adventure feeds. It carries over between sessions, and every roll that adds Despair is kept below.</p>
-            <DespairControls initial={despair} adventureId={aid} />
-            <h2 className="dash-h">History</h2>
+            <p className="lede">Everything that has happened in this adventure, newest first. Despair carries over between sessions, and every roll that adds to it is kept here.</p>
+            <h2 className="dash-h">Rolls and changes</h2>
+            {feed.length === 0 ? <p className="hint">Nothing yet.</p> : (
+              <ul className="dash-history">
+                {feed.map((e) => (
+                  <li key={e.id}>
+                    <span>{e.text}</span>
+                    <time dateTime={e.at}>{new Date(e.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <h2 className="dash-h">Despair history</h2>
             {history.length === 0 ? <p className="hint">Nothing yet.</p> : (
               <ul className="dash-history">
                 {history.map((e, i) => (

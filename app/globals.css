@@ -1659,3 +1659,9 @@ body:has(.vtt-root) .site-footer, body:has(.gm-dash) .site-footer { display: non
 .roll-feed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-xs); }
 .roll-feed-item { display: flex; flex-direction: column; gap: var(--pad-3xs); padding-bottom: var(--pad-xs); border-bottom: 1px solid var(--outline-navy-subdued); font: 400 16px/24px var(--font-body); overflow-wrap: anywhere; }
 .roll-feed-item time { color: var(--text-subdued); font-size: 12px; line-height: 16px; }
+
+/* Despair sits across the top of every dashboard view */
+.dash-despair { flex-direction: row; flex-wrap: wrap; align-items: center; max-width: none; margin: 0 0 var(--pad-lg); padding-bottom: var(--pad-sm); border-bottom: 1px solid var(--outline-navy); }
+.dash-despair .dash-despair-pill { width: 240px; flex: none; }
+.dash-despair-set { flex-basis: 100%; }
+.dash-despair-set summary { min-height: var(--target); display: flex; align-items: center; color: var(--text-gold); cursor: pointer; }
