@@ -28,6 +28,7 @@ export function MapViewer({ mapUrl, grid, label, children }: { mapUrl: string; g
   const [view, setView] = useState<View>({ scale: 1, x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number } | null>(null);
   const fitted = useRef(false);
+  const img = useRef<HTMLImageElement>(null);
 
   const fit = useCallback(() => {
     const el = box.current;
@@ -39,6 +40,9 @@ export function MapViewer({ mapUrl, grid, label, children }: { mapUrl: string; g
   useEffect(() => {
     fitted.current = false;
     setSize(null);
+    // A cached or server-rendered image can finish before onLoad is attached
+    const el = img.current;
+    if (el?.complete && el.naturalWidth) setSize({ w: el.naturalWidth, h: el.naturalHeight });
   }, [mapUrl]);
 
   useEffect(() => {
@@ -111,7 +115,7 @@ export function MapViewer({ mapUrl, grid, label, children }: { mapUrl: string; g
       >
         <div className="map-layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, width: size?.w, height: size?.h }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mapUrl} alt="" draggable={false} onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
+          <img ref={img} src={mapUrl} alt="" draggable={false} onLoad={(e) => setSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })} />
           {grid.gridOn && size ? (
             <svg className="map-grid" width={size.w} height={size.h} aria-hidden="true">
               <defs>
