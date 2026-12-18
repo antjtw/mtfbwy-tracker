@@ -107,11 +107,11 @@ export const ORIGINS: readonly Origin[] = [
   {
     id: "everyman",
     name: "Everyman",
-    grants: [
-      { type: "trait_increase", trait: "INT", amount: 1 },
-      { type: "feature", name: "Resourceful" },
+    grants: [{ type: "feature", name: "Resourceful" }],
+    choices: [
+      { id: "any-trait", label: "Increase any trait by +1", kind: "trait", amount: 1 },
+      { id: "skill", label: "Any one skill", kind: "skill", n: 1 },
     ],
-    choices: [{ id: "skill", label: "Any one skill", kind: "skill", n: 1 }],
   },
   {
     id: "exile",
