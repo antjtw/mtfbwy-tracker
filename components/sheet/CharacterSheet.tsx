@@ -318,7 +318,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} onResult={(text) => { if (ch.id.startsWith("u-")) void fetch("/api/feed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ characterId: ch.id, text }) }).catch(() => undefined); }} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );

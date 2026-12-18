@@ -44,6 +44,8 @@ interface Props {
   /** Sets the number of marked Willpower slots on the sheet */
   setWillpower: (marked: number) => void;
   /** Adds Despair to the character's pool; resolves with the server's figure, or null if it couldn't be saved */
+  /** Called with a plain-English line for every finished roll, for the adventure's feed */
+  onResult?: (text: string) => void;
   addDespair: (body: { characterId: string; rollId: string; delta: number } & Record<string, unknown>) => Promise<{ value: number; clamped: boolean; applied: boolean } | null>;
 }
 
@@ -81,7 +83,7 @@ interface RollOptions {
   noDyad?: boolean;
 }
 
-export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair }: Props) {
+export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair, onResult }: Props) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [label, setLabel] = useState(""); // what is being rolled, such as Perception
@@ -302,7 +304,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     const named = EXTRAS.filter((o) => extrasNow[o.key] > 0).map((o) => `${extrasNow[o.key]}${o.key}`).join(" ");
     if (!dyad) {
       setPhase("idle");
-      setLog((l) => [`${label ? `${label}, ` : ""}${named}${flat ? ` ${signed(flat)}` : ""}: ${extraValues.join(" + ")}${flat ? ` ${signed(flat)}` : ""} = ${extraTotal + flat}`, ...l].slice(0, 6));
+      const line = `${label ? `${label}, ` : ""}${named}${flat ? ` ${signed(flat)}` : ""}: ${extraValues.join(" + ")}${flat ? ` ${signed(flat)}` : ""} = ${extraTotal + flat}`;
+      setLog((l) => [line, ...l].slice(0, 6));
+      onResult?.(line);
       fadeLater();
       return;
     }
@@ -364,7 +368,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     if (w.exhausted && w.changed) notes.push("Every Willpower slot is marked.");
     setApplied(notes);
     const dice = `${out.balance} + ${out.despair}${mod ? ` ${sign(mod)}` : ""}${penaltyUsed ? ` − ${penaltyUsed}` : ""}${out.advantage.length ? ` + A(${out.advantage.join(", ")})` : ""}${out.disadvantage.length ? ` − D(${out.disadvantage.join(", ")})` : ""}`;
-    setLog((l) => [`${label ? `${label}: ` : ""}${dice} = ${out.total} · ${out.label}${extrasNote ? `; ${extrasNote}` : ""}`, ...l].slice(0, 6));
+    const line = `${label ? `${label}: ` : ""}${dice} = ${out.total} · ${out.label}${extrasNote ? `; ${extrasNote}` : ""}${out.effects.gmDespair > 0 ? `; Despair +${out.effects.gmDespair}` : ""}`;
+    setLog((l) => [line, ...l].slice(0, 6));
+    onResult?.(line);
     fadeLater();
   }
 

@@ -1,5 +1,6 @@
 import { readableHero, ownedHeroStore } from "@/lib/accounts/heroStore";
 import type { Executor } from "@/lib/migrate";
+import { groupStore } from "@/lib/groups/store";
 import { withDatabase } from "@/lib/pgExecutor";
 
 type Run = <T>(fn: (x: Executor) => Promise<T>) => Promise<T>;
@@ -79,6 +80,52 @@ export async function setVital(adventureId: string, gm: string, heroId: string, 
   const next = Math.max(0, Math.min(max, value));
   const before = c[field];
   await store.update(heroId, { [field]: next });
-  await logAdventure(adventureId, gm, "vitals", { heroId, name: c.name, field, from: before, to: next }, run);
+  await logAdventure(adventureId, gm, "vitals", { heroId, name: c.name, field, from: before, to: next, by: "gm" }, run);
   return next;
+}
+
+// ---------------------------------------------------------------- the roll feed
+
+const FIELD_LABEL: Record<string, string> = { hp_used: "Hit point", wp_used: "Willpower", ar_used: "Armour" };
+
+export interface FeedEntry {
+  id: number;
+  at: string;
+  kind: string;
+  text: string;
+}
+
+/** True when the user belongs to the group the adventure is in */
+export async function isAdventureMember(adventureId: string, user: string, run: Run = withDatabase): Promise<boolean> {
+  const rows = await run((x) =>
+    x.all("select 1 as ok from v2.adventures a join v2.group_members m on m.group_id = a.group_id where a.id = $1::uuid and m.user_id = $2::uuid", [adventureId, user]),
+  );
+  return rows.length > 0;
+}
+
+function describe(kind: string, d: Record<string, unknown>): string | null {
+  if (kind === "roll") return `${d.name ?? "A Hero"}: ${d.text ?? ""}`;
+  if (kind === "vitals") return `${d.name ?? "A Hero"}: ${FIELD_LABEL[d.field as string] ?? "Slots"} slots used ${d.from} to ${d.to}${d.by === "gm" ? " (Games Master)" : ""}`;
+  if (kind === "despair") return d.source === "start" ? `Despair starts at ${d.value}` : `Games Master set Despair to ${d.value}`;
+  return null;
+}
+
+/** The feed for an adventure: the latest entries, oldest first. With `after`, only what came since that id. */
+export async function feedSince(adventureId: string, after: number | null, limit = 50, run: Run = withDatabase): Promise<FeedEntry[]> {
+  const rows = await run((x) =>
+    after === null
+      ? x.all("select id, at, kind, data from v2.adventure_log where adventure_id = $1::uuid order by id desc limit $2", [adventureId, limit])
+      : x.all("select id, at, kind, data from v2.adventure_log where adventure_id = $1::uuid and id > $3 order by id desc limit $2", [adventureId, limit, after]),
+  );
+  return rows
+    .map((r) => ({ id: Number(r.id), at: new Date(r.at as string).toISOString(), kind: r.kind as string, text: describe(r.kind as string, r.data as Record<string, unknown>) }))
+    .filter((e): e is FeedEntry => e.text !== null)
+    .reverse();
+}
+
+/** Writes a Hero's event to the feed of the adventure it is playing in now. Does nothing when it isn't in a current adventure. */
+export async function logForHero(heroId: string, actor: string | null, kind: string, data: Record<string, unknown>): Promise<void> {
+  const pool = await groupStore().poolForHero(heroId).catch(() => null);
+  if (!pool?.current) return;
+  await logAdventure(pool.adventureId, actor, kind, data);
 }

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
+import { isOwnedHeroId } from "@/lib/accounts/heroStore";
+import { logForHero } from "@/lib/groups/dashboard";
 import { MAX_SLOTS, type CharacterPatch } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -53,5 +55,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
 
   const updated = await store.update(current.id, patch);
+  // Slots marked or cleared on an account Hero show in its adventure's feed
+  if (updated && isOwnedHeroId(id) && access.userId) {
+    for (const key of USED) if (key in patch && patch[key] !== current[key]) await logForHero(id, access.userId, "vitals", { name: current.name, field: key, from: current[key], to: patch[key] });
+  }
   return NextResponse.json(updated);
 }

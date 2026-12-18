@@ -13,7 +13,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
       <section className="vtt-scene" aria-label="Scene">
         <p className="vtt-empty">Scene not loaded yet</p>
       </section>
-      <RollFeed />
+      <RollFeed adventureId={aid} />
     </main>
   );
 }
