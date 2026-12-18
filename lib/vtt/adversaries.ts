@@ -57,6 +57,10 @@ export interface Weapon {
   /** A damage type, such as PHY or FIR */
   damageType: string;
   range: string;
+  /** The item card's properties, such as "Reload 2, Powercell". Empty for a weapon built from scratch. */
+  properties: string;
+  /** The item card it was taken from (content/items), or empty when the Games Master built it */
+  itemId: string;
 }
 
 export interface Feature {
@@ -140,7 +144,7 @@ export function cleanSheet(kind: "adversary" | "environment", raw: unknown): She
   const weapons: Weapon[] = (Array.isArray(r.weapons) ? r.weapons : []).slice(0, 12).flatMap((w) => {
     const o = (w && typeof w === "object" ? w : {}) as Record<string, unknown>;
     const name = text(o.name, 60);
-    return name ? [{ name, attack: int(o.attack, -10, 40, 0), damage: text(o.damage, 24), damageType: text(o.damageType, 8).toUpperCase(), range: text(o.range, 24) }] : [];
+    return name ? [{ name, attack: int(o.attack, -10, 40, 0), damage: text(o.damage, 24), damageType: text(o.damageType, 8).toUpperCase(), range: text(o.range, 24), properties: text(o.properties, 120), itemId: text(o.itemId, 80) }] : [];
   });
   const features: Feature[] = (Array.isArray(r.features) ? r.features : []).slice(0, 16).flatMap((f) => {
     const o = (f && typeof f === "object" ? f : {}) as Record<string, unknown>;

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { StatBlock } from "@/components/vtt/StatBlock";
 import type { Adversary, Kind } from "@/lib/groups/adversaries";
+import { weaponFromCard, weaponGroups } from "@/lib/vtt/weaponPick";
 import { ADVERSARY_TYPES, blankEnvironment, blankSheet, FEATURE_CATEGORIES, suggest, TIERS, typeDef, type Feature, type Sheet, type Weapon } from "@/lib/vtt/adversaries";
 
 const send = (url: string, method: string, body?: unknown) => fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
@@ -45,6 +46,9 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
   const [s, setS] = useState<Sheet>(item?.sheet ?? (kind === "adversary" ? blankSheet() : blankEnvironment()));
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pick, setPick] = useState("");
+  const [changing, setChanging] = useState<number | null>(null);
+  const groups = useMemo(weaponGroups, []);
   const adv = kind === "adversary";
   const noun = adv ? "adversary" : "environment";
   const set = <K extends keyof Sheet>(k: K, v: Sheet[K]) => setS((p) => ({ ...p, [k]: v }));
@@ -53,7 +57,8 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
     setS((p) => {
       const keep = followsSuggestion(p);
       const g = suggest(type, tier);
-      return { ...p, type, tier, difficulty: keep.difficulty ? g.difficulty : p.difficulty, ...(keep.major ? { major: g.major, severe: g.severe, massive: g.massive } : {}), hp: keep.hp ? g.hp : p.hp, triggerPool: keep.triggerPool ? g.triggerPool : p.triggerPool };
+      const was = suggest(p.type, p.tier).attack;
+      return { ...p, type, tier, weapons: p.weapons.map((w) => (w.attack === was ? { ...w, attack: g.attack } : w)), difficulty: keep.difficulty ? g.difficulty : p.difficulty, ...(keep.major ? { major: g.major, severe: g.severe, massive: g.massive } : {}), hp: keep.hp ? g.hp : p.hp, triggerPool: keep.triggerPool ? g.triggerPool : p.triggerPool };
     });
   }
   function resetNumbers() {
@@ -119,20 +124,55 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
 
           <fieldset className="opp-set">
             <legend>Weapons</legend>
-            <p className="note">Attack is {proficient >= 0 ? "+" : ""}{proficient} with a weapon it is proficient with, +0 without. Damage comes from the weapon card.</p>
-            {s.weapons.map((w, i) => (
-              <div className="opp-item" key={i}>
-                <Field id={`w-n-${i}`} label="Weapon"><input id={`w-n-${i}`} value={w.name} maxLength={60} onChange={(e) => setWeapon(i, { name: e.target.value })} /></Field>
-                <div className="opp-numbers">
-                  <NumField id={`w-a-${i}`} label="Attack" value={w.attack} min={-10} max={40} onChange={(n) => setWeapon(i, { attack: n })} />
-                  <Field id={`w-d-${i}`} label="Damage" className="num"><input id={`w-d-${i}`} value={w.damage} maxLength={24} placeholder="2d8+4" onChange={(e) => setWeapon(i, { damage: e.target.value })} /></Field>
-                  <Field id={`w-t-${i}`} label="Damage type" className="num"><input id={`w-t-${i}`} value={w.damageType} maxLength={8} placeholder="PHY" onChange={(e) => setWeapon(i, { damageType: e.target.value })} /></Field>
-                  <Field id={`w-r-${i}`} label="Range" className="num"><input id={`w-r-${i}`} value={w.range} maxLength={24} placeholder="Standard" onChange={(e) => setWeapon(i, { range: e.target.value })} /></Field>
-                </div>
-                <button type="button" className="link-action" onClick={() => set("weapons", s.weapons.filter((_, j) => j !== i))}>Remove<span className="sr-only"> weapon {w.name || i + 1}</span></button>
-              </div>
-            ))}
-            {s.weapons.length < 12 ? <button type="button" className="link-action" onClick={() => set("weapons", [...s.weapons, { name: "", attack: proficient, damage: "", damageType: "", range: "" }])}>{s.weapons.length ? "Add another weapon" : "Add a weapon"}</button> : null}
+            <p className="note">Take weapons from the item cards: damage, type, distance and properties come with them. Attack is {proficient >= 0 ? "+" : ""}{proficient} for a weapon it is proficient with, +0 without.</p>
+            {s.weapons.length > 0 ? (
+              <ul className="opp-list">
+                {s.weapons.map((w, i) => (
+                  <li key={i}>
+                    <div className="opp-row">
+                      <p className="opp-name">{w.name || "New weapon"}</p>
+                      <p className="opp-links">
+                        <button type="button" className="link-action" aria-expanded={changing === i} onClick={() => setChanging(changing === i ? null : i)}>{changing === i ? "Done" : "Change"}<span className="sr-only"> {w.name || `weapon ${i + 1}`}</span></button>
+                        <button type="button" className="link-action" onClick={() => { set("weapons", s.weapons.filter((_, j) => j !== i)); setChanging(null); }}>Remove<span className="sr-only"> {w.name || `weapon ${i + 1}`}</span></button>
+                      </p>
+                    </div>
+                    <p className="opp-facts">{w.attack >= 0 ? "+" : ""}{w.attack} · {w.damage || "no damage set"}{w.damageType ? ` ${w.damageType}` : ""}{w.range ? ` · ${w.range}` : ""}{w.properties ? ` · ${w.properties}` : ""}</p>
+                    <label className="check"><input type="checkbox" checked={w.attack === proficient && proficient !== 0} onChange={(e) => setWeapon(i, { attack: e.target.checked ? proficient : 0 })} /> <span>Proficient with it</span></label>
+                    {changing === i ? (
+                      <div className="opp-item">
+                        <p className="note">{w.itemId ? "This weapon comes from an item card. Change a number only if this adversary's own features alter it, and fold the bonus in." : "Build it here. Print final numbers."}</p>
+                        <Field id={`w-n-${i}`} label="Name"><input id={`w-n-${i}`} value={w.name} maxLength={60} onChange={(e) => setWeapon(i, { name: e.target.value })} /></Field>
+                        <div className="opp-numbers">
+                          <NumField id={`w-a-${i}`} label="Attack" value={w.attack} min={-10} max={40} onChange={(n) => setWeapon(i, { attack: n })} />
+                          <Field id={`w-d-${i}`} label="Damage" className="num"><input id={`w-d-${i}`} value={w.damage} maxLength={24} placeholder="2d8+4" onChange={(e) => setWeapon(i, { damage: e.target.value })} /></Field>
+                          <Field id={`w-t-${i}`} label="Damage type" className="num"><input id={`w-t-${i}`} value={w.damageType} maxLength={8} placeholder="PHY" onChange={(e) => setWeapon(i, { damageType: e.target.value })} /></Field>
+                          <Field id={`w-r-${i}`} label="Range" className="num"><input id={`w-r-${i}`} value={w.range} maxLength={24} placeholder="Far" onChange={(e) => setWeapon(i, { range: e.target.value })} /></Field>
+                        </div>
+                        <Field id={`w-p-${i}`} label="Properties" hint="For example Reload 2, Powercell."><input id={`w-p-${i}`} value={w.properties} maxLength={120} onChange={(e) => setWeapon(i, { properties: e.target.value })} /></Field>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {s.weapons.length < 12 ? (
+              <>
+                <Field id="w-pick" label="Add a weapon from the item cards">
+                  <select id="w-pick" value={pick} onChange={(e) => setPick(e.target.value)}>
+                    <option value="">Choose a weapon</option>
+                    {groups.map((g) => (
+                      <optgroup key={g.label} label={g.label}>
+                        {g.weapons.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </Field>
+                <p className="opp-links">
+                  {pick ? <button type="button" className="link-action" onClick={() => { const w = weaponFromCard(pick, proficient); if (w) { set("weapons", [...s.weapons, w]); setPick(""); } }}>Add this weapon</button> : null}
+                  <button type="button" className="link-action" onClick={() => { set("weapons", [...s.weapons, { name: "", attack: proficient, damage: "", damageType: "", range: "", properties: "", itemId: "" }]); setChanging(s.weapons.length); }}>Build a new weapon instead</button>
+                </p>
+              </>
+            ) : null}
             <Field id="opp-tools" label="Proficient tools" hint="Say what each changes, as a final number."><input id="opp-tools" value={s.tools} maxLength={200} placeholder="Slicer kit (Difficulty 20 to undo its work)" onChange={(e) => set("tools", e.target.value)} /></Field>
           </fieldset>
 

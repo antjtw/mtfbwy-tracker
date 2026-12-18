@@ -27,7 +27,7 @@ export function StatBlock({ name, kind, sheet, marked, level = 3 }: { name: stri
       {sheet.weapons.length ? (
         <ul className="statblock-list">
           {sheet.weapons.map((w, i) => (
-            <li key={i}><strong>{w.name}:</strong> {w.attack >= 0 ? "+" : ""}{w.attack} · {w.damage}{w.damageType ? ` ${w.damageType}` : ""}{w.range ? ` · ${w.range}` : ""}</li>
+            <li key={i}><strong>{w.name}:</strong> {w.attack >= 0 ? "+" : ""}{w.attack} · {w.damage}{w.damageType ? ` ${w.damageType}` : ""}{w.range ? ` · ${w.range}` : ""}{w.properties ? ` · ${w.properties}` : ""}</li>
           ))}
         </ul>
       ) : null}

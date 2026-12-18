@@ -43,9 +43,9 @@ describe("encounter budget", () => {
 
 describe("cleaning a sheet", () => {
   it("fills missing numbers from the type and tier, and ignores junk", () => {
-    const s = cleanSheet("adversary", { type: "skirmisher", tier: 2, weapons: [{ name: "Vibroblade", attack: 6, damage: "2d8+3", damageType: "phy", range: "Close" }, { nope: 1 }], features: [{ name: "Lunge", category: "Nonsense" }] });
+    const s = cleanSheet("adversary", { type: "skirmisher", tier: 2, weapons: [{ name: "Vibroblade", attack: 6, damage: "2d8+3", damageType: "phy", range: "Close", properties: "Reliable +1", itemId: "vibroblade" }, { nope: 1 }], features: [{ name: "Lunge", category: "Nonsense" }] });
     expect(s).toMatchObject({ difficulty: 18, major: 9, hp: 7 });
-    expect(s.weapons).toEqual([{ name: "Vibroblade", attack: 6, damage: "2d8+3", damageType: "PHY", range: "Close" }]);
+    expect(s.weapons).toEqual([{ name: "Vibroblade", attack: 6, damage: "2d8+3", damageType: "PHY", range: "Close", properties: "Reliable +1", itemId: "vibroblade" }]);
     expect(s.features[0].category).toBe("Passive");
   });
   it("gives an environment no stats", () => {
