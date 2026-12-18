@@ -1,34 +1,29 @@
 /**
- * Token conditions. A token can have several at once. Each shows as a small chip on the token's rim (a short code on its own colour),
- * and a few also tint the portrait: see `overlayFor`. Conditions are recorded and shown only; nothing about them is automated.
- * The curved-label rings from the Figma file were a workaround there and are no longer used.
+ * Token conditions. A token can have several at once. They are shown as plain small-caps text on the token's name plate, with a fine outline
+ * round the token when it has any, so nothing coloured sits on the map. A few also tint the portrait: see `overlaysFor`.
+ * Conditions are recorded and shown only; nothing about them is automated.
  */
 export interface ConditionDef {
   key: string;
   label: string;
-  /** Two letters for the chip */
-  short: string;
-  /** Chip background, and the text colour that reads on it */
-  colour: string;
-  text: string;
   /** Whether the token still shows its direction arrow (not when it is lying down, dying or gone) */
   arrow: boolean;
 }
 
 export const CONDITIONS: ConditionDef[] = [
-  { key: "hologram", label: "Hologram", short: "HO", colour: "#3b82f6", text: "#ffffff", arrow: true },
-  { key: "dying", label: "Dying", short: "DY", colour: "#c02b3d", text: "#ffffff", arrow: false },
-  { key: "destroyed", label: "Destroyed", short: "DE", colour: "#5b5f66", text: "#ffffff", arrow: false },
-  { key: "frightened", label: "Frightened", short: "FR", colour: "#8e5ad0", text: "#ffffff", arrow: true },
-  { key: "hidden", label: "Hidden", short: "HI", colour: "#4f6272", text: "#ffffff", arrow: true },
-  { key: "ignited", label: "Ignited", short: "IG", colour: "#d9571f", text: "#ffffff", arrow: true },
-  { key: "immobilised", label: "Immobilised", short: "IM", colour: "#2f7fc4", text: "#ffffff", arrow: true },
-  { key: "influenced", label: "Influenced", short: "IF", colour: "#b6428f", text: "#ffffff", arrow: true },
-  { key: "ionised", label: "Ionised", short: "IO", colour: "#2cb4c8", text: "#0b1320", arrow: true },
-  { key: "prone", label: "Prone", short: "PR", colour: "#8a6d3b", text: "#ffffff", arrow: false },
-  { key: "stunned", label: "Stunned", short: "ST", colour: "#e3b02a", text: "#0b1320", arrow: true },
-  { key: "unconscious", label: "Unconscious", short: "UN", colour: "#4a5a8a", text: "#ffffff", arrow: true },
-  { key: "weakened", label: "Weakened", short: "WE", colour: "#7c8f3a", text: "#ffffff", arrow: true },
+  { key: "hologram", label: "Hologram", arrow: true },
+  { key: "dying", label: "Dying", arrow: false },
+  { key: "destroyed", label: "Destroyed", arrow: false },
+  { key: "frightened", label: "Frightened", arrow: true },
+  { key: "hidden", label: "Hidden", arrow: true },
+  { key: "ignited", label: "Ignited", arrow: true },
+  { key: "immobilised", label: "Immobilised", arrow: true },
+  { key: "influenced", label: "Influenced", arrow: true },
+  { key: "ionised", label: "Ionised", arrow: true },
+  { key: "prone", label: "Prone", arrow: false },
+  { key: "stunned", label: "Stunned", arrow: true },
+  { key: "unconscious", label: "Unconscious", arrow: true },
+  { key: "weakened", label: "Weakened", arrow: true },
 ];
 
 export const conditionDef = (key: string | null | undefined) => CONDITIONS.find((c) => c.key === key) ?? null;

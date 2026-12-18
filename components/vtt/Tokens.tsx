@@ -61,7 +61,6 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
   const inner = 1.5 * k;
   const overlays = overlaysFor(t.conditions);
   const showArrow = showsArrow(t.conditions);
-  const chips = t.conditions.map(conditionDef).filter((c): c is NonNullable<typeof c> => c !== null);
 
   const summary = [t.label, t.number !== null ? `number ${t.number}` : "", listConditions(t.conditions)].filter(Boolean).join(", ");
 
@@ -74,11 +73,6 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
     const a = (deg + 360) % 360;
     return Math.round(e.shiftKey ? Math.round(a / 15) * 15 : a) % 360;
   };
-
-  // Chips sit on the rim from the top left, going round anticlockwise
-  const chipSize = Math.min(28, Math.max(18, size * 0.38));
-  const rim = size / 2;
-  const chipStep = (chipSize * 0.95) / rim;
 
   return (
     <div
@@ -173,34 +167,16 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
 
       </div>
 
-      {chips.map((c, i) => {
-        const a = ((315 * Math.PI) / 180) - i * chipStep;
-        return (
-          <span
-            key={c.key}
-            className="mt-chip"
-            title={c.label}
-            aria-hidden="true"
-            style={{
-              width: chipSize,
-              height: chipSize,
-              left: rim + rim * Math.sin(a) - chipSize / 2,
-              top: rim - rim * Math.cos(a) - chipSize / 2,
-              background: c.colour,
-            }}
-          >
-            <ConditionIcon k={c.key} colour={c.text} />
-          </span>
-        );
-      })}
+      {t.conditions.length > 0 ? <span className="mt-aura" style={{ inset: -4 * k, borderColor: ring }} aria-hidden="true" /> : null}
 
       {t.number !== null ? (
         <span className="mt-number" style={{ fontSize: Math.max(12, size * 0.3), minWidth: size * 0.4 }} aria-hidden="true">
           {t.number}
         </span>
       ) : null}
-      <span className="map-token-name" style={{ fontSize: Math.min(16, Math.max(12, size * 0.22)), top: size + 4 }} aria-hidden="true">
-        {t.label}
+      <span className="map-token-plate" style={{ top: size + 4 }} aria-hidden="true">
+        <span className="map-token-name" style={{ fontSize: Math.min(16, Math.max(12, size * 0.22)) }}>{t.label}</span>
+        {t.conditions.length > 0 ? <span className="map-token-conditions">{t.conditions.map((c) => conditionDef(c)?.label).filter(Boolean).join(" · ")}</span> : null}
       </span>
 
       {t.canMove && onLook ? (
@@ -234,12 +210,6 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
       ) : null}
     </div>
   );
-}
-
-/** A condition's glyph, from public/tokens/conditions/<key>.svg, drawn as a mask so it takes whatever colour it is given. Replace a file to change the icon. */
-function ConditionIcon({ k, colour, className }: { k: string; colour: string; className?: string }) {
-  const url = `url(/tokens/conditions/${k}.svg)`;
-  return <span className={`mt-chip-icon${className ? ` ${className}` : ""}`} aria-hidden="true" style={{ background: colour, WebkitMaskImage: url, maskImage: url }} />;
 }
 
 function Overlay({ inset, src, blend }: { inset: number; src: string; blend?: boolean }) {
@@ -356,7 +326,6 @@ export function TokenMenu({ token, at, gm, onLook, onClose }: { token: TokenView
                   checked={token.conditions.includes(c.key)}
                   onChange={(e) => onLook(token.id, { conditions: cleanConditions(e.target.checked ? [...token.conditions, c.key] : token.conditions.filter((k) => k !== c.key)) ?? [] })}
                 />
-                <ConditionIcon k={c.key} colour={c.colour} className="token-menu-icon" />
                 <span>{c.label}</span>
               </label>
             ))}
