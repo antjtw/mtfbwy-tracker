@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useMapScale } from "@/components/vtt/MapViewer";
 import { CONDITIONS, cleanConditions, conditionDef, listConditions, overlaysFor, showsArrow } from "@/lib/vtt/conditions";
 import { sizePx, TOKEN_SIZES, type TokenSize } from "@/lib/vtt/sizes";
@@ -167,7 +167,7 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
 
       </div>
 
-      {t.conditions.length > 0 ? <span className="mt-aura" style={{ inset: -4 * k, borderColor: ring }} aria-hidden="true" /> : null}
+      {t.conditions.length > 0 ? <ConditionArc size={size} conditions={t.conditions} /> : null}
 
       {t.number !== null ? (
         <span className="mt-number" style={{ fontSize: Math.max(12, size * 0.3), minWidth: size * 0.4 }} aria-hidden="true">
@@ -176,7 +176,7 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
       ) : null}
       <span className="map-token-plate" style={{ top: size + 4 }} aria-hidden="true">
         <span className="map-token-name" style={{ fontSize: Math.min(16, Math.max(12, size * 0.22)) }}>{t.label}</span>
-        {t.conditions.length > 0 ? <span className="map-token-conditions">{t.conditions.map((c) => conditionDef(c)?.label).filter(Boolean).join(" · ")}</span> : null}
+        {t.conditions.length > 0 ? <span className="map-token-conditions">{listConditionNames(t.conditions)}</span> : null}
       </span>
 
       {t.canMove && onLook ? (
@@ -209,6 +209,42 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
         </div>
       ) : null}
     </div>
+  );
+}
+
+const listConditionNames = (conditions: string[]) => conditions.map((c) => conditionDef(c)?.label).filter(Boolean).join(" · ");
+
+/**
+ * Text curved round the outside of the token, as in the Figma rings: one condition shows its name, two or more show a count ("3 conditions").
+ * It sits over the top of the token and stays upright when the token turns. The full list is on the name plate when the token is hovered or focused.
+ */
+function ConditionArc({ size, conditions }: { size: number; conditions: string[] }) {
+  const id = useId().replace(/:/g, "");
+  const text = (conditions.length === 1 ? (conditionDef(conditions[0])?.label ?? "") : `${conditions.length} conditions`).toUpperCase();
+  const c = size / 2;
+  const fs = Math.max(8, size * 0.16);
+  const r = c + Math.max(3, size * 0.06); // the baseline: letters stand outwards from here
+  const span = 160;
+  const arcLength = r * ((span * Math.PI) / 180);
+  const natural = text.length * fs * 0.72;
+  const fit = natural > arcLength * 0.95 ? arcLength * 0.95 : undefined;
+  const point = (deg: number) => {
+    const a = (deg * Math.PI) / 180;
+    return `${(c + r * Math.sin(a)).toFixed(2)} ${(c - r * Math.cos(a)).toFixed(2)}`;
+  };
+  // One clockwise arc over the top of the token, so the letters read left to right and stay clear of the name plate underneath
+  const d = `M ${point(-span / 2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${point(span / 2)}`;
+  return (
+    <svg className="mt-arc" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <defs>
+        <path id={`${id}a`} d={d} />
+      </defs>
+      <text fontSize={fs} textAnchor="middle" letterSpacing={fs * 0.08}>
+        <textPath href={`#${id}a`} startOffset="50%" textLength={fit} lengthAdjust="spacingAndGlyphs">
+          {text}
+        </textPath>
+      </text>
+    </svg>
   );
 }
 

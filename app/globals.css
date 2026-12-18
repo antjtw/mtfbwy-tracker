@@ -1736,7 +1736,9 @@ body:has(.vtt-root) .site-footer, body:has(.gm-dash) .site-footer { display: non
 .mt-rotate-knob { box-sizing: border-box; border-style: solid; border-color: var(--outline-gold, #e8b84a); border-radius: 50%; background: var(--surface-navy-darker, #0b1320); }
 .token-menu-clear { grid-column: 1 / -1; margin-top: var(--pad-2xs); }
 .mt-body { position: absolute; inset: 0; transform-origin: 50% 50%; }
-.mt-aura { position: absolute; box-sizing: border-box; border: 1px solid; border-radius: 50%; opacity: 0.6; pointer-events: none; }
 .map-token-plate { position: absolute; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: max-content; max-width: 280px; padding: 2px 8px 3px; border-radius: 6px; background: rgba(8, 14, 24, 0.82); pointer-events: none; }
 .map-token-name { white-space: nowrap; color: var(--text-default); font-family: var(--font-body); }
-.map-token-conditions { color: var(--text-subdued, #a9b4c4); font: 600 11px/14px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+.mt-arc { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.mt-arc text { fill: #fff; font-family: var(--font-body); font-weight: 800; stroke: rgba(8, 14, 24, 0.9); stroke-width: 0.18em; paint-order: stroke; stroke-linejoin: round; }
+.map-token-conditions { display: none; color: var(--text-subdued, #a9b4c4); font: 600 11px/14px var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+.map-token:hover .map-token-conditions, .map-token:focus-within .map-token-conditions { display: block; }
