@@ -1,6 +1,6 @@
 /**
  * Each Hero's ring colour on the map, from the Character tokens v2 designs (campaign-2 / <name> / primary).
- * Heroes missing here get the default gold ring (the Heroes with no token design yet, and Sebastian Quickfin, whose ring colour I could not read).
+ * Heroes missing here get the default gold ring (Heroes with no token design on the page, and Sebastian Quickfin, whose ring colour could not be read).
  */
 export const DEFAULT_RING = "#e8b84a";
 
@@ -25,7 +25,6 @@ const RING_BY_SLUG: Record<string, string> = {
   "rue-dahlia": "#de8b62",
   "tabitha-topaz": "#d2872c",
   "tholo-endin": "#5e819f",
-  "tim": "#94c7d1",
   "tristan-topaz": "#d2872c",
   "vesh-caldrin": "#b8860c",
   "vomdek-vus": "#5260e0",
