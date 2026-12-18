@@ -1,3 +1,4 @@
+import { SceneStage } from "@/components/vtt/SceneStage";
 import { RollFeed } from "@/components/vtt/RollFeed";
 import { loadAdventure } from "@/lib/groups/loadAdventure";
 
@@ -10,9 +11,7 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
   return (
     <main id="main" className="vtt-root">
       <h1 className="sr-only">{adventure.title}: game</h1>
-      <section className="vtt-scene" aria-label="Scene">
-        <p className="vtt-empty">Scene not loaded yet</p>
-      </section>
+      <SceneStage adventureId={aid} />
       <RollFeed adventureId={aid} />
     </main>
   );

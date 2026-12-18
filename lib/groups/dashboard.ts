@@ -106,6 +106,7 @@ export async function isAdventureMember(adventureId: string, user: string, run: 
 function describe(kind: string, d: Record<string, unknown>): string | null {
   if (kind === "roll") return `${d.name ?? "A Hero"}: ${d.text ?? ""}`;
   if (kind === "vitals") return `${d.name ?? "A Hero"}: ${FIELD_LABEL[d.field as string] ?? "Slots"} slots used ${d.from} to ${d.to}${d.by === "gm" ? " (Games Master)" : ""}`;
+  if (kind === "scene") return d.name ? `Games Master opened the scene: ${d.name}` : "Games Master cleared the scene";
   if (kind === "despair") return d.source === "start" ? `Despair starts at ${d.value}` : `Games Master set Despair to ${d.value}`;
   return null;
 }

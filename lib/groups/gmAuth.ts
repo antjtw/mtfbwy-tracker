@@ -1,0 +1,27 @@
+import { NextResponse } from "next/server";
+import { getAccount } from "@/lib/accounts/session";
+import { isAdventureMember } from "@/lib/groups/dashboard";
+import { groupStore } from "@/lib/groups/store";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (v: string) => UUID.test(v);
+
+type Gate = { ok: true; userId: string } | { ok: false; res: NextResponse };
+
+/** For routes only an adventure's Games Master may use */
+export async function requireGm(aid: string): Promise<Gate> {
+  const account = await getAccount();
+  if (!account) return { ok: false, res: NextResponse.json({ error: "unauthorised" }, { status: 401 }) };
+  if (!isUuid(aid)) return { ok: false, res: NextResponse.json({ error: "not_found" }, { status: 404 }) };
+  const access = await groupStore().adventureAccess(aid, account.userId).catch(() => null);
+  if (!access?.gm) return { ok: false, res: NextResponse.json({ error: "forbidden" }, { status: 403 }) };
+  return { ok: true, userId: account.userId };
+}
+
+/** For routes any member of the adventure's group may use */
+export async function requireMember(aid: string): Promise<Gate> {
+  const account = await getAccount();
+  if (!account) return { ok: false, res: NextResponse.json({ error: "unauthorised" }, { status: 401 }) };
+  if (!isUuid(aid) || !(await isAdventureMember(aid, account.userId).catch(() => false))) return { ok: false, res: NextResponse.json({ error: "not_found" }, { status: 404 }) };
+  return { ok: true, userId: account.userId };
+}

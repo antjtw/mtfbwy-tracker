@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DespairControls } from "@/components/vtt/DespairControls";
+import { ScenesManager } from "@/components/vtt/ScenesManager";
 import { VitalsTable } from "@/components/vtt/VitalsTable";
 import { despairHistory, feedSince, logAdventure, vitalsFor } from "@/lib/groups/dashboard";
 import { loadAdventure } from "@/lib/groups/loadAdventure";
+import { listScenes } from "@/lib/groups/scenes";
 import { getStore } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +38,7 @@ export default async function DashboardPage({ params, searchParams }: { params: 
   }
   const history = current.id === "log" ? await despairHistory(aid) : [];
   const feed = current.id === "log" ? (await feedSince(aid, null, 100).catch(() => [])).reverse() : [];
+  const scenes = current.id === "scenes" ? await listScenes(aid).catch(() => []) : [];
   const vitals = current.id === "vitals" ? await vitalsFor(active) : [];
   const base = `/adventure-groups/${id}/adventures/${aid}/dashboard`;
   return (
@@ -79,6 +82,11 @@ export default async function DashboardPage({ params, searchParams }: { params: 
                 ))}
               </ul>
             )}
+          </>
+        ) : current.id === "scenes" ? (
+          <>
+            <p className="lede">Maps and places for the game. Launch one and every player&rsquo;s screen switches to it.</p>
+            <ScenesManager adventureId={aid} initial={scenes} />
           </>
         ) : current.id === "vitals" ? (
           <>
