@@ -16,6 +16,11 @@ alter table v2.scenes enable row level security;
 alter table v2.adventures add column if not exists active_scene_id uuid;
 
 -- Map images: a public bucket (paths are unguessable), up to 10 MB each
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('maps', 'maps', true, 10485760, array['image/png', 'image/jpeg', 'image/webp'])
-on conflict (id) do nothing;
+do $$
+begin
+  if to_regclass('storage.buckets') is not null then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+    values ('maps', 'maps', true, 10485760, array['image/png', 'image/jpeg', 'image/webp'])
+    on conflict (id) do nothing;
+  end if;
+end $$;
