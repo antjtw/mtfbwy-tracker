@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { MapViewer } from "@/components/vtt/MapViewer";
 import { TokenLayer, TokenMenu, useTokens, type TokenView } from "@/components/vtt/Tokens";
+import { GRID_DEFAULT } from "@/lib/vtt/sizes";
 
 interface LiveScene {
   id: string;
@@ -57,7 +58,7 @@ export function SceneStage({ adventureId }: { adventureId: string }) {
   return (
     <div className="vtt-scene">
       <MapViewer mapUrl={scene.mapUrl} grid={scene} label={`Scene: ${scene.name}`}>
-        <TokenLayer tokens={tokens} size={scene.gridOn ? scene.gridSize : 70} step={scene.gridOn ? scene.gridSize : 35} onMove={move} onLook={look} onMenu={(id, at) => setMenu({ id, at })} />
+        <TokenLayer tokens={tokens} step={scene.gridOn ? scene.gridSize : GRID_DEFAULT} onMove={move} onLook={look} onMenu={(id, at) => setMenu({ id, at })} />
       </MapViewer>
       {menu && tokens.find((t) => t.id === menu.id)?.canMove ? <TokenMenu token={tokens.find((t) => t.id === menu.id)!} at={menu.at} gm={gm} onLook={look} onClose={() => setMenu(null)} /> : null}
     </div>

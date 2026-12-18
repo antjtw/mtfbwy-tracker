@@ -1,4 +1,5 @@
 import { withDatabase } from "../pgExecutor";
+import { GRID_DEFAULT, type TokenSize } from "../vtt/sizes";
 import type { Executor } from "../migrate";
 
 type Run = <T>(fn: (x: Executor) => Promise<T>) => Promise<T>;
@@ -11,8 +12,10 @@ export interface Token {
   portrait: string | null;
   x: number;
   y: number;
-  /** One of lib/vtt/conditions, or null */
-  condition: string | null;
+  /** tiny, small, medium, large or huge: see lib/vtt/sizes */
+  size: TokenSize;
+  /** Keys from lib/vtt/conditions, in that list's order */
+  conditions: string[];
   /** Degrees clockwise from facing up */
   facing: number;
   /** Shown on the token when set, so one of many alike can be told apart */
@@ -23,7 +26,7 @@ export interface Token {
 
 export const MAX_COORD = 20000;
 const DEFAULT_SPOT = 140;
-const SPACING = 80;
+const SPACING = GRID_DEFAULT;
 
 const COLOUR = /^#[0-9a-f]{6}$/i;
 export const validColour = (c: unknown): c is string => typeof c === "string" && COLOUR.test(c);
@@ -47,7 +50,7 @@ export async function tokensForScene(adventureId: string, sceneId: string, viewe
   );
   const rows = await run((x) =>
     x.all(
-      `select t.id, t.kind, t.label, t.colour, t.x, t.y, t.condition, t.facing, t.number, h.owner_id, h.hero #>> '{identity,portrait}' as portrait, h.name
+      `select t.id, t.kind, t.label, t.colour, t.x, t.y, t.conditions, t.facing, t.number, t.size, h.owner_id, h.hero #>> '{identity,portrait}' as portrait, h.name
          from v2.scene_tokens t
          join v2.scenes s on s.id = t.scene_id and s.adventure_id = $2::uuid
          left join v2.heroes h on h.id = t.hero_id
@@ -65,7 +68,8 @@ export async function tokensForScene(adventureId: string, sceneId: string, viewe
     portrait: (r.portrait as string | null) ?? null,
     x: Number(r.x),
     y: Number(r.y),
-    condition: (r.condition as string | null) ?? null,
+    size: r.size as TokenSize,
+    conditions: Array.isArray(r.conditions) ? (r.conditions as string[]) : [],
     facing: Number(r.facing),
     number: r.number == null ? null : Number(r.number),
     canMove: isGm || (r.kind === "hero" && r.owner_id === viewerId),
@@ -88,36 +92,37 @@ export async function moveToken(adventureId: string, tokenId: string, viewerId: 
 }
 
 /** Adds one or more markers in a row. When `numbered`, each gets the next free number among markers with the same name in the scene. */
-export async function addMarkers(adventureId: string, sceneId: string, label: string, colour: string, quantity: number, numbered: boolean, run: Run = withDatabase): Promise<boolean> {
+export async function addMarkers(adventureId: string, sceneId: string, label: string, colour: string, quantity: number, numbered: boolean, size: TokenSize = "medium", run: Run = withDatabase): Promise<boolean> {
   const rows = await run((x) =>
     x.all(
-      `insert into v2.scene_tokens (scene_id, kind, label, colour, x, y, number)
-       select s.id, 'marker', $3, $4,
+      `insert into v2.scene_tokens (scene_id, kind, label, colour, size, x, y, number)
+       select s.id, 'marker', $3, $4, $7,
               coalesce(s.start_x, ${DEFAULT_SPOT}) + 200 + ((g.i - 1 + c.n) % 10) * ${SPACING},
               coalesce(s.start_y, ${DEFAULT_SPOT}) + ((g.i - 1 + c.n) / 10) * ${SPACING},
               case when $6::boolean then coalesce((select max(t.number) from v2.scene_tokens t where t.scene_id = s.id and t.kind = 'marker' and t.label = $3), 0) + g.i end
          from v2.scenes s, generate_series(1, $5::int) as g(i),
               lateral (select count(*)::int as n from v2.scene_tokens e where e.scene_id = s.id and e.kind = 'marker') c
         where s.id = $2::uuid and s.adventure_id = $1::uuid returning id`,
-      [adventureId, sceneId, label, colour, quantity, numbered],
+      [adventureId, sceneId, label, colour, quantity, numbered, size],
     ),
   );
   return rows.length > 0;
 }
 
 export interface LookPatch {
-  condition?: string | null;
+  conditions?: string[];
   facing?: number;
   numbered?: boolean;
+  size?: TokenSize;
 }
 
-export type LookResult = { ok: false } | { ok: true; label: string; condition: string | null; conditionChanged: boolean };
+export type LookResult = { ok: false } | { ok: true; label: string; conditions: string[]; conditionsChanged: boolean };
 
 /** Changes how a token looks. Facing: whoever may move it. Condition and numbers: the Games Master only. */
 export async function setTokenLook(adventureId: string, tokenId: string, viewerId: string, isGm: boolean, p: LookPatch, run: Run = withDatabase): Promise<LookResult> {
   const found = await run((x) =>
     x.all(
-      `select t.kind, t.label, t.condition, t.number, t.scene_id, h.owner_id, h.name
+      `select t.kind, t.label, t.conditions, t.number, t.scene_id, h.owner_id, h.name
          from v2.scene_tokens t join v2.scenes s on s.id = t.scene_id and s.adventure_id = $1::uuid
          left join v2.heroes h on h.id = t.hero_id
         where t.id = $2::uuid`,
@@ -127,7 +132,7 @@ export async function setTokenLook(adventureId: string, tokenId: string, viewerI
   const t = found[0];
   if (!t) return { ok: false };
   const mine = t.kind === "hero" && t.owner_id === viewerId;
-  if (!isGm && !(mine && p.condition === undefined && p.numbered === undefined)) return { ok: false };
+  if (!isGm && !(mine && p.conditions === undefined && p.numbered === undefined && p.size === undefined)) return { ok: false };
 
   const sets: string[] = [];
   const vals: unknown[] = [tokenId];
@@ -135,7 +140,11 @@ export async function setTokenLook(adventureId: string, tokenId: string, viewerI
     vals.push(v);
     sets.push(`${col} = $${vals.length}`);
   };
-  if (p.condition !== undefined) add("condition", p.condition);
+  if (p.conditions !== undefined) {
+    vals.push(p.conditions);
+    sets.push(`conditions = $${vals.length}::text[]`);
+  }
+  if (p.size !== undefined) add("size", p.size);
   if (p.facing !== undefined) add("facing", ((Math.round(p.facing) % 360) + 360) % 360);
   if (p.numbered === false) sets.push("number = null");
   if (p.numbered === true && t.number == null) {
@@ -144,9 +153,9 @@ export async function setTokenLook(adventureId: string, tokenId: string, viewerI
   }
   if (sets.length) await run((x) => x.all(`update v2.scene_tokens set ${sets.join(", ")} where id = $1::uuid`, vals));
   const label = t.kind === "hero" ? ((t.name as string | null) ?? (t.label as string)) : (t.label as string);
-  const before = (t.condition as string | null) ?? null;
-  const after = p.condition === undefined ? before : p.condition;
-  return { ok: true, label, condition: after, conditionChanged: after !== before };
+  const before = Array.isArray(t.conditions) ? (t.conditions as string[]) : [];
+  const after = p.conditions === undefined ? before : p.conditions;
+  return { ok: true, label, conditions: after, conditionsChanged: after.join() !== before.join() };
 }
 
 /** Removes a Games Master marker. Hero tokens can't be removed this way: they follow the Hero being active in the adventure. */

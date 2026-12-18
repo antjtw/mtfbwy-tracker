@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMapScale } from "@/components/vtt/MapViewer";
-import { CONDITIONS, conditionDef } from "@/lib/vtt/conditions";
+import { CONDITIONS, cleanConditions, conditionDef, listConditions, overlaysFor, showsArrow } from "@/lib/vtt/conditions";
+import { sizePx, TOKEN_SIZES, type TokenSize } from "@/lib/vtt/sizes";
 import { ringColour } from "@/lib/vtt/tokenColours";
 
 export interface TokenView {
@@ -11,17 +12,18 @@ export interface TokenView {
   label: string;
   colour: string;
   portrait: string | null;
+  size: TokenSize;
   x: number;
   y: number;
-  condition: string | null;
+  conditions: string[];
   facing: number;
   number: number | null;
   canMove: boolean;
 }
 
 export type MoveFn = (id: string, x: number, y: number, commit?: boolean) => void;
-export type LookPatch = { condition?: string | null; facing?: number; numbered?: boolean };
-export type LookFn = (id: string, patch: LookPatch) => void;
+export type LookPatch = { conditions?: string[]; facing?: number; numbered?: boolean; size?: TokenSize };
+export type LookFn = (id: string, patch: LookPatch, commit?: boolean) => void;
 export type MenuFn = (id: string, at: { x: number; y: number }) => void;
 
 export const initials = (label: string) =>
@@ -35,33 +37,53 @@ export const initials = (label: string) =>
 const TURN = 45;
 
 /** Round tokens drawn on the map. Drag one, or focus it and use the arrow keys (a step is one square). `size` is the diameter in map pixels. */
-export function TokenLayer({ tokens, size, step, onMove, onLook, onMenu }: { tokens: TokenView[]; size: number; step: number; onMove: MoveFn; onLook?: LookFn; onMenu?: MenuFn }) {
+export function TokenLayer({ tokens, step, onMove, onLook, onMenu }: { tokens: TokenView[]; step: number; onMove: MoveFn; onLook?: LookFn; onMenu?: MenuFn }) {
   return (
     <>
       {tokens.map((t) => (
-        <Token key={t.id} token={t} size={size} step={step} onMove={onMove} onLook={onLook} onMenu={onMenu} />
+        <Token key={t.id} token={t} step={step} onMove={onMove} onLook={onLook} onMenu={onMenu} />
       ))}
     </>
   );
 }
 
-/** What a token looks like: the character's ring and portrait, then the condition's ring and overlay, the direction arrow, and the number */
-function Token({ token: t, size, step, onMove, onLook, onMenu }: { token: TokenView; size: number; step: number; onMove: MoveFn; onLook?: LookFn; onMenu?: MenuFn }) {
+/** What a token looks like: the character's ring and portrait, any overlays from its conditions, the direction arrow, a chip per condition, and the number */
+function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; step: number; onMove: MoveFn; onLook?: LookFn; onMenu?: MenuFn }) {
   const scale = useMapScale();
+  const size = sizePx(t.size);
+  const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ px: number; py: number; x: number; y: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [rotating, setRotating] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
-  const cond = conditionDef(t.condition);
   const ring = t.kind === "hero" ? ringColour(t.label) : t.colour;
   const k = size / 48; // the designs are drawn at 48px
-  const showArrow = cond ? cond.arrow : true;
   const inner = 1.5 * k;
+  const overlays = overlaysFor(t.conditions);
+  const showArrow = showsArrow(t.conditions);
+  const chips = t.conditions.map(conditionDef).filter((c): c is NonNullable<typeof c> => c !== null);
 
-  const summary = [t.label, t.number !== null ? `number ${t.number}` : "", cond ? cond.label.toLowerCase() : ""].filter(Boolean).join(", ");
+  const summary = [t.label, t.number !== null ? `number ${t.number}` : "", listConditions(t.conditions)].filter(Boolean).join(", ");
+
+  // The knob you drag to turn the token: a little outside the rim, at the end of the arrow
+  const knob = 28 / scale;
+  const gap = 6 / scale;
+  const angleOf = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    const deg = (Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180) / Math.PI;
+    const a = (deg + 360) % 360;
+    return Math.round(e.shiftKey ? Math.round(a / 15) * 15 : a) % 360;
+  };
+
+  // Chips sit on the rim from the top left, going round anticlockwise
+  const chipSize = Math.min(26, Math.max(16, size * 0.34));
+  const rim = size / 2;
+  const chipStep = (chipSize * 0.95) / rim;
 
   return (
     <div
-      className={`map-token${t.canMove ? " can-move" : ""}${dragging ? " dragging" : ""}`}
+      ref={box}
+      className={`map-token${t.canMove ? " can-move" : ""}${dragging ? " dragging" : ""}${rotating ? " rotating" : ""}`}
       style={{ left: t.x - size / 2, top: t.y - size / 2, width: size, height: size }}
       role={t.canMove ? "button" : "img"}
       tabIndex={t.canMove ? 0 : -1}
@@ -120,6 +142,7 @@ function Token({ token: t, size, step, onMove, onLook, onMenu }: { token: TokenV
         onMove(t.id, t.x + d[0], t.y + d[1], true);
       }}
     >
+      <div className="mt-body" style={{ transform: `rotate(${t.facing}deg)` }}>
       <div className="mt-face" style={{ borderColor: ring, borderWidth: inner, background: t.kind === "marker" ? t.colour : undefined }}>
         {t.kind === "hero" && t.portrait && !imgFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -131,36 +154,86 @@ function Token({ token: t, size, step, onMove, onLook, onMenu }: { token: TokenV
         )}
       </div>
 
-      {/* Overlays sit on the portrait: 45 of the 48 pixels, centred */}
-      {t.condition === "hologram" ? <Overlay inset={inner} src="/tokens/overlay-hologram.svg" /> : null}
-      {t.condition === "dying" ? <Overlay inset={inner} src="/tokens/overlay-dying.svg" /> : null}
-      {t.condition === "destroyed" ? (
+      {/* Overlays sit on the portrait, inside the ring */}
+      {overlays.includes("hologram") ? <Overlay inset={inner} src="/tokens/overlay-hologram.svg" /> : null}
+      {overlays.includes("dying") ? <Overlay inset={inner} src="/tokens/overlay-dying.svg" /> : null}
+      {overlays.includes("destroyed") ? (
         <>
           <Overlay inset={inner} src="/tokens/overlay-destroyed-tint.svg" blend />
           <Overlay inset={inner} src="/tokens/overlay-destroyed.svg" />
         </>
       ) : null}
-      {t.condition === "ignited" ? <Overlay inset={inner} src="/tokens/overlay-ignited.png" /> : null}
-
-      {cond?.ring ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="mt-ring" src={`/tokens/ring-${cond.key}.svg`} alt="" draggable={false} style={{ inset: `-${cond.ring[0]}% -${cond.ring[1]}%` }} />
-      ) : null}
+      {overlays.includes("ignited") ? <Overlay inset={inner} src="/tokens/overlay-ignited.png" /> : null}
 
       {showArrow ? (
-        <div className="mt-facing" style={{ transform: `rotate(${t.facing}deg)` }} aria-hidden="true">
+        <div className="mt-facing" aria-hidden="true">
           <span className="mt-arrow" style={{ background: ring }} />
         </div>
       ) : null}
+
+      </div>
+
+      {chips.map((c, i) => {
+        const a = ((315 * Math.PI) / 180) - i * chipStep;
+        return (
+          <span
+            key={c.key}
+            className="mt-chip"
+            title={c.label}
+            aria-hidden="true"
+            style={{
+              width: chipSize,
+              height: chipSize,
+              left: rim + rim * Math.sin(a) - chipSize / 2,
+              top: rim - rim * Math.cos(a) - chipSize / 2,
+              background: c.colour,
+              color: c.text,
+              fontSize: chipSize * 0.46,
+            }}
+          >
+            {c.short}
+          </span>
+        );
+      })}
 
       {t.number !== null ? (
         <span className="mt-number" style={{ fontSize: Math.max(12, size * 0.3), minWidth: size * 0.4 }} aria-hidden="true">
           {t.number}
         </span>
       ) : null}
-      <span className="map-token-name" style={{ fontSize: Math.max(12, size * 0.22), top: size * 1.1 }} aria-hidden="true">
+      <span className="map-token-name" style={{ fontSize: Math.min(16, Math.max(12, size * 0.22)), top: size + 4 }} aria-hidden="true">
         {t.label}
       </span>
+
+      {t.canMove && onLook ? (
+        <div className="mt-rotate" style={{ transform: `rotate(${t.facing}deg)` }}>
+          <div
+            className="mt-rotate-handle"
+            style={{ width: knob, height: knob + gap, left: `calc(50% - ${knob / 2}px)`, top: -(knob + gap) }}
+            title="Drag to turn. Hold Shift to snap. Double-click to face up."
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setRotating(true);
+            }}
+            onPointerMove={(e) => {
+              if (rotating) onLook(t.id, { facing: angleOf(e) }, false);
+            }}
+            onPointerUp={(e) => {
+              if (!rotating) return;
+              setRotating(false);
+              onLook(t.id, { facing: angleOf(e) }, true);
+            }}
+            onPointerCancel={() => setRotating(false)}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              onLook(t.id, { facing: 0 });
+            }}
+          >
+            <span className="mt-rotate-knob" style={{ width: knob * 0.64, height: knob * 0.64, borderWidth: Math.max(1, 2 / scale) }} />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -224,11 +297,12 @@ export function useTokens(adventureId: string) {
   latest.current = tokens;
 
   const look = useCallback<LookFn>(
-    (id, patch) => {
+    (id, patch, commit = true) => {
       const t = latest.current.find((o) => o.id === id);
       if (!t) return;
       const view: Partial<TokenView> = {};
-      if (patch.condition !== undefined) view.condition = patch.condition;
+      if (patch.conditions !== undefined) view.conditions = patch.conditions;
+      if (patch.size !== undefined) view.size = patch.size;
       if (patch.facing !== undefined) view.facing = ((Math.round(patch.facing) % 360) + 360) % 360;
       if (patch.numbered === false) view.number = null;
       if (patch.numbered === true && t.number === null) {
@@ -236,7 +310,7 @@ export function useTokens(adventureId: string) {
       }
       setTokens((cur) => cur.map((o) => (o.id === id ? { ...o, ...view } : o)));
       pendingLook.current.set(id, { patch: view, at: Date.now() });
-      send(id, patch);
+      if (commit) send(id, patch);
     },
     [send],
   );
@@ -270,15 +344,29 @@ export function TokenMenu({ token, at, gm, onLook, onClose }: { token: TokenView
         <p className="token-menu-title">{token.label}{token.number !== null ? ` ${token.number}` : ""}</p>
         {gm ? (
           <fieldset className="token-menu-group token-menu-conditions">
-            <legend>Condition</legend>
-            <label className="token-menu-row">
-              <input type="radio" name="tm-condition" checked={token.condition === null} onChange={() => { onLook(token.id, { condition: null }); onClose(); }} />
-              <span>None</span>
-            </label>
+            <legend>Conditions</legend>
             {CONDITIONS.map((c) => (
               <label key={c.key} className="token-menu-row">
-                <input type="radio" name="tm-condition" checked={token.condition === c.key} onChange={() => { onLook(token.id, { condition: c.key }); onClose(); }} />
+                <input
+                  type="checkbox"
+                  checked={token.conditions.includes(c.key)}
+                  onChange={(e) => onLook(token.id, { conditions: cleanConditions(e.target.checked ? [...token.conditions, c.key] : token.conditions.filter((k) => k !== c.key)) ?? [] })}
+                />
                 <span>{c.label}</span>
+              </label>
+            ))}
+            {token.conditions.length > 0 ? (
+              <button type="button" className="btn quiet token-menu-clear" onClick={() => onLook(token.id, { conditions: [] })}>Clear all</button>
+            ) : null}
+          </fieldset>
+        ) : null}
+        {gm ? (
+          <fieldset className="token-menu-group token-menu-conditions">
+            <legend>Size</legend>
+            {TOKEN_SIZES.map((s) => (
+              <label key={s.key} className="token-menu-row">
+                <input type="radio" name="tm-size" checked={token.size === s.key} onChange={() => onLook(token.id, { size: s.key })} />
+                <span>{s.label} ({s.px}px)</span>
               </label>
             ))}
           </fieldset>

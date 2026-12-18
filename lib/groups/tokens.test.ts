@@ -36,7 +36,7 @@ describe("scene tokens", () => {
   it("gives each active Hero a token at the start point, once, with their portrait", async () => {
     const { run, aid, sid } = await setup();
     const first = await tokensForScene(aid, sid, GM, true, run);
-    expect(first.map((t) => [t.label, t.x, t.y, t.portrait])).toEqual([["Kess", 300, 400, "/portraits/kess.png"], ["Rodd", 380, 400, null]]);
+    expect(first.map((t) => [t.label, t.x, t.y, t.portrait])).toEqual([["Kess", 300, 400, "/portraits/kess.png"], ["Rodd", 364, 400, null]]);
     expect(await tokensForScene(aid, sid, GM, true, run)).toHaveLength(2);
   });
 
@@ -53,8 +53,8 @@ describe("scene tokens", () => {
 
   it("adds and removes markers for the Games Master, and never removes a Hero token", async () => {
     const { run, aid, sid } = await setup();
-    expect(await addMarkers(aid, sid, "Droid", "#d84a4a", 1, false, run)).toBe(true);
-    expect(await addMarkers(aid, "00000000-0000-0000-0000-0000000000ff", "x", "#d84a4a", 1, false, run)).toBe(false);
+    expect(await addMarkers(aid, sid, "Droid", "#d84a4a", 1, false, "medium", run)).toBe(true);
+    expect(await addMarkers(aid, "00000000-0000-0000-0000-0000000000ff", "x", "#d84a4a", 1, false, "medium", run)).toBe(false);
     const tokens = await tokensForScene(aid, sid, P1, false, run);
     const marker = tokens.find((t) => t.kind === "marker")!;
     expect(marker.canMove).toBe(false);
@@ -64,9 +64,9 @@ describe("scene tokens", () => {
 
   it("adds a batch of numbered markers, and carries on numbering from the highest", async () => {
     const { run, aid, sid } = await setup();
-    expect(await addMarkers(aid, sid, "Shield trooper", "#d84a4a", 12, true, run)).toBe(true);
-    expect(await addMarkers(aid, sid, "Shield trooper", "#d84a4a", 3, true, run)).toBe(true);
-    expect(await addMarkers(aid, sid, "Probe droid", "#4a90d8", 1, false, run)).toBe(true);
+    expect(await addMarkers(aid, sid, "Shield trooper", "#d84a4a", 12, true, "medium", run)).toBe(true);
+    expect(await addMarkers(aid, sid, "Shield trooper", "#d84a4a", 3, true, "medium", run)).toBe(true);
+    expect(await addMarkers(aid, sid, "Probe droid", "#4a90d8", 1, false, "large", run)).toBe(true);
     const markers = (await tokensForScene(aid, sid, GM, true, run)).filter((t) => t.kind === "marker");
     const troopers = markers.filter((t) => t.label === "Shield trooper");
     expect(troopers.map((t) => t.number).sort((a, b) => a! - b!)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
@@ -77,13 +77,14 @@ describe("scene tokens", () => {
   it("lets the Games Master set conditions and numbers, and a player turn only their own Hero", async () => {
     const { run, aid, sid } = await setup();
     const [kess, rodd] = await tokensForScene(aid, sid, P1, false, run);
-    expect(kess.condition).toBeNull();
+    expect(kess.conditions).toEqual([]);
     expect(kess.facing).toBe(0);
 
-    const stun = await setTokenLook(aid, kess.id, GM, true, { condition: "stunned" }, run);
-    expect(stun).toEqual({ ok: true, label: "Kess", condition: "stunned", conditionChanged: true });
-    expect(await setTokenLook(aid, kess.id, GM, true, { condition: "stunned" }, run)).toMatchObject({ conditionChanged: false });
-    expect(await setTokenLook(aid, kess.id, P1, false, { condition: null }, run)).toEqual({ ok: false });
+    const stun = await setTokenLook(aid, kess.id, GM, true, { conditions: ["stunned"] }, run);
+    expect(stun).toEqual({ ok: true, label: "Kess", conditions: ["stunned"], conditionsChanged: true });
+    expect(await setTokenLook(aid, kess.id, GM, true, { conditions: ["stunned"] }, run)).toMatchObject({ conditionsChanged: false });
+    expect(await setTokenLook(aid, kess.id, GM, true, { conditions: ["stunned", "weakened"] }, run)).toMatchObject({ conditions: ["stunned", "weakened"], conditionsChanged: true });
+    expect(await setTokenLook(aid, kess.id, P1, false, { conditions: [] }, run)).toEqual({ ok: false });
     expect(await setTokenLook(aid, kess.id, P1, false, { numbered: true }, run)).toEqual({ ok: false });
 
     expect(await setTokenLook(aid, kess.id, P1, false, { facing: 405 }, run)).toMatchObject({ ok: true });
@@ -94,10 +95,22 @@ describe("scene tokens", () => {
     const after = await tokensForScene(aid, sid, GM, true, run);
     const k = after.find((t) => t.label === "Kess")!;
     const r = after.find((t) => t.label === "Rodd")!;
-    expect([k.condition, k.facing, k.number]).toEqual(["stunned", 45, null]);
+    expect([k.conditions, k.facing, k.number]).toEqual([["stunned", "weakened"], 45, null]);
     expect([r.facing, r.number]).toEqual([270, 1]);
     await setTokenLook(aid, r.id, GM, true, { numbered: false }, run);
     expect((await tokensForScene(aid, sid, GM, true, run)).find((t) => t.label === "Rodd")!.number).toBeNull();
+  });
+
+  it("gives tokens a size: Heroes medium, markers as chosen, and only the Games Master can change it", async () => {
+    const { run, aid, sid } = await setup();
+    await addMarkers(aid, sid, "Probe droid", "#4a90d8", 1, false, "large", run);
+    const tokens = await tokensForScene(aid, sid, P1, false, run);
+    expect(tokens.filter((t) => t.kind === "hero").map((t) => t.size)).toEqual(["medium", "medium"]);
+    expect(tokens.find((t) => t.kind === "marker")!.size).toBe("large");
+    const kess = tokens.find((t) => t.label === "Kess")!;
+    expect(await setTokenLook(aid, kess.id, P1, false, { size: "huge" }, run)).toEqual({ ok: false });
+    expect(await setTokenLook(aid, kess.id, GM, true, { size: "huge" }, run)).toMatchObject({ ok: true });
+    expect((await tokensForScene(aid, sid, GM, true, run)).find((t) => t.label === "Kess")!.size).toBe("huge");
   });
 
   it("hides the token of a Hero who is no longer active", async () => {

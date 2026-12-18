@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MapViewer } from "@/components/vtt/MapViewer";
 import { StartPin, TokenLayer, TokenMenu, useTokens, type TokenView } from "@/components/vtt/Tokens";
 import type { Scene } from "@/lib/groups/scenes";
+import { GRID_DEFAULT, isTokenSize, TOKEN_SIZES, type TokenSize } from "@/lib/vtt/sizes";
 
 /** Markers with the same name and colour, as one line in the list */
 function markerGroups(tokens: TokenView[]) {
@@ -145,6 +146,7 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
   const [confirmGroup, setConfirmGroup] = useState<string | null>(null);
   const [markerQty, setMarkerQty] = useState("1");
   const [markerNumbered, setMarkerNumbered] = useState(false);
+  const [markerSize, setMarkerSize] = useState<TokenSize>("medium");
   const [markerLabel, setMarkerLabel] = useState("");
   const [markerColour, setMarkerColour] = useState("#d84a4a");
 
@@ -169,7 +171,7 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
   async function addMarker() {
     const qty = Number(markerQty);
     if (!Number.isInteger(qty) || qty < 1 || qty > 100) return setStatus("How many: a whole number from 1 to 100.");
-    const res = await post(`${base}/tokens`, { label: markerLabel.trim(), colour: markerColour, quantity: qty, numbered: markerNumbered });
+    const res = await post(`${base}/tokens`, { label: markerLabel.trim(), colour: markerColour, quantity: qty, numbered: markerNumbered, size: markerSize });
     if (!res?.ok) return setStatus("That marker did not save. Give it a name up to 24 characters.");
     receive(((await res.json()) as { tokens: TokenView[] }).tokens);
     setMarkerLabel("");
@@ -256,6 +258,10 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
           <input id={`ml-${scene.id}`} className="dash-input" value={markerLabel} maxLength={24} placeholder="Probe droid" onChange={(e) => setMarkerLabel(e.target.value)} />
           <label className="sr-only" htmlFor={`mc-${scene.id}`}>Marker colour</label>
           <input id={`mc-${scene.id}`} type="color" value={markerColour} onChange={(e) => setMarkerColour(e.target.value)} />
+          <label className="dash-label" htmlFor={`ms-${scene.id}`}>Size</label>
+          <select id={`ms-${scene.id}`} className="dash-input" value={markerSize} onChange={(e) => isTokenSize(e.target.value) && setMarkerSize(e.target.value)}>
+            {TOKEN_SIZES.map((s) => <option key={s.key} value={s.key}>{s.label} ({s.px}px)</option>)}
+          </select>
           <label className="dash-label" htmlFor={`mq-${scene.id}`}>How many</label>
           <input id={`mq-${scene.id}`} className="dash-input marker-qty" inputMode="numeric" value={markerQty} onChange={(e) => setMarkerQty(e.target.value)} />
           <label className="toggle-row"><input type="checkbox" checked={markerNumbered} onChange={(e) => setMarkerNumbered(e.target.checked)} /> <span>Number each one</span></label>
@@ -291,9 +297,9 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
         <p className="hint" role="status">{status}</p>
       </div>
       <div className="scene-preview">
-        {mapUrl ? <MapViewer mapUrl={mapUrl} grid={{ gridOn, gridSize: size ?? 70, gridX: x ?? 0, gridY: y ?? 0 }} label={`Preview of ${scene.name}`}>
-            <TokenLayer tokens={tokens} size={gridOn ? size ?? 70 : 70} step={gridOn ? size ?? 70 : 35} onMove={move} onLook={look} onMenu={(id, at) => setMenu({ id, at })} />
-            {start ? <StartPin x={start.x} y={start.y} step={gridOn ? size ?? 70 : 35} onMove={(x, y, commit) => (commit ? void saveStart({ x, y }) : setStart({ x, y }))} /> : null}
+        {mapUrl ? <MapViewer mapUrl={mapUrl} grid={{ gridOn, gridSize: size ?? GRID_DEFAULT, gridX: x ?? 0, gridY: y ?? 0 }} label={`Preview of ${scene.name}`}>
+            <TokenLayer tokens={tokens} step={gridOn ? size ?? GRID_DEFAULT : GRID_DEFAULT} onMove={move} onLook={look} onMenu={(id, at) => setMenu({ id, at })} />
+            {start ? <StartPin x={start.x} y={start.y} step={gridOn ? size ?? GRID_DEFAULT : GRID_DEFAULT} onMove={(x, y, commit) => (commit ? void saveStart({ x, y }) : setStart({ x, y }))} /> : null}
           </MapViewer> : <p className="vtt-empty">No map yet</p>}
       </div>
     </div>
