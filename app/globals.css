@@ -1607,3 +1607,28 @@ html.item-sheet-open { overflow: hidden; }
 /* Groups hub and new adventure: the heading carries its own 48/32px padding (Heading XL spec) and the lead sits flush under the title */
 .groups-col .page-heading { padding: var(--pad-2xl) 0; margin-bottom: 0; }
 .groups-col .page-heading .lede { margin: 0; }
+
+/* Virtual tabletop (phase 1 shell): the scene fills the screen under the masthead, the roll feed floats on the right */
+body:has(.vtt-root) .site-footer, body:has(.gm-dash) .site-footer { display: none; }
+.vtt-root { position: relative; height: calc(100dvh - 128px); min-height: 480px; padding: 0; overflow: hidden; background: var(--surface-navy-darker); }
+.vtt-scene { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.vtt-empty { margin: 0; color: var(--text-subdued); font: 400 24px/32px var(--font-body); }
+.roll-feed { position: absolute; top: var(--pad-sm); right: var(--pad-sm); bottom: var(--pad-sm); width: 240px; display: flex; flex-direction: column; border: 1px solid var(--outline-navy); border-radius: 12px; background: var(--surface-navy-lighter); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); overflow: hidden; }
+.roll-feed.closed { bottom: auto; }
+.roll-feed-head { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-xs); padding: var(--pad-2xs) var(--pad-xs) var(--pad-2xs) var(--pad-sm); border-bottom: 1px solid var(--outline-navy); }
+.roll-feed.closed .roll-feed-head { border-bottom: 0; }
+.roll-feed-title { margin: 0; font: 850 19px/28px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
+.roll-feed-toggle { min-height: var(--target); padding: 0 var(--pad-xs); background: none; border: 0; color: var(--text-gold); font: 500 16px/24px var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.roll-feed-log { flex: 1; overflow-y: auto; padding: var(--pad-sm); }
+@media (max-width: 768px) { .roll-feed { width: auto; left: var(--pad-sm); top: auto; bottom: var(--pad-sm); max-height: 50%; } .roll-feed.closed { max-height: none; } }
+
+/* Games Master dashboard shell: a left menu and the chosen view */
+.gm-dash { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--pad-xl); padding: var(--pad-2xl) var(--column-margin); min-height: calc(100dvh - 128px); }
+.gm-dash-nav { display: flex; flex-direction: column; gap: var(--pad-sm); }
+.gm-dash-title { margin: 0; font: 850 19px/28px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
+.gm-dash-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-3xs); }
+.gm-dash-nav li a { display: flex; align-items: center; min-height: var(--target); padding: 0 var(--pad-xs); border-radius: 8px; color: var(--text-default); text-decoration: none; font: 500 19px/28px var(--font-body); }
+.gm-dash-nav li a:hover { background: var(--surface-navy-lighter); }
+.gm-dash-nav li a[aria-current="page"] { background: var(--surface-navy-lighter); color: var(--text-gold); }
+.gm-dash-main h1 { margin: 0 0 var(--pad-xs); }
+@media (max-width: 768px) { .gm-dash { grid-template-columns: minmax(0, 1fr); } }
