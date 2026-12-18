@@ -1,6 +1,8 @@
 # Games Master dashboard (planned for 1.2)
 
 One place per adventure for the Games Master. It is the Games Master's view of the adventure, separate from the player-facing adventure page.
+See also `vtt.md` for the full virtual tabletop spec.
+
 
 ## Parts
 
