@@ -65,6 +65,17 @@ Source: the Figma file MTFBWY Tokens, page "Character tokens v2". Ant runs the g
 - **Assets:** `public/tokens/` (12 condition rings, 4 overlays, the arrow). The arrow is drawn as a mask so it takes each ring colour.
 - **For phase 6:** the page also has tokens for adversaries and companions (Stormtrooper and variants, droids, TAC squad, Swan Combine, Scythe Scavvers and others). Their portraits are not imported yet.
 
+## Adversaries and environments (phase 6)
+
+- **Where:** Games Master dashboard, views Adversaries, Environments and In this scene. Each belongs to one adventure for now (sharing between adventures is later).
+- **Builder:** pick a type (12 types, each with its Battle Point cost) and a tier. Difficulty (12 + tier proficiency), the three thresholds (Major = 3 + tier proficiency + the type's adjustment, then doubled), HP slots and the Trigger move pool fill in from the rules and can all be overwritten. Changing type or tier only moves a number that still matches the old suggestion, so edits are never lost. Weapons (final attack, damage, type, range), proficient tools, motivations, and features labelled Passive, Manoeuvre, Move, Ritual, Trigger move or Despair Feature. No trait scores, no armour slots, no Willpower, no Minor threshold. Every printed number is final.
+- **Environments:** a description and one or two features. No numbers.
+- **Lists:** searchable by name, description or feature, filtered by type and tier. View shows the stat block; edit, copy, remove (removing also removes its tokens, after a confirm).
+- **In this scene:** shows the live scene (or the first). Place any list entry as one or more tokens, numbered if wanted; they appear on the map as red (adversary) or blue (environment) tokens, and move and take conditions like any marker. Each placed adversary has HP slots to tick, and its sheet one click away. Any hit marks 1 slot; Major 2, Severe 3, Massive 4; at 0 HP left it shows Defeated.
+- **Battle Points:** 3 per Hero plus 2, adjusted (quicker -1, two or more Nemeses -2, extra damage -2, lower tier +1, no Enforcer/Squad/Commander/Nemesis +1, longer +2). A Minion group costs 1 up to the size of the party. The panel says over, on or under budget. It advises and never blocks.
+- **Defaults still marked "proposed" in the rules log:** HP by type, Adept cost, Trigger pool by type, Major formula. They are starting values, not canon.
+- **Not yet:** adversary portraits and the Figma adversary/companion tokens, sharing between adventures, auto-applying damage from a roll to an adversary, Despair Features spending Despair, rituals as ticking Countdowns.
+
 ## What else is likely missing (to decide)
 
 Things D&D Beyond and Roll20 users usually reach for. None are decided.

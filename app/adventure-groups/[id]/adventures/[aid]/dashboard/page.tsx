@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AdversaryManager } from "@/components/vtt/AdversaryManager";
 import { DespairControls } from "@/components/vtt/DespairControls";
+import { InScene } from "@/components/vtt/InScene";
 import { ScenesManager } from "@/components/vtt/ScenesManager";
 import { VitalsTable } from "@/components/vtt/VitalsTable";
+import { inScene, listAdversaries } from "@/lib/groups/adversaries";
 import { despairHistory, feedSince, logAdventure, vitalsFor } from "@/lib/groups/dashboard";
 import { loadAdventure } from "@/lib/groups/loadAdventure";
 import { listScenes } from "@/lib/groups/scenes";
@@ -13,8 +16,9 @@ export const metadata = { title: "Games Master dashboard" };
 
 const VIEWS = [
   { id: "scenes", label: "Scenes", note: "Set up the maps and scenes players move through, then launch them. Coming soon." },
-  { id: "adversaries", label: "Adversaries", note: "A searchable list of adversaries, and a builder for new ones. Coming soon." },
-  { id: "environments", label: "Environments", note: "Environments you can place in a scene. Coming soon." },
+  { id: "inscene", label: "In this scene", note: "" },
+  { id: "adversaries", label: "Adversaries", note: "" },
+  { id: "environments", label: "Environments", note: "" },
   { id: "vitals", label: "Vitals", note: "Every active Hero at a glance: HP, WP, armour and conditions. Coming soon." },
   { id: "items", label: "Items", note: "Create items and assign them to Heroes. Coming soon." },
   { id: "log", label: "Log", note: "The full record of rolls, spends and changes. Coming soon." },
@@ -39,6 +43,9 @@ export default async function DashboardPage({ params, searchParams }: { params: 
   const history = current.id === "log" ? await despairHistory(aid) : [];
   const feed = current.id === "log" ? (await feedSince(aid, null, 100).catch(() => [])).reverse() : [];
   const scenes = current.id === "scenes" ? await listScenes(aid).catch(() => []) : [];
+  const library = current.id === "adversaries" || current.id === "environments" || current.id === "inscene" ? await listAdversaries(aid, current.id === "adversaries" ? "adversary" : current.id === "environments" ? "environment" : undefined).catch(() => []) : [];
+  const live = current.id === "inscene" ? await listScenes(aid).then((all) => all.find((s) => s.live) ?? all[0] ?? null).catch(() => null) : null;
+  const placed = live ? await inScene(aid, live.id).catch(() => []) : [];
   const vitals = current.id === "vitals" ? await vitalsFor(active) : [];
   const base = `/adventure-groups/${id}/adventures/${aid}/dashboard`;
   return (
@@ -87,6 +94,16 @@ export default async function DashboardPage({ params, searchParams }: { params: 
           <>
             <p className="lede">Maps and places for the game. Launch one and every player&rsquo;s screen switches to it.</p>
             <ScenesManager adventureId={aid} initial={scenes} />
+          </>
+        ) : current.id === "adversaries" || current.id === "environments" ? (
+          <>
+            <p className="lede">{current.id === "adversaries" ? "Everything you can put in front of the Heroes. Numbers start from the rules for the type and tier, and every one can be changed. Each adversary here belongs to this adventure." : "Places and hazards that act on their own: a collapsing roof, a burning deck. An environment never waits for the Focus."}</p>
+            <AdversaryManager key={current.id} adventureId={aid} kind={current.id === "adversaries" ? "adversary" : "environment"} initial={library} />
+          </>
+        ) : current.id === "inscene" ? (
+          <>
+            <p className="lede">The adversaries and environments in the scene players are looking at, each as a mini sheet.</p>
+            {live ? <InScene key={live.id} adventureId={aid} scene={{ id: live.id, name: live.name }} heroes={active.length} library={library} initial={placed} /> : <p className="hint">Make a scene first (Scenes), then place adversaries in it here.</p>}
           </>
         ) : current.id === "vitals" ? (
           <>
