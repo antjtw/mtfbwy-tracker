@@ -52,6 +52,18 @@ A left-hand menu switches between views.
 
 Right-click a token (Hero or adversary) to apply a condition. The exact rules for how conditions apply are not decided: Ant wants the table's autonomy kept, so the first version records conditions and shows them, and does not automate their effects. Design this later with Ant's examples.
 
+## Tokens
+
+Source: the Figma file MTFBWY Tokens, page "Character tokens v2". Ant runs the game in FigJam today by picking a variant on a token, and the VTT mirrors that.
+
+- **Anatomy (drawn at 48px, scaled to the scene's grid square, or 70px with no grid):** circular portrait inside a 1.5px ring in the character's own colour (`campaign-2/<name>/primary`), then, in order, an optional condition overlay on the portrait, the condition ring (curved label, overhangs the token), the direction arrow, and a number badge.
+- **Conditions (one at a time, like the design's swap):** Hologram, Dying, Destroyed, Frightened, Hidden, Ignited, Immobilised, Influenced, Ionised, Prone, Stunned, Unconscious, Weakened. Overlays: Hologram (blue tint), Dying (red), Destroyed (grey, colour blend), Ignited (flames). Recorded and shown only; no automated effects. The Games Master picks one from a right-click menu (Enter on a focused token, for keyboard users). Changes appear in the roll feed.
+- **Direction arrow:** a notch on the rim, in the ring colour, rotated by the token's facing. Hidden when Prone, Dying or Destroyed, as in the design. Used for flanking. The token's owner or the Games Master turns it in 45 degree steps (menu, or `[` and `]` on a focused token).
+- **Numbers:** off by default, toggled per token. Adding several markers at once (up to 100) can number each from the next free number for that name, so 70 Shield Troopers stay distinguishable. Turning a number on later takes the next free number.
+- **Colours:** `lib/vtt/tokenColours.ts` holds Hero ring colours read from the page. Heroes without a design use gold. Marker tokens use the colour the Games Master picks.
+- **Assets:** `public/tokens/` (12 condition rings, 4 overlays, the arrow). The arrow is drawn as a mask so it takes each ring colour.
+- **For phase 6:** the page also has tokens for adversaries and companions (Stormtrooper and variants, droids, TAC squad, Swan Combine, Scythe Scavvers and others). Their portraits are not imported yet.
+
 ## What else is likely missing (to decide)
 
 Things D&D Beyond and Roll20 users usually reach for. None are decided.
