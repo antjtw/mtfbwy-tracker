@@ -76,7 +76,7 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
   };
 
   // Chips sit on the rim from the top left, going round anticlockwise
-  const chipSize = Math.min(26, Math.max(16, size * 0.34));
+  const chipSize = Math.min(28, Math.max(18, size * 0.38));
   const rim = size / 2;
   const chipStep = (chipSize * 0.95) / rim;
 
@@ -187,11 +187,9 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
               left: rim + rim * Math.sin(a) - chipSize / 2,
               top: rim - rim * Math.cos(a) - chipSize / 2,
               background: c.colour,
-              color: c.text,
-              fontSize: chipSize * 0.46,
             }}
           >
-            {c.short}
+            <ConditionIcon k={c.key} colour={c.text} />
           </span>
         );
       })}
@@ -236,6 +234,12 @@ function Token({ token: t, step, onMove, onLook, onMenu }: { token: TokenView; s
       ) : null}
     </div>
   );
+}
+
+/** A condition's glyph, from public/tokens/conditions/<key>.svg, drawn as a mask so it takes whatever colour it is given. Replace a file to change the icon. */
+function ConditionIcon({ k, colour, className }: { k: string; colour: string; className?: string }) {
+  const url = `url(/tokens/conditions/${k}.svg)`;
+  return <span className={`mt-chip-icon${className ? ` ${className}` : ""}`} aria-hidden="true" style={{ background: colour, WebkitMaskImage: url, maskImage: url }} />;
 }
 
 function Overlay({ inset, src, blend }: { inset: number; src: string; blend?: boolean }) {
@@ -352,6 +356,7 @@ export function TokenMenu({ token, at, gm, onLook, onClose }: { token: TokenView
                   checked={token.conditions.includes(c.key)}
                   onChange={(e) => onLook(token.id, { conditions: cleanConditions(e.target.checked ? [...token.conditions, c.key] : token.conditions.filter((k) => k !== c.key)) ?? [] })}
                 />
+                <ConditionIcon k={c.key} colour={c.colour} className="token-menu-icon" />
                 <span>{c.label}</span>
               </label>
             ))}

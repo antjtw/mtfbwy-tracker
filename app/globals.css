@@ -1738,3 +1738,5 @@ body:has(.vtt-root) .site-footer, body:has(.gm-dash) .site-footer { display: non
 .mt-rotate-knob { box-sizing: border-box; border-style: solid; border-color: var(--outline-gold, #e8b84a); border-radius: 50%; background: var(--surface-navy-darker, #0b1320); }
 .token-menu-clear { grid-column: 1 / -1; margin-top: var(--pad-2xs); }
 .mt-body { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.mt-chip-icon { display: block; width: 66%; height: 66%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+.token-menu-icon { width: 20px; height: 20px; flex: none; }
