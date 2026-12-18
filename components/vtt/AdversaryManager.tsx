@@ -7,19 +7,28 @@ import { ADVERSARY_TYPES, blankEnvironment, blankSheet, FEATURE_CATEGORIES, sugg
 
 const send = (url: string, method: string, body?: unknown) => fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
 
+function Field({ id, label, hint, className, children }: { id: string; label: string; hint?: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={`field${className ? ` ${className}` : ""}`}>
+      <label htmlFor={id}>{label}</label>
+      {hint ? <p className="hint" id={`${id}-hint`}>{hint}</p> : null}
+      {children}
+    </div>
+  );
+}
+
 /** A whole-number field that lets you clear it while typing and only reports a value when it is a number */
-function NumField({ id, label, value, onChange, min = 0, max = 240 }: { id: string; label: string; value: number; onChange: (n: number) => void; min?: number; max?: number }) {
+function NumField({ id, label, hint, value, onChange, min = 0, max = 240 }: { id: string; label: string; hint?: string; value: number; onChange: (n: number) => void; min?: number; max?: number }) {
   const [text, setText] = useState<string | null>(null);
   return (
-    <div className="adv-field">
-      <label className="dash-label" htmlFor={id}>{label}</label>
-      <input id={id} className="dash-input" inputMode="numeric" value={text ?? String(value)} onFocus={() => setText(String(value))} onBlur={() => setText(null)}
+    <Field id={id} label={label} hint={hint} className="num">
+      <input id={id} inputMode="numeric" aria-describedby={hint ? `${id}-hint` : undefined} value={text ?? String(value)} onFocus={() => setText(String(value))} onBlur={() => setText(null)}
         onChange={(e) => {
           setText(e.target.value);
           const n = Number(e.target.value);
           if (e.target.value.trim() !== "" && Number.isInteger(n) && n >= min && n <= max) onChange(n);
         }} />
-    </div>
+    </Field>
   );
 }
 
@@ -29,12 +38,15 @@ const followsSuggestion = (s: Sheet) => {
   return { difficulty: s.difficulty === g.difficulty, major: s.major === g.major && s.severe === g.severe && s.massive === g.massive, hp: s.hp === g.hp, triggerPool: s.triggerPool === g.triggerPool };
 };
 
+const facts = (a: Adversary) => (a.kind === "adversary" ? `${typeDef(a.sheet.type)?.label} · ${TIERS[a.sheet.tier]?.label} · Difficulty ${a.sheet.difficulty} · HP ${a.sheet.hp}` : a.sheet.features.length ? `${a.sheet.features.length} feature${a.sheet.features.length === 1 ? "" : "s"}` : "No features yet");
+
 function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: string; kind: Kind; item: Adversary | null; onSaved: (a: Adversary) => void; onCancel: () => void }) {
   const [name, setName] = useState(item?.name ?? "");
   const [s, setS] = useState<Sheet>(item?.sheet ?? (kind === "adversary" ? blankSheet() : blankEnvironment()));
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const adv = kind === "adversary";
+  const noun = adv ? "adversary" : "environment";
   const set = <K extends keyof Sheet>(k: K, v: Sheet[K]) => setS((p) => ({ ...p, [k]: v }));
 
   function retype(type: string, tier: number) {
@@ -53,126 +65,132 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
   const proficient = suggest(s.type, s.tier).attack;
 
   async function save() {
-    if (busy || !name.trim()) return;
+    if (busy) return;
+    if (!name.trim()) return setStatus("Enter a name.");
     setBusy(true);
     setStatus("");
     const res = await send(`/api/adventures/${adventureId}/adversaries${item ? `/${item.id}` : ""}`, item ? "PUT" : "POST", { kind, name: name.trim(), sheet: s });
     setBusy(false);
-    if (!res?.ok) return setStatus("That did not save. Check the name (up to 60 characters) and try again.");
+    if (!res?.ok) return setStatus("That did not save. Check the name is 60 characters or fewer, then try again.");
     onSaved(((await res.json()) as { item: Adversary }).item);
   }
 
   return (
-    <form className="adv-editor" onSubmit={(e) => { e.preventDefault(); void save(); }}>
-      <h2 className="dash-h">{item ? `Edit ${item.name}` : adv ? "New adversary" : "New environment"}</h2>
-      <div className="adv-field wide">
-        <label className="dash-label" htmlFor="adv-name">Name</label>
-        <input id="adv-name" className="dash-input wide" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <div className="adv-field wide">
-        <label className="dash-label" htmlFor="adv-desc">Physical description</label>
-        <textarea id="adv-desc" className="dash-input wide" rows={3} maxLength={1500} value={s.description} onChange={(e) => set("description", e.target.value)} />
-      </div>
+    <form className="opp-form stack" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
+      <button type="button" className="link-action" onClick={onCancel}>Back</button>
+      <h2 className="opp-h">{item ? `Edit ${item.name}` : `New ${noun}`}</h2>
+
+      <fieldset className="opp-set">
+        <legend>About</legend>
+        <Field id="opp-name" label="Name"><input id="opp-name" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-invalid={status === "Enter a name." || undefined} /></Field>
+        <Field id="opp-desc" label="What the Heroes see" hint="A short, vivid paragraph."><textarea id="opp-desc" rows={3} maxLength={1500} value={s.description} onChange={(e) => set("description", e.target.value)} /></Field>
+      </fieldset>
+
       {adv ? (
         <>
-          <div className="adv-row">
-            <div className="adv-field">
-              <label className="dash-label" htmlFor="adv-type">Type</label>
-              <select id="adv-type" className="dash-input" value={s.type} onChange={(e) => retype(e.target.value, s.tier)}>
-                {ADVERSARY_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label} ({t.bp} BP)</option>)}
+          <fieldset className="opp-set">
+            <legend>Type and tier</legend>
+            <Field id="opp-type" label="Type" hint={typeDef(s.type)?.role}>
+              <select id="opp-type" value={s.type} onChange={(e) => retype(e.target.value, s.tier)}>
+                {ADVERSARY_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label} ({t.bp} Battle Point{t.bp === 1 ? "" : "s"})</option>)}
               </select>
-            </div>
-            <div className="adv-field">
-              <label className="dash-label" htmlFor="adv-tier">Tier</label>
-              <select id="adv-tier" className="dash-input" value={s.tier} onChange={(e) => retype(s.type, Number(e.target.value))}>
+            </Field>
+            <Field id="opp-tier" label="Tier" hint="Compared with the party's level.">
+              <select id="opp-tier" value={s.tier} onChange={(e) => retype(s.type, Number(e.target.value))}>
                 {TIERS.map((t) => <option key={t.tier} value={t.tier}>{t.label} ({t.levels})</option>)}
               </select>
-            </div>
-          </div>
-          <p className="hint">{typeDef(s.type)?.role}. Numbers start from the rules for this type and tier. Change any you like; they stay as you set them.</p>
-          <div className="adv-row">
-            <NumField id="adv-diff" label="Difficulty" value={s.difficulty} min={1} max={40} onChange={(n) => set("difficulty", n)} />
-            <div className="adv-field">
-              <label className="dash-label" htmlFor="adv-xd">Other Difficulties</label>
-              <input id="adv-xd" className="dash-input" value={s.extraDifficulties} maxLength={60} placeholder="Mental 20" onChange={(e) => set("extraDifficulties", e.target.value)} />
-            </div>
-            <NumField id="adv-maj" label="Major" value={s.major} min={1} max={60} onChange={(n) => set("major", n)} />
-            <NumField id="adv-sev" label="Severe" value={s.severe} min={1} max={120} onChange={(n) => set("severe", n)} />
-            <NumField id="adv-mas" label="Massive" value={s.massive} min={1} max={240} onChange={(n) => set("massive", n)} />
-            <NumField id="adv-hp" label="HP slots" value={s.hp} min={1} max={40} onChange={(n) => set("hp", n)} />
-            <NumField id="adv-trig" label="Trigger moves" value={s.triggerPool} min={0} max={12} onChange={(n) => set("triggerPool", n)} />
-          </div>
-          <button type="button" className="btn quiet" onClick={resetNumbers}>Reset the numbers to the rules</button>
+            </Field>
+          </fieldset>
 
-          <h3 className="adv-sub">Weapons</h3>
-          <p className="hint">Print the final attack bonus: {proficient >= 0 ? "+" : ""}{proficient} with a weapon it is proficient with, +0 without. Damage comes from the weapon card.</p>
-          {s.weapons.map((w, i) => (
-            <div className="adv-row" key={i}>
-              <div className="adv-field"><label className="dash-label" htmlFor={`w-n-${i}`}>Weapon</label><input id={`w-n-${i}`} className="dash-input" value={w.name} maxLength={60} onChange={(e) => setWeapon(i, { name: e.target.value })} /></div>
-              <NumField id={`w-a-${i}`} label="Attack" value={w.attack} min={-10} max={40} onChange={(n) => setWeapon(i, { attack: n })} />
-              <div className="adv-field"><label className="dash-label" htmlFor={`w-d-${i}`}>Damage</label><input id={`w-d-${i}`} className="dash-input" value={w.damage} maxLength={24} placeholder="2d8+4" onChange={(e) => setWeapon(i, { damage: e.target.value })} /></div>
-              <div className="adv-field"><label className="dash-label" htmlFor={`w-t-${i}`}>Type</label><input id={`w-t-${i}`} className="dash-input" value={w.damageType} maxLength={8} placeholder="PHY" onChange={(e) => setWeapon(i, { damageType: e.target.value })} /></div>
-              <div className="adv-field"><label className="dash-label" htmlFor={`w-r-${i}`}>Range</label><input id={`w-r-${i}`} className="dash-input" value={w.range} maxLength={24} placeholder="Standard" onChange={(e) => setWeapon(i, { range: e.target.value })} /></div>
-              <button type="button" className="btn quiet" onClick={() => set("weapons", s.weapons.filter((_, j) => j !== i))}>Remove<span className="sr-only"> weapon {w.name || i + 1}</span></button>
+          <fieldset className="opp-set">
+            <legend>Numbers</legend>
+            <p className="note">These start from the rules for the type and tier. Change any of them; they stay as you set them. Print final values, so nobody does sums at the table.</p>
+            <div className="opp-numbers">
+              <NumField id="opp-diff" label="Difficulty" value={s.difficulty} min={1} max={40} onChange={(n) => set("difficulty", n)} />
+              <NumField id="opp-hp" label="HP slots" value={s.hp} min={1} max={40} onChange={(n) => set("hp", n)} />
+              <NumField id="opp-trig" label="Trigger moves" value={s.triggerPool} min={0} max={12} onChange={(n) => set("triggerPool", n)} />
+              <NumField id="opp-maj" label="Major threshold" value={s.major} min={1} max={60} onChange={(n) => set("major", n)} />
+              <NumField id="opp-sev" label="Severe threshold" value={s.severe} min={1} max={120} onChange={(n) => set("severe", n)} />
+              <NumField id="opp-mas" label="Massive threshold" value={s.massive} min={1} max={240} onChange={(n) => set("massive", n)} />
             </div>
-          ))}
-          <button type="button" className="btn quiet" disabled={s.weapons.length >= 12} onClick={() => set("weapons", [...s.weapons, { name: "", attack: proficient, damage: "", damageType: "", range: "" }])}>Add a weapon</button>
-          <div className="adv-field wide">
-            <label className="dash-label" htmlFor="adv-tools">Proficient tools</label>
-            <input id="adv-tools" className="dash-input wide" value={s.tools} maxLength={200} placeholder="Slicer kit (Difficulty 20 to undo its work)" onChange={(e) => set("tools", e.target.value)} />
-          </div>
-          <h3 className="adv-sub">Motivations</h3>
-          <div className="adv-row">
-            {(["goal", "method", "anchor", "attitude"] as const).map((k) => (
-              <div className="adv-field" key={k}><label className="dash-label" htmlFor={`adv-${k}`}>{k[0].toUpperCase() + k.slice(1)}</label><input id={`adv-${k}`} className="dash-input" value={s[k]} maxLength={200} onChange={(e) => set(k, e.target.value)} /></div>
+            <Field id="opp-xd" label="Other Difficulties" hint="Only if the fiction splits them, for example Mental 20."><input id="opp-xd" value={s.extraDifficulties} maxLength={60} onChange={(e) => set("extraDifficulties", e.target.value)} /></Field>
+            <button type="button" className="link-action" onClick={resetNumbers}>Reset the numbers to the rules</button>
+          </fieldset>
+
+          <fieldset className="opp-set">
+            <legend>Weapons</legend>
+            <p className="note">Attack is {proficient >= 0 ? "+" : ""}{proficient} with a weapon it is proficient with, +0 without. Damage comes from the weapon card.</p>
+            {s.weapons.map((w, i) => (
+              <div className="opp-item" key={i}>
+                <Field id={`w-n-${i}`} label="Weapon"><input id={`w-n-${i}`} value={w.name} maxLength={60} onChange={(e) => setWeapon(i, { name: e.target.value })} /></Field>
+                <div className="opp-numbers">
+                  <NumField id={`w-a-${i}`} label="Attack" value={w.attack} min={-10} max={40} onChange={(n) => setWeapon(i, { attack: n })} />
+                  <Field id={`w-d-${i}`} label="Damage" className="num"><input id={`w-d-${i}`} value={w.damage} maxLength={24} placeholder="2d8+4" onChange={(e) => setWeapon(i, { damage: e.target.value })} /></Field>
+                  <Field id={`w-t-${i}`} label="Damage type" className="num"><input id={`w-t-${i}`} value={w.damageType} maxLength={8} placeholder="PHY" onChange={(e) => setWeapon(i, { damageType: e.target.value })} /></Field>
+                  <Field id={`w-r-${i}`} label="Range" className="num"><input id={`w-r-${i}`} value={w.range} maxLength={24} placeholder="Standard" onChange={(e) => setWeapon(i, { range: e.target.value })} /></Field>
+                </div>
+                <button type="button" className="link-action" onClick={() => set("weapons", s.weapons.filter((_, j) => j !== i))}>Remove<span className="sr-only"> weapon {w.name || i + 1}</span></button>
+              </div>
             ))}
-          </div>
+            {s.weapons.length < 12 ? <button type="button" className="link-action" onClick={() => set("weapons", [...s.weapons, { name: "", attack: proficient, damage: "", damageType: "", range: "" }])}>{s.weapons.length ? "Add another weapon" : "Add a weapon"}</button> : null}
+            <Field id="opp-tools" label="Proficient tools" hint="Say what each changes, as a final number."><input id="opp-tools" value={s.tools} maxLength={200} placeholder="Slicer kit (Difficulty 20 to undo its work)" onChange={(e) => set("tools", e.target.value)} /></Field>
+          </fieldset>
+
+          <fieldset className="opp-set">
+            <legend>Motivations</legend>
+            {(["goal", "method", "anchor", "attitude"] as const).map((k) => (
+              <Field key={k} id={`opp-${k}`} label={k[0].toUpperCase() + k.slice(1)}><input id={`opp-${k}`} value={s[k]} maxLength={200} onChange={(e) => set(k, e.target.value)} /></Field>
+            ))}
+          </fieldset>
         </>
       ) : null}
 
-      <h3 className="adv-sub">Features</h3>
-      <p className="hint">{adv ? "Aim for 3 to 5. Label each one so the action economy is clear at a glance." : "One or two: Passives, Trigger moves, Despair Features and Countdowns. An environment never waits for the Focus."}</p>
-      {s.features.map((f, i) => (
-        <div className="adv-feature" key={i}>
-          <div className="adv-row">
-            <div className="adv-field"><label className="dash-label" htmlFor={`f-n-${i}`}>Feature</label><input id={`f-n-${i}`} className="dash-input" value={f.name} maxLength={60} onChange={(e) => setFeature(i, { name: e.target.value })} /></div>
-            <div className="adv-field">
-              <label className="dash-label" htmlFor={`f-c-${i}`}>Category</label>
-              <select id={`f-c-${i}`} className="dash-input" value={f.category} onChange={(e) => setFeature(i, { category: e.target.value as Feature["category"] })}>
+      <fieldset className="opp-set">
+        <legend>Features</legend>
+        <p className="note">{adv ? "Aim for three to five. Give each a category so the action economy is clear at a glance." : "One or two: Passives, Trigger moves, Despair Features or Countdowns. An environment never waits for the Focus."}</p>
+        {s.features.map((f, i) => (
+          <div className="opp-item" key={i}>
+            <Field id={`f-n-${i}`} label="Feature"><input id={`f-n-${i}`} value={f.name} maxLength={60} onChange={(e) => setFeature(i, { name: e.target.value })} /></Field>
+            <Field id={`f-c-${i}`} label="Category">
+              <select id={`f-c-${i}`} value={f.category} onChange={(e) => setFeature(i, { category: e.target.value as Feature["category"] })}>
                 {FEATURE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
               </select>
-            </div>
-            <div className="adv-field"><label className="dash-label" htmlFor={`f-x-${i}`}>Cost</label><input id={`f-x-${i}`} className="dash-input" value={f.cost} maxLength={40} placeholder="1 Despair" onChange={(e) => setFeature(i, { cost: e.target.value })} /></div>
+            </Field>
+            <Field id={`f-x-${i}`} label="Cost" hint="Leave empty if free. Despair Features: say whether it uses the Move."><input id={`f-x-${i}`} value={f.cost} maxLength={40} placeholder="1 Despair" onChange={(e) => setFeature(i, { cost: e.target.value })} /></Field>
+            <Field id={`f-t-${i}`} label="What it does"><textarea id={`f-t-${i}`} rows={2} maxLength={1200} value={f.text} onChange={(e) => setFeature(i, { text: e.target.value })} /></Field>
+            <button type="button" className="link-action" onClick={() => set("features", s.features.filter((_, j) => j !== i))}>Remove<span className="sr-only"> feature {f.name || i + 1}</span></button>
           </div>
-          <div className="adv-field wide"><label className="dash-label" htmlFor={`f-t-${i}`}>What it does</label><textarea id={`f-t-${i}`} className="dash-input wide" rows={2} maxLength={1200} value={f.text} onChange={(e) => setFeature(i, { text: e.target.value })} /></div>
-          <button type="button" className="btn quiet" onClick={() => set("features", s.features.filter((_, j) => j !== i))}>Remove<span className="sr-only"> feature {f.name || i + 1}</span></button>
-        </div>
-      ))}
-      <button type="button" className="btn quiet" disabled={s.features.length >= 16} onClick={() => set("features", [...s.features, { name: "", category: "Passive", cost: "", text: "" }])}>Add a feature</button>
-      <div className="adv-field wide">
-        <label className="dash-label" htmlFor="adv-info">Information available</label>
-        <textarea id="adv-info" className="dash-input wide" rows={2} maxLength={1200} value={s.info} placeholder="Freely available, hidden, additional" onChange={(e) => set("info", e.target.value)} />
+        ))}
+        {s.features.length < 16 ? <button type="button" className="link-action" onClick={() => set("features", [...s.features, { name: "", category: "Passive", cost: "", text: "" }])}>{s.features.length ? "Add another feature" : "Add a feature"}</button> : null}
+      </fieldset>
+
+      <fieldset className="opp-set">
+        <legend>Information</legend>
+        <Field id="opp-info" label="What the Heroes can learn" hint="Freely available, hidden, additional. Optional."><textarea id="opp-info" rows={3} maxLength={1200} value={s.info} onChange={(e) => set("info", e.target.value)} /></Field>
+      </fieldset>
+
+      {status ? <p className="err-text" role="status">{status}</p> : null}
+      <div className="actions opp-actions">
+        <button type="submit" className="btn" disabled={busy}>Save {noun}</button>
+        <button type="button" className="link-action" onClick={onCancel}>Cancel</button>
       </div>
-      <div className="scene-row-btns">
-        <button type="submit" className="btn quiet" disabled={busy || !name.trim()}>Save</button>
-        <button type="button" className="btn quiet" onClick={onCancel}>Cancel</button>
-      </div>
-      <p className="hint" role="status">{status}</p>
     </form>
   );
 }
 
-/** The searchable list of adversaries or environments, with a builder */
+type Mode = { t: "list" } | { t: "view"; id: string } | { t: "edit"; item: Adversary | null } | { t: "remove"; id: string };
+
+/** The searchable list of adversaries or environments, one at a time to read, edit or remove */
 export function AdversaryManager({ adventureId, kind, initial }: { adventureId: string; kind: Kind; initial: Adversary[] }) {
   const [items, setItems] = useState(initial);
-  const [editing, setEditing] = useState<Adversary | "new" | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>({ t: "list" });
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [tierFilter, setTierFilter] = useState("");
-  const [confirm, setConfirm] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const adv = kind === "adversary";
+  const noun = adv ? "adversary" : "environment";
+  const plural = adv ? "adversaries" : "environments";
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -181,8 +199,7 @@ export function AdversaryManager({ adventureId, kind, initial }: { adventureId: 
 
   const upsert = (a: Adversary) => {
     setItems((all) => [...all.filter((x) => x.id !== a.id), a].sort((x, y) => x.name.localeCompare(y.name, "en", { sensitivity: "base" })));
-    setEditing(null);
-    setOpen(a.id);
+    setMode({ t: "view", id: a.id });
   };
 
   async function duplicate(a: Adversary) {
@@ -192,60 +209,80 @@ export function AdversaryManager({ adventureId, kind, initial }: { adventureId: 
   }
   async function remove(a: Adversary) {
     const res = await send(`/api/adventures/${adventureId}/adversaries/${a.id}`, "DELETE");
-    if (res?.ok) setItems((all) => all.filter((x) => x.id !== a.id));
-    else setStatus("That did not remove. Try again.");
-    setConfirm(null);
+    if (!res?.ok) return setStatus("That did not remove. Try again.");
+    setItems((all) => all.filter((x) => x.id !== a.id));
+    setMode({ t: "list" });
+    setStatus(`${a.name} removed.`);
   }
 
-  if (editing) return <Editor adventureId={adventureId} kind={kind} item={editing === "new" ? null : editing} onSaved={upsert} onCancel={() => setEditing(null)} />;
-  return (
-    <div className="adv-list">
-      <div className="scene-row-btns">
-        <label className="sr-only" htmlFor="adv-q">Search {adv ? "adversaries" : "environments"}</label>
-        <input id="adv-q" type="search" className="dash-input wide" placeholder={`Search ${adv ? "adversaries" : "environments"}`} value={query} onChange={(e) => setQuery(e.target.value)} />
-        {adv ? (
-          <>
-            <label className="sr-only" htmlFor="adv-ft">Type</label>
-            <select id="adv-ft" className="dash-input" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
-              <option value="">Any type</option>
-              {ADVERSARY_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="adv-fr">Tier</label>
-            <select id="adv-fr" className="dash-input" value={tierFilter} onChange={(e) => setTierFilter(e.target.value)}>
-              <option value="">Any tier</option>
-              {TIERS.map((t) => <option key={t.tier} value={t.tier}>{t.label}</option>)}
-            </select>
-          </>
-        ) : null}
-        <button type="button" className="btn quiet" onClick={() => setEditing("new")}>{adv ? "New adversary" : "New environment"}</button>
+  if (mode.t === "edit") return <Editor adventureId={adventureId} kind={kind} item={mode.item} onSaved={upsert} onCancel={() => setMode(mode.item ? { t: "view", id: mode.item.id } : { t: "list" })} />;
+
+  const current = mode.t === "view" || mode.t === "remove" ? items.find((i) => i.id === mode.id) : undefined;
+  if (mode.t === "remove" && current) {
+    return (
+      <div className="opp-page stack">
+        <h2 className="opp-h">Remove {current.name}?</h2>
+        <p className="delete-warning">This also removes every token of it from the scenes in this adventure. It cannot be undone.</p>
+        <div className="actions opp-actions">
+          <button type="button" className="btn danger" onClick={() => void remove(current)}>Remove {noun}</button>
+          <button type="button" className="link-action" onClick={() => setMode({ t: "view", id: current.id })}>Cancel</button>
+        </div>
+        {status ? <p className="err-text" role="status">{status}</p> : null}
       </div>
-      <p className="hint" role="status">{status || (items.length === 0 ? `No ${adv ? "adversaries" : "environments"} yet. Build the first one.` : `${shown.length} of ${items.length}`)}</p>
-      <ul className="scene-list">
-        {shown.map((a) => (
-          <li className="scene-row" key={a.id}>
-            <div className="scene-row-head">
-              <p className="scene-row-name">
-                {a.name}
-                {adv ? <span className="adv-meta"> {typeDef(a.sheet.type)?.label} · {TIERS[a.sheet.tier]?.label} · HP {a.sheet.hp}</span> : null}
-              </p>
-              <div className="scene-row-btns">
-                <button type="button" className="btn quiet" aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)}>{open === a.id ? "Hide" : "View"}<span className="sr-only"> {a.name}</span></button>
-                <button type="button" className="btn quiet" onClick={() => setEditing(a)}>Edit<span className="sr-only"> {a.name}</span></button>
-                <button type="button" className="btn quiet" onClick={() => void duplicate(a)}>Copy<span className="sr-only"> {a.name}</span></button>
-                {confirm === a.id ? (
-                  <>
-                    <button type="button" className="btn quiet" onClick={() => void remove(a)}>Confirm: remove, and its tokens in every scene</button>
-                    <button type="button" className="btn quiet" onClick={() => setConfirm(null)}>Keep it</button>
-                  </>
-                ) : (
-                  <button type="button" className="btn quiet" onClick={() => setConfirm(a.id)}>Remove<span className="sr-only"> {a.name}</span></button>
-                )}
-              </div>
-            </div>
-            {open === a.id ? <StatBlock name={a.name} kind={kind} sheet={a.sheet} /> : null}
-          </li>
-        ))}
-      </ul>
+    );
+  }
+  if (mode.t === "view" && current) {
+    return (
+      <div className="opp-page stack">
+        <button type="button" className="link-action" onClick={() => { setStatus(""); setMode({ t: "list" }); }}>Back to {plural}</button>
+        <StatBlock name={current.name} kind={kind} sheet={current.sheet} level={2} />
+        <p className="opp-links">
+          <button type="button" className="link-action" onClick={() => setMode({ t: "edit", item: current })}>Edit<span className="sr-only"> {current.name}</span></button>
+          <button type="button" className="link-action" onClick={() => void duplicate(current)}>Make a copy<span className="sr-only"> of {current.name}</span></button>
+          <button type="button" className="link-action" onClick={() => setMode({ t: "remove", id: current.id })}>Remove<span className="sr-only"> {current.name}</span></button>
+        </p>
+        {status ? <p className="err-text" role="status">{status}</p> : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="opp-page stack">
+      {items.length > 0 ? (
+        <div className="opp-filters">
+          <Field id="opp-q" label={`Search ${plural}`}><input id="opp-q" type="search" value={query} onChange={(e) => setQuery(e.target.value)} /></Field>
+          {adv ? (
+            <>
+              <Field id="opp-ft" label="Type">
+                <select id="opp-ft" value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}>
+                  <option value="">Any</option>
+                  {ADVERSARY_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}
+                </select>
+              </Field>
+              <Field id="opp-fr" label="Tier">
+                <select id="opp-fr" value={tierFilter} onChange={(e) => setTierFilter(e.target.value)}>
+                  <option value="">Any</option>
+                  {TIERS.map((t) => <option key={t.tier} value={t.tier}>{t.label}</option>)}
+                </select>
+              </Field>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      <p className="note" role="status">{status || (items.length === 0 ? `You have no ${plural} yet.` : `Showing ${shown.length} of ${items.length}.`)}</p>
+      {shown.length > 0 ? (
+        <ul className="opp-list">
+          {shown.map((a) => (
+            <li key={a.id}>
+              <button type="button" className="link-action" onClick={() => { setStatus(""); setMode({ t: "view", id: a.id }); }}>{a.name}</button>
+              <p className="opp-facts">{facts(a)}</p>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="actions opp-actions">
+        <button type="button" className="btn" onClick={() => setMode({ t: "edit", item: null })}>Add an {noun}</button>
+      </div>
     </div>
   );
 }

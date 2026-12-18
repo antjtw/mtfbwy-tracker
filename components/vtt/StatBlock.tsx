@@ -2,13 +2,14 @@ import { conditionDef } from "@/lib/vtt/conditions";
 import { TIERS, typeDef, type Sheet } from "@/lib/vtt/adversaries";
 
 /** A stat block as it reads at the table: every number is final, so nobody does sums mid-fight */
-export function StatBlock({ name, kind, sheet, marked }: { name: string; kind: "adversary" | "environment"; sheet: Sheet; marked?: number }) {
+export function StatBlock({ name, kind, sheet, marked, level = 3 }: { name: string; kind: "adversary" | "environment"; sheet: Sheet; marked?: number; level?: 2 | 3 }) {
+  const Heading = `h${level}` as const;
   const adv = kind === "adversary";
   const type = typeDef(sheet.type);
   const motivations = [["Goal", sheet.goal], ["Method", sheet.method], ["Anchor", sheet.anchor], ["Attitude", sheet.attitude]].filter(([, v]) => v);
   return (
     <article className="statblock" aria-label={`Stat block: ${name}`}>
-      <h3 className="statblock-name">{name}</h3>
+      <Heading className="statblock-name">{name}</Heading>
       {adv ? (
         <p className="statblock-line">
           {type?.label ?? "Adversary"} · {TIERS[sheet.tier]?.label ?? "Tier ?"} · Difficulty {sheet.difficulty}
