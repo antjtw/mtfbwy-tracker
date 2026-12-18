@@ -2,8 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { MapViewer } from "@/components/vtt/MapViewer";
-import { StartPin, TokenLayer, useTokens, type TokenView } from "@/components/vtt/Tokens";
+import { StartPin, TokenLayer, TokenMenu, useTokens, type TokenView } from "@/components/vtt/Tokens";
 import type { Scene } from "@/lib/groups/scenes";
+
+/** Markers with the same name and colour, as one line in the list */
+function markerGroups(tokens: TokenView[]) {
+  const groups = new Map<string, { key: string; label: string; colour: string; ids: string[] }>();
+  for (const t of tokens) {
+    if (t.kind !== "marker") continue;
+    const key = `${t.label}|${t.colour}`;
+    const g = groups.get(key) ?? { key, label: t.label, colour: t.colour, ids: [] };
+    g.ids.push(t.id);
+    groups.set(key, g);
+  }
+  return [...groups.values()];
+}
 
 const MAX_SIDE = 3200;
 const MAX_BYTES = 4_000_000;
@@ -127,7 +140,11 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [start, setStart] = useState<{ x: number; y: number } | null>(scene.startX !== null && scene.startY !== null ? { x: scene.startX, y: scene.startY } : null);
-  const { tokens, receive, move } = useTokens(adventureId);
+  const { tokens, receive, move, look } = useTokens(adventureId);
+  const [menu, setMenu] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
+  const [confirmGroup, setConfirmGroup] = useState<string | null>(null);
+  const [markerQty, setMarkerQty] = useState("1");
+  const [markerNumbered, setMarkerNumbered] = useState(false);
   const [markerLabel, setMarkerLabel] = useState("");
   const [markerColour, setMarkerColour] = useState("#d84a4a");
 
@@ -150,16 +167,20 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
   }
 
   async function addMarker() {
-    const res = await post(`${base}/tokens`, { label: markerLabel.trim(), colour: markerColour });
+    const qty = Number(markerQty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 100) return setStatus("How many: a whole number from 1 to 100.");
+    const res = await post(`${base}/tokens`, { label: markerLabel.trim(), colour: markerColour, quantity: qty, numbered: markerNumbered });
     if (!res?.ok) return setStatus("That marker did not save. Give it a name up to 24 characters.");
     receive(((await res.json()) as { tokens: TokenView[] }).tokens);
     setMarkerLabel("");
   }
 
-  async function removeMarker(id: string) {
-    const res = await fetch(`/api/adventures/${adventureId}/tokens/${id}`, { method: "DELETE" }).catch(() => null);
-    if (!res?.ok) return setStatus("That did not work. Try again.");
-    receive(tokens.filter((t) => t.id !== id));
+  async function removeGroup(ids: string[]) {
+    const results = await Promise.all(ids.map((id) => fetch(`/api/adventures/${adventureId}/tokens/${id}`, { method: "DELETE" }).then((r) => (r.ok ? id : null)).catch(() => null)));
+    const gone = new Set(results.filter((r): r is string => r !== null));
+    receive(tokens.filter((t) => !gone.has(t.id)));
+    setConfirmGroup(null);
+    if (gone.size < ids.length) setStatus("Some of those did not remove. Try again.");
   }
 
   const num = (v: string, min: number, max: number) => {
@@ -235,16 +256,27 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
           <input id={`ml-${scene.id}`} className="dash-input" value={markerLabel} maxLength={24} placeholder="Probe droid" onChange={(e) => setMarkerLabel(e.target.value)} />
           <label className="sr-only" htmlFor={`mc-${scene.id}`}>Marker colour</label>
           <input id={`mc-${scene.id}`} type="color" value={markerColour} onChange={(e) => setMarkerColour(e.target.value)} />
-          <button type="submit" className="btn quiet" disabled={!markerLabel.trim()}>Add marker</button>
+          <label className="dash-label" htmlFor={`mq-${scene.id}`}>How many</label>
+          <input id={`mq-${scene.id}`} className="dash-input marker-qty" inputMode="numeric" value={markerQty} onChange={(e) => setMarkerQty(e.target.value)} />
+          <label className="toggle-row"><input type="checkbox" checked={markerNumbered} onChange={(e) => setMarkerNumbered(e.target.checked)} /> <span>Number each one</span></label>
+          <button type="submit" className="btn quiet" disabled={!markerLabel.trim()}>Add</button>
         </form>
         <ul className="marker-list">
-          {tokens.filter((t) => t.kind === "marker").map((t) => (
-            <li key={t.id}>
-              <span className="marker-swatch" style={{ background: t.colour }} aria-hidden="true" /> {t.label}
-              <button type="button" className="btn quiet" onClick={() => removeMarker(t.id)}>Remove<span className="sr-only"> {t.label}</span></button>
+          {markerGroups(tokens).map((g) => (
+            <li key={g.key}>
+              <span className="marker-swatch" style={{ background: g.colour }} aria-hidden="true" /> {g.label}{g.ids.length > 1 ? ` × ${g.ids.length}` : ""}
+              {confirmGroup === g.key ? (
+                <>
+                  <button type="button" className="btn quiet" onClick={() => removeGroup(g.ids)}>Confirm: remove {g.ids.length > 1 ? `all ${g.ids.length}` : "it"}</button>
+                  <button type="button" className="btn quiet" onClick={() => setConfirmGroup(null)}>Keep</button>
+                </>
+              ) : (
+                <button type="button" className="btn quiet" onClick={() => setConfirmGroup(g.key)}>Remove<span className="sr-only"> {g.label}</span></button>
+              )}
             </li>
           ))}
         </ul>
+        {menu && tokens.find((t) => t.id === menu.id) ? <TokenMenu token={tokens.find((t) => t.id === menu.id)!} at={menu.at} gm onLook={look} onClose={() => setMenu(null)} /> : null}
         <div className="scene-row-btns">
           <button type="button" className="btn quiet" disabled={busy || !valid} onClick={save}>Save</button>
           {confirming ? (
@@ -260,7 +292,7 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
       </div>
       <div className="scene-preview">
         {mapUrl ? <MapViewer mapUrl={mapUrl} grid={{ gridOn, gridSize: size ?? 70, gridX: x ?? 0, gridY: y ?? 0 }} label={`Preview of ${scene.name}`}>
-            <TokenLayer tokens={tokens} size={gridOn ? size ?? 70 : 70} step={gridOn ? size ?? 70 : 35} onMove={move} />
+            <TokenLayer tokens={tokens} size={gridOn ? size ?? 70 : 70} step={gridOn ? size ?? 70 : 35} onMove={move} onLook={look} onMenu={(id, at) => setMenu({ id, at })} />
             {start ? <StartPin x={start.x} y={start.y} step={gridOn ? size ?? 70 : 35} onMove={(x, y, commit) => (commit ? void saveStart({ x, y }) : setStart({ x, y }))} /> : null}
           </MapViewer> : <p className="vtt-empty">No map yet</p>}
       </div>

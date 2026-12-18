@@ -11,7 +11,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ aid: st
   const gate = await requireMemberAccess(aid);
   if (!gate.ok) return gate.res;
   const s = await liveScene(aid).catch(() => null);
-  if (!s) return NextResponse.json({ scene: null, tokens: [] });
+  if (!s) return NextResponse.json({ scene: null, tokens: [], gm: gate.gm });
   const tokens = await tokensForScene(aid, s.id, gate.userId, gate.gm).catch(() => []);
-  return NextResponse.json({ scene: { id: s.id, name: s.name, mapUrl: s.mapUrl, gridOn: s.gridOn, gridSize: s.gridSize, gridX: s.gridX, gridY: s.gridY }, tokens });
+  return NextResponse.json({ scene: { id: s.id, name: s.name, mapUrl: s.mapUrl, gridOn: s.gridOn, gridSize: s.gridSize, gridX: s.gridX, gridY: s.gridY }, tokens, gm: gate.gm });
 }

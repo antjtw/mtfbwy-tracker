@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="157" height="157" viewBox="0 0 157 157" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id=".dying overlay">
+<circle id="dying overlay" cx="78.5" cy="78.5" r="78.5" fill="url(#paint0_linear_0_308)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_308" x1="78.5" y1="0" x2="78.5" y2="157" gradientUnits="userSpaceOnUse">
+<stop stop-color="#B52D50" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#B52D50" stop-opacity="0.8"/>
+</linearGradient>
+</defs>
+</svg>

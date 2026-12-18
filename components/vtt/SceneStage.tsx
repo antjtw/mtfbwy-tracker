@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MapViewer } from "@/components/vtt/MapViewer";
-import { TokenLayer, useTokens, type TokenView } from "@/components/vtt/Tokens";
+import { TokenLayer, TokenMenu, useTokens, type TokenView } from "@/components/vtt/Tokens";
 
 interface LiveScene {
   id: string;
@@ -18,13 +18,16 @@ interface LiveScene {
 export function SceneStage({ adventureId }: { adventureId: string }) {
   const [scene, setScene] = useState<LiveScene | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const { tokens, receive, move } = useTokens(adventureId);
+  const { tokens, receive, move, look } = useTokens(adventureId);
+  const [gm, setGm] = useState(false);
+  const [menu, setMenu] = useState<{ id: string; at: { x: number; y: number } } | null>(null);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/adventures/${adventureId}/scene`, { cache: "no-store" });
       if (!res.ok) return;
-      const { scene: next, tokens: list } = (await res.json()) as { scene: LiveScene | null; tokens: TokenView[] };
+      const { scene: next, tokens: list, gm: isGm } = (await res.json()) as { scene: LiveScene | null; tokens: TokenView[]; gm?: boolean };
+      setGm(isGm === true);
       receive(list ?? []);
       setScene((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? cur : next));
       setLoaded(true);
@@ -54,8 +57,9 @@ export function SceneStage({ adventureId }: { adventureId: string }) {
   return (
     <div className="vtt-scene">
       <MapViewer mapUrl={scene.mapUrl} grid={scene} label={`Scene: ${scene.name}`}>
-        <TokenLayer tokens={tokens} size={scene.gridOn ? scene.gridSize : 70} step={scene.gridOn ? scene.gridSize : 35} onMove={move} />
+        <TokenLayer tokens={tokens} size={scene.gridOn ? scene.gridSize : 70} step={scene.gridOn ? scene.gridSize : 35} onMove={move} onLook={look} onMenu={(id, at) => setMenu({ id, at })} />
       </MapViewer>
+      {menu && tokens.find((t) => t.id === menu.id)?.canMove ? <TokenMenu token={tokens.find((t) => t.id === menu.id)!} at={menu.at} gm={gm} onLook={look} onClose={() => setMenu(null)} /> : null}
     </div>
   );
 }

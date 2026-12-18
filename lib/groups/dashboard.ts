@@ -2,6 +2,7 @@ import { readableHero, ownedHeroStore } from "@/lib/accounts/heroStore";
 import type { Executor } from "@/lib/migrate";
 import { groupStore } from "@/lib/groups/store";
 import { withDatabase } from "@/lib/pgExecutor";
+import { conditionName } from "@/lib/vtt/conditions";
 
 type Run = <T>(fn: (x: Executor) => Promise<T>) => Promise<T>;
 
@@ -106,6 +107,7 @@ export async function isAdventureMember(adventureId: string, user: string, run: 
 function describe(kind: string, d: Record<string, unknown>): string | null {
   if (kind === "roll") return `${d.name ?? "A Hero"}: ${d.text ?? ""}`;
   if (kind === "vitals") return `${d.name ?? "A Hero"}: ${FIELD_LABEL[d.field as string] ?? "Slots"} slots used ${d.from} to ${d.to}${d.by === "gm" ? " (Games Master)" : ""}`;
+  if (kind === "condition") return d.condition ? `${d.name} is now ${conditionName(d.condition as string).toLowerCase()}` : `${d.name} is no longer affected`;
   if (kind === "scene") return d.name ? `Games Master opened the scene: ${d.name}` : "Games Master cleared the scene";
   if (kind === "despair") return d.source === "start" ? `Despair starts at ${d.value}` : `Games Master set Despair to ${d.value}`;
   return null;

@@ -2,7 +2,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { describe, expect, it } from "vitest";
 import { groupStore } from "./store";
 import { applyMigrations, listMigrations, type Executor } from "../migrate";
-import { addMarker, moveToken, removeMarker, tokensForScene } from "./tokens";
+import { addMarkers, moveToken, setTokenLook, removeMarker, tokensForScene } from "./tokens";
 
 const executor = (db: PGlite): Executor => ({
   run: async (sql) => {
@@ -53,13 +53,51 @@ describe("scene tokens", () => {
 
   it("adds and removes markers for the Games Master, and never removes a Hero token", async () => {
     const { run, aid, sid } = await setup();
-    expect(await addMarker(aid, sid, "Droid", "#d84a4a", run)).toBe(true);
-    expect(await addMarker(aid, "00000000-0000-0000-0000-0000000000ff", "x", "#d84a4a", run)).toBe(false);
+    expect(await addMarkers(aid, sid, "Droid", "#d84a4a", 1, false, run)).toBe(true);
+    expect(await addMarkers(aid, "00000000-0000-0000-0000-0000000000ff", "x", "#d84a4a", 1, false, run)).toBe(false);
     const tokens = await tokensForScene(aid, sid, P1, false, run);
     const marker = tokens.find((t) => t.kind === "marker")!;
     expect(marker.canMove).toBe(false);
     expect(await removeMarker(aid, tokens.find((t) => t.kind === "hero")!.id, run)).toBe(false);
     expect(await removeMarker(aid, marker.id, run)).toBe(true);
+  });
+
+  it("adds a batch of numbered markers, and carries on numbering from the highest", async () => {
+    const { run, aid, sid } = await setup();
+    expect(await addMarkers(aid, sid, "Shield trooper", "#d84a4a", 12, true, run)).toBe(true);
+    expect(await addMarkers(aid, sid, "Shield trooper", "#d84a4a", 3, true, run)).toBe(true);
+    expect(await addMarkers(aid, sid, "Probe droid", "#4a90d8", 1, false, run)).toBe(true);
+    const markers = (await tokensForScene(aid, sid, GM, true, run)).filter((t) => t.kind === "marker");
+    const troopers = markers.filter((t) => t.label === "Shield trooper");
+    expect(troopers.map((t) => t.number).sort((a, b) => a! - b!)).toEqual(Array.from({ length: 15 }, (_, i) => i + 1));
+    expect(markers.find((t) => t.label === "Probe droid")!.number).toBeNull();
+    expect(new Set(troopers.map((t) => `${t.x},${t.y}`)).size).toBe(15);
+  });
+
+  it("lets the Games Master set conditions and numbers, and a player turn only their own Hero", async () => {
+    const { run, aid, sid } = await setup();
+    const [kess, rodd] = await tokensForScene(aid, sid, P1, false, run);
+    expect(kess.condition).toBeNull();
+    expect(kess.facing).toBe(0);
+
+    const stun = await setTokenLook(aid, kess.id, GM, true, { condition: "stunned" }, run);
+    expect(stun).toEqual({ ok: true, label: "Kess", condition: "stunned", conditionChanged: true });
+    expect(await setTokenLook(aid, kess.id, GM, true, { condition: "stunned" }, run)).toMatchObject({ conditionChanged: false });
+    expect(await setTokenLook(aid, kess.id, P1, false, { condition: null }, run)).toEqual({ ok: false });
+    expect(await setTokenLook(aid, kess.id, P1, false, { numbered: true }, run)).toEqual({ ok: false });
+
+    expect(await setTokenLook(aid, kess.id, P1, false, { facing: 405 }, run)).toMatchObject({ ok: true });
+    expect(await setTokenLook(aid, rodd.id, P1, false, { facing: 90 }, run)).toEqual({ ok: false });
+    expect(await setTokenLook(aid, rodd.id, GM, true, { facing: -90, numbered: true }, run)).toMatchObject({ ok: true });
+    expect(await setTokenLook(aid, "00000000-0000-0000-0000-0000000000ff", GM, true, { facing: 1 }, run)).toEqual({ ok: false });
+
+    const after = await tokensForScene(aid, sid, GM, true, run);
+    const k = after.find((t) => t.label === "Kess")!;
+    const r = after.find((t) => t.label === "Rodd")!;
+    expect([k.condition, k.facing, k.number]).toEqual(["stunned", 45, null]);
+    expect([r.facing, r.number]).toEqual([270, 1]);
+    await setTokenLook(aid, r.id, GM, true, { numbered: false }, run);
+    expect((await tokensForScene(aid, sid, GM, true, run)).find((t) => t.label === "Rodd")!.number).toBeNull();
   });
 
   it("hides the token of a Hero who is no longer active", async () => {
