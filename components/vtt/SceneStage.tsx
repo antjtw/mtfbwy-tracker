@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { MapViewer } from "@/components/vtt/MapViewer";
+import { TokenLayer, useTokens, type TokenView } from "@/components/vtt/Tokens";
 
 interface LiveScene {
   id: string;
@@ -17,18 +18,20 @@ interface LiveScene {
 export function SceneStage({ adventureId }: { adventureId: string }) {
   const [scene, setScene] = useState<LiveScene | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const { tokens, receive, move } = useTokens(adventureId);
 
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/adventures/${adventureId}/scene`, { cache: "no-store" });
       if (!res.ok) return;
-      const { scene: next } = (await res.json()) as { scene: LiveScene | null };
+      const { scene: next, tokens: list } = (await res.json()) as { scene: LiveScene | null; tokens: TokenView[] };
+      receive(list ?? []);
       setScene((cur) => (JSON.stringify(cur) === JSON.stringify(next) ? cur : next));
       setLoaded(true);
     } catch {
       /* keep showing what we have */
     }
-  }, [adventureId]);
+  }, [adventureId, receive]);
 
   useEffect(() => {
     void load();
@@ -50,7 +53,9 @@ export function SceneStage({ adventureId }: { adventureId: string }) {
   }
   return (
     <div className="vtt-scene">
-      <MapViewer mapUrl={scene.mapUrl} grid={scene} label={`Scene: ${scene.name}`} />
+      <MapViewer mapUrl={scene.mapUrl} grid={scene} label={`Scene: ${scene.name}`}>
+        <TokenLayer tokens={tokens} size={scene.gridOn ? scene.gridSize : 70} step={scene.gridOn ? scene.gridSize : 35} onMove={move} />
+      </MapViewer>
     </div>
   );
 }

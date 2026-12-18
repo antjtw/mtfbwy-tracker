@@ -13,6 +13,9 @@ export interface Scene {
   gridSize: number;
   gridX: number;
   gridY: number;
+  /** Where Heroes first appear (map pixels), when the Games Master has set it */
+  startX: number | null;
+  startY: number | null;
   /** The scene players are looking at now */
   live: boolean;
 }
@@ -29,6 +32,8 @@ const toScene = (r: Record<string, unknown>): Scene => ({
   gridSize: Number(r.grid_size),
   gridX: Number(r.grid_x),
   gridY: Number(r.grid_y),
+  startX: r.start_x == null ? null : Number(r.start_x),
+  startY: r.start_y == null ? null : Number(r.start_y),
   live: r.live === true,
 });
 
@@ -63,6 +68,8 @@ export interface ScenePatch {
   gridSize?: number;
   gridX?: number;
   gridY?: number;
+  startX?: number | null;
+  startY?: number | null;
   mapPath?: string | null;
 }
 
@@ -78,6 +85,8 @@ export async function updateScene(adventureId: string, sceneId: string, p: Scene
   if (p.gridSize !== undefined) add("grid_size", p.gridSize);
   if (p.gridX !== undefined) add("grid_x", p.gridX);
   if (p.gridY !== undefined) add("grid_y", p.gridY);
+  if (p.startX !== undefined) add("start_x", p.startX);
+  if (p.startY !== undefined) add("start_y", p.startY);
   if (p.mapPath !== undefined) add("map_path", p.mapPath);
   if (sets.length) await run((x) => x.all(`update v2.scenes set ${sets.join(", ")} where adventure_id = $1::uuid and id = $2::uuid`, vals));
   return getScene(adventureId, sceneId, run);

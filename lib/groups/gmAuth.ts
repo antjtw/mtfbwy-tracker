@@ -25,3 +25,11 @@ export async function requireMember(aid: string): Promise<Gate> {
   if (!isUuid(aid) || !(await isAdventureMember(aid, account.userId).catch(() => false))) return { ok: false, res: NextResponse.json({ error: "not_found" }, { status: 404 }) };
   return { ok: true, userId: account.userId };
 }
+
+/** Like requireMember, and says whether the member is the adventure's Games Master */
+export async function requireMemberAccess(aid: string): Promise<{ ok: true; userId: string; gm: boolean } | { ok: false; res: NextResponse }> {
+  const gate = await requireMember(aid);
+  if (!gate.ok) return gate;
+  const access = await groupStore().adventureAccess(aid, gate.userId).catch(() => null);
+  return { ok: true, userId: gate.userId, gm: access?.gm === true };
+}

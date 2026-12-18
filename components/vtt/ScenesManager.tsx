@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MapViewer } from "@/components/vtt/MapViewer";
+import { StartPin, TokenLayer, useTokens, type TokenView } from "@/components/vtt/Tokens";
 import type { Scene } from "@/lib/groups/scenes";
 
 const MAX_SIDE = 3200;
@@ -125,6 +126,41 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
   const [mapUrl, setMapUrl] = useState(scene.mapUrl);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [start, setStart] = useState<{ x: number; y: number } | null>(scene.startX !== null && scene.startY !== null ? { x: scene.startX, y: scene.startY } : null);
+  const { tokens, receive, move } = useTokens(adventureId);
+  const [markerLabel, setMarkerLabel] = useState("");
+  const [markerColour, setMarkerColour] = useState("#d84a4a");
+
+  useEffect(() => {
+    let live = true;
+    fetch(`${base}/tokens`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { tokens: TokenView[] } | null) => live && j && receive(j.tokens))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [base, receive]);
+
+  async function saveStart(next: { x: number; y: number } | null) {
+    setStart(next);
+    const res = await post(base, { startX: next ? Math.round(next.x) : null, startY: next ? Math.round(next.y) : null }, "PATCH");
+    if (res?.ok) onSaved(((await res.json()) as { scene: Scene }).scene);
+    else setStatus("The start point did not save.");
+  }
+
+  async function addMarker() {
+    const res = await post(`${base}/tokens`, { label: markerLabel.trim(), colour: markerColour });
+    if (!res?.ok) return setStatus("That marker did not save. Give it a name up to 24 characters.");
+    receive(((await res.json()) as { tokens: TokenView[] }).tokens);
+    setMarkerLabel("");
+  }
+
+  async function removeMarker(id: string) {
+    const res = await fetch(`/api/adventures/${adventureId}/tokens/${id}`, { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) return setStatus("That did not work. Try again.");
+    receive(tokens.filter((t) => t.id !== id));
+  }
 
   const num = (v: string, min: number, max: number) => {
     const n = Number(v);
@@ -183,6 +219,32 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
             <p className="hint">Square size is 10 to 400. Offsets are 0 to 400. Line the grid up with the map’s own markers.</p>
           </div>
         ) : null}
+        <p className="dash-label">Hero start point</p>
+        <p className="hint">Heroes appear here when the scene opens. Drag the dashed circle on the map.</p>
+        <div className="scene-row-btns">
+          {start ? (
+            <button type="button" className="btn quiet" onClick={() => saveStart(null)}>Clear start point</button>
+          ) : (
+            <button type="button" className="btn quiet" disabled={!mapUrl} onClick={() => saveStart({ x: 140, y: 140 })}>Set a start point</button>
+          )}
+        </div>
+        <p className="dash-label">Markers</p>
+        <p className="hint">Round tokens for anything that is not a Hero, such as a droid or a door. Drag them on the preview, or in the game.</p>
+        <form className="scene-row-btns" onSubmit={(e) => { e.preventDefault(); if (markerLabel.trim()) void addMarker(); }}>
+          <label className="sr-only" htmlFor={`ml-${scene.id}`}>Marker name</label>
+          <input id={`ml-${scene.id}`} className="dash-input" value={markerLabel} maxLength={24} placeholder="Probe droid" onChange={(e) => setMarkerLabel(e.target.value)} />
+          <label className="sr-only" htmlFor={`mc-${scene.id}`}>Marker colour</label>
+          <input id={`mc-${scene.id}`} type="color" value={markerColour} onChange={(e) => setMarkerColour(e.target.value)} />
+          <button type="submit" className="btn quiet" disabled={!markerLabel.trim()}>Add marker</button>
+        </form>
+        <ul className="marker-list">
+          {tokens.filter((t) => t.kind === "marker").map((t) => (
+            <li key={t.id}>
+              <span className="marker-swatch" style={{ background: t.colour }} aria-hidden="true" /> {t.label}
+              <button type="button" className="btn quiet" onClick={() => removeMarker(t.id)}>Remove<span className="sr-only"> {t.label}</span></button>
+            </li>
+          ))}
+        </ul>
         <div className="scene-row-btns">
           <button type="button" className="btn quiet" disabled={busy || !valid} onClick={save}>Save</button>
           {confirming ? (
@@ -197,7 +259,10 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
         <p className="hint" role="status">{status}</p>
       </div>
       <div className="scene-preview">
-        {mapUrl ? <MapViewer mapUrl={mapUrl} grid={{ gridOn, gridSize: size ?? 70, gridX: x ?? 0, gridY: y ?? 0 }} label={`Preview of ${scene.name}`} /> : <p className="vtt-empty">No map yet</p>}
+        {mapUrl ? <MapViewer mapUrl={mapUrl} grid={{ gridOn, gridSize: size ?? 70, gridX: x ?? 0, gridY: y ?? 0 }} label={`Preview of ${scene.name}`}>
+            <TokenLayer tokens={tokens} size={gridOn ? size ?? 70 : 70} step={gridOn ? size ?? 70 : 35} onMove={move} />
+            {start ? <StartPin x={start.x} y={start.y} step={gridOn ? size ?? 70 : 35} onMove={(x, y, commit) => (commit ? void saveStart({ x, y }) : setStart({ x, y }))} /> : null}
+          </MapViewer> : <p className="vtt-empty">No map yet</p>}
       </div>
     </div>
   );

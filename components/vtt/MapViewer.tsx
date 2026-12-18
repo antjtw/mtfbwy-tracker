@@ -1,6 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+
+/** The map's current zoom, so things drawn on it (tokens) can turn screen movement into map pixels */
+const ScaleContext = createContext(1);
+export const useMapScale = () => useContext(ScaleContext);
 
 export interface MapGrid {
   gridOn: boolean;
@@ -126,7 +130,7 @@ export function MapViewer({ mapUrl, grid, label, children }: { mapUrl: string; g
               <rect width={size.w} height={size.h} fill="url(#map-grid-pattern)" />
             </svg>
           ) : null}
-          {children}
+          <ScaleContext.Provider value={view.scale}>{children}</ScaleContext.Provider>
         </div>
       </div>
       <div className="map-controls" role="group" aria-label="Map view">

@@ -31,6 +31,12 @@ export async function PATCH(req: Request, { params }: Ctx) {
     if (v === null) return NextResponse.json({ error: "invalid", field: key }, { status: 400 });
     patch[key] = v;
   }
+  for (const key of ["startX", "startY"] as const) {
+    if (!(key in b)) continue;
+    const v = b[key];
+    if (v !== null && !(typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 20000)) return NextResponse.json({ error: "invalid", field: key }, { status: 400 });
+    patch[key] = v === null ? null : Math.round(v);
+  }
   const scene = await updateScene(aid, sid, patch);
   return scene ? NextResponse.json({ scene }) : NextResponse.json({ error: "not_found" }, { status: 404 });
 }
