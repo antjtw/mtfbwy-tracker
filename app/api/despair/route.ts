@@ -3,6 +3,7 @@ import { accessFor } from "@/lib/accounts/heroAccess";
 import { isOwnedHeroId } from "@/lib/accounts/heroStore";
 import { getAccount } from "@/lib/accounts/session";
 import { getRole } from "@/lib/auth";
+import { logAdventure } from "@/lib/groups/dashboard";
 import { groupStore } from "@/lib/groups/store";
 import { getStore } from "@/lib/store";
 import { KINDS } from "@/lib/dyad";
@@ -22,11 +23,13 @@ const ADVENTURE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 export async function PATCH(req: Request) {
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
   const { adventure, value } = body;
+  let gmActor: string | null = null;
   if (typeof adventure === "string" && ADVENTURE_ID.test(adventure)) {
     const account = await getAccount();
     if (!account) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
     const access = await groupStore().adventureAccess(adventure, account.userId).catch(() => null);
     if (!access?.gm) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    gmActor = account.userId;
   } else {
     const role = await getRole();
     if (!role) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
@@ -38,7 +41,9 @@ export async function PATCH(req: Request) {
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > MAX_DESPAIR) {
     return NextResponse.json({ error: "invalid_value" }, { status: 400 });
   }
+  const before = gmActor ? ((await getStore().despair())[adventure] ?? 0) : 0;
   const saved = await getStore().setDespair(adventure, value);
+  if (gmActor) await logAdventure(adventure, gmActor, "despair", { source: "gm", delta: saved - before, value: saved });
   return NextResponse.json({ adventure, value: saved });
 }
 

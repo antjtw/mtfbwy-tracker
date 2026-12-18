@@ -1632,3 +1632,25 @@ body:has(.vtt-root) .site-footer, body:has(.gm-dash) .site-footer { display: non
 .gm-dash-nav li a[aria-current="page"] { background: var(--surface-navy-lighter); color: var(--text-gold); }
 .gm-dash-main h1 { margin: 0 0 var(--pad-xs); }
 @media (max-width: 768px) { .gm-dash { grid-template-columns: minmax(0, 1fr); } }
+
+/* Dashboard: Despair and vitals views */
+.dash-despair { display: flex; flex-direction: column; gap: var(--pad-sm); max-width: 480px; margin-top: var(--pad-lg); }
+.dash-despair-pill { margin: 0; }
+.dash-despair-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-xs); }
+.dash-label { font: 500 19px/24px var(--font-body); }
+.dash-input { width: 80px; min-height: var(--target); padding: 0 var(--pad-xs); border: 1px solid var(--outline-navy); border-radius: 4px; background: var(--surface-navy-darker); color: var(--text-default); font: 400 19px/28px var(--font-body); }
+.dash-h { margin: var(--pad-2xl) 0 var(--pad-xs); font: 850 24px/32px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
+.dash-history { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+.dash-history li { display: flex; justify-content: space-between; gap: var(--pad-sm); padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy); }
+.dash-history time { color: var(--text-subdued); font-size: 16px; line-height: 24px; white-space: nowrap; }
+.vitals { list-style: none; margin: var(--pad-lg) 0 0; padding: 0; max-width: 760px; }
+.vitals-row { padding: var(--pad-sm) 0; border-bottom: 1px solid var(--outline-navy); }
+.vitals-name { margin: 0 0 var(--pad-xs); font: 700 19px/28px var(--font-body); }
+.vitals-cols { display: flex; flex-wrap: wrap; gap: var(--pad-lg); }
+.vitals-col { display: flex; flex-direction: column; gap: var(--pad-3xs); min-width: 160px; }
+.vitals-label, .vitals-left { margin: 0; }
+.vitals-label { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
+.vitals-left { font: 700 24px/32px var(--font-body); }
+.vitals-max { color: var(--text-subdued); font-size: 16px; font-weight: 400; }
+.vitals-btns { display: flex; flex-wrap: wrap; gap: var(--pad-2xs); }
+.gm-dash .error { margin: 0; color: var(--text-error); font-size: 16px; line-height: 24px; }
