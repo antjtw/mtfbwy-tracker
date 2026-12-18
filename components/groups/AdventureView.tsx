@@ -46,13 +46,12 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
   return (
     <main>
       <div className="col wide group-page">
-        <header className="group-head">
-          <p className="eyebrow" aria-hidden="true">{group.title} · {formatYear(adventure.year, adventure.era)}</p>
-          <h1>{adventure.title}</h1>
-          {adventure.blurb ? <p className="group-blurb">{adventure.blurb}</p> : null}
-        </header>
-
         <div className="group-layout">
+          <header className="group-head">
+            <p className="eyebrow" aria-hidden="true">{group.title} · {formatYear(adventure.year, adventure.era)}</p>
+            <h1>{adventure.title}</h1>
+            {adventure.blurb ? <p className="group-blurb">{adventure.blurb}</p> : null}
+          </header>
           <div className="group-roster-area">
             <section aria-label="Heroes">
               {active.length > 0 ? <ul className="group-heroes">{active.map(row)}</ul> : <p className="hint">No Heroes are active yet.</p>}

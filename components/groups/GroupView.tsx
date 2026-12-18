@@ -57,13 +57,12 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
   return (
     <main>
       <div className="col wide group-page">
-        <header className="group-head">
-          <p className="eyebrow" aria-hidden="true">{group.title}</p>
-          <h1>{group.title}</h1>
-          {group.blurb ? <p className="group-blurb">{group.blurb}</p> : null}
-        </header>
-
         <div className="group-layout">
+          <header className="group-head">
+            <p className="eyebrow" aria-hidden="true">{group.title}</p>
+            <h1>{group.title}</h1>
+            {group.blurb ? <p className="group-blurb">{group.blurb}</p> : null}
+          </header>
           <div className="group-roster-area">
             <section aria-label="Current adventures">
               {current.length > 0 ? <ul className="adv-list">{current.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul> : <p className="hint">No adventures are running. Start a new one.</p>}

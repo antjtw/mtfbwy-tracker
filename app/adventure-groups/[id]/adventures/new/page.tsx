@@ -18,7 +18,7 @@ export default async function NewAdventurePage({ params }: { params: Promise<{ i
   if (!group) notFound();
   return (
     <main id="main">
-      <div className="col">
+      <div className="col groups-col">
         <PageHeading title="Start a new adventure" eyebrow={group.title}>
           <p className="lede">Name it and place it in the timeline. You will be its Games Master, and players bring their own Heroes.</p>
         </PageHeading>

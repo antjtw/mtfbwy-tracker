@@ -23,7 +23,7 @@ export default async function AdventureGroupsPage() {
   }
   return (
     <main id="main">
-      <div className="col">
+      <div className="col groups-col">
         <PageHeading title="Groups" eyebrow="Groups">
           <p className="lede">Every adventure starts with a few brave fools. Gather yours.</p>
         </PageHeading>

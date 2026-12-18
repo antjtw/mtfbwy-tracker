@@ -1598,3 +1598,12 @@ html.item-sheet-open { overflow: hidden; }
 .group-head h1 { margin: 0; overflow-wrap: anywhere; }
 .group-head .group-blurb { margin: 0; max-width: none; color: var(--text-subdued); font-size: 24px; line-height: 32px; }
 @media (max-width: 768px) { .group-head { max-width: none; } }
+
+/* Heading sits over the first column only; the side column starts level with the first row below it */
+.group-layout { grid-template-areas: "head ." "roster side" "extra side"; grid-template-rows: auto auto 1fr; }
+.group-layout > .group-head { grid-area: head; }
+@media (max-width: 768px) { .group-layout { grid-template-areas: "head" "roster" "side" "extra"; grid-template-rows: auto; } }
+
+/* Groups hub and new adventure: the heading carries its own 48/32px padding (Heading XL spec) and the lead sits flush under the title */
+.groups-col .page-heading { padding: var(--pad-2xl) 0; margin-bottom: 0; }
+.groups-col .page-heading .lede { margin: 0; }
