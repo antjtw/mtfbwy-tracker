@@ -3,8 +3,8 @@
 import { useMemo, useState } from "react";
 import { StatBlock } from "@/components/vtt/StatBlock";
 import type { Adversary, Kind } from "@/lib/groups/adversaries";
-import { weaponFromCard, weaponGroups } from "@/lib/vtt/weaponPick";
-import { ADVERSARY_TYPES, blankEnvironment, blankSheet, FEATURE_CATEGORIES, suggest, TIERS, typeDef, type Feature, type Sheet, type Weapon } from "@/lib/vtt/adversaries";
+import { toolChoices, toolFromCard, weaponFromCard, weaponGroups } from "@/lib/vtt/itemPick";
+import { ADVERSARY_TYPES, blankEnvironment, blankSheet, FEATURE_CATEGORIES, suggest, TIERS, typeDef, type Feature, type Sheet, type Tool, type Weapon } from "@/lib/vtt/adversaries";
 
 const send = (url: string, method: string, body?: unknown) => fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => null);
 
@@ -48,6 +48,9 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState("");
   const [changing, setChanging] = useState<number | null>(null);
+  const [toolPick, setToolPick] = useState("");
+  const [changingTool, setChangingTool] = useState<number | null>(null);
+  const tools = useMemo(toolChoices, []);
   const groups = useMemo(weaponGroups, []);
   const adv = kind === "adversary";
   const noun = adv ? "adversary" : "environment";
@@ -66,6 +69,7 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
     setS((p) => ({ ...p, difficulty: g.difficulty, major: g.major, severe: g.severe, massive: g.massive, hp: g.hp, triggerPool: g.triggerPool }));
   }
   const setWeapon = (i: number, patch: Partial<Weapon>) => set("weapons", s.weapons.map((w, j) => (j === i ? { ...w, ...patch } : w)));
+  const setTool = (i: number, patch: Partial<Tool>) => set("tools", s.tools.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   const setFeature = (i: number, patch: Partial<Feature>) => set("features", s.features.map((f, j) => (j === i ? { ...f, ...patch } : f)));
   const proficient = suggest(s.type, s.tier).attack;
 
@@ -173,7 +177,47 @@ function Editor({ adventureId, kind, item, onSaved, onCancel }: { adventureId: s
                 </p>
               </>
             ) : null}
-            <Field id="opp-tools" label="Proficient tools" hint="Say what each changes, as a final number."><input id="opp-tools" value={s.tools} maxLength={200} placeholder="Slicer kit (Difficulty 20 to undo its work)" onChange={(e) => set("tools", e.target.value)} /></Field>
+          </fieldset>
+
+          <fieldset className="opp-set">
+            <legend>Proficient tools</legend>
+            <p className="note">Optional. A proficient tool changes a number, such as the Difficulty to undo its work. Say what it changes, as a final number.</p>
+            {s.tools.length > 0 ? (
+              <ul className="opp-list">
+                {s.tools.map((t, i) => (
+                  <li key={i}>
+                    <div className="opp-row">
+                      <p className="opp-name">{t.name || "New tool"}</p>
+                      <p className="opp-links">
+                        <button type="button" className="link-action" aria-expanded={changingTool === i} onClick={() => setChangingTool(changingTool === i ? null : i)}>{changingTool === i ? "Done" : "Say what it changes"}<span className="sr-only"> for {t.name || `tool ${i + 1}`}</span></button>
+                        <button type="button" className="link-action" onClick={() => { set("tools", s.tools.filter((_, j) => j !== i)); setChangingTool(null); }}>Remove<span className="sr-only"> {t.name || `tool ${i + 1}`}</span></button>
+                      </p>
+                    </div>
+                    <p className="opp-facts">{t.effect || "Nothing says what it changes yet"}</p>
+                    {changingTool === i ? (
+                      <div className="opp-item">
+                        {!t.itemId ? <Field id={`t-n-${i}`} label="Name"><input id={`t-n-${i}`} value={t.name} maxLength={60} onChange={(e) => setTool(i, { name: e.target.value })} /></Field> : null}
+                        <Field id={`t-e-${i}`} label="What it changes" hint="For example: Difficulty 20 to undo its slicing."><input id={`t-e-${i}`} value={t.effect} maxLength={160} onChange={(e) => setTool(i, { effect: e.target.value })} /></Field>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {s.tools.length < 8 ? (
+              <>
+                <Field id="t-pick" label="Add a tool from the item cards">
+                  <select id="t-pick" value={toolPick} onChange={(e) => setToolPick(e.target.value)}>
+                    <option value="">Choose a tool</option>
+                    {tools.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+                  </select>
+                </Field>
+                <p className="opp-links">
+                  {toolPick ? <button type="button" className="link-action" onClick={() => { const t = toolFromCard(toolPick); if (t) { set("tools", [...s.tools, t]); setChangingTool(s.tools.length); setToolPick(""); } }}>Add this tool</button> : null}
+                  <button type="button" className="link-action" onClick={() => { set("tools", [...s.tools, { name: "", effect: "", itemId: "" }]); setChangingTool(s.tools.length); }}>Add a tool that has no card</button>
+                </p>
+              </>
+            ) : null}
           </fieldset>
 
           <fieldset className="opp-set">

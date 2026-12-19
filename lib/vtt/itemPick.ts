@@ -1,5 +1,5 @@
-import { isStandard, WEAPONS, weaponById, weaponFamily, type WeaponFamily, type WeaponItem } from "../hero/data/itemSource";
-import type { Weapon } from "./adversaries";
+import { isStandard, TOOLS, toolById, WEAPONS, weaponById, weaponFamily, type WeaponFamily, type WeaponItem } from "../hero/data/itemSource";
+import type { Tool, Weapon } from "./adversaries";
 
 const FAMILY_LABEL: Record<WeaponFamily, string> = { blaster: "Blasters", slugthrower: "Slugthrowers", physical: "Physical weapons", kyber: "Kyber weapons" };
 const ORDER: WeaponFamily[] = ["blaster", "slugthrower", "physical", "kyber"];
@@ -30,4 +30,13 @@ export function weaponFromCard(id: string, tierProficiency: number, proficient =
   const w = weaponById(id);
   if (!w) return null;
   return { name: w.name, attack: proficient ? tierProficiency : 0, damage: w.damage, damageType: w.damageType, range: w.distance, properties: w.properties.join(", "), itemId: w.id };
+}
+
+/** The existing tool cards for a picker, by name */
+export const toolChoices = () => [...TOOLS].sort((a, b) => a.name.localeCompare(b.name, "en")).map((t) => ({ id: t.id, label: t.name }));
+
+/** An adversary's tool from a card. The card says what the tool is for; the Games Master adds what it changes here, as a final number. */
+export function toolFromCard(id: string): Tool | null {
+  const t = toolById(id);
+  return t ? { name: t.name, effect: "", itemId: t.id } : null;
 }

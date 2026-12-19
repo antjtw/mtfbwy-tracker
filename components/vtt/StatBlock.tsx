@@ -31,7 +31,7 @@ export function StatBlock({ name, kind, sheet, marked, level = 3 }: { name: stri
           ))}
         </ul>
       ) : null}
-      {sheet.tools ? <p className="statblock-text"><strong>Proficient tools:</strong> {sheet.tools}</p> : null}
+      {sheet.tools.length ? <p className="statblock-text"><strong>Proficient tools:</strong> {sheet.tools.map((t) => (t.effect ? `${t.name} (${t.effect})` : t.name)).join(", ")}</p> : null}
       {sheet.features.length ? (
         <ul className="statblock-list">
           {sheet.features.map((f, i) => (

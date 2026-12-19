@@ -52,4 +52,8 @@ describe("cleaning a sheet", () => {
     expect(cleanSheet("environment", { type: "nemesis", difficulty: 20, hp: 9, features: [{ name: "Collapsing roof", category: "Trigger move", text: "Falls." }] })).toMatchObject({ type: "", difficulty: 0, hp: 0, weapons: [] });
     expect(blankEnvironment().hp).toBe(0);
   });
+  it("keeps tools as a list, and turns an old line of text into one entry", () => {
+    expect(cleanSheet("adversary", { tools: [{ name: "Slicer’s tools", effect: "Difficulty 20 to undo its work", itemId: "slicers-tools" }, { nope: 1 }] }).tools).toEqual([{ name: "Slicer’s tools", effect: "Difficulty 20 to undo its work", itemId: "slicers-tools" }]);
+    expect(cleanSheet("adversary", { tools: "Slicer kit" }).tools).toEqual([{ name: "Slicer kit", effect: "", itemId: "" }]);
+  });
 });

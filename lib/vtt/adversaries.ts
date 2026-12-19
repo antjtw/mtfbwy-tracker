@@ -63,6 +63,14 @@ export interface Weapon {
   itemId: string;
 }
 
+export interface Tool {
+  name: string;
+  /** What it changes, as a final number, such as "Difficulty 20 to undo its slicing" */
+  effect: string;
+  /** The item card it was taken from, or empty when the Games Master wrote it */
+  itemId: string;
+}
+
 export interface Feature {
   name: string;
   category: FeatureCategory;
@@ -89,7 +97,7 @@ export interface Sheet {
   hp: number;
   triggerPool: number;
   weapons: Weapon[];
-  tools: string;
+  tools: Tool[];
   features: Feature[];
   /** Freely available, hidden, additional */
   info: string;
@@ -126,7 +134,7 @@ export function suggest(type: string, tier: number): Suggested {
 
 export const blankSheet = (type = "standard", tier = 1): Sheet => {
   const s = suggest(type, tier);
-  return { description: "", goal: "", method: "", anchor: "", attitude: "", type, tier, difficulty: s.difficulty, extraDifficulties: "", major: s.major, severe: s.severe, massive: s.massive, hp: s.hp, triggerPool: s.triggerPool, weapons: [], tools: "", features: [], info: "" };
+  return { description: "", goal: "", method: "", anchor: "", attitude: "", type, tier, difficulty: s.difficulty, extraDifficulties: "", major: s.major, severe: s.severe, massive: s.massive, hp: s.hp, triggerPool: s.triggerPool, weapons: [], tools: [], features: [], info: "" };
 };
 
 export const blankEnvironment = (): Sheet => ({ ...blankSheet("standard", 0), type: "", difficulty: 0, major: 0, severe: 0, massive: 0, hp: 0, triggerPool: 0 });
@@ -145,6 +153,13 @@ export function cleanSheet(kind: "adversary" | "environment", raw: unknown): She
     const o = (w && typeof w === "object" ? w : {}) as Record<string, unknown>;
     const name = text(o.name, 60);
     return name ? [{ name, attack: int(o.attack, -10, 40, 0), damage: text(o.damage, 24), damageType: text(o.damageType, 8).toUpperCase(), range: text(o.range, 24), properties: text(o.properties, 120), itemId: text(o.itemId, 80) }] : [];
+  });
+  // An older sheet kept its tools as one line of text; keep that as a single entry
+  const rawTools = typeof r.tools === "string" ? (r.tools.trim() ? [{ name: r.tools, effect: "", itemId: "" }] : []) : Array.isArray(r.tools) ? r.tools : [];
+  const tools: Tool[] = rawTools.slice(0, 8).flatMap((t) => {
+    const o = (t && typeof t === "object" ? t : {}) as Record<string, unknown>;
+    const name = text(o.name, 60);
+    return name ? [{ name, effect: text(o.effect, 160), itemId: text(o.itemId, 80) }] : [];
   });
   const features: Feature[] = (Array.isArray(r.features) ? r.features : []).slice(0, 16).flatMap((f) => {
     const o = (f && typeof f === "object" ? f : {}) as Record<string, unknown>;
@@ -168,7 +183,7 @@ export function cleanSheet(kind: "adversary" | "environment", raw: unknown): She
     hp: adv ? int(r.hp, 1, 40, s!.hp) : 0,
     triggerPool: adv ? int(r.triggerPool, 0, 12, s!.triggerPool) : 0,
     weapons: adv ? weapons : [],
-    tools: adv ? text(r.tools, 200) : "",
+    tools: adv ? tools : [],
     features,
     info: text(r.info, 1200),
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weaponFromCard, weaponGroups } from "./weaponPick";
+import { toolChoices, toolFromCard, weaponFromCard, weaponGroups } from "./itemPick";
 
 describe("picking a weapon from the item cards", () => {
   it("lists every non-empty group, lowest tier first", () => {
@@ -14,5 +14,14 @@ describe("picking a weapon from the item cards", () => {
   });
   it("returns null for a card that is not there", () => {
     expect(weaponFromCard("no-such-weapon", 4)).toBeNull();
+  });
+});
+
+describe("picking a tool from the item cards", () => {
+  it("lists the tool cards by name and builds an entry from one", () => {
+    expect(toolChoices()).toHaveLength(13);
+    expect(toolChoices()[0].label).toBe("Academic’s tools");
+    expect(toolFromCard("slicers-tools")).toEqual({ name: "Slicer’s tools", effect: "", itemId: "slicers-tools" });
+    expect(toolFromCard("nope")).toBeNull();
   });
 });
