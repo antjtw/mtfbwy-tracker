@@ -48,8 +48,8 @@ export default async function AdventureGroupsPage() {
           <ul className="group-rows">
             {groups.map((g) => (
               <li key={g.id}>
-                <Link href={`/adventure-groups/${g.id}`} className="adv-title">{g.title}</Link>
-                {g.blurb ? <p className="adv-blurb">{g.blurb}</p> : null}
+                <Link href={`/adventure-groups/${g.id}`} className="story-title">{g.title}</Link>
+                {g.blurb ? <p className="story-blurb">{g.blurb}</p> : null}
                 <AvatarStrip people={g.players} />
               </li>
             ))}
