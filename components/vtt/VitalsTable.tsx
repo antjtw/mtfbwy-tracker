@@ -11,7 +11,7 @@ const COLUMNS: { key: "hp" | "wp" | "ar"; field: Field; label: string }[] = [
   { key: "ar", field: "ar_used", label: "Armour" },
 ];
 
-/** A snapshot of each active Hero's slots. The Games Master can mark them for a player who is absent or when something went unaccounted for. */
+/** Each active Hero's slots. A filled slot is used; tap it to restore it, or tap an empty one to mark it used. */
 export function VitalsTable({ adventureId, heroes }: { adventureId: string; heroes: Vitals[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,7 @@ export function VitalsTable({ adventureId, heroes }: { adventureId: string; hero
     router.refresh();
   }
 
-  if (heroes.length === 0) return <p className="hint">No active Heroes in this adventure yet.</p>;
+  if (heroes.length === 0) return <p className="note">No active Heroes in this adventure yet.</p>;
   return (
     <>
       {error ? <p className="error" role="alert">{error}</p> : null}
@@ -44,9 +44,10 @@ export function VitalsTable({ adventureId, heroes }: { adventureId: string; hero
                   <div key={c.key} className="vitals-col">
                     <p className="vitals-label">{c.label}</p>
                     <p className="vitals-left" aria-label={`${c.label}: ${left} of ${s.max} left`}>{left}<span className="vitals-max"> / {s.max}</span></p>
-                    <div className="vitals-btns">
-                      <button type="button" className="btn quiet" disabled={busy || s.used >= s.max} onClick={() => mark(h.heroId, c.field, s.used + 1)} aria-label={`Mark one ${c.label.toLowerCase()} slot used for ${h.name}`}>Mark used</button>
-                      <button type="button" className="btn quiet" disabled={busy || s.used <= 0} onClick={() => mark(h.heroId, c.field, s.used - 1)} aria-label={`Restore one ${c.label.toLowerCase()} slot for ${h.name}`}>Restore</button>
+                    <div className="opp-slots" role="group" aria-label={`${c.label} slots for ${h.name}`}>
+                      {Array.from({ length: s.max }, (_, n) => (
+                        <button key={n} type="button" className={`opp-slot${n < s.used ? " marked" : ""}`} disabled={busy} aria-pressed={n < s.used} aria-label={`Slot ${n + 1}`} onClick={() => mark(h.heroId, c.field, n < s.used ? n : n + 1)} />
+                      ))}
                     </div>
                   </div>
                 );

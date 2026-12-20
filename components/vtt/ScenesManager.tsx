@@ -89,48 +89,55 @@ export function ScenesManager({ adventureId, initial }: { adventureId: string; i
     });
 
   return (
-    <div className="scenes">
-      <form className="scenes-add" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void add(); }}>
-        <label className="dash-label" htmlFor="scene-name">New scene</label>
-        <input id="scene-name" className="dash-input scene-name-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} placeholder="The hangar" />
-        <button type="submit" className="btn quiet" disabled={busy || !name.trim()}>Add scene</button>
-      </form>
+    <div className="scenes stack">
       {error ? <p className="error" role="alert">{error}</p> : null}
-      {scenes.length === 0 ? <p className="hint">No scenes yet. Add one, then give it a map.</p> : null}
-      <ul className="scene-list">
-        {scenes.map((s) => (
-          <li key={s.id} className="scene-row">
-            <div className="scene-row-head">
-              <p className="scene-row-name">{s.name}{s.live ? <span className="scene-live"> Live</span> : null}</p>
-              <div className="scene-row-btns">
-                {s.live ? (
-                  <button type="button" className="btn quiet" disabled={busy} onClick={() => launch(null)}>Clear the screen</button>
-                ) : (
-                  <button type="button" className="btn quiet" disabled={busy || !s.mapUrl} onClick={() => launch(s.id)}>Launch<span className="sr-only"> {s.name} for players</span></button>
-                )}
-                <button type="button" className="btn quiet" aria-expanded={editing === s.id} onClick={() => setEditing(editing === s.id ? null : s.id)}>{editing === s.id ? "Close" : "Edit"}<span className="sr-only"> {s.name}</span></button>
+      {scenes.length === 0 ? <p className="note">No scenes yet. Add one, then give it a map.</p> : (
+        <ul className="opp-list">
+          {scenes.map((s) => (
+            <li key={s.id}>
+              <div className="opp-row">
+                <p className="opp-name">
+                  <button type="button" className="link-action scene-open" aria-expanded={editing === s.id} onClick={() => setEditing(editing === s.id ? null : s.id)}>{s.name}<span className="sr-only">{editing === s.id ? ": close the editor" : ": edit this scene"}</span></button>
+                  {s.live ? <span className="scene-live"> Live</span> : null}
+                </p>
+                <p className="opp-links">
+                  {s.live ? (
+                    <button type="button" className="link-action" disabled={busy} onClick={() => launch(null)}>Clear the screen</button>
+                  ) : (
+                    <button type="button" className="link-action" disabled={busy || !s.mapUrl} onClick={() => launch(s.id)}>Launch<span className="sr-only"> {s.name} for players</span></button>
+                  )}
+                </p>
               </div>
-            </div>
-            {!s.mapUrl ? <p className="hint">No map yet. Edit the scene to add one.</p> : null}
-            {editing === s.id ? (
-              <SceneEditor
-                scene={s}
-                adventureId={adventureId}
-                onSaved={replace}
-                confirming={confirmDelete === s.id}
-                onAskDelete={() => setConfirmDelete(s.id)}
-                onCancelDelete={() => setConfirmDelete(null)}
-                onDelete={() => remove(s.id)}
-              />
-            ) : null}
-          </li>
-        ))}
-      </ul>
+              <p className="opp-facts">{s.mapUrl ? "Map set" : "No map yet. Open the scene to add one."}</p>
+              {editing === s.id ? (
+                <SceneEditor
+                  scene={s}
+                  adventureId={adventureId}
+                  onSaved={replace}
+                  onClose={() => setEditing(null)}
+                  confirming={confirmDelete === s.id}
+                  onAskDelete={() => setConfirmDelete(s.id)}
+                  onCancelDelete={() => setConfirmDelete(null)}
+                  onDelete={() => remove(s.id)}
+                />
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      <form className="opp-block stack" onSubmit={(e) => { e.preventDefault(); if (name.trim()) void add(); }}>
+        <div className="field">
+          <label htmlFor="scene-name">New scene</label>
+          <p className="hint">A name for the place, such as the hangar. You add the map next.</p>
+          <input id="scene-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <div className="actions opp-actions"><button type="submit" className="btn" disabled={busy || !name.trim()}>Add scene</button></div>
+      </form>
     </div>
   );
 }
 
-function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onCancelDelete, onDelete }: { scene: Scene; adventureId: string; onSaved: (s: Scene) => void; confirming: boolean; onAskDelete: () => void; onCancelDelete: () => void; onDelete: () => void }) {
+function SceneEditor({ scene, adventureId, onSaved, onClose, confirming, onAskDelete, onCancelDelete, onDelete }: { scene: Scene; adventureId: string; onSaved: (s: Scene) => void; onClose: () => void; confirming: boolean; onAskDelete: () => void; onCancelDelete: () => void; onDelete: () => void }) {
   const base = `/api/adventures/${adventureId}/scenes/${scene.id}`;
   const [name, setName] = useState(scene.name);
   const [gridOn, setGridOn] = useState(scene.gridOn);
@@ -223,76 +230,118 @@ function SceneEditor({ scene, adventureId, onSaved, confirming, onAskDelete, onC
     setStatus("Saved.");
   }
 
+  if (confirming) {
+    return (
+      <div className="scene-confirm stack" role="alertdialog" aria-labelledby={`rm-${scene.id}`}>
+        <h3 id={`rm-${scene.id}`} className="opp-h">Remove {scene.name}?</h3>
+        <p className="note">The map and every marker on it are lost. This cannot be undone.</p>
+        <div className="actions opp-actions">
+          <button type="button" className="btn danger" onClick={onDelete}>Remove {scene.name}</button>
+          <button type="button" className="link-action" onClick={onCancelDelete}>Cancel</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="scene-editor">
       <div className="scene-fields">
-        <label className="dash-label" htmlFor={`sn-${scene.id}`}>Name</label>
-        <input id={`sn-${scene.id}`} className="dash-input scene-name-input" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
-        <label className="dash-label" htmlFor={`sm-${scene.id}`}>Map image</label>
-        <input id={`sm-${scene.id}`} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
-        <label className="toggle-row"><input type="checkbox" checked={gridOn} onChange={(e) => setGridOn(e.target.checked)} /> <span>Show a grid over the map</span></label>
-        {gridOn ? (
-          <div className="scene-grid-fields">
-            <label className="dash-label" htmlFor={`gs-${scene.id}`}>Square size (pixels on the map)</label>
-            <input id={`gs-${scene.id}`} className="dash-input" inputMode="numeric" value={gridSize} onChange={(e) => setGridSize(e.target.value)} aria-invalid={size === null} />
-            <label className="dash-label" htmlFor={`gx-${scene.id}`}>Offset across</label>
-            <input id={`gx-${scene.id}`} className="dash-input" inputMode="numeric" value={gridX} onChange={(e) => setGridX(e.target.value)} aria-invalid={x === null} />
-            <label className="dash-label" htmlFor={`gy-${scene.id}`}>Offset down</label>
-            <input id={`gy-${scene.id}`} className="dash-input" inputMode="numeric" value={gridY} onChange={(e) => setGridY(e.target.value)} aria-invalid={y === null} />
-            <p className="hint">Square size is 10 to 400. Offsets are 0 to 400. Line the grid up with the map’s own markers.</p>
+        <fieldset className="opp-set">
+          <legend>Scene</legend>
+          <div className="field">
+            <label htmlFor={`sn-${scene.id}`}>Name</label>
+            <input id={`sn-${scene.id}`} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
           </div>
-        ) : null}
-        <p className="dash-label">Hero start point</p>
-        <p className="hint">Heroes appear here when the scene opens. Drag the dashed circle on the map.</p>
-        <div className="scene-row-btns">
-          {start ? (
-            <button type="button" className="btn quiet" onClick={() => saveStart(null)}>Clear start point</button>
-          ) : (
-            <button type="button" className="btn quiet" disabled={!mapUrl} onClick={() => saveStart({ x: 140, y: 140 })}>Set a start point</button>
-          )}
-        </div>
-        <p className="dash-label">Markers</p>
-        <p className="hint">Round tokens for anything that is not a Hero, such as a droid or a door. Drag them on the preview, or in the game.</p>
-        <form className="scene-row-btns" onSubmit={(e) => { e.preventDefault(); if (markerLabel.trim()) void addMarker(); }}>
-          <label className="sr-only" htmlFor={`ml-${scene.id}`}>Marker name</label>
-          <input id={`ml-${scene.id}`} className="dash-input" value={markerLabel} maxLength={24} placeholder="Probe droid" onChange={(e) => setMarkerLabel(e.target.value)} />
-          <label className="sr-only" htmlFor={`mc-${scene.id}`}>Marker colour</label>
-          <input id={`mc-${scene.id}`} type="color" value={markerColour} onChange={(e) => setMarkerColour(e.target.value)} />
-          <label className="dash-label" htmlFor={`ms-${scene.id}`}>Size</label>
-          <select id={`ms-${scene.id}`} className="dash-input" value={markerSize} onChange={(e) => isTokenSize(e.target.value) && setMarkerSize(e.target.value)}>
-            {TOKEN_SIZES.map((s) => <option key={s.key} value={s.key}>{s.label} ({s.px}px)</option>)}
-          </select>
-          <label className="dash-label" htmlFor={`mq-${scene.id}`}>How many</label>
-          <input id={`mq-${scene.id}`} className="dash-input marker-qty" inputMode="numeric" value={markerQty} onChange={(e) => setMarkerQty(e.target.value)} />
-          <label className="toggle-row"><input type="checkbox" checked={markerNumbered} onChange={(e) => setMarkerNumbered(e.target.checked)} /> <span>Number each one</span></label>
-          <button type="submit" className="btn quiet" disabled={!markerLabel.trim()}>Add</button>
-        </form>
-        <ul className="marker-list">
-          {markerGroups(tokens).map((g) => (
-            <li key={g.key}>
-              <span className="marker-swatch" style={{ background: g.colour }} aria-hidden="true" /> {g.label}{g.ids.length > 1 ? ` × ${g.ids.length}` : ""}
-              {confirmGroup === g.key ? (
-                <>
-                  <button type="button" className="btn quiet" onClick={() => removeGroup(g.ids)}>Confirm: remove {g.ids.length > 1 ? `all ${g.ids.length}` : "it"}</button>
-                  <button type="button" className="btn quiet" onClick={() => setConfirmGroup(null)}>Keep</button>
-                </>
-              ) : (
-                <button type="button" className="btn quiet" onClick={() => setConfirmGroup(g.key)}>Remove<span className="sr-only"> {g.label}</span></button>
-              )}
-            </li>
-          ))}
-        </ul>
-        {menu && tokens.find((t) => t.id === menu.id) ? <TokenMenu token={tokens.find((t) => t.id === menu.id)!} at={menu.at} gm onLook={look} onClose={() => setMenu(null)} /> : null}
-        <div className="scene-row-btns">
-          <button type="button" className="btn quiet" disabled={busy || !valid} onClick={save}>Save</button>
-          {confirming ? (
+          <div className="field">
+            <label htmlFor={`sm-${scene.id}`}>Map image</label>
+            <p className="hint">A PNG, JPEG or WebP image. Large maps are shrunk to fit.</p>
+            <input id={`sm-${scene.id}`} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ""; }} />
+          </div>
+        </fieldset>
+
+        <fieldset className="opp-set">
+          <legend>Grid</legend>
+          <label className="check"><input type="checkbox" checked={gridOn} onChange={(e) => setGridOn(e.target.checked)} /> <span>Show a grid over the map</span></label>
+          {gridOn ? (
             <>
-              <button type="button" className="btn quiet" onClick={onDelete}>Confirm: remove this scene</button>
-              <button type="button" className="btn quiet" onClick={onCancelDelete}>Keep it</button>
+              <div className="field num">
+                <label htmlFor={`gs-${scene.id}`}>Square size</label>
+                <p className="hint">In pixels on the map, 10 to 400.</p>
+                <input id={`gs-${scene.id}`} inputMode="numeric" value={gridSize} onChange={(e) => setGridSize(e.target.value)} aria-invalid={size === null} />
+              </div>
+              <div className="field num">
+                <label htmlFor={`gx-${scene.id}`}>Offset across</label>
+                <p className="hint">0 to 400. Line the grid up with the map’s own markers.</p>
+                <input id={`gx-${scene.id}`} inputMode="numeric" value={gridX} onChange={(e) => setGridX(e.target.value)} aria-invalid={x === null} />
+              </div>
+              <div className="field num">
+                <label htmlFor={`gy-${scene.id}`}>Offset down</label>
+                <input id={`gy-${scene.id}`} inputMode="numeric" value={gridY} onChange={(e) => setGridY(e.target.value)} aria-invalid={y === null} />
+              </div>
             </>
+          ) : null}
+        </fieldset>
+
+        <fieldset className="opp-set">
+          <legend>Hero start point</legend>
+          <p className="hint">Heroes appear here when the scene opens. Drag the dashed circle on the map.</p>
+          {start ? (
+            <button type="button" className="link-action" onClick={() => saveStart(null)}>Clear the start point</button>
           ) : (
-            <button type="button" className="btn quiet" onClick={onAskDelete}>Remove scene</button>
+            <button type="button" className="link-action" disabled={!mapUrl} onClick={() => saveStart({ x: 140, y: 140 })}>Set a start point</button>
           )}
+        </fieldset>
+
+        <fieldset className="opp-set">
+          <legend>Markers</legend>
+          <p className="hint">Round tokens for anything that is not a Hero, such as a droid or a door. Drag them on the preview, or in the game.</p>
+          {markerGroups(tokens).length ? (
+            <ul className="marker-list">
+              {markerGroups(tokens).map((g) => (
+                <li key={g.key}>
+                  <span className="marker-swatch" style={{ background: g.colour }} aria-hidden="true" />
+                  <span>{g.label}{g.ids.length > 1 ? ` × ${g.ids.length}` : ""}</span>
+                  {confirmGroup === g.key ? (
+                    <>
+                      <button type="button" className="btn danger" onClick={() => removeGroup(g.ids)}>Remove {g.ids.length > 1 ? `all ${g.ids.length} ${g.label}` : g.label}</button>
+                      <button type="button" className="link-action" onClick={() => setConfirmGroup(null)}>Cancel</button>
+                    </>
+                  ) : (
+                    <button type="button" className="link-action" onClick={() => setConfirmGroup(g.key)}>Remove<span className="sr-only"> {g.label}</span></button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="marker-form" role="group" aria-label="Add a marker">
+            <div className="field">
+              <label htmlFor={`ml-${scene.id}`}>Name</label>
+              <input id={`ml-${scene.id}`} value={markerLabel} maxLength={24} onChange={(e) => setMarkerLabel(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (markerLabel.trim()) void addMarker(); } }} />
+            </div>
+            <div className="field">
+              <label htmlFor={`mc-${scene.id}`}>Colour</label>
+              <input id={`mc-${scene.id}`} className="marker-colour" type="color" value={markerColour} onChange={(e) => setMarkerColour(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor={`ms-${scene.id}`}>Size</label>
+              <select id={`ms-${scene.id}`} value={markerSize} onChange={(e) => isTokenSize(e.target.value) && setMarkerSize(e.target.value)}>
+                {TOKEN_SIZES.map((s) => <option key={s.key} value={s.key}>{s.label} ({s.px}px)</option>)}
+              </select>
+            </div>
+            <div className="field num">
+              <label htmlFor={`mq-${scene.id}`}>How many</label>
+              <input id={`mq-${scene.id}`} inputMode="numeric" value={markerQty} onChange={(e) => setMarkerQty(e.target.value)} />
+            </div>
+            <label className="check"><input type="checkbox" checked={markerNumbered} onChange={(e) => setMarkerNumbered(e.target.checked)} /> <span>Number each one</span></label>
+            <button type="button" className="link-action" disabled={!markerLabel.trim()} onClick={() => void addMarker()}>Add this marker</button>
+          </div>
+        </fieldset>
+
+        {menu && tokens.find((t) => t.id === menu.id) ? <TokenMenu token={tokens.find((t) => t.id === menu.id)!} at={menu.at} gm onLook={look} onClose={() => setMenu(null)} /> : null}
+        <div className="actions opp-actions">
+          <button type="button" className="btn" disabled={busy || !valid} onClick={save}>Save scene</button>
+          <button type="button" className="link-action" onClick={onClose}>Close</button>
+          <button type="button" className="danger-link" onClick={onAskDelete}>Remove<span className="sr-only"> {scene.name}</span></button>
         </div>
         <p className="hint" role="status">{status}</p>
       </div>
