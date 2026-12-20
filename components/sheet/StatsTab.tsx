@@ -30,7 +30,7 @@ export function AdvMark({ kind, sources }: { kind: "A" | "D"; sources: string[] 
   const word = kind === "A" ? "Advantage" : "Disadvantage";
   const text = `${word} from ${sources.join(", ")}`;
   return (
-    <span className={`adv-mark ${kind === "A" ? "adv" : "dis"}`} title={text}>
+    <span className={`roll-mark ${kind === "A" ? "has-adv" : "has-dis"}`} title={text}>
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false">
         <path d="M11 1.5 19.2 6.25v9.5L11 20.5l-8.2-4.75v-9.5z" fill="currentColor" />
         <text x="11" y="15" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--page-bg)">{kind}</text>
@@ -59,7 +59,7 @@ export function rollBonuses(mods?: Mods, active: readonly string[] = []): Pick<R
 export function Marks({ mods }: { mods?: Mods }) {
   if (!mods || (!mods.advantage.length && !mods.disadvantage.length)) return null;
   return (
-    <span className="adv-marks">
+    <span className="roll-marks">
       {mods.advantage.length > 0 && <AdvMark kind="A" sources={mods.advantage} />}
       {mods.disadvantage.length > 0 && <AdvMark kind="D" sources={mods.disadvantage} />}
     </span>

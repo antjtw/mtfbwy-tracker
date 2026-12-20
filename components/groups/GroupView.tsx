@@ -30,10 +30,10 @@ export function AvatarStrip({ people, max = 6 }: { people: Avatar[]; max?: numbe
 
 function AdventureRow({ a, groupId }: { a: Adventure; groupId: string }) {
   return (
-    <li className="adv-row">
-      <Link className="adv-title" href={`/adventure-groups/${groupId}/adventures/${a.id}`}>{a.title}</Link>
-      {a.blurb ? <p className="adv-blurb">{a.blurb}</p> : null}
-      <p className="adv-meta">
+    <li className="story-row">
+      <Link className="story-title" href={`/adventure-groups/${groupId}/adventures/${a.id}`}>{a.title}</Link>
+      {a.blurb ? <p className="story-blurb">{a.blurb}</p> : null}
+      <p className="story-meta">
         {formatYear(a.year, a.era)}
         {a.viewerRole ? ` · ${a.viewerRole === "gm" ? "Games Master" : "Player"}` : ""}
         {` · ${a.heroCount} ${a.heroCount === 1 ? "player" : "players"}`}
@@ -65,7 +65,7 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
           </header>
           <div className="group-roster-area">
             <section aria-label="Current adventures">
-              {current.length > 0 ? <ul className="adv-list">{current.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul> : <p className="hint">No adventures are running. Start a new one.</p>}
+              {current.length > 0 ? <ul className="story-list">{current.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul> : <p className="hint">No adventures are running. Start a new one.</p>}
               <p className="group-start"><Link className="btn" href={`/adventure-groups/${group.id}/adventures/new`}>Start a new adventure</Link></p>
             </section>
 
@@ -73,7 +73,7 @@ export function GroupView({ group, userId }: { group: GroupDetail; userId: strin
               <section aria-labelledby="past-h" className="group-past">
                 <h2 id="past-h" className="group-h">Past adventures</h2>
                 <p className="group-lede">Stories that have concluded, for now.</p>
-                <ul className="adv-list">{past.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul>
+                <ul className="story-list">{past.map((a) => <AdventureRow key={a.id} a={a} groupId={group.id} />)}</ul>
               </section>
             )}
           </div>
