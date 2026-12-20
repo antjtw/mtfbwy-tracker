@@ -615,8 +615,9 @@
   "willpowerCostText": "None",
   "sort": 36,
   "prerequisite": {
-   "kind": "unresolved",
-   "text": "Wrath of the Crusader"
+   "kind": "archetype_feature",
+   "name": "Wrath of the Crusader",
+   "featureKey": "devout/crusader:wrath-of-the-crusader"
   }
  },
  {
@@ -634,8 +635,9 @@
   "willpowerCostText": "None",
   "sort": 37,
   "prerequisite": {
-   "kind": "unresolved",
-   "text": "Wrath of the Crusader"
+   "kind": "archetype_feature",
+   "name": "Wrath of the Crusader",
+   "featureKey": "devout/crusader:wrath-of-the-crusader"
   }
  },
  {
@@ -653,8 +655,9 @@
   "willpowerCostText": "1 (on use)",
   "sort": 38,
   "prerequisite": {
-   "kind": "unresolved",
-   "text": "Wrath of the Crusader"
+   "kind": "archetype_feature",
+   "name": "Wrath of the Crusader",
+   "featureKey": "devout/crusader:wrath-of-the-crusader"
   }
  },
  {
@@ -2600,6 +2603,21 @@
   "sort": 154
  },
  {
+  "id": "technologist.none.jury-rig",
+  "sourceType": "path",
+  "sourceName": "Technologist",
+  "path": "Technologist",
+  "archetype": "",
+  "tier": 1,
+  "name": "Jury-rig",
+  "content": "You can make anything work for a little while. Once per Short Rest, as a manoeuvre, mark off 1 WP to choose a droid, vehicle, door, lock or device within Close range. It works, even if it is broken, for a Countdown (4), then it fails.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (manoeuvre)",
+  "sort": 155
+ },
+ {
   "id": "technologist.none.micro-ordnance-launcher",
   "sourceType": "path",
   "sourceName": "Technologist",
@@ -2612,7 +2630,7 @@
   "actionRoll": "Yes",
   "willpowerCost": null,
   "willpowerCostText": "Optional: 1 per +1d4",
-  "sort": 155,
+  "sort": 156,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2631,7 +2649,27 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 156
+  "sort": 157
+ },
+ {
+  "id": "technologist.none.held-together-with-wire",
+  "sourceType": "path",
+  "sourceName": "Technologist",
+  "path": "Technologist",
+  "archetype": "",
+  "tier": 2,
+  "name": "Held together with wire",
+  "content": "Your fixes hold longer than they have any right to. Jury-rig lasts for a Countdown (6), and you may use it twice per Short Rest.",
+  "prerequisiteText": "Jury-rig",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 158,
+  "prerequisite": {
+   "kind": "card",
+   "name": "Jury-rig",
+   "cardId": "technologist.none.jury-rig"
+  }
  },
  {
   "id": "technologist.none.defensive-protocols",
@@ -2646,7 +2684,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 157
+  "sort": 159
  },
  {
   "id": "technologist.none.overclocked-conduit",
@@ -2661,7 +2699,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 158,
+  "sort": 160,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2680,7 +2718,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 159
+  "sort": 161
  },
  {
   "id": "technologist.artillerist.incendiary-array",
@@ -2695,7 +2733,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 160,
+  "sort": 162,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2714,7 +2752,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 161
+  "sort": 163
  },
  {
   "id": "technologist.artillerist.turret-overdrive",
@@ -2729,7 +2767,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 162
+  "sort": 164
  },
  {
   "id": "technologist.artillerist.turret-upgrades",
@@ -2744,7 +2782,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 163,
+  "sort": 165,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Deployable turret",
@@ -2764,7 +2802,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 164,
+  "sort": 166,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2783,7 +2821,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 165
+  "sort": 167
  },
  {
   "id": "technologist.polestar.pinpoint-the-weakness",
@@ -2798,7 +2836,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 166
+  "sort": 168
  },
  {
   "id": "technologist.polestar.spotter",
@@ -2813,7 +2851,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 167
+  "sort": 169
  },
  {
   "id": "technologist.polestar.threat-anticipation",
@@ -2828,7 +2866,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Predictive screen: Trigger + 1 additional)",
-  "sort": 168,
+  "sort": 170,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -2847,7 +2885,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Heat scan)",
-  "sort": 169,
+  "sort": 171,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Targeted navigator",
@@ -2867,7 +2905,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 170,
+  "sort": 172,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Targeted navigator",
@@ -2887,7 +2925,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 171
+  "sort": 173
  },
  {
   "id": "technologist.safety-net.field-medic",
@@ -2902,7 +2940,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 172
+  "sort": 174
  },
  {
   "id": "technologist.safety-net.reassurance",
@@ -2917,7 +2955,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 173
+  "sort": 175
  },
  {
   "id": "technologist.safety-net.systems-engineer",
@@ -2932,7 +2970,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 174
+  "sort": 176
  },
  {
   "id": "technologist.safety-net.emergency-recall",
@@ -2947,7 +2985,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Trigger + 1 additional)",
-  "sort": 175
+  "sort": 177
  },
  {
   "id": "technologist.safety-net.field-armourer",
@@ -2962,7 +3000,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 176
+  "sort": 178
  },
  {
   "id": "technologist.skeleton-key.run-the-building",
@@ -2977,7 +3015,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 177,
+  "sort": 179,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Security spike",
@@ -2997,7 +3035,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 178,
+  "sort": 180,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -3016,7 +3054,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 179
+  "sort": 181
  },
  {
   "id": "technologist.skeleton-key.sk-1138-spike-library",
@@ -3031,7 +3069,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 180,
+  "sort": 182,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Security spike",
@@ -3051,7 +3089,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Trigger + 1 additional)",
-  "sort": 181,
+  "sort": 183,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -3070,7 +3108,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 182,
+  "sort": 184,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -3089,7 +3127,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Holo-decoy, Flashpoint)",
-  "sort": 183,
+  "sort": 185,
   "prerequisite": {
    "kind": "card",
    "name": "Basic Tech powers",
@@ -3109,7 +3147,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 184
+  "sort": 186
  },
  {
   "id": "wayfarer.none.loaded-darts",
@@ -3124,7 +3162,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success; optional extra 1 per +1d4",
-  "sort": 185,
+  "sort": 187,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -3143,7 +3181,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 186
+  "sort": 188
  },
  {
   "id": "wayfarer.none.never-tell-me-the-odds",
@@ -3158,7 +3196,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 187
+  "sort": 189
  },
  {
   "id": "wayfarer.none.pyro-rig",
@@ -3173,7 +3211,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 188,
+  "sort": 190,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -3192,7 +3230,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 189
+  "sort": 191
  },
  {
   "id": "wayfarer.none.light-on-your-feet",
@@ -3207,7 +3245,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 190
+  "sort": 192
  },
  {
   "id": "wayfarer.none.steady-aim",
@@ -3222,7 +3260,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 191
+  "sort": 193
  },
  {
   "id": "wayfarer.gunslinger.deadeye",
@@ -3237,7 +3275,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 192
+  "sort": 194
  },
  {
   "id": "wayfarer.gunslinger.defensive-measures",
@@ -3252,7 +3290,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2 (Energy shield: Trigger + 1 additional); 1 on success (Wire bind)",
-  "sort": 193,
+  "sort": 195,
   "prerequisite": {
    "kind": "casting",
    "tradition": "tech"
@@ -3271,7 +3309,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 194
+  "sort": 196
  },
  {
   "id": "wayfarer.gunslinger.call-out",
@@ -3286,7 +3324,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 195
+  "sort": 197
  },
  {
   "id": "wayfarer.gunslinger.point-blank",
@@ -3301,7 +3339,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 additional per boosted shot",
-  "sort": 196,
+  "sort": 198,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Quick fingered",
@@ -3321,7 +3359,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 197
+  "sort": 199
  },
  {
   "id": "wayfarer.operative.vanish",
@@ -3336,7 +3374,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 198
+  "sort": 200
  },
  {
   "id": "wayfarer.operative.sabotage-charges",
@@ -3351,7 +3389,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 1,
   "willpowerCostText": "1 per detonation (Trigger)",
-  "sort": 199
+  "sort": 201
  },
  {
   "id": "wayfarer.operative.the-upper-hand",
@@ -3366,7 +3404,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 200
+  "sort": 202
  },
  {
   "id": "wayfarer.operative.opening",
@@ -3381,7 +3419,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 201
+  "sort": 203
  },
  {
   "id": "wayfarer.operative.toxin-kit",
@@ -3396,7 +3434,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 202
+  "sort": 204
  },
  {
   "id": "wayfarer.gambler.sleight-of-hand",
@@ -3411,7 +3449,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 203
+  "sort": 205
  },
  {
   "id": "wayfarer.gambler.fast-talker",
@@ -3426,7 +3464,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 204
+  "sort": 206
  },
  {
   "id": "wayfarer.gambler.read-the-table",
@@ -3441,7 +3479,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (manoeuvre)",
-  "sort": 205
+  "sort": 207
  },
  {
   "id": "wayfarer.gambler.lucky-shot",
@@ -3456,7 +3494,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 206
+  "sort": 208
  },
  {
   "id": "wayfarer.gambler.hedge-the-bet",
@@ -3471,7 +3509,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 207
+  "sort": 209
  },
  {
   "id": "wayfarer.gambler.long-con",
@@ -3486,7 +3524,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 208,
+  "sort": 210,
   "prerequisite": {
    "kind": "card",
    "name": "Fast talker",
@@ -3506,7 +3544,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 209,
+  "sort": 211,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Double or nothing",
@@ -3526,7 +3564,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 210
+  "sort": 212
  },
  {
   "id": "wayfarer.gambler.lady-luck",
@@ -3541,7 +3579,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 211,
+  "sort": 213,
   "prerequisite": {
    "kind": "card",
    "name": "Luck of the draw",
@@ -3561,7 +3599,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 212
+  "sort": 214
  },
  {
   "id": "wayfarer.gambler.high-roller",
@@ -3576,12 +3614,157 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 213,
+  "sort": 215,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "All in",
    "featureKey": "wayfarer/gambler:all-in"
   }
+ },
+ {
+  "id": "wayfarer.voyager.read-the-ground",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 1,
+  "name": "Read the ground",
+  "content": "Mark off 1 WP and make a Presence (Survival) roll. On a success, the GM answers two questions about the area within Far range: where a recent trail leads, who passed and how long ago, where an ambush or hazard waits, or which route is safest. From a ship, you may roll Intelligence (Astrogation) and use its sensors instead.",
+  "prerequisiteText": "",
+  "actionRoll": "Yes",
+  "willpowerCost": 1,
+  "willpowerCostText": "1",
+  "sort": 216
+ },
+ {
+  "id": "wayfarer.voyager.quarry",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 1,
+  "name": "Quarry",
+  "content": "Mark off 1 WP to mark one Adversary you can see, or whose trail you have found, as your Quarry. You have Advantage on Survival and Perception rolls to find or follow your Quarry. The first time each Focus you hit your Quarry with an attack roll, add 1d6 to the damage, of the same type as the attack. You may have one Quarry at a time. It lasts until you mark another or finish a Short Rest.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1",
+  "sort": 217
+ },
+ {
+  "id": "wayfarer.voyager.mind-the-gap",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 1,
+  "name": "Mind the gap",
+  "content": "As a Trigger move, once per Short Rest, when an Adversary targets an ally within Near range with an attack, you call out a warning. That ally adds +2 to their Evasion against that attack.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 218
+ },
+ {
+  "id": "wayfarer.voyager.hit-and-move",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 2,
+  "name": "Hit and move",
+  "content": "Once per Focus, when you hit your Quarry with an attack roll, you may move up to your speed without provoking trigger moves.",
+  "prerequisiteText": "Quarry",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 219,
+  "prerequisite": {
+   "kind": "card",
+   "name": "Quarry",
+   "cardId": "wayfarer.voyager.quarry"
+  }
+ },
+ {
+  "id": "wayfarer.voyager.lie-of-the-land",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 2,
+  "name": "Lie of the land",
+  "content": "Mark off 1 WP. You and a number of allies within Close range equal to your Presence (PRE) modifier (minimum 1) may attempt to Hide in natural cover, ruins, wreckage or a crowd, even while Adversaries are watching. Each makes an Agility (Stealth) roll with Advantage. The GM decides whether the scene has anything to hide in.",
+  "prerequisiteText": "",
+  "actionRoll": "Yes",
+  "willpowerCost": 1,
+  "willpowerCostText": "1",
+  "sort": 220
+ },
+ {
+  "id": "wayfarer.voyager.rations-and-stories",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 2,
+  "name": "Rations and stories",
+  "content": "Once per Short Rest, if you share a meal and a story with your allies, you and each ally who joins in clear 1 WP.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 221
+ },
+ {
+  "id": "wayfarer.voyager.run-it-down",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 3,
+  "name": "Run it down",
+  "content": "You cannot lose sight of your Quarry through Hiding, crowds or darkness while it is within Far range. You have Advantage on attack rolls against your Quarry if it moved since you last took the Focus.",
+  "prerequisiteText": "Quarry",
+  "actionRoll": "No",
+  "willpowerCost": 0,
+  "willpowerCostText": "None",
+  "sort": 222,
+  "prerequisite": {
+   "kind": "card",
+   "name": "Quarry",
+   "cardId": "wayfarer.voyager.quarry"
+  }
+ },
+ {
+  "id": "wayfarer.voyager.ace-of-the-lanes",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 3,
+  "name": "Ace of the lanes",
+  "content": "As a Trigger move, once per Full Rest, when an attack against a ship you are piloting would be a Minor or Major Critical Success, it is treated as a normal hit.",
+  "prerequisiteText": "",
+  "actionRoll": "No",
+  "willpowerCost": 1,
+  "willpowerCostText": "1 (Trigger)",
+  "sort": 223
+ },
+ {
+  "id": "wayfarer.voyager.the-long-way-round",
+  "sourceType": "path",
+  "sourceName": "Wayfarer",
+  "path": "Wayfarer",
+  "archetype": "Voyager",
+  "tier": 3,
+  "name": "The long way round",
+  "content": "Once per Full Rest, outside combat, when the party meets a travel hazard or obstacle (a collapsed pass, a patrolled blockade, a storm front), mark off 1 WP and name a route no one expected. Make a Presence (Survival) or Intelligence (Astrogation) roll. On a success, the party bypasses the obstacle at no cost. On a failure, the route still works, but the GM introduces a complication.",
+  "prerequisiteText": "",
+  "actionRoll": "Yes",
+  "willpowerCost": 1,
+  "willpowerCostText": "1",
+  "sort": 224
  },
  {
   "id": "vanguard.none.first-look",
@@ -3596,7 +3779,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 214
+  "sort": 225
  },
  {
   "id": "vanguard.none.steady-read",
@@ -3611,7 +3794,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 215,
+  "sort": 226,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3630,7 +3813,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 216,
+  "sort": 227,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3649,7 +3832,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Assess)",
-  "sort": 217,
+  "sort": 228,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -3668,7 +3851,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 218
+  "sort": 229
  },
  {
   "id": "vanguard.spearhead.follow-me",
@@ -3683,7 +3866,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 219
+  "sort": 230
  },
  {
   "id": "vanguard.spearhead.lead-from-the-front",
@@ -3698,7 +3881,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 220,
+  "sort": 231,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Lead by Example",
@@ -3718,7 +3901,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2 per Step In use (Trigger + 1 additional)",
-  "sort": 221,
+  "sort": 232,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Step In",
@@ -3738,7 +3921,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 222
+  "sort": 233
  },
  {
   "id": "vanguard.spearhead.shoulder-to-shoulder",
@@ -3753,7 +3936,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 223
+  "sort": 234
  },
  {
   "id": "vanguard.spearhead.inspiring-victory",
@@ -3768,7 +3951,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 224
+  "sort": 235
  },
  {
   "id": "vanguard.spearhead.unbroken",
@@ -3783,7 +3966,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 225,
+  "sort": 236,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Hold the Line",
@@ -3803,7 +3986,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 226
+  "sort": 237
  },
  {
   "id": "vanguard.lifeline.combat-stims",
@@ -3818,7 +4001,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 227
+  "sort": 238
  },
  {
   "id": "vanguard.lifeline.triage-eye",
@@ -3833,7 +4016,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 228
+  "sort": 239
  },
  {
   "id": "vanguard.lifeline.well-stocked",
@@ -3848,7 +4031,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 229,
+  "sort": 240,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3868,7 +4051,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 230
+  "sort": 241
  },
  {
   "id": "vanguard.lifeline.adrenal-boost",
@@ -3883,7 +4066,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 additional (on top of Patch Up's 1)",
-  "sort": 231,
+  "sort": 242,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3903,7 +4086,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 232
+  "sort": 243
  },
  {
   "id": "vanguard.lifeline.bacta-veteran",
@@ -3918,7 +4101,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 233,
+  "sort": 244,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Patch Up",
@@ -3938,7 +4121,7 @@
   "actionRoll": "No",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 234
+  "sort": 245
  },
  {
   "id": "vanguard.lifeline.second-life",
@@ -3953,7 +4136,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 per Not On My Watch use (Trigger)",
-  "sort": 235,
+  "sort": 246,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Not On My Watch",
@@ -3973,7 +4156,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 236
+  "sort": 247
  },
  {
   "id": "vanguard.spymaster.wired",
@@ -3988,7 +4171,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 237
+  "sort": 248
  },
  {
   "id": "vanguard.spymaster.read-the-tells",
@@ -4003,7 +4186,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 238,
+  "sort": 249,
   "prerequisite": {
    "kind": "path_feature",
    "name": "Assess"
@@ -4022,7 +4205,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 239
+  "sort": 250
  },
  {
   "id": "vanguard.spymaster.counter-intelligence",
@@ -4037,7 +4220,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 240
+  "sort": 251
  },
  {
   "id": "vanguard.spymaster.whisper-network",
@@ -4052,7 +4235,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 241
+  "sort": 252
  },
  {
   "id": "vanguard.spymaster.burn-notice",
@@ -4067,7 +4250,7 @@
   "actionRoll": "Conditional",
   "willpowerCost": 2,
   "willpowerCostText": "2",
-  "sort": 242
+  "sort": 253
  },
  {
   "id": "vanguard.spymaster.ghost-protocol",
@@ -4082,7 +4265,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 243,
+  "sort": 254,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Nothing is hidden",
@@ -4102,7 +4285,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 244
+  "sort": 255
  },
  {
   "id": "vanguard.academic.polyglot",
@@ -4117,7 +4300,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 245
+  "sort": 256
  },
  {
   "id": "vanguard.academic.excavators-eye",
@@ -4132,7 +4315,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 246
+  "sort": 257
  },
  {
   "id": "vanguard.academic.field-snares",
@@ -4147,7 +4330,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1 on success",
-  "sort": 247
+  "sort": 258
  },
  {
   "id": "vanguard.academic.field-guide",
@@ -4162,7 +4345,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 248,
+  "sort": 259,
   "prerequisite": {
    "kind": "archetype_feature",
    "name": "Field Notes",
@@ -4182,7 +4365,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 249
+  "sort": 260
  },
  {
   "id": "vanguard.academic.peer-review",
@@ -4197,7 +4380,7 @@
   "actionRoll": "No",
   "willpowerCost": 1,
   "willpowerCostText": "1 (Trigger)",
-  "sort": 250
+  "sort": 261
  },
  {
   "id": "vanguard.academic.relic-handling",
@@ -4212,7 +4395,7 @@
   "actionRoll": "Yes",
   "willpowerCost": 1,
   "willpowerCostText": "1",
-  "sort": 251
+  "sort": 262
  },
  {
   "id": "vanguard.academic.elementary",
@@ -4227,7 +4410,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 252
+  "sort": 263
  },
  {
   "id": "vanguard.academic.hearty-meal",
@@ -4242,7 +4425,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 253
+  "sort": 264
  },
  {
   "id": "vanguard.academic.universal-translator",
@@ -4257,7 +4440,7 @@
   "actionRoll": "No",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 254
+  "sort": 265
  },
  {
   "id": "vanguard.academic.lost-knowledge",
@@ -4272,6 +4455,6 @@
   "actionRoll": "Conditional",
   "willpowerCost": 0,
   "willpowerCostText": "None",
-  "sort": 255
+  "sort": 266
  }
 ]

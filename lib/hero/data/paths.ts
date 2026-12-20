@@ -91,7 +91,7 @@ export const PATHS: readonly PathDef[] = [
     casting: { kind: "Tech casting", trait: "INT", tradition: "tech" },
     basicPowers: "tech",
     resource: { kind: "none" },
-    archetypes: [arch("Gunslinger"), arch("Operative"), arch("Gambler"), arch("Voyager", true)],
+    archetypes: [arch("Gunslinger"), arch("Operative"), arch("Gambler"), arch("Voyager")],
   },
   {
     id: "vanguard",
