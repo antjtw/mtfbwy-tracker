@@ -17,10 +17,11 @@ export async function POST(req: Request) {
   const sb = await authClient();
   const { data } = await sb.auth.getUser();
   if (!data.user) return json({ error: "signed_out" }, 401);
-  const next = safeNext(str((await readBody(req)).next, 300), "/");
+  // A request body can only be read once, so read it here and use it for everything below
+  const body = await readBody(req);
+  const next = safeNext(str(body.next, 300), "/");
   if (await profileFor(data.user.id).catch(() => null)) return json({ ok: true, next });
 
-  const body = await readBody(req);
   const username = normaliseUsername(str(body.username, 60));
   const fields: Record<string, string> = {};
   const u = usernameProblem(username);

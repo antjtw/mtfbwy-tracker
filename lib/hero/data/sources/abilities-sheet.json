@@ -1,7 +1,7 @@
 {
-"range": "Abilities!A1:I1133",
+"range": "Abilities!A1:I1144",
 "source": "Google Sheet 1Q8Wy0XjuBmY8igkEOCZtLlYg1RYz1EpNzwljccpRlaI, tab Abilities (card source of truth, spec D2)",
-"pulledOn": "2026-12-16",
+"pulledOn": "2026-12-20",
 "values": [
 [
 "Source",
@@ -1695,6 +1695,17 @@
 "Path of the",
 "Technologist",
 "",
+"1",
+"Jury-rig",
+"You can make anything work for a little while. Once per Short Rest, as a manoeuvre, mark off 1 WP to choose a droid, vehicle, door, lock or device within Close range. It works, even if it is broken, for a Countdown (4), then it fails.",
+"",
+"No",
+"1 (manoeuvre)"
+],
+[
+"Path of the",
+"Technologist",
+"",
 "2",
 "Micro-ordnance launcher",
 "A precision-engineered launcher built into your gear: compact, brutal, and endlessly customisable. When you fire, make a Tech casting roll against a single target in Standard range. On a hit, the round delivers its payload. Before rolling, you may mark off additional WP to increase the damage; each additional WP adds +1d4 to the round's damage. Choose one ordnance type when you take this feature:\nAcid round: Deals 1d4 Poison (PSN) damage\nCarbonite round: Deals 1d4 Cold (CLD) damage\nCorrosive round: Droid targets only. Deals 1d4 Physical (PHY) damage and the target gains the Weakened condition. No effect on organics\nExplosive round: Deals 1d4 Fire (FIR) damage\nToxic round: Organic targets only. Deals 1d4 Poison (PSN) damage and the target gains the Weakened condition. No effect on droids.",
@@ -1710,6 +1721,17 @@
 "Quick refit",
 "You can patch plating with your eyes closed. Once per Short Rest, as a manoeuvre, without marking WP, restore one Armour Slot to yourself or an ally you can touch.",
 "",
+"No",
+"None"
+],
+[
+"Path of the",
+"Technologist",
+"",
+"2",
+"Held together with wire",
+"Your fixes hold longer than they have any right to. Jury-rig lasts for a Countdown (6), and you may use it twice per Short Rest.",
+"Jury-rig",
 "No",
 "None"
 ],
@@ -2339,6 +2361,105 @@
 "All in",
 "No",
 "None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"1",
+"Read the ground",
+"Mark off 1 WP and make a Presence (Survival) roll. On a success, the GM answers two questions about the area within Far range: where a recent trail leads, who passed and how long ago, where an ambush or hazard waits, or which route is safest. From a ship, you may roll Intelligence (Astrogation) and use its sensors instead.",
+"",
+"Yes",
+"1"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"1",
+"Quarry",
+"Mark off 1 WP to mark one Adversary you can see, or whose trail you have found, as your Quarry. You have Advantage on Survival and Perception rolls to find or follow your Quarry. The first time each Focus you hit your Quarry with an attack roll, add 1d6 to the damage, of the same type as the attack. You may have one Quarry at a time. It lasts until you mark another or finish a Short Rest.",
+"",
+"No",
+"1"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"1",
+"Mind the gap",
+"As a Trigger move, once per Short Rest, when an Adversary targets an ally within Near range with an attack, you call out a warning. That ally adds +2 to their Evasion against that attack.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"2",
+"Hit and move",
+"Once per Focus, when you hit your Quarry with an attack roll, you may move up to your speed without provoking trigger moves.",
+"Quarry",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"2",
+"Lie of the land",
+"Mark off 1 WP. You and a number of allies within Close range equal to your Presence (PRE) modifier (minimum 1) may attempt to Hide in natural cover, ruins, wreckage or a crowd, even while Adversaries are watching. Each makes an Agility (Stealth) roll with Advantage. The GM decides whether the scene has anything to hide in.",
+"",
+"Yes",
+"1"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"2",
+"Rations and stories",
+"Once per Short Rest, if you share a meal and a story with your allies, you and each ally who joins in clear 1 WP.",
+"",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"3",
+"Run it down",
+"You cannot lose sight of your Quarry through Hiding, crowds or darkness while it is within Far range. You have Advantage on attack rolls against your Quarry if it moved since you last took the Focus.",
+"Quarry",
+"No",
+"None"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"3",
+"Ace of the lanes",
+"As a Trigger move, once per Full Rest, when an attack against a ship you are piloting would be a Minor or Major Critical Success, it is treated as a normal hit.",
+"",
+"No",
+"1 (Trigger)"
+],
+[
+"Path of the",
+"Wayfarer",
+"Voyager",
+"3",
+"The long way round",
+"Once per Full Rest, outside combat, when the party meets a travel hazard or obstacle (a collapsed pass, a patrolled blockade, a storm front), mark off 1 WP and name a route no one expected. Make a Presence (Survival) or Intelligence (Astrogation) roll. On a success, the party bypasses the obstacle at no cost. On a failure, the route still works, but the GM introduces a complication.",
+"",
+"Yes",
+"1"
 ],
 [
 "Path of the",
