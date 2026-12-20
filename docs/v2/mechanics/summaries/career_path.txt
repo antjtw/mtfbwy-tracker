@@ -1,0 +1,58 @@
+bounty-hunter:feared | Advantage on Coercion rolls.
+bounty-hunter:resourceful-hunter | Make a casting roll (INT modifier + proficiency bonus) against a target. On a success, mark 1 extra Willpower and the target is Immobilised in an energy snare.
+droidsmith:droid-saviour | Mark 1 Willpower to repair a droid within Close range by 1 Hit Point slot.
+droidsmith:droid-speaker | Advantage on Negotiation rolls with droids and cybernetic beings. You understand droid speech without a translator.
+force-scholar:otherworldly-knowledge | Advantage on Religion and History rolls about the Force, ancient orders and Force-using cultures.
+force-scholar:echoes-in-the-dust | At a Force-touched site or relic, roll History or Religion. On a success the GM tells you something true about its past.
+freedom-fighter:bolstered-resolve | Once per full rest, when you are reduced to 1 Willpower slot left, clear Willpower slots equal to your PRE modifier.
+jedi-knight:trained-in-the-jedi-arts | You get Basic Force Powers. If your Origin or Path also gives you this feature, you pick one extra Tier 0 Force power.
+scholar:sage-advice | Advise allies who can hear you, up to your INT modifier in number. Pick a skill or tool you are proficient with. Once in the next hour, each advised ally who is not proficient adds your proficiency bonus to their next roll using it.
+smuggler:hidden-compartments | Advantage on Stealth or Skulduggery rolls when concealing items. +3 inventory slots.
+smuggler:deceptive-charm | Once per full rest, reroll a failed Skulduggery roll and take the higher result.
+pilot:skilled-pilot | Add your AGI modifier to your ship's Evasion in space combat.
+pilot:port-familiar | Once per full rest, on arriving somewhere new, declare a contact you know there. The GM treats them as a Friendly NPC for one favour.
+dj:adept-controller | Advantage on Technology or Coordination rolls to operate, override or improvise with interfaces, control rigs, instruments and vehicle controls.
+dj:read-the-crowd | Once per full rest, declare the dominant mood of a crowd or room. The GM confirms or corrects. You gain Advantage on your next Influence roll that plays to that mood.
+jedi-wayseeker:trained-in-the-jedi-arts | You get Basic Force Powers. If your Origin or Path also gives you this feature, you pick one extra Tier 0 Force power.
+jedi-wayseeker:guided-by-the-force | Advantage on Survival rolls when travelling unfamiliar terrain or heading somewhere you have not been. Once per full rest, when you would fail an Insight or Survival roll seeking a path, person or truth, reroll and take the higher.
+nihil-cloud:cloud-over-them | Once per short rest, when you hit an adversary with an attack, mark 1 extra Willpower. They gain Frightened with you as the source.
+nihil-cloud:masked-raider | While you wear your breath mask, Advantage on RES saving rolls against gas, smoke, spores and other airborne hazards.
+nihil-cloud:stormmark-optional | Cosmetic mark. No mechanical effect.
+gladiator:blood-and-sand | When you reduce an adversary to 0 Hit Point slots with a Minor Critical Success, clear 2 Willpower slots.
+labourer:grit | +1 Hit Point slot (starting maximum 7).
+labourer:hard-graft | Sustained physical work (repairs, hauling, digging, building) takes you half the normal time.
+meknek:risk-averse | In zero gravity you ignore Disadvantage on all rolls. Advantage on saving rolls against falling, slipping or being thrown off a surface.
+meknek:hull-sense | On Technology rolls to repair, diagnose or jury-rig a starship, you may use your RES modifier instead of INT.
+outlaw:wanted | You start with a bounty on you (details set with the GM). While it is active in a scene you have Advantage on Stealth rolls to move unseen and on Insight rolls to spot informers and tails.
+outlaw:nothing-left-to-lose | Once per full rest, when you would mark your last Willpower slot, instead clear 1 Willpower slot and gain Advantage on your next action roll.
+criminal:connected | You have ties to a criminal group, set with the GM. Once per session, declare you know someone here (fence, enforcer, contact). The GM works out the details.
+criminal:reading-the-room | Advantage on Insight rolls to detect lies, threats or hidden weapons in social situations, and on Perception rolls to notice surveillance, marks or tails.
+treasure-hunter:fortune-favours-the-bold | Once per encounter, reroll a failed Agility or Perception roll and take the higher result.
+treasure-hunter:lore-of-the-lost | At ruins, ancient sites or relics, roll History. On a success the GM gives you a true, useful detail (layout, hazard, hiding place).
+ambassador:credentials | Once per full rest, invoke your office to secure an audience, parley or safe passage from anyone who recognises your authority.
+ambassador:common-ground | Advantage on Negotiation rolls to broker a deal or settle a dispute between two other parties.
+assassin:silent-execution | When you hit with an attack while Hidden, add 1d6 damage. You may then move within Near range without triggering trigger moves.
+crime-lord:ruthless-authority | Once per full rest, roll Coercion against the Difficulty of an NPC or adversary within Near range. On a success they follow one order. The hold lasts until you release it, they move beyond Far range, or you fall Unconscious. The GM may spend 1 Despair to repeat the roll; failure breaks the hold. Commanders and Nemeses are immune.
+engineer:structural-eye | Study a vehicle, structure or machine and the GM names its weak point. The next hit on it counts as one threshold higher.
+engineer:field-fix | Manoeuvre, 1 Willpower: roll 1d4 and clear that many armour slots on yourself or an ally within Close range. Up to your INT modifier times per full rest (minimum once).
+jedi-outcast:trained-in-the-jedi-arts | You get Basic Force Powers. If your Origin or Path also gives you this feature, you pick one extra Tier 0 Force power.
+jedi-outcast:buried-light | Advantage on rolls to hide who you are or were. Advantage on FOR saving rolls to avoid being sensed through the Force.
+pathfinder:first-contact | Advantage on your first Influence roll with a people meeting your faction, or any outsiders, for the first time. You can always convey basic intent without a shared language.
+pathfinder:forging-the-route | While you lead the party through uncharted space or terrain, the group can travel at a Fast pace without the usual penalty.
+slicer:routine-job | Slicing a system with a Target Score of 12 times your proficiency bonus or less (24, 36 or 48 by level band) succeeds with no roll.
+slicer:clean-exit | Advantage on rolls to erase the traces of your slicing.
+pod-racer:racers-reflexes | Advantage on rolls to avoid collisions, debris and hazards while piloting at speed. Outside a cockpit, Advantage on AGI saving rolls against falling, collapsing or exploding hazards.
+pod-racer:redline | Once per full rest, mark 1 Willpower to push a vehicle you pilot past its limits: it moves at twice top speed for a Countdown (4). When the Countdown ends roll 1d6; on a 1 something burns out and it cannot redline again until repaired.
+devout:faith | Your Faith roll modifier is FOR modifier + proficiency bonus.
+devout:devout-die | You have a Devout die: 1d4 at level 1, +1d4 at levels 4, 7 and 10 (up to 4d4), and path progression picks can add more.
+marauder:fury | Mark 1 Willpower to enter Fury. Fury damage bonus is +2 at level 1, then +3, +4, +5 at levels 4, 7, 10. Uses: 2, then +1 at levels 4, 7, 10. Progression picks add more. Fury ends if you run out of Hit Point slots, fall unconscious or start dying, or lose the Focus or end it without an attack or another action roll against an adversary (mark 1 Willpower to sustain). If you roll with Despair while Furious the GM may end it.
+mystic:force-casting | You get Basic Force Powers. Force casting modifier is FOR modifier + proficiency bonus. Powers cost Willpower as written. If your Origin gives Force access you pick one extra Tier 0 Force power.
+mystic:mystic-die | You have a Mystic die: 1d4 at level 1, +1d4 at levels 4, 7 and 10, and progression picks can add more.
+sorcerer:magick-casting | You get Basic Magick Powers. Magick casting modifier is FOR modifier + proficiency bonus. Powers cost Willpower as written.
+sorcerer:sorcerer-die | You have a Sorcerer die: 1d4 at level 1, +1d4 at levels 4, 7 and 10, and progression picks can add more.
+sentinel:force-casting | You get Basic Force Powers. Force casting modifier is FOR modifier + proficiency bonus. Powers cost Willpower as written. If your Origin gives Force access you pick one extra Tier 0 Force power.
+sentinel:sentinel-die | You have a Sentinel die: 1d4 at level 1, +1d4 at levels 4, 7 and 10, and progression picks can add more.
+technologist:tech-casting | You get Basic Tech Powers. Tech casting modifier is INT modifier + proficiency bonus. Powers cost Willpower as written.
+technologist:technologist-die | You have a Technologist die: 1d4 at level 1, +1d4 at levels 4, 7 and 10, and progression picks can add more.
+vanguard:assess | When you take the Focus, mark 1 Willpower and spend 1 Assess use to pick a stance (Target, Threat or Weakness). It lasts a Countdown (4), until you Assess again, or until you take Severe or Massive damage. Uses per short rest equal your INT modifier (minimum 1). Assess modifier is PRE modifier + proficiency bonus. Target: allies add your PRE modifier to damage on their first hit on your Priority Target, which cannot be Hidden from your allies. Threat: allies have Advantage on saving rolls against the threat; once per stance mark 2 Willpower to delay it, so it loses its next action. Weakness: next ally exploiting it has Advantage, and clears 1 Willpower slot if it succeeds with Balance; mark 1 Willpower to ask the GM one honest question about the target.
+wayfarer:tech-casting | You get Basic Tech Powers. Tech casting modifier is INT modifier + proficiency bonus. Powers cost Willpower as written.

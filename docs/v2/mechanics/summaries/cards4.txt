@@ -1,0 +1,56 @@
+wayfarer.gambler.double-down | When a Double or nothing roll has Balance, clear 3 extra Willpower instead of 2.
+wayfarer.gambler.loaded-dice | Once per full rest, trigger: after rolling Dyad dice for an action roll, swap the two dice.
+wayfarer.gambler.lady-luck | Luck of the draw also rerolls 3s. Once per full rest, reroll double 1s.
+wayfarer.gambler.cash-out | Once per full rest, trigger: when your action roll would give the GM Despair, they gain none from it and you clear 2 Willpower.
+wayfarer.gambler.high-roller | All in lasts Countdown (8) instead of (6).
+wayfarer.voyager.read-the-ground | Mark 1 Willpower and roll Presence (Survival). On a success the GM answers two questions about the area within Far range (trails, who passed, ambushes or hazards, safest route). From a ship roll Intelligence (Astrogation) using its sensors.
+wayfarer.voyager.quarry | Mark 1 Willpower to mark a visible or tracked adversary as your Quarry. Advantage on Survival and Perception rolls to find or follow it. First hit on it each Focus adds 1d6 damage of the same type. One at a time; lasts until you mark another or finish a short rest.
+wayfarer.voyager.mind-the-gap | Once per short rest, trigger: when an adversary targets an ally within Near range with an attack, that ally gets +2 Evasion against it.
+wayfarer.voyager.hit-and-move | Once per Focus, when you hit your Quarry, move up to your speed with no trigger moves.
+wayfarer.voyager.lie-of-the-land | Mark 1 Willpower. You and allies within Close range, up to your PRE modifier (min 1) in number, may Hide in natural cover, ruins, wreckage or a crowd even while watched, each rolling Agility (Stealth) with Advantage. The GM decides if there is anything to hide in.
+wayfarer.voyager.rations-and-stories | Once per short rest, if you share a meal and a story, you and each ally who joins in clear 1 Willpower.
+wayfarer.voyager.run-it-down | Your Quarry cannot be lost to Hiding, crowds or darkness within Far range. Advantage on attacks against it if it moved since you last took the Focus.
+wayfarer.voyager.ace-of-the-lanes | Once per full rest, trigger: an attack on a ship you pilot that would be a Minor or Major Critical Success is treated as a normal hit.
+wayfarer.voyager.the-long-way-round | Once per full rest, outside combat, when the party meets a travel hazard, mark 1 Willpower and name an unexpected route. Roll Presence (Survival) or Intelligence (Astrogation). On a success the party bypasses it at no cost. On a failure it still works but the GM adds a complication.
+vanguard.none.first-look | Once per short rest, on entering a new place or encounter, ask the GM one: who holds the power, what is the biggest threat, where is the way out. They answer honestly.
+vanguard.none.steady-read | Assess stances last Countdown (6) instead of 4, and only Massive damage ends them early.
+vanguard.none.formation | While an Assess stance is active, allies within Near range get +1 Evasion and Advantage on saving rolls against Frightened.
+vanguard.none.twin-read | Once per full rest, when you Assess, hold two stances at once without marking Willpower for a second use.
+vanguard.spearhead.kitted-for-the-front | You are proficient with all blasters and all physical weapons.
+vanguard.spearhead.follow-me | Mark 1 Willpower when you take the Focus. You and allies within Near range, up to your PRE modifier (min 1) in number, move up to Far range with no Athletics roll, ending within Close range of you.
+vanguard.spearhead.lead-from-the-front | When an ally succeeds with Balance on a roll that Lead by Example gave Advantage to, they clear 1 extra Willpower.
+vanguard.spearhead.second-chance | Step In can be used a number of times per short rest equal to your PRE modifier (min 1).
+vanguard.spearhead.draw-their-fire | Trigger: when an ally within Near range is targeted by an attack, become the target instead and add your PRE modifier to Evasion against it.
+vanguard.spearhead.shoulder-to-shoulder | Trigger: when you or an ally within Close range takes damage, reduce it by one threshold.
+vanguard.spearhead.inspiring-victory | Trigger: when you reduce an adversary to 0 Hit Points, allies within Near range who can see you clear 1 Willpower. Uses per full rest equal your PRE modifier (min 1).
+vanguard.spearhead.unbroken | When a Hold the Line Countdown ends, each ally it protected clears 1 Hit Point.
+vanguard.spearhead.breach | Mark 2 Willpower. You and every ally within Near range each make one attack against a target in reach, no Willpower cost, before the Focus moves on. Uses per full rest equal your PRE modifier (min 1).
+vanguard.lifeline.combat-stims | Downtime move: prepare stims equal to your INT modifier (min 1). Manoeuvre: inject a touched ally to clear 1 Willpower or end Frightened or Weakened. Unused stims expire at your next full rest.
+vanguard.lifeline.triage-eye | You always know the Hit Points, Willpower and conditions marked on allies you can see. Advantage on Medicine rolls.
+vanguard.lifeline.well-stocked | Patch Up gains extra uses per short rest equal to your proficiency bonus.
+vanguard.lifeline.field-surgery | When you Tend to Wounds on an ally during a short rest, they also clear all conditions except Dying and 2 extra Hit Points.
+vanguard.lifeline.adrenal-boost | When you Patch Up an ally, mark 1 extra Willpower to give them Advantage on their next action roll.
+vanguard.lifeline.under-fire | Your movement toward a Dying ally or one on their last Hit Point does not trigger adversary trigger moves. Within Close range of that ally, +2 Evasion.
+vanguard.lifeline.bacta-veteran | Patch Up clears 2 Hit Point slots instead of 1.
+vanguard.lifeline.mass-triage | Once per short rest, mark 2 Willpower. Every ally within Near range clears 1 Hit Point and 1 condition (not Dying or Unconscious).
+vanguard.lifeline.second-life | Not On My Watch can be used a number of times per short rest equal to your INT modifier (min 1).
+vanguard.spymaster.cover-identity | Advantage on Deception rolls to maintain a false identity. Record searches for your real name come up empty.
+vanguard.spymaster.wired | Manoeuvre: plant a listening device on a touched person or object (Skulduggery roll against Difficulty if they are aware). Until your next full rest you hear everything within Near range of it. One at a time.
+vanguard.spymaster.read-the-tells | You become proficient in Insight (Expertise if already proficient). The first honest question of each Assess: Weakness costs no Willpower.
+vanguard.spymaster.profile | Study an NPC or adversary and roll Insight against their Difficulty. On a success learn their disposition and nature, and have Advantage on Negotiation against them until your next rest.
+vanguard.spymaster.counter-intelligence | Adversaries cannot use Hidden against you. Advantage on Perception rolls to notice surveillance, tails or listening devices.
+vanguard.spymaster.whisper-network | Allies who can hear you have Advantage on Deception and Insight rolls against any NPC you have asked an honest question since your last rest.
+vanguard.spymaster.burn-notice | Once per full rest, mark 2 Willpower to expose a named adversary's secret. For Countdown (4) its allies will not help, protect or follow it. With no real secret, bluff with a Deception roll against its Difficulty; on a failure the Willpower is spent and nothing happens.
+vanguard.spymaster.ghost-protocol | Influence, and any ability that reads your intentions, automatically fails against you.
+vanguard.spymaster.checkmate | Once per full rest, trigger: when an adversary is about to take the Focus, it loses that action and the Focus passes to you.
+vanguard.academic.polyglot | After a short rest studying a language you understand it and can make yourself understood in it.
+vanguard.academic.excavators-eye | Advantage on History and Investigation rolls about ruins, relics and ancient technology. You can tell at a glance if a relic is genuine, trapped or active.
+vanguard.academic.field-snares | Downtime move: craft snares equal to your INT modifier (min 1). Manoeuvre: set one within Close range, hidden until triggered. When an adversary enters it roll Survival or Technology against its Difficulty; on a success mark 1 extra Willpower and apply it: Noose (Immobilised until it takes the Focus and breaks free), Tripwire (Prone), or Alarm (you and allies alerted). Unused snares fall apart at your next full rest.
+vanguard.academic.field-guide | You are proficient in Animal Handling. When Field Notes covers Animal Handling or Survival, allies also have Advantage on their first roll with it against a creature.
+vanguard.academic.gnost-durals-codex | Rigorous: never Disadvantage on History or Investigation rolls to study. Sceptical insight: never Disadvantage on Insight to detect lies, and you know when a claim contradicts something you studied. Quick study: once per full rest, after watching someone use a skill or tool for a short rest, count as trained in it until your next full rest.
+vanguard.academic.peer-review | Trigger: when an ally fails an Astrogation, History, Investigation, Medicine or Technology roll, they reroll it using your modifier if higher. Uses per short rest equal your INT modifier (min 1).
+vanguard.academic.relic-handling | Mark 1 Willpower to study, activate or disarm a touched ancient device with Advantage. On a success with Balance you also learn a hidden function.
+vanguard.academic.elementary | Advantage on Insight and Investigation rolls to spot lies, inconsistencies or forgeries. You may share the conclusion to give an ally Advantage on their next roll against that person.
+vanguard.academic.hearty-meal | During a full rest you cook. Everyone who eats clears 1 extra Willpower and has Advantage on their next RES saving roll.
+vanguard.academic.universal-translator | Once per full rest, every listener understands you whatever their language. For Countdown (4) allies have Advantage on Influence rolls against them.
+vanguard.academic.lost-knowledge | Once per full rest, after studying a relic or archive, use one Tier 1 power from any path as if you knew it, using your INT modifier for casting rolls, until your next full rest.

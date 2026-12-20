@@ -1,0 +1,36 @@
+devout/guardian:shon-ju | Unarmed attacks use your Faith modifier instead of STR. Moving away from danger does not trigger opportunity attacks. Unarmed damage uses your Devout die.
+devout/guardian:aura-of-protection | Allies within 3m get +2 Evasion. Mark Willpower to reduce incoming damage by one threshold for all allies in the area. Once per full rest, roll your Devout die and give the result as Willpower to allies in range.
+devout/guardian:devout-intervention | Trigger: when an ally in Standard range takes damage, swap places and take it instead. When an ally in Standard range goes Dying or Unconscious, mark 1 Willpower to stabilise them at once.
+marauder/berserker:frenzy-fury | Mark 1 Willpower to enter Fury: Advantage on STR skill and saving rolls, add Fury damage to damage rolls, and spend Willpower to make one attack roll hit a number of targets in range equal to your STR modifier. Uses as listed in Fury.
+marauder/berserker:savage-fury | While Furious, add 1d6 damage to all melee attacks.
+marauder/berserker:deathless-fury | While Furious you do not gain Dying at 0 Hit Points. When Fury ends you gain Dying unless healed first.
+marauder/tank:tunnel-vision-fury | Mark 1 Willpower to enter Fury: Advantage on STR trait rolls, add Fury damage to damage rolls, Resistance to Energy and Physical damage. Uses as listed in Fury.
+marauder/tank:stand-firm | When you take Severe or Massive damage, mark 1 Willpower to reduce it by one threshold before armour.
+marauder/tank:juggernauts-resolve | When you drop to 0 Willpower while Furious you keep fighting until Fury ends, then fall Unconscious unless you gained Willpower meanwhile.
+mystic/cosmic:guided-actions | Add your Mystic die to any attack, ability check or saving roll. If the roll beats the Difficulty, mark 1 extra Willpower.
+mystic/cosmic:cosmic-intervention | Once per short or full rest, trigger: when an ally within Near range would drop to 0 Hit Point slots, prevent it and leave them on 1 slot.
+mystic/cosmic:cosmic-flow | When you or an ally within Far range regain Hit Point slots, roll your Mystic die and add it to the slots regained (max 12). If already at max, gain that many temporary Hit Point slots instead, which absorb damage first.
+sentinel/blademaster:duelist | Gain two trigger moves. Block: add STR or FOR modifier to your Evasion against an incoming melee or ranged energy attack before hit is decided. Parry: roll your Sentinel die to reduce melee damage; surplus damage reflects onto the attacker.
+sentinel/blademaster:riposte-mastery | After a successful Parry that reflects damage, make one free melee attack against that target.
+sentinel/blademaster:form-mastery | When you take the Focus, pick Aggressive (+2 to attack rolls until end of your turn) or Defensive (+2 Evasion until end of your turn). Mark 1 Willpower to switch mid-Focus.
+sentinel/striker:living-weapon | Use FOR modifier instead of STR for unarmed and natural weapon attacks. Unarmed damage is 1d6 + FOR modifier. On an unarmed hit, mark 1 Willpower to knock the target Prone or impose a Disadvantage effect.
+sentinel/striker:concussive-wave | When you hold the Focus, mark 1 Willpower and make a casting roll against each adversary within Near range. Each one hit takes Sentinel dice + FOR modifier damage and falls Prone.
+sentinel/striker:storm-of-echoes | When you hold the Focus, mark 2 Willpower. Until you give up the Focus: Sentinel die becomes d6, unarmed damage ignores armour slots, plus extra benefits listed on the card.
+sentinel/shadowblade:flow-of-the-force | Use FOR modifier instead of AGI for Coordination, Skulduggery, Stealth, AGI saves and light melee attack rolls. When you hit with melee while you have Advantage, add your Sentinel die to damage (only one path die per hit).
+sentinel/shadowblade:slip-the-blade | Trigger: when hit by an attack, roll your Sentinel die to reduce the damage and move up to Close range. If you end behind cover or in darkness you are Hidden.
+sentinel/shadowblade:death-from-the-dark | Once per full rest, when you hit a target that is unaware of you or cannot see you, mark 2 Willpower to roll the damage dice twice and add both. You stay Hidden.
+sorcerer/embalmed:product-of-magick | Mark 1 Willpower to add your Sorcerer die to any action roll.
+sorcerer/embalmed:transcendence | When reduced to 0 Hit Point slots, mark 3 Willpower to stay standing on 1 slot.
+sorcerer/embalmed:overflowing-with-power | When you deal melee or Magick power damage, mark 1 Willpower to add your Sorcerer dice to the damage. On a minor critical hit roll the damage dice three times instead of twice. Add your Sorcerer dice to STR saving rolls.
+sorcerer/shaman:bolstered-by-magick | Give an allied Hero your Sorcerer die on their next Dyad roll. Uses per short rest equal your FOR modifier.
+sorcerer/shaman:choir-of-the-unseen | Mark 1 Willpower to raise a spectral chorus in Near range until the end of your next turn. The area is lightly obscured. Pick a stance with a different effect each (see card text).
+sorcerer/shaman:soul-binding | Mark 2 Willpower to link up to three lifeforms within Far range (including you) for Countdown 12. When a linked vessel heals you may redistribute the healing among linked allies. Ends if you fall Unconscious, Dying or die.
+technologist/artillerist:deployable-turret | While in Focus, deploy a turret (one at a time). It attacks on Countdown 6 against one target using Dyad + INT modifier, dealing your Technologist die. It has a minor threshold equal to your INT modifier and 1 Hit Point slot.
+technologist/artillerist:minefield | Once per short rest, deploy a number of mines equal to your INT modifier. A mine triggers when an adversary enters its space and deals Technologist dice x 2 damage.
+technologist/artillerist:siege-master | Overcharge: when you hit with an attack, casting roll or turret, mark 1 Willpower to add your Technologist die to the damage. Suppressive Fire: while in the Focus, mark a 15m cone or 3m radius within Standard range (see card text).
+technologist/polestar:targeted-navigator | You need a Tech Conduit to cast Tech powers. When you take the Focus, mark a visible target as Tracked. Add your Technologist die to damage against it, once per rest. You track it until you pick another.
+technologist/polestar:coordinated-strike | When you hit a Tracked target, trigger: one ally within Standard range makes one attack on that target. Uses per rest equal your INT modifier (minimum 1).
+technologist/polestar:adaptive-tactician | You and allies within Standard range ignore difficult terrain. Trigger: when an ally within Far range misses an attack, grant them a reroll (see card for limits).
+technologist/safety-net:bolstered-by-technology | When you take the Focus, mark 1 Willpower. One ally in Standard range who can hear you adds your Technologist die (maximum) to their next action roll.
+technologist/safety-net:failsafe-override | Trigger: when an ally makes a saving roll, add your Technologist die to the total before it resolves.
+technologist/safety-net:emergency-field | Shock revive: when an ally in Standard range drops to 0 Hit Points, clear 1 Hit Point slot and 1 Willpower slot on them. Barrier pulse: when an ally in Standard range is targeted, project a shield that reduces the damage (see card).

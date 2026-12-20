@@ -1,0 +1,70 @@
+force-casting.none.basic-force-powers | Three powers. Telekinesis: move objects you could lift anyway, or make a Force casting roll to move an adversary (Advantage if smaller than you, Disadvantage if larger). Life force transfer: casting roll against a touched organic adversary to drain 1 Hit Point from them and heal 1; or give any number of your Hit Points to an organic ally with no roll. Evade: trigger when attacked, +3 Evasion against that attack.
+force-casting.none.force-movement | Dash: mark 1 Willpower to move twice your speed in a straight line, no roll, ignoring difficult terrain. Leap: mark 1 Willpower to jump up to Standard range any direction with no fall damage. Control descent: trigger when falling, take no damage.
+force-casting.none.force-senses | Sense danger: Advantage to avoid surprise, and Hidden adversaries cannot attack you with Advantage. Sense emotions: casting roll on a visible target to read surface emotions and whether they mean you harm. Psychometry: touch an object, mark 1 Willpower, glimpse a moment from its past (GM decides).
+force-casting.none.force-finesse | Push or pull: casting roll on a target in Standard range, on a success move them up to Near range toward or away from you. Disarm: casting roll, on a success a held object is pulled to a point you pick. Steady hand: trigger, hold a loose object, door or lever in place until your next action roll.
+magick-casting.none.basic-magick-powers | Telekinesis: as Force version using Magick casting. Spell of cinder: make a flame and project it at an object, lifeform or droid in range; flammable objects ignite. Ichor-guided strikes: use your Magick casting modifier in place of the normal attack modifier on weapon attack rolls.
+magick-casting.none.wardcraft | Spell of awareness: mark 1 Willpower, cannot be surprised for a short time. Seeking spell: casting roll to sense a met lifeform or droid even if Hidden (direction and physical state). Ground restraints: casting roll on a target in Standard range, on a success mark 1 extra Willpower and they are Immobilised until your next action roll.
+magick-casting.none.enthrall | Mesmerism: casting roll on a lifeform in Standard range, on a success mark 1 extra Willpower and they are Influenced until your next action roll. Mindspeech: mark 1 Willpower to talk silently to a visible lifeform. Spell of comfort: touch a Dying creature; for a short time they act without marking Willpower but still fall on Major damage.
+magick-casting.none.ichorcraft | Ichor blast: casting roll on a target in Far range, a hit deals 1d6 Ichor damage and ignites loose flammables. Enchant weapon: mark 1 Willpower, for Countdown (4) your weapon hits deal +1d6 Ichor. Cinderbrand: casting roll on a target in Standard range, on a success they gain Burning (1d4 Fire on a Countdown (4)).
+tech-casting.none.basic-tech-powers | Alarm: set an alarm on a door, window or area for a day; you are alerted if triggered. Lesser hologram: project small holograms (maps, data). Light: emit light in a 3m radius.
+tech-casting.none.field-kit | Communicator: speak to anyone in range. Mobile lights: three lights follow your commands. Lock: mark 1 Willpower to seal a door, window, crate or gate for a short time.
+tech-casting.none.slicers-touch | Data spike: Tech casting roll to hijack a computer system or override basic security. Hack droid: casting roll on a droid in range (it may resist), on a success read its memory and give it simple instructions. Repair droid: touch a droid, mark 1 Willpower, restore 1d4 Hit Points.
+tech-casting.none.recon-suite | Scan area: +5 to Intelligence (Investigation) rolls to find something or learn details. Analyse: learn the properties, history or use of an organic sample. Translate language: translate any commonly known language.
+tech-casting.none.offensive-technology | Overcurrent: casting roll on one adversary in Standard range, 1d6 Ion damage (a droid is also Ionised). Shrapnel charge: targets all adversaries in Near range, 1d6 Physical damage and knock back 1.5m. Overload vent: trigger when you take damage, an attacker within Close range takes 1d4 Fire damage.
+tech-casting.none.translocate | Manoeuvre, mark 1 Willpower: teleport to a space you can see within Standard range, ignoring barriers. This cannot provoke trigger moves.
+bounty-hunter.none.snare-traps | Tech casting roll on a target. On a success mark 1 extra Willpower and the target is Immobilised.
+devout.none.deft-movement | Once per short rest, move anywhere in Far range with no Athletics roll. If you end within Close range of a target, make an attack roll without marking Willpower.
+devout.none.precise-movements | You ignore difficult terrain. You may break free of Immobilised without marking Willpower.
+devout.none.inner-peace | Once per full rest, when you share words of wisdom or encouragement with a Hero, you both clear 2 Willpower.
+devout.none.one-with-the-force | Once per full rest, clear Willpower equal to your FOR modifier. Once per full rest, swap the polarity of a Dyad roll (Balance becomes Despair or the reverse).
+devout.none.untouchable | Add your FOR modifier to Evasion.
+devout.none.aura-of-conviction | Allies within Close range (3m) get +1 Evasion while you are conscious.
+devout.none.guided-strike | Once per short rest, when you miss an attack roll, reroll and keep the higher.
+devout.none.force-conduit | When you roll your Devout die for any feature, you may reroll 1s and 2s and keep the higher.
+devout.none.transcendent-will | Once per full rest, when you would drop to 0 Willpower, you stay on 1 and may clear one condition on yourself.
+devout.guardian.enlightened | Make an extra unarmed attack each time you succeed on an attack roll with Balance. Mark 1 Willpower to add your FOR modifier to any action roll. Mark 1 Willpower to add your FOR modifier to Evasion until you next take the Focus.
+devout.guardian.trust-fall | Trigger when taking fall damage: roll your Devout die and reduce the damage by that amount.
+devout.guardian.with-me | Clear 3 Willpower on a Hero you can touch. Uses per full rest equal your FOR modifier.
+devout.guardian.shon-ju-scrolls | Disarming palm: on an unarmed hit you may disarm the target instead of dealing damage. Shelter: trigger when an ally within Close range is attacked, they get +2 Evasion against that attack. Still waters: Advantage on Negotiation rolls to de-escalate a fight.
+devout.guardian.flowing-throw | Trigger when an adversary misses you with a melee attack: throw it to a space within Close range and knock it Prone. If it lands on another adversary, both take damage equal to your Devout die.
+devout.crusader.zealous-momentum | When you take the Charge action and move at least 3m, Advantage on your first melee attack. If it hits you may push the target 1.5m.
+devout.crusader.name-the-heretic | Manoeuvre, mark 1 Willpower: name one adversary in Far range as your anathema. It cannot hide from you, you have Advantage on Coercion against it, and your melee hits on it deal extra damage equal to your FOR modifier (min 1). One at a time. Ends when it is defeated or you rest.
+devout.crusader.forceful-rally | Once per full rest, when you or an ally in Near range would drop to 0 Willpower, they are left with 1d4 Willpower instead. Costs you no Willpower.
+devout.crusader.unstoppable-advance | When you reduce an adversary to 0 Hit Points, or push one with Zealous momentum, move up to 3m with no trigger moves.
+devout.crusader.aura-of-resolve | Allies who start their turn within Close range (3m) halve their Willpower roll penalties (rounded down) while you are conscious.
+devout.crusader.vindication | When you reduce your anathema to 0 Hit Points, clear 2 Willpower, and you and allies within Close range lose Frightened.
+devout.crusader.zeal-unending | Wrath of the Crusader starts at Countdown (6) instead of (4).
+devout.crusader.fuel-the-fire | While in Wrath, when you reduce an adversary to 0 Hit Points, add 1 to the Countdown. Once per Focus.
+devout.crusader.unbroken-faith | Once per full rest, when Wrath ends, mark 1 Willpower to continue it for Countdown (2).
+marauder.none.not-good-enough | Reroll any 1s or 2s on your damage dice.
+marauder.none.reckless | Mark 1 Willpower to gain Advantage on an attack.
+marauder.none.danger-sense | Advantage on AGI saving rolls unless you are Unconscious or Dying.
+marauder.none.love-of-war | Once per short rest, clear Willpower equal to your STR modifier.
+marauder.none.momentus-attack | One melee attack roll can hit two targets in range; roll damage separately for each.
+marauder.none.adrenaline-surge | Mark 1 Willpower when you enter Fury. For the duration speed +3m and ignore difficult terrain.
+marauder.none.brutal-critical | When you score a Minor Critical hit with an attack, roll all damage dice twice.
+marauder.none.battle-hardened | While in Fury, your Major threshold is +2.
+marauder.none.unstoppable | While in Fury you move through adversaries, ignoring size. Roll Athletics against the adversary's Difficulty (Advantage if you moved first). On a success push it 1.5m and you do not trigger opportunity attacks.
+marauder.none.warriors-bond | Once per full rest, when you compliment someone or ask what they are good at, you both clear 3 Willpower.
+marauder.berserker.blood-in-the-water | While in Fury, when you reduce an adversary to 0 Hit Points, clear 1 Willpower. Uses per full rest equal your STR modifier (min 1).
+marauder.berserker.seeing-red | Trigger when you take Major damage or worse in Fury: add your Fury damage twice to your next melee damage roll.
+marauder.berserker.war-cry | When you enter Fury, roll Strength (Coercion) against each adversary within Near range who can hear you. Each one you beat is Frightened of you until Fury ends.
+marauder.berserker.no-quarter | In Fury, when you fail a melee attack roll, mark 1 Willpower to keep the Focus instead of passing it to the GM. The failure stands. Once per Fury.
+marauder.berserker.crushing-blow | In Fury, when you hit with melee, mark 1 Willpower to knock the target Prone and push it up to 3m. If it hits a wall, obstacle or creature, it takes your Fury damage again.
+marauder.tank.get-back-up | Once per full rest, when reduced to 0 Hit Points, get back up on 1.
+marauder.tank.mental-toughness | Trigger when hit: reduce the incoming damage by one threshold.
+marauder.tank.unarmoured-defence | While wearing no armour, gain armour slots equal to your AGI + RES modifiers. Tend to Wounds restores them.
+marauder.tank.come-and-get-me | Manoeuvre, mark 1 Willpower. Until you next take the Focus, adversaries within Near range who can see or hear you have Disadvantage on attacks against anyone but you.
+marauder.tank.take-the-hit | Trigger when an ally within Close range takes damage: take it instead. Your thresholds, armour and resistances apply.
+marauder.tank.fortress | Trigger on incoming damage: mark 1 extra Willpower to be resistant to all damage types for it.
+marauder.zealot.litany | Once per short rest, when you enter Fury, allies within Near range who can hear you clear 1 Willpower.
+marauder.zealot.laying-on-of-hands | Manoeuvre, mark 1 Willpower and 1 Hit Point slot (never below 1) to clear 1 Hit Point slot on an ally within Close range.
+marauder.zealot.blood-offering | When you hit with melee in Fury, mark 1 Hit Point slot (never below 1) to add your Fury damage a second time.
+marauder.zealot.tag-team | Once per short rest, trigger: when an ally within Near range hits an adversary, you have Advantage on your next attack against it.
+marauder.zealot.tithe-of-blood | Penance clears 3 Willpower slots instead of 2.
+marauder.zealot.absolution | Trigger: when an ally within Near range would gain a condition, mark 1 Hit Point slot (never below 1) to prevent it.
+marauder.zealot.avenging-mark | Trigger: when an adversary damages an ally within Near range, name it your Sworn foe for Countdown (6). You have Advantage on attacks against it. One at a time.
+marauder.zealot.eternal-flame | Martyr's blaze lasts Countdown (6) instead of (4), and allies within Near range clear 1 Willpower when it starts.
+marauder.zealot.rite-of-renewal | Once per full rest, when Fury ends, clear 2 Hit Point slots.
+marauder.ravager.cut-a-path | Once per Fury, trigger: when you reduce an adversary to 0 Hit Points, move up to Near range with no roll.
+marauder.ravager.wide-swing | When a Whirling Fury attack hits two or more adversaries, add your STR modifier to the damage against each.

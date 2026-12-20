@@ -16,7 +16,8 @@
     "entries:ingest": "node scripts/entries-ingest.mjs",
     "paths:ingest": "node scripts/paths-ingest.mjs",
     "backup:restore": "tsx --env-file=.env.local scripts/restore-backup.ts",
-    "effects:index": "tsx scripts/effects-index.ts"
+    "effects:index": "tsx scripts/effects-index.ts",
+    "docs:mechanics": "tsx scripts/mechanics-doc.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

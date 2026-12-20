@@ -1,0 +1,70 @@
+marauder.ravager.terror-tactics | While in Fury: Advantage on Coercion rolls, and Fury damage against Frightened adversaries is +1.
+marauder.ravager.storm-surge | Once per Fury, when one attack roll hits three or more adversaries, clear 1 Willpower.
+marauder.ravager.shatter-the-line | When Whirling Fury deals Major damage or more to an adversary, it is knocked Prone.
+marauder.ravager.blood-drunk | +1 Fury use.
+marauder.ravager.system-shatterer | While in Fury, once per Fury, manoeuvre, mark 1 Willpower: attack roll against each adversary within Near range. Each hit takes your Fury damage and is knocked Prone.
+marauder.ravager.eye-of-the-storm | When you start Storm of Blades, regain one spent Fury use and start the Countdown at 5 instead of 4.
+mystic.none.foreseen-evade | Trigger on an incoming attack: +3 Evasion. If it misses, the attacker has Disadvantage on their next attack against you.
+mystic.none.sense-emotions | Casting roll on a visible target: read surface emotions and whether they mean you harm.
+mystic.none.foresight | Mark 1 Willpower: Advantage on all action rolls until you give up the Focus.
+mystic.none.improved-life-force-transfer | Casting roll on a touched organic adversary: on a success mark 1 extra Willpower, drain 2 Hit Points from them and heal 2. Or, no roll, give any number of your Hit Points to an organic ally.
+mystic.none.threads-of-calm | Once per short rest, pick a Hero in Standard range. You both clear 1 Willpower.
+mystic.none.force-barrier | Trigger on an incoming attack against you or an ally within Close range: reduce the damage by your Mystic die.
+mystic.none.force-storm | Casting roll against all adversaries within Near range. Each hit takes 2d6 Energy damage and is pushed 1.5m.
+mystic.none.mind-touch | Casting roll against an organic target in Standard range. On a success mark 1 extra Willpower and pick: they have Disadvantage on their next roll, or ask the GM one simple question about their intentions.
+mystic.none.sever-force | Full rest, spend two downtime moves to cut yourself off from the Force: imperceptible to Force users but you lose all Force powers until you reconnect (one downtime move on a full rest).
+mystic.none.unbreakable-sight | Advantage on saving rolls against Frightened, Influenced and Stunned. Unseen adversaries do not get Advantage against you.
+mystic.none.attuned | +1 to your Force casting rolls.
+mystic.cosmic.battle-meditation | Mark 1 Willpower to start an aura in Standard range: Heroes have Advantage on all action rolls, adversaries have Disadvantage on all action and attack rolls. Lasts until you end it or fall Unconscious. Each time you are hit, mark 1 Willpower to keep it going, or it ends.
+mystic.cosmic.cognitive-teachings | Mind trick: casting roll to alter the opinion of one organic in Near range. Cloud mind: casting roll to confuse an organic in Near range. Mind probe: casting roll to learn simple secrets or memories from an organic in Near range.
+mystic.cosmic.flow-step | Move anywhere within Far range along any path with no Athletics roll and no trigger moves. Uses per short rest equal your FOR modifier (min 1).
+mystic.cosmic.holocron-of-the-living-force | Glimpse: once per full rest ask the GM one yes or no question about the near future. Nudge fate: trigger when an ally within Near range makes a saving roll, add your Mystic die. Attunement: sense number and rough nature of living things within Standard range, through walls.
+mystic.cosmic.bend-the-current | Trigger when an adversary within Far range makes an attack roll: roll your Mystic die and subtract it from their roll before hit is decided.
+sentinel.none.improved-evade | Trigger on an incoming attack: mark 1 extra Willpower for +5 Evasion against it.
+sentinel.none.sense-danger | Advantage to avoid being surprised. Hidden adversaries cannot attack you with Advantage.
+sentinel.none.momentus-attack | One melee attack roll can hit two targets in range; roll damage separately.
+sentinel.none.resolute-focus | Once per short rest, when you take the Focus, clear 2 Willpower.
+force-casting.none.trained-in-the-arts | Stasis: trigger, freeze a moving object or projectile until your next action roll. Repulse: casting roll against targets in Close range; on a success mark 1 extra Willpower, push them back 3m for 2d6 Physical damage. Deflection: trigger, redirect a projectile so it misses; aim it at another target with a casting roll.
+sentinel.none.force-slam | Casting roll against all adversaries in Near range. Each hit is knocked Prone and takes 2d6 Physical damage.
+sentinel.none.forceful-advance | When you move at least 3m before attacking, your first melee attack deals +2 damage and you have +2 Evasion until you give up the Focus.
+sentinel.none.battle-harmony | When you take the Focus pick Aggressive (+2 to attack rolls) or Defensive (+2 Evasion). Switching mid-Focus costs 1 Willpower. Ends when you next take the Focus.
+sentinel.none.calm-in-the-storm | When you succeed with Balance on a Force casting roll, clear 1 extra Willpower.
+sentinel.blademaster.empowered-attack | When you hit with a melee weapon, mark 1 Willpower to add your Sentinel die to the damage.
+sentinel.blademaster.saber-throw | Casting roll against an adversary's Difficulty. On a hit, throw your lightsaber or melee weapon at Standard range for its normal damage.
+sentinel.blademaster.sun-djem | Attack roll with your lightsaber. On a hit, make an action roll to disarm the target with no harm.
+sentinel.blademaster.holocron-of-the-forms | Soresu guard: when you Block, also +1 Evasion against energy attacks until you next take the Focus. Ataru leap: during a melee attack move up to Near range (including up) with no Athletics roll. Read the form: Advantage on Insight rolls to read another duellist's style.
+sentinel.blademaster.shien-deflection | When you Block a ranged energy attack and it misses, mark 1 extra Willpower to send it back: casting roll against the attacker's Difficulty, on a success it takes the attack's damage.
+sentinel.shadowblade.silent-blade | Igniting and quenching your lightsaber is part of the same move and does not reveal you.
+sentinel.shadowblade.shadow-step | Mark 1 Willpower to move to a point you can see within Near range, ignoring creatures and obstacles. If you end out of sight of every adversary you are Hidden.
+sentinel.shadowblade.quiet-breath | Once per short rest, when you become Hidden, clear 2 Willpower.
+sentinel.shadowblade.light-fingers | When you use Disarm from Force finesse the object lands in your free hand. You may lift a small unattended object within Close range as part of any move.
+sentinel.shadowblade.feint | Mark 1 Willpower and roll Deception (PRE) against an adversary within Close range. On a success your next attack against it has Advantage.
+sentinel.shadowblade.afterimage | When Slip the blade reduces damage, mark 1 extra Willpower to become Hidden even without cover, and the attacker has Disadvantage on its next action roll against you.
+sentinel.shadowblade.honour-among-thieves | Once per full rest, when you hand an ally something you took or pull them out of danger, you both clear 2 Willpower.
+sentinel.shadowblade.heart-seeker | When you hit with Opening (Flow of the Force), mark 1 extra Willpower: roll your Sentinel die twice and keep both results. If the hit takes the target to 0 Hit Points, clear 2 Willpower.
+sentinel.shadowblade.cloak-of-night | Once per full rest, mark 2 Willpower for Countdown (4). Shadow step costs no Willpower and your lightsaber glow does not reveal you.
+sentinel.striker.momentus-strike | When you move as part of your attack roll, add your Sentinel die to damage.
+sentinel.striker.crippling-blow | When you hit with melee, mark 1 Willpower to add your Sentinel die to damage.
+sentinel.striker.guided-combat | Two triggers against Physical attacks. Block: add your FOR modifier to Evasion before hit is decided. Deflect: roll your Sentinel die and reduce the damage by it.
+sentinel.striker.successive-strikes | When you hit with melee, mark 1 Willpower to roll the damage again with no attack roll.
+sentinel.striker.untouchable | Add your FOR modifier to Evasion.
+sentinel.striker.concussive-combat | Shockwave: casting roll against an adversary in Standard range, a hit deals 1d8 Sonic damage. Concussive wave: casting roll against all adversaries in Close range, each hit takes Sonic damage equal to your Sentinel die and is knocked Prone.
+sentinel.striker.relentless-pursuit | When you reduce an adversary to 0 Hit Points, clear 1 Willpower.
+sorcerer.none.conceal-or-summon-weapon | Conceal a held weapon (it vanishes in a flash of ichor) and summon it again with another manoeuvre. One weapon at a time.
+sorcerer.none.spell-of-thought-touch | Send thoughts and emotions to another lifeform within range. They know they are not their own but not the source.
+sorcerer.none.drain | Casting roll against a touched organic adversary: on a success mark 1 extra Willpower, drain 1 Hit Point and heal 1. Or, no roll, give any number of your Hit Points to an organic ally.
+sorcerer.none.tome-of-peridia | Graver whisper: mark 1 Willpower, ask the GM one question; spirits answer truthfully but cryptically. Drain essence: touch a creature in Close range, casting roll; on a success mark 1 extra Willpower and move 1 Hit Point from them to you. Great Mother's chant: mark 1 Willpower, a Hero in Near range clears 3 Willpower.
+sorcerer.none.whispers-of-renewal | Once per full rest, clear Willpower equal to your FOR modifier.
+sorcerer.none.curse-mark | Casting roll against a target in Standard range. On a success they are marked until the end of your Focus: all attacks against them have Advantage.
+sorcerer.none.steeped-in-ichor | +1 to your Magick casting rolls.
+sorcerer.embalmed.arcane-resilience | Advantage on RES saving rolls.
+sorcerer.embalmed.ichor-strength | Use your FOR modifier in place of your STR modifier.
+sorcerer.embalmed.chant-of-empowerment | Downtime move: +1 to one Trait modifier of your choice until your next rest.
+sorcerer.embalmed.magickal-inevitability | When you fail an action roll, your next action roll has Advantage.
+sorcerer.embalmed.resistance | Trigger when hit by an attack that does Physical damage: resistance to that attack's Physical damage only.
+sorcerer.embalmed.unearthly-attack | One melee attack roll can hit two targets in range; roll damage separately.
+sorcerer.embalmed.eternal-flesh | You no longer age naturally, are immune to Poison damage, and are immune to Frightened.
+sorcerer.embalmed.spiritual-salvation | Once per rest, you and one other around you clear 2 Willpower.
+sorcerer.embalmed.tome-of-the-lost | Scream of the Ssurian: casting roll against targets in a 3m cone, each hit takes damage equal to your Sorcerer die. Touch of the Kiin'Dray: mark 1 Willpower, climb at twice your speed with an unbreakable grip until dispelled.
+sorcerer.ichor-wielder.summon-weapon | Mark 1 Willpower to summon an ichor weapon of your tier or lower. Dissolve it at no cost.
+sorcerer.ichor-wielder.return-to-hand | Throw a summoned weapon at a target in Standard range using your Magick casting modifier. A hit deals the weapon's damage as Ichor. The weapon re-forms in your hand.

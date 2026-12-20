@@ -1,0 +1,41 @@
+aqualish/aquala:aquatic-movement | When you take the Focus, you can swim up to Far range with no Athletics roll.
+aqualish/aquala:finned-hands | Disadvantage on Coordination rolls that need fine finger work. Advantage on Strength rolls about grip or holding power.
+aqualish/quara:technologically-adept | You are proficient in Technology.
+aqualish/quara:fool-hardy | You are proficient in Athletics.
+aqualish/ualaq:additional-eyes | You are proficient in Perception.
+aqualish/ualaq:survivalist | You are proficient in Survival.
+gand/ammonia-breather:respirator | Without your respirator treat Type I atmospheres as Type III. With it you skip atmosphere saving rolls and are immune to inhaled poisons.
+gand/lungless:lungless | You do not breathe. You cannot suffocate, you are immune to inhaled poisons and you ignore breathability (Types II to IV). Corrosive or toxic skin hazards, crushing pressure, extreme cold and vacuum still affect you.
+human/alderaanian:seasoned-diplomat | You are proficient in Negotiation.
+human/coruscanti:socially-aware | You are proficient in Insight.
+human/ghorman:skilled-hands | You are proficient in Coordination.
+human/ghorman:ghor | You speak Ghor and read and write both Ghorelle and Dixian scripts.
+human/onderonian:militia-ancestry | You are proficient in Survival.
+human/hynestian:ancestry-of-prospectors | You are proficient in Astrogation.
+human/lothalite:outer-rim-scrapper | You are proficient in Skulduggery.
+human/corellian:natural-engineers | You are proficient in Technology.
+human/stewjonian:fields-and-flocks | You are proficient in Animal Handling.
+mustafarian/northern:trait-increases | +1 Agility.
+mustafarian/northern:flea-rider | You are proficient in Animal Handling and Perception.
+mustafarian/southern:trait-increases | +1 Strength.
+mustafarian/southern:hardened-hide | You are proficient in Athletics. Immune to the Burning condition.
+nikto/red-kajainsanikto:trait-increases | +1 Strength.
+nikto/red-kajainsanikto:desert-born | Extreme heat does not affect you. You are proficient in Athletics.
+nikto/green-kadassanikto:trait-increases | +1 Resilience.
+nikto/green-kadassanikto:desert-born | Extreme heat does not affect you. You are proficient in Technology.
+nikto/mountain-esralsanikto:trait-increases | +1 Agility.
+nikto/mountain-esralsanikto:highlander | Cold climates do not affect you. You are proficient in Perception.
+zabrak/iridonian:trait-increases | +1 Presence.
+zabrak/dathomirian:trait-increases | +1 Force.
+abandoned:survivors-instinct | Once per short rest, reroll a failed Survival or Perception roll and keep the new result.
+hardened:street-smarts | Advantage on Insight rolls in urban or underworld settings.
+hardened:indomitable-spirit | Once per short rest, gain Advantage on rolls to avoid being Influenced or Frightened.
+optimist:optimistic-courage | Once per short rest, add 1d4 to any action roll before you know the result.
+optimist:drawback | Disadvantage on Insight rolls to detect deception or hostile intent.
+prospect:eager-initiate | Once per short rest, gain Advantage on one skill roll or attack roll made under supervision or with allies nearby.
+tribal:tribal-connection | Advantage on Negotiation rolls with people from tribal cultures.
+survivor:tragic-resilience | Once per full rest, when you would be reduced to 0 Hit Point slots, drop to 1 Hit Point slot instead.
+addict:running-on-empty | Once per short rest, when you take the Focus, ignore Willpower roll penalties until the Focus passes. You still mark and clear Willpower slots as normal.
+everyman:resourceful | Once per full rest, after you fail a Dyad roll, reroll both dice and keep the new result.
+exile:adaptable-survivor | After each full rest, pick one skill or tool you are not proficient with. You are proficient with it until your next full rest.
+privileged:name-and-means | Once per full rest, use your name, title or fortune to open a door: an audience, a favour, safe passage or a modest sum of credits.

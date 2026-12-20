@@ -1,0 +1,60 @@
+aqualish:aquatic-movement | When you take the Focus, you can swim up to Far range with no Athletics roll.
+aqualish:finned-hands | Disadvantage on Coordination rolls that need fine finger work. Advantage on Strength rolls about grip or holding power.
+aqualish:tusks | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+aqualish:light-sensitive-vision | You have Enhanced vision.
+barabel:scaled-hide | With no armour worn you have armour slots equal to your RES modifier (minimum 1), against PHY damage only. Tend to Wounds clears these slots; Repair Armour does not.
+barabel:prehensile-tail | Your tail can do anything a hand can do when manipulating objects.
+barabel:needle-sharp-teeth | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+bith:musically-adept | You are proficient with one instrument you choose. Advantage on skill rolls that use the instrument.
+bith:analytical-mind | You are proficient in Investigation.
+bith:keen-senses | Advantage on Perception or Investigation rolls that rely on hearing or smell.
+cerean:two-hearts | Once per full rest, when you mark your last Hit Point slot, clear 1 Hit Point slot and avoid the Dying condition.
+cerean:trance | A full rest takes you 4 hours instead of 8.
+chironian:gallop | When you take the Focus and move in a straight line you can move up to Far range with no Athletics roll.
+chironian:hind-kick | Gives you an unarmed attack: STR, close range, 1 target, 1d8 PHY damage. The target is pushed back to Near range. You are proficient.
+chironian:four-legged | Advantage on rolls to avoid being knocked Prone.
+clawdite:shapeshifter | Manoeuvre, 1 Willpower: take the shape of a humanoid of similar build, or change back for free. Copying a specific person needs close study first. Your traits, size, clothes and gear do not change. Not usable in heavy armour. If someone scrutinises you, roll Agility (Skulduggery) against their passive Insight.
+clawdite:aching-change | While you hold a borrowed form, short and full rests do not clear Willpower slots.
+clawdite:trust-no-face | Advantage on Insight rolls to see through disguises, impersonation or other shapeshifters.
+gand:respirator | Without your respirator treat Type I atmospheres as Type III. With it you skip atmosphere saving rolls and are immune to inhaled poisons.
+gand:exoskeleton | With no armour worn you have armour slots equal to your RES modifier (minimum 1), against PHY damage only. Tend to Wounds clears these slots; Repair Armour does not.
+gand:regenerative | Any time, even off your Focus, mark 2 Willpower to clear 1 Hit Point slot. Up to your RES modifier times per full rest (minimum once). Not usable while Dying.
+human:defiant | Once per short rest, add 1d4 to an action roll that failed.
+dashade:claws | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+dashade:force-resistant | Advantage on saving rolls against Force powers.
+nautolan:amphibious | You can breathe air and water.
+nautolan:head-tail-empathy | You are proficient in Insight. Advantage on Insight rolls to read the emotions of creatures within Near range.
+nautolan:acute-smell | Advantage on Perception rolls that rely on smell, in or out of water.
+pantoran:cold-adapted | Cold climates do not affect you. Resistance to CLD damage.
+pantoran:prideful | Advantage on saving rolls to resist being influenced.
+pantoran:family-markings-optional | Cosmetic. No mechanical effect.
+pkorian:two-hearts | Once per full rest, when you mark your last Hit Point slot, clear 1 Hit Point slot and avoid the Dying condition.
+pkorian:keen-senses | You are proficient in Perception. Once per short rest, when you fail an Agility saving roll, reroll it and keep the new result.
+pkorian:long-fingers | Advantage on Coordination rolls for fine manipulation. Advantage on Strength rolls about grip or holding power.
+rodian:predator-senses | Advantage on Perception rolls that rely on hearing or smell.
+rodian:light-sensitive-vision | You have Enhanced vision.
+togorian:retractable-claws | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient. Retracted claws count as concealed.
+togorian:pounce | Once per short rest, when you take the Focus you can move up to Far range with no Athletics roll.
+togorian:light-sensitive-vision | You have Enhanced vision.
+tusken:survivors-of-the-sands | You are proficient in Survival. Extreme heat does not affect you. Desert is never difficult terrain for you.
+tusken:savage-protector | Once per rest, before a melee Attack roll you can move up to twice Standard range with no Athletics roll.
+tusken:war-cry | Once per rest, roll Coercion against adversaries within Near range. On a success, mark 1 extra Willpower and the targets gain Frightened, with you as the source.
+twilek:sharpened-teeth-optional | Optional. Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+twilek:light-sensitive-vision | You have Enhanced vision.
+wookiee:forest-survivor | Cold climates do not affect you. Advantage on Perception or Investigation rolls about smell.
+evereni:read-the-room | You are proficient in Insight.
+evereni:slippery-tongue | Once per short rest, when you fail a Deception or Negotiation roll, reroll it and keep the new result.
+evereni:sharpened-teeth-and-nails | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+evereni:storm-dark-eyes | You have Enhanced vision.
+kage:athletic | You are proficient in Athletics. Advantage on Agility saving rolls.
+iktotchi:flicker-of-foresight | Once per short rest, when an attack targets you, add 1d6 to your Evasion against that attack.
+iktotchi:touch-of-minds | Speak mind to mind with a willing creature within Near range. No shared language needed.
+iktotchi:watchful | You are proficient in Perception.
+ikkrukkian:brave | Advantage on all rolls to avoid being coerced or frightened.
+ikkrukkian:skull-bulges | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+ikkrukkian:light-sensitive-vision | You have Enhanced vision.
+pooba:fearsome-roar | Once per short rest, roll Coercion against adversaries within Near range. On a success, mark 1 extra Willpower and the targets gain Frightened, with you as the source.
+pooba:furred-skin | Resistance to CLD damage. Advantage on saving rolls against extreme cold.
+tynnan:trackers-nose | You have Osmic sight out to 18m. You are proficient in Survival. Advantage on Survival rolls to track by scent.
+tynnan:cold-water-blubber | Cold climates do not affect you. Advantage on saving rolls against extreme cold.
+tynnan:freshwater-swimmer | You swim at the same speed you move on land.

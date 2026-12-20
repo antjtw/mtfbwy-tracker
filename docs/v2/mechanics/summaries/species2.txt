@@ -1,0 +1,57 @@
+vintian:stone-still | A full rest takes you 4 hours instead of 8, and you can take it standing.
+vintian:magnetic-deflection | Trigger move. When a blaster attack that deals NRG damage targets you, before its attack roll resolves, the attack deals no damage.
+vintian:void-tolerant | You survive in vacuum for up to 2 hours. You do not eat or breathe. You drink mineral-rich water once a week.
+droid-2:scomp-link-foundational-module | You can plug into scomp ports and use skill rolls to read data and control connected systems. Always fitted; takes no module slot.
+droid-2:unarmoured | You cannot wear normal armour. During a full rest you can fit any standard armour to your casing and gain its benefit.
+droid-2:non-organic | You do not eat, drink or breathe. Immune to poison and disease. Resistance to psychic damage. Vulnerable to ION damage, with Disadvantage on saving rolls against ION or lightning. You need no tech focus to cast tech powers.
+droid-2:utility-modules | You have 4 module slots to fill from the Utility Modules list.
+droid-3:tri-lang-iii-foundational-module | You are fluent in Galactic Basic, Binary and five other languages you choose. Always fitted; takes no module slot.
+droid-3:non-organic | You do not eat, drink or breathe. Immune to poison and disease. Resistance to psychic damage. Vulnerable to ION damage, with Disadvantage on saving rolls against ION or lightning. You need no tech focus to cast tech powers.
+droid-3:utility-modules | You have 3 module slots to fill from the Utility Modules list.
+droid-4:combat-plating-foundational-module | Fixed armour score 2 against PHY damage. Cannot be removed, repaired or replaced. Takes no module slot.
+droid-4:non-organic | You do not eat, drink or breathe. Immune to poison and disease. Resistance to psychic damage. Vulnerable to ION damage, with Disadvantage on saving rolls against ION or lightning. You need no tech focus to cast tech powers.
+droid-4:utility-modules | You have 2 module slots to fill from the Utility Modules list.
+besalisk:four-arms | You can hold two extra items, or one extra item that needs two hands. While grappling with two hands you can still attack with the other two.
+lasat:sharp-ears | Advantage on Perception rolls that rely on hearing.
+lasat:ashlas-guidance | Once per full rest, ask the GM one yes or no question about the right path forward. The answer is true but may be cryptic.
+lasat:wide-eyes | You have Enhanced vision.
+trandoshan:flame-resistant-scales | Resistance to FIR damage.
+trandoshan:regenerative | Trigger move. After you take Severe or Massive damage (after armour) and are not at 0 Hit Point slots, mark 1 extra Willpower to clear 1 Hit Point slot. Up to your RES modifier times per full rest (minimum once). Lost limbs regrow as a downtime project.
+trandoshan:infrared-eyes | You have Enhanced vision.
+kiffar:force-resistant | Advantage on saving rolls against Force powers.
+kiffar:psychometry | If your passive Force is 15 or more, you can use the Psychometry Force power once per full rest.
+kiffar:qukuuf-optional | Cosmetic clan tattoos. No mechanical effect.
+anzellan:microlens-eyes | Advantage on Investigation rolls that rely on sight.
+anzellan:tiny-physiology | Choose one: +2 Evasion, or Advantage on Agility saving rolls. You can swap the choice when you gain a level, but never have both.
+anzellan:small-and-quiet | Advantage on Stealth rolls to hide or move quietly.
+anzellan:undersized | You cannot use two-handed or heavy weapons or shields, or wear armour heavier than light.
+zabrak:two-hearts | Once per full rest, when you mark your last Hit Point slot, clear 1 Hit Point slot and avoid the Dying condition.
+kalleran:dense-musculature | +1 Willpower slot.
+kalleran:hypersensitive-antennae | Advantage on Perception rolls that rely on hearing or smell. You can hold silent conversations by antenna-signing with anyone who knows it.
+kalleran:skin-breathers | Your water needs are doubled.
+nikto:desert-born | Extreme heat does not affect you. You are proficient in Athletics.
+nikto:highlander | Cold climates do not affect you. You are proficient in Perception.
+nikto:hardy | Advantage on RES saving rolls against radiation and poison.
+anomid:voiceless | You cannot speak aloud without your vocoder mask, which you start with.
+anomid:behind-the-mask | Advantage on rolls to hide your identity while masked.
+mon-calamari:amphibious | You can breathe air and water.
+mon-calamari:deep-water-hide | Resistance to CLD damage.
+mon-calamari:deep-water-eyes | You have Enhanced vision.
+mustafarian:hardened-hide | You are proficient in Athletics. Immune to the Burning condition.
+mustafarian:heat-forged | Resistance to FIR damage. Extreme heat does not affect you.
+mustafarian:cave-born-eyes | You have Enhanced vision.
+tissshar:teeth-and-claws | Gives you an unarmed attack: STR, close range, 1 target, 1d6 PHY damage. You are proficient.
+tissshar:business-sense | Advantage on rolls to haggle or judge the real value of a deal.
+tissshar:scale-markings-optional | Cosmetic scale patterns. No mechanical effect.
+tissshar:predators-eyes | You have Enhanced vision.
+fourth-class-droids:combat-plating-foundational-module | Fixed armour score 2 against PHY damage. Cannot be removed, repaired or replaced. Takes no module slot.
+fourth-class-droids:non-organic | You do not eat, drink or breathe. Immune to poison and disease. Resistance to psychic damage. Vulnerable to ION damage, with Disadvantage on saving rolls against ION or lightning. You need no tech focus to cast tech powers.
+fourth-class-droids:utility-modules | You have 2 module slots to fill from the Utility Modules list.
+second-class-droids:scomp-link-foundational-module | You can plug into scomp ports and use skill rolls to read data and control connected systems. Always fitted; takes no module slot.
+second-class-droids:unarmoured | You cannot wear normal armour. During a full rest you can fit any standard armour to your casing and gain its benefit.
+second-class-droids:non-organic | You do not eat, drink or breathe. Immune to poison and disease. Resistance to psychic damage. Vulnerable to ION damage, with Disadvantage on saving rolls against ION or lightning. You need no tech focus to cast tech powers.
+second-class-droids:utility-modules | You have 4 module slots to fill from the Utility Modules list.
+third-class-droids:tri-lang-iii-foundational-module | You are fluent in Galactic Basic, Binary and five other languages you choose. Always fitted; takes no module slot.
+third-class-droids:non-organic | You do not eat, drink or breathe. Immune to poison and disease. Resistance to psychic damage. Vulnerable to ION damage, with Disadvantage on saving rolls against ION or lightning. You need no tech focus to cast tech powers.
+third-class-droids:utility-modules | You have 3 module slots to fill from the Utility Modules list.
+twi-lek:light-sensitive-vision | You have Enhanced vision.
