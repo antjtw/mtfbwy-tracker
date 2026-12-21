@@ -119,12 +119,16 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   };
 
   /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
-  const act = async (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; countdown?: { label: string; value: number } }): Promise<boolean> => {
+  const act = async (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; countdown?: { label: string; value: number }; roll?: { skill: string; label: string; note: string[] } }): Promise<boolean> => {
     const pay = payWillpower(ch.wp_used, ch.wp_max, o.cost, dying);
     const prevWp = ch.wp_used;
     if (o.useKey && !(await play.set(o.useKey, (o.used ?? 0) + 1))) return false;
     if (o.also && !(await o.also())) { if (o.useKey) await play.set(o.useKey, o.used ?? 0); return false; }
     if (pay.paid > 0) patch(ch.id, { wp_used: pay.used });
+    if (o.roll) {
+      const sk = sheet.skills.find((x) => x.skill === o.roll!.skill);
+      if (sk) askRoll({ kind: "skill", label: o.roll.label, modifier: sk.modifier, ...rollBonuses(sheet.rollMods.skills[sk.skill], active), note: o.roll.note });
+    }
     const stopCountdown = o.countdown ? await beginCountdown(o.countdown.label, Math.min(MAX_COUNTDOWN, o.countdown.value)) : null;
     const bits = [
       o.countdown ? `Countdown (${Math.min(MAX_COUNTDOWN, o.countdown.value)}) started` : "",

@@ -21,7 +21,7 @@ import { costOf } from "@/lib/hero/playRules";
 import { DIFFICULTIES, powerFor, type AreaPower } from "@/lib/hero/areaPowers";
 
 /** What the sheet does when an ability is used: pay, spend, post a line. Built by the character sheet. */
-export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; /** A Countdown the ability starts, named after it */ countdown?: { label: string; value: number } }) => Promise<boolean>;
+export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; /** A Countdown the ability starts, named after it */ countdown?: { label: string; value: number }; /** A skill roll the ability calls for, opened once it is used */ roll?: { skill: string; label: string; note: string[] } }) => Promise<boolean>;
 
 const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
 
@@ -212,6 +212,7 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                       // Entering Fury marks 1 Willpower, spends a use and puts the Hero in the Fury state until they end it
                       const onUse = () => act({
                         name: fury ? "Entered Fury" : a.name, cost, useKey: key, used, max,
+                        ...(!fury && a.name.trim().toLowerCase() === "war cry" && !/enter Fury/i.test(a.text) ? { roll: { skill: "Coercion", label: "War cry (Coercion)", note: ["Compare to the Difficulty of each Adversary within Near range", "On a success mark 1 additional Willpower and they are Frightened of you"] } } : {}),
                         ...(!fury && ticking ? { countdown: { label: a.name, value: ticking } } : {}),
                         ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
                       });
