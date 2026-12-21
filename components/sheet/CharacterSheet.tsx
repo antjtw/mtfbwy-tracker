@@ -644,7 +644,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           play={play}
           notes={notes}
           onNotes={(text) => { setNotes(text); save({ notes: text }); }}
-          onDone={() => { setView("sheet"); setOverview(true); if (sh?.rest?.status === "started" || sh?.rest?.status === "interrupted") void group.send({ type: "rest.done" }); }}
+          onDone={() => { if (activeConditions.includes("weakened")) { const next = activeConditions.filter((c) => c !== "weakened"); setActiveConditions(next); save({ conditions: next }); feed.post("Weakened ended with the rest"); } setView("sheet"); setOverview(true); if (sh?.rest?.status === "started" || sh?.rest?.status === "interrupted") void group.send({ type: "rest.done" }); }}
         />
       ) : view === "breakdown" ? (
         <>
