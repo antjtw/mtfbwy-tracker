@@ -28,6 +28,7 @@ import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
 import { useSharedState } from "./useSharedState";
+import { furyRiders } from "@/lib/hero/furyDamage";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
 import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
 import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
@@ -483,7 +484,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
-                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, ammo: sh?.ammo === false ? undefined : play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
+                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, fury: inFury ? { damage: furyDmg, riders: furyRiders(sheet.abilities.map((a) => a.name), furyDmg) } : undefined, ammo: sh?.ammo === false ? undefined : play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
               />
             </div>
           </div>

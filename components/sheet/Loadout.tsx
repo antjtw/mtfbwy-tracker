@@ -7,13 +7,14 @@ import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
 import type { RollAsk } from "./StatsTab";
 import { sign } from "./parts";
 import { ammoKey, reloadOf } from "@/lib/hero/ammo";
+import { furyApplies } from "@/lib/hero/furyDamage";
 
 /**
  * The loadout cards that open Abilities, Moves: Unarmed attack, Primary weapon, Secondary weapon, as divider-separated rows with no
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo, onReload }: { bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo, onReload, fury }: { /** Fury damage while the Hero is in Fury, and the riders they hold */ fury?: { damage: number; riders: string[] }; bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
@@ -58,7 +59,10 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, a
                 )}
                 {shots > 0 && !empty && marked > 0 && onReload && <button type="button" className="cs-lo-btn ghost" onClick={() => onReload(w.id, name, marked)}>Reload</button>}
                 {dmg && (
-                  <button type="button" className="cs-lo-btn ghost" aria-label={`Roll ${name} damage, ${w.damage}`} onClick={() => onRoll({ kind: "die", label: `${name} damage`, modifier: flat, dice: dmg.dice })}>Roll damage</button>
+                  <button type="button" className="cs-lo-btn ghost" aria-label={`Roll ${name} damage, ${w.damage}`} onClick={() => {
+                    const extra = fury && furyApplies(w, i) ? fury.damage : 0;
+                    onRoll({ kind: "die", label: `${name} damage`, modifier: flat + extra, dice: dmg.dice, ...(extra ? { note: [`${w.damage} + ${extra} Fury`, ...fury!.riders] } : fury ? { note: [`Fury damage does not add to ${name}: it only adds to standard and advanced physical weapons, and unarmed and natural attacks.`] } : {}) });
+                  }}>Roll damage</button>
                 )}
               </div>
             )}
