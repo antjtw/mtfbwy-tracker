@@ -177,8 +177,12 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     prevGm.current = gmFocus;
     if (was === null || was === gmFocus) return;
     if (gmFocus) { if (inFury && !attacked.current && !readOnly) setSustain(true); }
-    else { attacked.current = false; setSustain(false); stanceReset.current(); }
-  }, [gmFocus, ready, inFury, readOnly]);
+    else {
+      attacked.current = false; setSustain(false); stanceReset.current();
+      // Ignited: each time you take the Focus, take 1d6 Fire damage
+      if (!readOnly && activeConditions.includes("ignited")) askRoll({ kind: "die", label: "Ignited: 1d6 Fire damage", modifier: 0, dice: { d6: 1 }, note: ["You took the Focus while Ignited. Mark the damage as a hit", "Mark off a Willpower to douse yourself and end the condition"] });
+    }
+  }, [gmFocus, ready, inFury, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
   stanceReset.current = () => {
     if (readOnly || stanceStates.length === 0) return;
     for (const x of stanceStates) if (play.used[`state:${x}`]) void play.set(`state:${x}`, 0);
