@@ -66,7 +66,7 @@ describe("Half-human rules", () => {
   });
 });
 
-describe("Kevmo Jareni (build spec v1.2, revision 2)", () => {
+describe("Kevmo Jareni (Jedi Initiate)", () => {
   const h = kevmoJareni();
   const d = computeHero(h);
   const s = buildSheet(h, CARDS);
@@ -76,15 +76,15 @@ describe("Kevmo Jareni (build spec v1.2, revision 2)", () => {
     expect(stepProblems(h, "species")).toEqual([]);
   });
   it("has the spec's traits, thresholds and proficiency bonus", () => {
-    expect(d.traits).toEqual({ STR: 0, AGI: 3, RES: 2, FOR: 4, INT: 1, PRE: -1 });
-    expect(d.thresholds).toEqual({ minor: 2, major: 7, severe: 14, massive: 28 });
+    expect(d.traits).toEqual({ STR: 0, AGI: 3, RES: 1, FOR: 5, INT: 1, PRE: -1 });
+    expect(d.thresholds).toEqual({ minor: 2, major: 6, severe: 12, massive: 24 });
     expect(d.proficiencyBonus).toBe(3);
   });
   it("has the spec's skills and saves", () => {
     const skill = (n: string) => s.skills.find((x) => x.skill === n)!.modifier;
-    expect([skill("Insight"), skill("Athletics"), skill("Coordination"), skill("Technology")]).toEqual([5, 3, 6, 4]);
-    expect(s.saves.filter((x) => x.proficient).map((x) => `${x.trait}${x.modifier}`)).toEqual(["STR3", "FOR7"]);
-    expect(s.casting[0].modifier).toBe(7);
+    expect([skill("Insight"), skill("Negotiation"), skill("Athletics"), skill("Coordination"), skill("Technology")]).toEqual([2, 2, 3, 6, 4]);
+    expect(s.saves.filter((x) => x.proficient).map((x) => `${x.trait}${x.modifier}`)).toEqual(["STR3", "FOR8"]);
+    expect(s.casting[0].modifier).toBe(8);
   });
   it("has Defiant and Shadow people but not Shadow-born eyes", () => {
     const names = s.abilities.map((a) => a.name);
@@ -95,10 +95,8 @@ describe("Kevmo Jareni (build spec v1.2, revision 2)", () => {
   it("speaks Galactic Basic and Umbaran", () => {
     expect(languagesOf(h).speaks).toEqual(["Galactic Basic", "Umbaran"]);
   });
-  it("adds Untouchable's FOR to Evasion", () => {
-    const base = d.evasion;
-    const row = s.effects.find((e) => e.source === "Untouchable");
-    expect(row?.amount).toBe(4);
-    expect(base + (row?.amount ?? 0)).toBe(base + 4);
+  it("adds Untouchable's FOR to Evasion, once", () => {
+    expect(s.effects.find((e) => e.source === "Untouchable")?.amount).toBe(5);
+    expect(s.evasion).toBe(12 + 3 + 1 + 5); // base, AGI, Traveller's Robes, FOR
   });
 });
