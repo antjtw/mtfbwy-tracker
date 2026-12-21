@@ -113,6 +113,11 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     const gone = activeConditions.filter((c) => !ids.includes(c));
     setActiveConditions(ids);
     save({ conditions: ids });
+    // Gaining Dying or Unconscious ends Fury, unless Deathless Fury or Juggernaut's Resolve carries it on
+    if (inFury && added.some((c) => c === "dying" || c === "unconscious") && !deathless && !juggernaut) {
+      await play.set("state:fury", 0);
+      feed.post("Fury ended: you fell Dying or Unconscious", () => { void play.set("state:fury", 1); });
+    }
     for (const id of added) {
       const n = conditionCountdown(id);
       if (!n) continue;
@@ -408,18 +413,22 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const warCry = sheet.abilities.some((a) => a.name === "War cry" && /enter Fury/i.test(a.text));
   const coercion = sheet.skills.find((x) => x.skill === "Coercion");
   const deathless = sheet.abilities.some((a) => a.name === "Deathless Fury");
+  const juggernaut = sheet.abilities.some((a) => a.name.replace(/[’']/g, "'") === "Juggernaut's Resolve");
   const endFury = async (why: string) => {
     const atZero = furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max });
     const falls = deathless && atZero && !activeConditions.includes("dying");
+    // Juggernaut's Resolve: if Fury ends while on 0 Willpower, the Hero falls Unconscious
+    const out = juggernaut && ch.wp_max > 0 && ch.wp_used >= ch.wp_max && !activeConditions.includes("unconscious");
     await play.set("state:fury", 0);
-    if (falls) {
-      const next = [...activeConditions, "dying"];
+    const added = [...(falls ? ["dying"] : []), ...(out ? ["unconscious"] : [])];
+    if (added.length) {
+      const next = [...activeConditions, ...added];
       setActiveConditions(next);
       save({ conditions: next });
     }
-    feed.post(`${why}${falls ? ". Deathless Fury is over: you are now Dying" : ""}`, () => {
+    feed.post(`${why}${falls ? ". Deathless Fury is over: you are now Dying" : ""}${out ? ". Juggernaut's Resolve is over: you fall Unconscious" : ""}`, () => {
       void play.set("state:fury", 1);
-      if (falls) { const back = activeConditions.filter((c) => c !== "dying"); setActiveConditions(back); save({ conditions: back }); }
+      if (added.length) { const back = activeConditions.filter((c) => !added.includes(c)); setActiveConditions(back); save({ conditions: back }); }
     });
   };
   const lastHp = useRef(ch.hp_used);
