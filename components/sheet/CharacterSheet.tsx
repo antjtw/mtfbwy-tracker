@@ -18,7 +18,7 @@ import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
 import { stateLabel, withStates } from "@/lib/hero/effectsApply";
 import { rollBonuses, type RollAsk } from "./StatsTab";
-import { conditionDisadvantage, conditionReminders, penaltyFactor, speedFactor, focusWarning } from "@/lib/hero/conditionEffects";
+import { conditionCountdown, conditionDisadvantage, conditionReminders, penaltyFactor, speedFactor, focusWarning } from "@/lib/hero/conditionEffects";
 import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
@@ -106,6 +106,35 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const speed = { metres: Math.floor(speedBase * sp.factor * 10) / 10, squares: Math.floor(Math.round(speedBase / 1.5) * sp.factor), why: sp.why };
   const unconscious = activeConditions.includes("unconscious");
 
+  // Timed conditions run on a Countdown (6): it starts when the condition is added, and the condition goes when the Countdown ends
+  const conditionName = (id: string) => conditions.find((x) => x.id === id)?.name ?? id;
+  const changeConditions = async (ids: string[]) => {
+    const added = ids.filter((c) => !activeConditions.includes(c));
+    const gone = activeConditions.filter((c) => !ids.includes(c));
+    setActiveConditions(ids);
+    save({ conditions: ids });
+    for (const id of added) {
+      const n = conditionCountdown(id);
+      if (!n) continue;
+      const stop = await beginCountdown(conditionName(id), n);
+      if (stop) feed.post(`${conditionName(id)}: Countdown (${n}) started`, async () => { await stop(); setActiveConditions(activeConditions); save({ conditions: activeConditions }); });
+    }
+    for (const id of gone) {
+      if (!conditionCountdown(id)) continue;
+      const label = conditionName(id);
+      if (sh) { const c = sh.countdowns.find((x) => x.label === label); if (c) await group.send({ type: "countdown.end", id: c.id }); }
+      else await play.set(countdownKey(label), 0);
+    }
+  };
+  /** A Countdown named after a timed condition has run out: the condition ends */
+  const conditionRanOut = (label: string) => {
+    const id = conditions.find((x) => conditionCountdown(x.id) && x.name.toLowerCase() === label.toLowerCase())?.id;
+    if (!id || !latest.current.conds.includes(id)) return;
+    const next = latest.current.conds.filter((c) => c !== id);
+    setActiveConditions(next);
+    save({ conditions: next });
+    feed.post(`${label} ended with its Countdown`, () => { setActiveConditions([...next, id]); save({ conditions: [...next, id] }); });
+  };
   /** Starts a Countdown for an ability and hands back the way to take it off again, with no feed line of its own */
   const beginCountdown = async (label: string, n: number): Promise<(() => Promise<void>) | null> => {
     if (sh) {
@@ -158,8 +187,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const [sustain, setSustain] = useState(false);
   const [cdLabel, setCdLabel] = useState("");
   const [cdValue, setCdValue] = useState("4");
-  const latest = useRef({ used: play.used, inFury, gmFocus });
-  latest.current = { used: play.used, inFury, gmFocus };
+  const latest = useRef({ used: play.used, inFury, gmFocus, conds: activeConditions });
+  latest.current = { used: play.used, inFury, gmFocus, conds: activeConditions };
   const holderLine = (toGM: boolean) => (toGM ? "the GM holds the Focus" : "the Heroes hold the Focus");
   const setFocus = async (toGM: boolean, why: string) => {
     const ok = sh ? (await group.send({ type: "focus", holder: toGM ? "gm" : "heroes" })) !== null : await play.set(FOCUS_KEY, toGM ? 1 : 0);
@@ -338,12 +367,12 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     }
     if (sh) {
       const notes = await group.send({ type: "roll", failed: out.effects.focusToGM });
-      for (const n of notes ?? []) feed.post(n);
+      for (const n of notes ?? []) { feed.post(n); const m = /^(.+) ended$/.exec(n); if (m) conditionRanOut(m[1]); }
       return;
     }
     const { next, ended, ticked } = tickCountdowns(latest.current.used);
     for (const k of ticked) void play.set(k, next[k]);
-    for (const k of ended) feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); });
+    for (const k of ended) { feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); }); conditionRanOut(countdownLabel(k)); }
     if (out.effects.focusToGM && !latest.current.gmFocus) void setFocus(true, "Roll failed");
   };
   // A rest the table voted for, or the GM called
@@ -723,7 +752,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                   <WillpowerPenalty used={ch.wp_used} />
                 </section>
 
-                <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { if (readOnly) return; setActiveConditions(ids); save({ conditions: ids }); }} />
+                <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { if (readOnly) return; void changeConditions(ids); }} />
 
                 <div className="cs-stack">
                   <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">

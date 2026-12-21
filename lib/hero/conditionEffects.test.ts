@@ -27,3 +27,12 @@ describe("condition effects", () => {
     expect(focusWarning([])).toBeNull();
   });
 });
+
+import { conditionCountdown } from "./conditionEffects";
+describe("timed conditions", () => {
+  it("Weakened and Immobilised run on a Countdown (6)", () => {
+    expect(conditionCountdown("weakened")).toBe(6);
+    expect(conditionCountdown("immobilised")).toBe(6);
+    expect(conditionCountdown("prone")).toBeNull();
+  });
+});

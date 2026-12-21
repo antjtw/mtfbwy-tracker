@@ -39,3 +39,7 @@ export function focusWarning(active: readonly string[]): string | null {
   if (has(active, "unconscious")) return "Unconscious: you cannot take the Focus";
   return null;
 }
+
+/** Conditions that last a Countdown (6) unless something ends them sooner */
+const TIMED: Record<string, number> = { weakened: 6, immobilised: 6 };
+export const conditionCountdown = (id: string): number | null => TIMED[id] ?? null;
