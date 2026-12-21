@@ -106,14 +106,28 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const speed = { metres: Math.floor(speedBase * sp.factor * 10) / 10, squares: Math.floor(Math.round(speedBase / 1.5) * sp.factor), why: sp.why };
   const unconscious = activeConditions.includes("unconscious");
 
+  /** Starts a Countdown for an ability and hands back the way to take it off again, with no feed line of its own */
+  const beginCountdown = async (label: string, n: number): Promise<(() => Promise<void>) | null> => {
+    if (sh) {
+      const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `c${Date.now()}`;
+      if ((await group.send({ type: "countdown.add", id, label, value: n, by: ch.id })) === null) return null;
+      return async () => { await group.send({ type: "countdown.end", id }); };
+    }
+    const key = countdownKey(label);
+    if (!(await play.set(key, n))) return null;
+    return async () => { await play.set(key, 0); };
+  };
+
   /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
-  const act = async (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string }): Promise<boolean> => {
+  const act = async (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; countdown?: { label: string; value: number } }): Promise<boolean> => {
     const pay = payWillpower(ch.wp_used, ch.wp_max, o.cost, dying);
     const prevWp = ch.wp_used;
     if (o.useKey && !(await play.set(o.useKey, (o.used ?? 0) + 1))) return false;
     if (o.also && !(await o.also())) { if (o.useKey) await play.set(o.useKey, o.used ?? 0); return false; }
     if (pay.paid > 0) patch(ch.id, { wp_used: pay.used });
+    const stopCountdown = o.countdown ? await beginCountdown(o.countdown.label, Math.min(MAX_COUNTDOWN, o.countdown.value)) : null;
     const bits = [
+      o.countdown ? `Countdown (${Math.min(MAX_COUNTDOWN, o.countdown.value)}) started` : "",
       pay.paid > 0 ? `marked ${pay.paid} Willpower${dying ? " (doubled, you are Dying)" : ""}` : "",
       pay.paid < pay.owed ? `${pay.owed - pay.paid} Willpower short, no slots left` : "",
       o.useKey && o.max ? `${(o.used ?? 0) + 1} of ${o.max} uses spent` : "",
@@ -122,6 +136,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     feed.post(`${o.name}: ${bits.join(", ") || "used"}`, async () => {
       if (pay.paid > 0) patch(ch.id, { wp_used: prevWp });
       if (o.useKey) await play.set(o.useKey, o.used ?? 0);
+      await stopCountdown?.();
       o.undoAlso?.();
     });
     return true;

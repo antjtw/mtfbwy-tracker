@@ -21,7 +21,7 @@ import { costOf } from "@/lib/hero/playRules";
 import { DIFFICULTIES, powerFor, type AreaPower } from "@/lib/hero/areaPowers";
 
 /** What the sheet does when an ability is used: pay, spend, post a line. Built by the character sheet. */
-export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string }) => Promise<boolean>;
+export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; /** A Countdown the ability starts, named after it */ countdown?: { label: string; value: number } }) => Promise<boolean>;
 
 const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
 
@@ -196,9 +196,12 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                       // Adrenaline surge marks 1 more Willpower on entering Fury
                       const surge = fury && sheet.abilities.some((x) => x.name === "Adrenaline surge");
                       const cost = fury ? 1 + (surge ? 1 : 0) : costOf(a.cost);
+                      // "for a Countdown (4)" in the wording: using the ability starts that Countdown
+                      const ticking = Number(/Countdown \((\d+)\)/.exec(a.text)?.[1] ?? 0);
                       // Entering Fury marks 1 Willpower, spends a use and puts the Hero in the Fury state until they end it
                       const onUse = () => act({
                         name: fury ? "Entered Fury" : a.name, cost, useKey: key, used, max,
+                        ...(!fury && ticking ? { countdown: { label: a.name, value: ticking } } : {}),
                         ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
                       });
                       return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={fury ? furyHeld : null} locked={play.readOnly} />;
