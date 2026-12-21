@@ -29,7 +29,7 @@ import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
 import { useSharedState } from "./useSharedState";
 import { afterInterrupt, justRanOut, offers, type Interrupt } from "@/lib/hero/interrupts";
-import { beatsAny, compareTargets, type AreaPower } from "@/lib/hero/areaPowers";
+import { beatsAny, compareTargets, powerFor, type AreaPower } from "@/lib/hero/areaPowers";
 import { attackModifier } from "@/lib/hero/playData";
 import { IncomingCard } from "./IncomingCard";
 import { furyRiders } from "@/lib/hero/furyDamage";
@@ -175,6 +175,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   // Area powers: one roll against every adversary in range, then one damage roll for the ones it beat
   const areaPending = useRef<{ power: AreaPower; key: string; difficulties: number[] } | null>(null);
   const [areaResult, setAreaResult] = useState<{ power: AreaPower; total: number; kind: string; difficulties: number[]; hits: boolean[] } | null>(null);
+  const areaKey = useRef("");
   const areaModifier = (p: AreaPower): number | null => {
     if (p.roll.type === "attack") return weapons[0] ? attackModifier(weapons[0], traitMods, sheet.proficiencyBonus) : null;
     const kind = p.roll.kind;
@@ -183,6 +184,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const castArea = async (key: string, power: AreaPower, difficulties: number[]) => {
     const mod = areaModifier(power);
     if (mod === null || difficulties.length === 0) return;
+    if (sh) {
+      // At the table the GM sets the Difficulties, so the Hero only says how many adversaries are in range
+      const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `a${Date.now()}`;
+      areaKey.current = key;
+      const ok = await group.send({ type: "area.open", id, heroId: ch.id, power: power.name, range: power.range, count: difficulties.length });
+      if (ok === null) feed.post(`${power.name}: couldn’t reach the table. Try again.`);
+      return;
+    }
     if (power.cost > 0 && !(await act({ name: power.name, cost: power.cost }))) return;
     areaPending.current = { power, key, difficulties };
     setAreaResult(null);
@@ -194,13 +203,32 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     if (!pend) return;
     const hits = compareTargets(out.total, pend.difficulties, out.kind);
     const n = hits.filter(Boolean).length;
+    if (sh) {
+      if (beatsAny(hits) && pend.power.costOnHit) void act({ name: `${pend.power.name} (on a hit)`, cost: pend.power.costOnHit });
+      feed.post(`${pend.power.name}: ${out.total} (${out.label}), the GM confirms the hits`);
+      void group.send({ type: "area.result", total: out.total, outcome: out.label, hits });
+      return;
+    }
     if (beatsAny(hits) && pend.power.costOnHit) void act({ name: `${pend.power.name} (on a hit)`, cost: pend.power.costOnHit });
     feed.post(`${pend.power.name}: ${out.total} (${out.label}), hit ${n} of ${hits.length}${n ? `, each ${pend.power.rider}` : ""}`);
     setAreaResult({ power: pend.power, total: out.total, kind: out.label, difficulties: pend.difficulties, hits });
   };
+  // The cast the table is running for this Hero, once the GM has set the targets
+  const tableArea = sh?.area && sh.area.heroId === ch.id ? sh.area : null;
+  const tablePower = tableArea ? powerFor(tableArea.power) : undefined;
+  const rollTableArea = async () => {
+    if (!tableArea?.difficulties || !tablePower) return;
+    const mod = areaModifier(tablePower);
+    if (mod === null) return;
+    if (tablePower.cost > 0 && !(await act({ name: tablePower.name, cost: tablePower.cost }))) return;
+    areaPending.current = { power: tablePower, key: areaKey.current, difficulties: tableArea.difficulties };
+    askRoll({ kind: tablePower.roll.type === "casting" ? "casting" : "attack", label: tablePower.name, modifier: mod, difficulty: Math.min(...tableArea.difficulties), ref: `area:${areaKey.current || "table"}` });
+  };
+  const areaView = tableArea?.hits && tablePower ? { power: tablePower, total: tableArea.total ?? 0, hits: tableArea.hits } : areaResult && !sh ? areaResult : null;
+  const closeArea = () => { if (sh) void group.send({ type: "area.clear" }); else setAreaResult(null); };
   const rollAreaDamage = () => {
-    if (!areaResult) return;
-    const p = areaResult.power;
+    if (!areaView) return;
+    const p = areaView.power;
     if (p.damage === "sentinel") {
       const die = sheet.resources.find((r) => r.name === "Sentinel Die");
       const count = die?.count ?? 1;
@@ -369,14 +397,24 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         </div>
       )}
 
-      {areaResult && !readOnly && (
-        <section className="cs-area-result" aria-label={`${areaResult.power.name} result`} role="status">
-          <p><strong>{areaResult.power.name}: {areaResult.total}, hit {areaResult.hits.filter(Boolean).length} of {areaResult.hits.length}.</strong> {areaResult.hits.some(Boolean) ? `Each adversary hit ${areaResult.power.rider}.` : "Nothing was hit."}</p>
-          <ul>{areaResult.hits.map((h, i) => <li key={i}>Adversary {i + 1}: {h ? "hit" : "missed"}</li>)}</ul>
+      {tableArea && !areaView && !readOnly && (
+        <section className="cs-area-result" aria-label="Area power" role="status">
+          {!tableArea.difficulties ? (
+            <p><strong>{tableArea.power}:</strong> waiting for the GM to set the {tableArea.count} {tableArea.count === 1 ? "adversary" : "adversaries"} within {tableArea.range} range. <button type="button" className="link-action" onClick={() => void group.send({ type: "area.clear" })}>Withdraw</button></p>
+          ) : (
+            <p><strong>{tableArea.power}:</strong> the GM has set the targets. <button type="button" className="btn" onClick={() => void rollTableArea()} disabled={!tablePower}>Roll {tableArea.power}{tablePower?.cost ? ` · ${tablePower.cost} Willpower` : ""}</button> <button type="button" className="link-action" onClick={() => void group.send({ type: "area.clear" })}>Withdraw</button></p>
+          )}
+        </section>
+      )}
+
+      {areaView && !readOnly && (
+        <section className="cs-area-result" aria-label={`${areaView.power.name} result`} role="status">
+          <p><strong>{areaView.power.name}: {areaView.total}, hit {areaView.hits.filter(Boolean).length} of {areaView.hits.length}.</strong> {areaView.hits.some(Boolean) ? `Each adversary hit ${areaView.power.rider}.` : "Nothing was hit."}</p>
+          <ul>{areaView.hits.map((h, i) => <li key={i}>Adversary {i + 1}: {h ? "hit" : "missed"}</li>)}</ul>
           <p>
-            {areaResult.hits.some(Boolean) && areaResult.power.damage === "sentinel" && <button type="button" className="btn" onClick={rollAreaDamage}>Roll damage</button>}
-            {areaResult.hits.some(Boolean) && areaResult.power.damage === "fury" && <span>Each adversary hit takes {furyDmg} Fury damage.</span>}
-            {" "}<button type="button" className="link-action" onClick={() => setAreaResult(null)}>Done</button>
+            {areaView.hits.some(Boolean) && areaView.power.damage === "sentinel" && <button type="button" className="btn" onClick={rollAreaDamage}>Roll damage</button>}
+            {areaView.hits.some(Boolean) && areaView.power.damage === "fury" && <span>Each adversary hit takes {furyDmg} Fury damage.</span>}
+            {" "}<button type="button" className="link-action" onClick={closeArea}>Done</button>
           </p>
         </section>
       )}
@@ -579,7 +617,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 sheet={{ ...sheet, notes }}
                 play={play}
                 act={act}
-                area={{ inFury, gmFocus, modifier: areaModifier, cast: castArea }}
+                area={{ inFury, gmFocus, shared: !!sh, modifier: areaModifier, cast: castArea }}
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}

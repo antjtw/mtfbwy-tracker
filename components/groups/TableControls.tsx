@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DIFFICULTIES } from "@/lib/hero/areaPowers";
 import { useSharedState } from "@/components/sheet/useSharedState";
 
 /**
@@ -13,8 +14,12 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
   const [target, setTarget] = useState("");
   const [attack, setAttack] = useState("");
   const [damage, setDamage] = useState("");
+  const [tiers, setTiers] = useState<number[]>([]);
   if (!state || !gm) return null;
   const rest = state.rest;
+  const area = state.area;
+  const who = (id: string) => heroes.find((h) => h.id === id)?.name ?? "A Hero";
+  const tier = (i: number) => tiers[i] ?? 14;
   return (
     <section className="group-block table-controls" aria-labelledby="table-h">
       <h2 id="table-h">At the table</h2>
@@ -48,6 +53,33 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
         {rest?.status === "started" && <button type="button" className="link-action" onClick={() => void send({ type: "rest.interrupt" })}>Interrupt the rest</button>}
         {rest && <button type="button" className="link-action" onClick={() => void send({ type: "rest.clear" })}>{rest.status === "voting" ? "Call off" : "Close the rest"}</button>}
       </p>
+      {area && (
+        <div className="table-area" role="status">
+          <p><strong>{who(area.heroId)}: {area.power}</strong> against {area.count} {area.count === 1 ? "adversary" : "adversaries"} within {area.range} range.</p>
+          {!area.difficulties && (
+            <form onSubmit={(e) => { e.preventDefault(); void send({ type: "area.targets", difficulties: Array.from({ length: area.count }, (_, i) => tier(i)) }); }}>
+              <ul className="cs-area-targets">
+                {Array.from({ length: area.count }, (_, i) => (
+                  <li key={i}><label>Adversary {i + 1} <select value={tier(i)} onChange={(e) => setTiers((t) => Array.from({ length: area.count }, (_, j) => (j === i ? Number(e.target.value) : t[j] ?? 14)))}>{DIFFICULTIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label></li>
+                ))}
+              </ul>
+              <button type="submit" className="link-action">Set the targets</button>
+            </form>
+          )}
+          {area.difficulties && !area.hits && <p>Targets set ({area.difficulties.join(", ")}). Waiting for the roll.</p>}
+          {area.hits && (
+            <>
+              <p>Rolled {area.total} ({area.outcome}). Tick the adversaries who were hit; the Hero sees only who was hit.</p>
+              <ul className="cs-area-targets">
+                {area.hits.map((h, i) => (
+                  <li key={i}><label><input type="checkbox" checked={h} onChange={(e) => void send({ type: "area.override", hits: area.hits!.map((x, j) => (j === i ? e.target.checked : x)) })} /> Adversary {i + 1} (Difficulty {area.difficulties![i]})</label></li>
+                ))}
+              </ul>
+            </>
+          )}
+          <button type="button" className="link-action" onClick={() => { setTiers([]); void send({ type: "area.clear" }); }}>Clear</button>
+        </div>
+      )}
       <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); const a = parseInt(attack, 10); const d = damage.trim() === "" ? null : parseInt(damage, 10); const hero = target || heroes[0]?.id; if (!hero || !Number.isInteger(a)) return; void send({ type: "incoming.send", id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `i${Date.now()}`, heroId: hero, attack: a, damage: Number.isInteger(d) ? d : null }).then(() => { setAttack(""); setDamage(""); }); }}>
         <label>Send an attack at <select value={target || heroes[0]?.id || ""} onChange={(e) => setTarget(e.target.value)}>{heroes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
         <label>Attack <input inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>

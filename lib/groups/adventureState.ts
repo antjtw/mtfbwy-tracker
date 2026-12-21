@@ -33,6 +33,20 @@ export interface IncomingAttack {
   damage: number | null;
 }
 
+/** An area power in progress at the table: the Hero names how many adversaries are in range, the GM sets their Difficulties, the Hero rolls once, and the GM can correct the hits */
+export interface AreaCast {
+  id: string;
+  heroId: string;
+  power: string;
+  range: string;
+  count: number;
+  /** Set by the GM; the player's sheet never shows them */
+  difficulties: number[] | null;
+  total: number | null;
+  outcome: string | null;
+  hits: boolean[] | null;
+}
+
 export interface AdventureState {
   focus: { holder: Holder };
   countdowns: SharedCountdown[];
@@ -40,9 +54,10 @@ export interface AdventureState {
   /** The GM can switch ammunition tracking off for the whole adventure */
   ammo: boolean;
   incoming: IncomingAttack | null;
+  area: AreaCast | null;
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null });
 export const MAX_COUNTDOWNS = 12;
 export const MAX_CD_VALUE = 20;
 
@@ -61,7 +76,12 @@ export type Action =
   | { type: "rest.clear" }
   | { type: "ammo"; on: boolean }
   | { type: "incoming.send"; id: string; heroId: string; attack: number; damage: number | null }
-  | { type: "incoming.clear" };
+  | { type: "incoming.clear" }
+  | { type: "area.open"; id: string; heroId: string; power: string; range: string; count: number }
+  | { type: "area.targets"; difficulties: number[] }
+  | { type: "area.result"; total: number; outcome: string; hits: boolean[] }
+  | { type: "area.override"; hits: boolean[] }
+  | { type: "area.clear" };
 
 /** Who is acting and what the table looks like right now */
 export interface Ctx {
@@ -82,6 +102,7 @@ export function normalise(raw: unknown): AdventureState {
     rest: r.rest && typeof r.rest === "object" ? (r.rest as RestState) : null,
     ammo: r.ammo !== false,
     incoming: r.incoming && typeof r.incoming === "object" && typeof r.incoming.heroId === "string" ? r.incoming : null,
+    area: r.area && typeof r.area === "object" && typeof (r.area as AreaCast).heroId === "string" ? (r.area as AreaCast) : null,
   };
 }
 
@@ -183,6 +204,33 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
     }
     case "incoming.clear":
       s.incoming = null;
+      break;
+    case "area.open": {
+      if (!a.heroId || !a.power || !Number.isInteger(a.count) || a.count < 1 || a.count > 8) return { ok: false, error: "invalid" };
+      s.area = { id: a.id, heroId: a.heroId, power: a.power.slice(0, 40), range: a.range.slice(0, 12), count: a.count, difficulties: null, total: null, outcome: null, hits: null };
+      break;
+    }
+    case "area.targets": {
+      if (!ctx.gm) return { ok: false, error: "gm_only" };
+      if (!s.area || a.difficulties.length !== s.area.count || a.difficulties.some((d) => !Number.isInteger(d) || d < 1 || d > 40)) return { ok: false, error: "invalid" };
+      s.area.difficulties = a.difficulties;
+      break;
+    }
+    case "area.result": {
+      if (!s.area || !s.area.difficulties || a.hits.length !== s.area.count || !Number.isInteger(a.total)) return { ok: false, error: "invalid" };
+      s.area.total = a.total;
+      s.area.outcome = String(a.outcome).slice(0, 40);
+      s.area.hits = a.hits.map(Boolean);
+      break;
+    }
+    case "area.override": {
+      if (!ctx.gm) return { ok: false, error: "gm_only" };
+      if (!s.area || !s.area.hits || a.hits.length !== s.area.count) return { ok: false, error: "invalid" };
+      s.area.hits = a.hits.map(Boolean);
+      break;
+    }
+    case "area.clear":
+      s.area = null;
       break;
     default:
       return { ok: false, error: "invalid" };

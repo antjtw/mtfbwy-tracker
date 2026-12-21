@@ -58,6 +58,19 @@ describe("shared adventure state", () => {
     expect(go(s, { type: "incoming.clear" }).state.incoming).toBeNull();
     expect(reduce(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: -1, damage: null }, gm).ok).toBe(false);
   });
+  it("runs an area cast: the Hero opens it, the GM sets Difficulties, the Hero rolls, the GM can correct the hits", () => {
+    let s = go(emptyState(), { type: "area.open", id: "a", heroId: "h", power: "Concussive Wave", range: "Near", count: 3 }).state;
+    expect(reduce(s, { type: "area.targets", difficulties: [14, 16, 18] }, player("p1")).ok).toBe(false);
+    expect(reduce(s, { type: "area.result", total: 17, outcome: "x", hits: [true, true, false] }, player("p1")).ok).toBe(false); // no Difficulties yet
+    expect(reduce(s, { type: "area.targets", difficulties: [14, 16] }, gm).ok).toBe(false); // wrong count
+    s = go(s, { type: "area.targets", difficulties: [14, 16, 18] }, gm).state;
+    s = go(s, { type: "area.result", total: 17, outcome: "Success with Balance", hits: [true, true, false] }).state;
+    expect(s.area?.hits).toEqual([true, true, false]);
+    expect(reduce(s, { type: "area.override", hits: [true, false, false] }, player("p1")).ok).toBe(false);
+    s = go(s, { type: "area.override", hits: [true, false, false] }, gm).state;
+    expect(s.area?.hits).toEqual([true, false, false]);
+    expect(go(s, { type: "area.clear" }).state.area).toBeNull();
+  });
   it("rejects bad Countdowns", () => {
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: " ", value: 3, by: "h" }, player("p1")).ok).toBe(false);
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: "A", value: 99, by: "h" }, player("p1")).ok).toBe(false);

@@ -54,6 +54,8 @@ function UseRow({ name, max, used, per, onUse, label = "Use", cost = 0, reason =
 export interface AreaProps {
   inFury: boolean;
   gmFocus: boolean;
+  /** At a table the GM sets the Difficulties */
+  shared?: boolean;
   modifier: (p: AreaPower) => number | null;
   cast: (key: string, p: AreaPower, difficulties: number[]) => Promise<void>;
 }
@@ -70,7 +72,7 @@ function AreaCastRow({ power, area, onCast }: { power: AreaPower; area: AreaProp
       <ul className="cs-area-targets">
         {targets.map((d, i) => (
           <li key={i}>
-            <label>Adversary {i + 1} <select value={d} onChange={(e) => setTargets((t) => t.map((x, j) => (j === i ? Number(e.target.value) : x)))}>{DIFFICULTIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+            {area.shared ? <span>Adversary {i + 1}</span> : <label>Adversary {i + 1} <select value={d} onChange={(e) => setTargets((t) => t.map((x, j) => (j === i ? Number(e.target.value) : x)))}>{DIFFICULTIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>}
             {targets.length > 1 && <button type="button" className="link-action" onClick={() => setTargets((t) => t.filter((_, j) => j !== i))}>Remove<span className="sr-only"> adversary {i + 1}</span></button>}
           </li>
         ))}
@@ -79,7 +81,7 @@ function AreaCastRow({ power, area, onCast }: { power: AreaPower; area: AreaProp
         {targets.length < 8 && <button type="button" className="link-action" onClick={() => setTargets((t) => [...t, t[t.length - 1] ?? 14])}>Add an adversary</button>}
       </p>
       {power.focus && area.gmFocus && <p className="ability-count" role="status">The GM holds the Focus. This needs you to hold it.</p>}
-      <button type="button" className="ability-use-btn" disabled={!!reason || pending} onClick={async () => { setPending(true); await onCast(targets); setPending(false); }}>{power.name} · {power.cost > 0 ? `${power.cost} Willpower · ` : ""}{power.range} range</button>
+      <button type="button" className="ability-use-btn" disabled={!!reason || pending} onClick={async () => { setPending(true); await onCast(targets); setPending(false); }}>{area.shared ? `Ask the GM: ${power.name}` : `${power.name}${power.cost > 0 ? ` · ${power.cost} Willpower` : ""} · ${power.range} range`}</button>
       {reason && <p className="ability-count" role="status">Unavailable: {reason}</p>}
     </div>
   );
