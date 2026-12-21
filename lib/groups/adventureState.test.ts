@@ -51,6 +51,13 @@ describe("shared adventure state", () => {
     expect(go(s, { type: "rest.interrupt" }, gm).state.rest?.gives).toBe("none");
     expect(go(emptyState(), { type: "ammo", on: false }, gm).state.ammo).toBe(false);
   });
+  it("lets the GM send an attack at a Hero and anyone clear it", () => {
+    expect(reduce(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: 17, damage: 8 }, player("p1")).ok).toBe(false);
+    const s = go(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: 17, damage: null }, gm).state;
+    expect(s.incoming).toEqual({ id: "i", heroId: "h", attack: 17, damage: null });
+    expect(go(s, { type: "incoming.clear" }).state.incoming).toBeNull();
+    expect(reduce(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: -1, damage: null }, gm).ok).toBe(false);
+  });
   it("rejects bad Countdowns", () => {
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: " ", value: 3, by: "h" }, player("p1")).ok).toBe(false);
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: "A", value: 99, by: "h" }, player("p1")).ok).toBe(false);

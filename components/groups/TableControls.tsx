@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useSharedState } from "@/components/sheet/useSharedState";
 
 /**
@@ -7,8 +8,11 @@ import { useSharedState } from "@/components/sheet/useSharedState";
  * Players see the same numbers on their sheets and can propose a rest; only the Games Master can hand the Focus back to the Heroes, start or
  * interrupt a rest and turn ammunition tracking off.
  */
-export function TableControls({ adventureId }: { adventureId: string }) {
+export function TableControls({ adventureId, heroes }: { adventureId: string; heroes: { id: string; name: string }[] }) {
   const { state, gm, electorate, send } = useSharedState(adventureId);
+  const [target, setTarget] = useState("");
+  const [attack, setAttack] = useState("");
+  const [damage, setDamage] = useState("");
   if (!state || !gm) return null;
   const rest = state.rest;
   return (
@@ -44,6 +48,13 @@ export function TableControls({ adventureId }: { adventureId: string }) {
         {rest?.status === "started" && <button type="button" className="link-action" onClick={() => void send({ type: "rest.interrupt" })}>Interrupt the rest</button>}
         {rest && <button type="button" className="link-action" onClick={() => void send({ type: "rest.clear" })}>{rest.status === "voting" ? "Call off" : "Close the rest"}</button>}
       </p>
+      <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); const a = parseInt(attack, 10); const d = damage.trim() === "" ? null : parseInt(damage, 10); const hero = target || heroes[0]?.id; if (!hero || !Number.isInteger(a)) return; void send({ type: "incoming.send", id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `i${Date.now()}`, heroId: hero, attack: a, damage: Number.isInteger(d) ? d : null }).then(() => { setAttack(""); setDamage(""); }); }}>
+        <label>Send an attack at <select value={target || heroes[0]?.id || ""} onChange={(e) => setTarget(e.target.value)}>{heroes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
+        <label>Attack <input inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+        <label>Damage <input inputMode="numeric" value={damage} onChange={(e) => setDamage(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+        <button type="submit" className="link-action">Send</button>
+        {state.incoming && <span>Waiting on {heroes.find((h) => h.id === state.incoming!.heroId)?.name ?? "a Hero"} <button type="button" className="link-action" onClick={() => void send({ type: "incoming.clear" })}>Withdraw</button></span>}
+      </form>
       <label className="switch">
         <input type="checkbox" role="switch" checked={state.ammo} onChange={(e) => void send({ type: "ammo", on: e.target.checked })} />
         <span>Track ammunition</span>

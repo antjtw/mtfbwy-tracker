@@ -24,15 +24,25 @@ export interface RestState {
   gives?: "short" | "none";
 }
 
+/** An adversary's attack the GM has sent at a Hero, waiting on that Hero's sheet */
+export interface IncomingAttack {
+  id: string;
+  heroId: string;
+  attack: number;
+  /** The damage if it hits, when the GM has rolled it */
+  damage: number | null;
+}
+
 export interface AdventureState {
   focus: { holder: Holder };
   countdowns: SharedCountdown[];
   rest: RestState | null;
   /** The GM can switch ammunition tracking off for the whole adventure */
   ammo: boolean;
+  incoming: IncomingAttack | null;
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null });
 export const MAX_COUNTDOWNS = 12;
 export const MAX_CD_VALUE = 20;
 
@@ -49,7 +59,9 @@ export type Action =
   | { type: "rest.interrupt" }
   | { type: "rest.done" }
   | { type: "rest.clear" }
-  | { type: "ammo"; on: boolean };
+  | { type: "ammo"; on: boolean }
+  | { type: "incoming.send"; id: string; heroId: string; attack: number; damage: number | null }
+  | { type: "incoming.clear" };
 
 /** Who is acting and what the table looks like right now */
 export interface Ctx {
@@ -69,6 +81,7 @@ export function normalise(raw: unknown): AdventureState {
     countdowns: Array.isArray(r.countdowns) ? r.countdowns.filter((c) => c && typeof c.id === "string" && Number.isInteger(c.value)) : [],
     rest: r.rest && typeof r.rest === "object" ? (r.rest as RestState) : null,
     ammo: r.ammo !== false,
+    incoming: r.incoming && typeof r.incoming === "object" && typeof r.incoming.heroId === "string" ? r.incoming : null,
   };
 }
 
@@ -160,6 +173,16 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
     case "ammo":
       if (!ctx.gm) return { ok: false, error: "gm_only" };
       s.ammo = a.on;
+      break;
+    case "incoming.send": {
+      if (!ctx.gm) return { ok: false, error: "gm_only" };
+      const bad = (n: unknown) => !Number.isInteger(n) || (n as number) < 0 || (n as number) > 99;
+      if (!a.heroId || bad(a.attack) || (a.damage !== null && bad(a.damage))) return { ok: false, error: "invalid" };
+      s.incoming = { id: a.id, heroId: a.heroId, attack: a.attack, damage: a.damage };
+      break;
+    }
+    case "incoming.clear":
+      s.incoming = null;
       break;
     default:
       return { ok: false, error: "invalid" };

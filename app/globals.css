@@ -1637,3 +1637,13 @@ html.item-sheet-open { overflow: hidden; }
 .table-actions { display: flex; flex-wrap: wrap; gap: var(--pad-xs) var(--pad-sm); }
 .cs-rest-banner { margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); border: 1px solid currentColor; border-radius: 12px; }
 .cs-rest-banner p { margin: 0; font-size: 16px; line-height: 24px; }
+
+/* Incoming attack and damage */
+.cs-incoming { margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); border: 1px solid currentColor; border-radius: 12px; }
+.cs-incoming summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.cs-incoming-body { display: grid; gap: var(--pad-xs); font-size: 16px; line-height: 24px; }
+.cs-incoming-body p { margin: 0; }
+.cs-inc-field { display: flex; flex-wrap: wrap; gap: var(--pad-xs); align-items: center; }
+.cs-inc-field input { min-height: 44px; width: 8ch; }
+.cs-inc-moves { border: 0; padding: 0; margin: 0; display: grid; gap: var(--pad-3xs); }
+.cs-inc-moves label { display: flex; gap: var(--pad-xs); align-items: center; min-height: 32px; }

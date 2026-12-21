@@ -16,7 +16,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   return got ? json({ state: got.state, gm: got.gm, electorate: got.electorate, me: account.userId }) : json({ error: "forbidden" }, 403);
 }
 
-const TYPES = new Set(["focus", "roll", "countdown.add", "countdown.end", "countdown.set", "rest.propose", "rest.vote", "rest.start", "rest.interrupt", "rest.done", "rest.clear", "ammo"]);
+const TYPES = new Set(["focus", "roll", "countdown.add", "countdown.end", "countdown.set", "rest.propose", "rest.vote", "rest.start", "rest.interrupt", "rest.done", "rest.clear", "ammo", "incoming.send", "incoming.clear"]);
 
 /** One change: { type, ... }. Returns the new state and a line for each automatic consequence. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {

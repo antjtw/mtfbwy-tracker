@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { attackResult, damageResult, evasionMoves, markLine, severityWord, type EvasionMove, type Thresholds } from "@/lib/hero/incoming";
+import { payWillpower } from "@/lib/hero/playRules";
+import type { Character } from "@/lib/types";
+
+/**
+ * An adversary's attack coming at this Hero: the Incoming attack card (attack against Evasion, with Evade, Block and Improved evade) and,
+ * if it hits, the Incoming damage card (threshold, resistance, reductions, armour, and the Hit Point slots to mark). Nothing changes until
+ * the player presses Apply, and Apply posts one line to the feed that can be undone. The GM can send the numbers from the table; players can
+ * also type what the GM tells them.
+ */
+export function IncomingCard({ ch, evasion, thresholds, mods, dying, sent, patch, onApplied, onClearSent, readOnly }: {
+  ch: Character;
+  evasion: number;
+  thresholds: Thresholds;
+  mods: { STR: number; FOR: number };
+  dying: boolean;
+  /** Numbers the GM sent to this Hero, which fill the card */
+  sent: { id: string; attack: number; damage: number | null } | null;
+  patch: (id: string, change: Partial<Character>) => void;
+  onApplied: (line: string, undo: () => void) => void;
+  onClearSent: () => void;
+  readOnly: boolean;
+}) {
+  const [attack, setAttack] = useState("");
+  const [damage, setDamage] = useState("");
+  const [picked, setPicked] = useState<EvasionMove[]>([]);
+  const [resist, setResist] = useState(false);
+  const [reduction, setReduction] = useState("0");
+  const [armour, setArmour] = useState(0);
+  const sentId = sent?.id;
+  useEffect(() => {
+    if (!sent) return;
+    setAttack(String(sent.attack));
+    setDamage(sent.damage === null ? "" : String(sent.damage));
+  }, [sentId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (readOnly) return null;
+  const moves = evasionMoves(mods);
+  const chosen = moves.filter((m) => picked.includes(m.id));
+  const atk = attack.trim() === "" ? null : Number(attack);
+  const res = atk === null || !Number.isFinite(atk) ? null : attackResult(atk, evasion, chosen);
+  const dmg = damage.trim() === "" ? null : Number(damage);
+  const armourLeft = Math.max(0, ch.ar_max - ch.ar_used);
+  const armourSpent = Math.min(armour, armourLeft);
+  const out = res?.hits && dmg !== null && Number.isFinite(dmg) ? damageResult({ damage: dmg, resist, reduction: Number(reduction) || 0, armour: armourSpent }, thresholds) : null;
+
+  const reset = () => { setAttack(""); setDamage(""); setPicked([]); setResist(false); setReduction("0"); setArmour(0); };
+  const apply = () => {
+    if (!res) return;
+    const before = { wp: ch.wp_used, hp: ch.hp_used, ar: ch.ar_used };
+    const pay = payWillpower(ch.wp_used, ch.wp_max, res.willpower, dying);
+    const hp = out ? Math.min(ch.hp_max, ch.hp_used + out.slots) : ch.hp_used;
+    const ar = ch.ar_used + (out ? armourSpent : 0);
+    patch(ch.id, { wp_used: pay.used, hp_used: hp, ar_used: ar });
+    const bits = [
+      chosen.length ? `${chosen.map((m) => m.label).join(" and ")} (marked ${pay.paid} Willpower)` : "",
+      res.hits ? (out ? markLine(out.slots, out.severity).replace(/^Mark/, "marked") + (out.slots > 0 && hp - before.hp < out.slots ? ", the last slot reached" : "") : "hit") : "the attack missed",
+      out && armourSpent ? `${armourSpent} Armour ${armourSpent === 1 ? "slot" : "slots"} spent` : "",
+    ].filter(Boolean);
+    onApplied(`Incoming ${atk} against Evasion ${res.evasion}: ${bits.join("; ")}`, () => patch(ch.id, { wp_used: before.wp, hp_used: before.hp, ar_used: before.ar }));
+    if (sent) onClearSent();
+    reset();
+  };
+
+  return (
+    <details className="cs-incoming" open={!!sent || undefined}>
+      <summary>Incoming attack{sent ? " (sent by the GM)" : ""}</summary>
+      <div className="cs-incoming-body">
+        <label className="cs-inc-field">Attack total <input inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+        {res && (
+          <>
+            <p role="status"><strong>Attack {atk} against your Evasion {res.evasion}</strong>{chosen.length ? ` (base ${evasion})` : ""}: {res.hits ? `it hits${res.margin > 0 ? ` by ${res.margin}` : ""}` : "it misses"}.</p>
+            <fieldset className="cs-inc-moves">
+              <legend>Trigger moves</legend>
+              {moves.map((m) => (
+                <label key={m.id}><input type="checkbox" checked={picked.includes(m.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, m.id] : p.filter((x) => x !== m.id)))} /> {m.label}: {m.text}, {m.cost} Willpower{dying ? " (doubled, you are Dying)" : ""}</label>
+              ))}
+            </fieldset>
+            {res.hits && (
+              <>
+                <label className="cs-inc-field">Damage <input inputMode="numeric" value={damage} onChange={(e) => setDamage(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+                <label><input type="checkbox" checked={resist} onChange={(e) => setResist(e.target.checked)} /> I resist this damage (halved first)</label>
+                <label className="cs-inc-field">Reduction from features (Stand firm and so on) <input inputMode="numeric" value={reduction} onChange={(e) => setReduction(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+                <p className="cs-inc-armour">Armour slots to spend (each takes 1 off, applied last): <button type="button" className="cs-step" aria-label="One fewer armour slot spent" disabled={armourSpent <= 0} onClick={() => setArmour(armourSpent - 1)}>−</button> <strong>{armourSpent}</strong> <button type="button" className="cs-step" aria-label="One more armour slot spent" disabled={armourSpent >= armourLeft} onClick={() => setArmour(armourSpent + 1)}>+</button> ({armourLeft} left)</p>
+                {out && (
+                  <p role="status"><strong>{markLine(out.slots, out.severity)}.</strong> {out.severity !== "none" ? `${out.final} damage reaches ${severityWord(out.severity)}.` : ""} {resist || Number(reduction) || armourSpent ? `Worked out: ${dmg}${resist ? `, halved to ${out.afterResist}` : ""}${Number(reduction) ? `, minus ${Number(reduction)} to ${out.afterReduction}` : ""}${armourSpent ? `, minus ${armourSpent} for armour to ${out.final}` : ""}.` : ""}</p>
+                )}
+              </>
+            )}
+            <p><button type="button" className="btn" onClick={apply} disabled={res.hits && out === null && damage.trim() !== ""}>Apply</button> <button type="button" className="link-action" onClick={() => { reset(); if (sent) onClearSent(); }}>Clear</button></p>
+          </>
+        )}
+      </div>
+    </details>
+  );
+}

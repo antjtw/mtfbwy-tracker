@@ -28,6 +28,7 @@ import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
 import { useSharedState } from "./useSharedState";
+import { IncomingCard } from "./IncomingCard";
 import { furyRiders } from "@/lib/hero/furyDamage";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
 import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
@@ -259,6 +260,19 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           </form>
         )}
       </section>
+
+      <IncomingCard
+        ch={ch}
+        evasion={evasion}
+        thresholds={thresholds}
+        mods={{ STR: traitMods.STR, FOR: traitMods.FOR }}
+        dying={dying}
+        sent={sh?.incoming && sh.incoming.heroId === ch.id ? sh.incoming : null}
+        patch={patch}
+        onApplied={(line, undo) => feed.post(line, undo)}
+        onClearSent={() => void group.send({ type: "incoming.clear" })}
+        readOnly={readOnly}
+      />
 
       {rest && sh && (
         <section className="cs-rest-banner" aria-label="Rest" role="status">

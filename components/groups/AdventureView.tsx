@@ -81,7 +81,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
 
           <aside className="group-side" aria-label="Play">
             <AdventureDespair initial={despair} adventureId={adventure.id} title={adventure.title} />
-            {isGm && <TableControls adventureId={adventure.id} />}
+            {isGm && <TableControls adventureId={adventure.id} heroes={active.map((h) => ({ id: h.heroId, name: h.name }))} />}
             <p className="group-gm">
               <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
               <span className="member-who"><span className="member-name">{adventure.gmName}</span><span className="member-meta">Games Master</span></span>
