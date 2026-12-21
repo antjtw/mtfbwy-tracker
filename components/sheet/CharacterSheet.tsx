@@ -322,15 +322,31 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     patch(ch.id, { [field]: afterInterrupt(max, o) });
     feed.post(`${o.name}: ${o.ask}${o.note ? ` ${o.note}` : ""} ${o.left - 1} left`, async () => { patch(ch.id, { [field]: prev }); await play.set(spentKey, spent); });
   };
+  // Deathless Fury: Fury does not end on the last Hit Point slot, and you do not fall Dying until it ends
+  const deathless = sheet.abilities.some((a) => a.name === "Deathless Fury");
+  const endFury = async (why: string) => {
+    const atZero = furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max });
+    const falls = deathless && atZero && !activeConditions.includes("dying");
+    await play.set("state:fury", 0);
+    if (falls) {
+      const next = [...activeConditions, "dying"];
+      setActiveConditions(next);
+      save({ conditions: next });
+    }
+    feed.post(`${why}${falls ? ". Deathless Fury is over: you are now Dying" : ""}`, () => {
+      void play.set("state:fury", 1);
+      if (falls) { const back = activeConditions.filter((c) => c !== "dying"); setActiveConditions(back); save({ conditions: back }); }
+    });
+  };
   const lastHp = useRef(ch.hp_used);
   useEffect(() => {
     const was = lastHp.current;
     lastHp.current = ch.hp_used;
-    if (was !== ch.hp_used && inFury && !readOnly && furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max })) {
+    if (was !== ch.hp_used && inFury && !readOnly && !deathless && furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max })) {
       void play.set("state:fury", 0);
       feed.post("Fury ended: the last Hit Point slot was marked", () => { void play.set("state:fury", 1); });
     }
-  }, [ch.hp_used, ch.hp_max, inFury, readOnly, play, feed]);
+  }, [ch.hp_used, ch.hp_max, inFury, readOnly, play, feed, deathless]);
   const active = inFury ? ["fury"] : [];
   // Abilities that add to Evasion or the thresholds only in a state: the ones switched on count, the rest wait
   const effectStates = [...new Set(sheet.effects.map((r) => r.state).filter((x): x is string => !!x))];
@@ -373,12 +389,12 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       {inFury && (
         <div className="cs-fury" role="status">
           <div>
-            <p><strong>Furious · +{furyDmg} Fury damage</strong> on eligible attacks. Fury ends if you run out of Hit Points, fall unconscious, fail to maintain it, or rest.</p>
+            <p><strong>Furious · +{furyDmg} Fury damage</strong> on eligible attacks. {deathless ? "Deathless Fury: you keep fighting at 0 Hit Points, then fall Dying when Fury ends. Fury also ends if you fail to maintain it, or rest." : "Fury ends if you run out of Hit Points, fall unconscious, fail to maintain it, or rest."}</p>
             {gains && (
               <ul>{gains.map((g) => <li key={g}>{g}</li>)}</ul>
             )}
           </div>
-          <button type="button" className="cs-fury-end" onClick={async () => { await play.set("state:fury", 0); feed.post("Fury ended by hand", () => { void play.set("state:fury", 1); }); }}>End Fury</button>
+          <button type="button" className="cs-fury-end" onClick={() => void endFury("Fury ended by hand")}>End Fury</button>
         </div>
       )}
 
@@ -460,7 +476,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         <div className="cs-fury" role="alert">
           <div><p><strong>Sustain Fury?</strong> You lost the Focus without attacking. Mark 1 Willpower to stay Furious, or Fury ends.</p></div>
           <button type="button" className="cs-fury-end" onClick={async () => { setSustain(false); await act({ name: "Sustained Fury", cost: 1 }); }}>Mark 1 Willpower</button>
-          <button type="button" className="cs-fury-end" onClick={async () => { setSustain(false); await play.set("state:fury", 0); feed.post("Fury ended: not sustained", () => { void play.set("state:fury", 1); }); }}>End Fury</button>
+          <button type="button" className="cs-fury-end" onClick={() => { setSustain(false); void endFury("Fury ended: not sustained"); }}>End Fury</button>
         </div>
       )}
 
