@@ -59,6 +59,21 @@ export interface AllyOffer {
   source: string;
 }
 
+/** A Vanguard's Assess stance, held for a Countdown. Allies see what it gives them. */
+export interface AssessState {
+  heroId: string;
+  heroName: string;
+  stance: "target" | "threat" | "weakness";
+  /** The enemy, threat or opening named */
+  subject: string;
+  /** The Vanguard's Presence modifier: damage on an ally's first hit against the Priority Target */
+  bonus: number;
+  /** The Countdown that times it */
+  cdId: string;
+  /** Allies who have already used the Priority Target bonus */
+  spent: string[];
+}
+
 export interface AdventureState {
   focus: { holder: Holder };
   countdowns: SharedCountdown[];
@@ -68,9 +83,10 @@ export interface AdventureState {
   incoming: IncomingAttack | null;
   area: AreaCast | null;
   offers: AllyOffer[];
+  assess: AssessState | null;
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [] });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [], assess: null });
 export const MAX_COUNTDOWNS = 12;
 export const MAX_CD_VALUE = 20;
 
@@ -95,6 +111,9 @@ export type Action =
   | { type: "area.result"; total: number; outcome: string; hits: boolean[] }
   | { type: "area.override"; hits: boolean[] }
   | { type: "area.clear" }
+  | { type: "assess.set"; assess: Omit<AssessState, "spent"> }
+  | { type: "assess.clear" }
+  | { type: "assess.spend"; heroId: string }
   | { type: "offer.send"; offer: AllyOffer }
   | { type: "offer.resolve"; id: string; accepted: boolean };
 
@@ -117,6 +136,7 @@ export function normalise(raw: unknown): AdventureState {
     rest: r.rest && typeof r.rest === "object" ? (r.rest as RestState) : null,
     ammo: r.ammo !== false,
     incoming: r.incoming && typeof r.incoming === "object" && typeof r.incoming.heroId === "string" ? r.incoming : null,
+    assess: r.assess && typeof r.assess === "object" && typeof (r.assess as AssessState).heroId === "string" ? (r.assess as AssessState) : null,
     offers: Array.isArray(r.offers) ? r.offers.filter((o) => o && typeof o.id === "string") : [],
     area: r.area && typeof r.area === "object" && typeof (r.area as AreaCast).heroId === "string" ? (r.area as AreaCast) : null,
   };
@@ -145,6 +165,7 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
         const value = c.value - 1;
         if (value <= 0) {
           notes.push(`${c.label} ended`);
+          if (s.assess && s.assess.cdId === c.id) { s.assess = null; notes.push("The Assess stance ended with its Countdown"); }
           return [];
         }
         return [{ ...c, value }];
@@ -165,6 +186,21 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
     }
     case "countdown.end":
       s.countdowns = s.countdowns.filter((c) => c.id !== a.id);
+      if (s.assess && s.assess.cdId === a.id) s.assess = null;
+      break;
+    case "assess.set": {
+      const x = a.assess;
+      if (!x || !x.heroId || !["target", "threat", "weakness"].includes(x.stance) || !Number.isInteger(x.bonus) || x.bonus < -5 || x.bonus > 10) return { ok: false, error: "invalid" };
+      // Only one Assess stance at a time at the table per Vanguard: assessing again replaces it
+      s.assess = { heroId: x.heroId, heroName: String(x.heroName).slice(0, 40), stance: x.stance, subject: String(x.subject ?? "").slice(0, 60), bonus: x.bonus, cdId: String(x.cdId), spent: [] };
+      notes.push(`${s.assess.heroName} assessed: ${x.stance}${s.assess.subject ? ` (${s.assess.subject})` : ""}`);
+      break;
+    }
+    case "assess.clear":
+      s.assess = null;
+      break;
+    case "assess.spend":
+      if (s.assess && s.assess.stance === "target" && !s.assess.spent.includes(a.heroId)) s.assess.spent.push(a.heroId);
       break;
     case "countdown.set": {
       if (!Number.isInteger(a.value) || a.value < 1 || a.value > MAX_CD_VALUE) return { ok: false, error: "invalid" };

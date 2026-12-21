@@ -93,4 +93,16 @@ describe("shared adventure state", () => {
     expect(last.state.rest).toBeNull();
     expect(last.notes[0]).toMatch(/Everyone/);
   });
+  it("holds an Assess stance for its Countdown and lets each ally use the Priority Target bonus once", () => {
+    let s = go(emptyState(), { type: "countdown.add", id: "cd1", label: "Assess: Target", value: 2, by: "v" }).state;
+    s = go(s, { type: "assess.set", assess: { heroId: "v", heroName: "Vex", stance: "target", subject: "the sniper", bonus: 2, cdId: "cd1" } }).state;
+    expect(s.assess?.stance).toBe("target");
+    s = go(s, { type: "assess.spend", heroId: "a" }).state;
+    s = go(s, { type: "assess.spend", heroId: "a" }).state;
+    expect(s.assess?.spent).toEqual(["a"]);
+    s = go(s, { type: "roll", failed: false }).state;
+    const end = go(s, { type: "roll", failed: false });
+    expect(end.state.assess).toBeNull();
+    expect(end.notes.join(" ")).toMatch(/Assess stance ended/);
+  });
 });

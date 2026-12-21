@@ -141,15 +141,40 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     feed.post(`${label} ended with its Countdown`, () => { setActiveConditions([...next, id]); save({ conditions: [...next, id] }); });
   };
   /** Starts a Countdown for an ability and hands back the way to take it off again, with no feed line of its own */
+  const lastCountdownId = useRef("");
   const beginCountdown = async (label: string, n: number): Promise<(() => Promise<void>) | null> => {
     if (sh) {
       const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `c${Date.now()}`;
       if ((await group.send({ type: "countdown.add", id, label, value: n, by: ch.id })) === null) return null;
+      lastCountdownId.current = id;
       return async () => { await group.send({ type: "countdown.end", id }); };
     }
     const key = countdownKey(label);
     if (!(await play.set(key, n))) return null;
     return async () => { await play.set(key, 0); };
+  };
+
+  // Assess (Vanguard): on taking the Focus, mark 1 Willpower and spend a use to hold a stance for a Countdown (4), or (6) with Steady Read
+  const assessRes = sheet.resources.find((r) => r.name === "Assess" && r.spendable);
+  const steadyRead = sheet.abilities.some((a) => a.name.trim().toLowerCase() === "steady read");
+  const [assessStance, setAssessStance] = useState<"target" | "threat" | "weakness">("target");
+  const [assessSubject, setAssessSubject] = useState("");
+  const assessNow = async () => {
+    if (!assessRes) return;
+    const used = play.used[assessRes.key] ?? 0;
+    const n = steadyRead ? 6 : 4;
+    const subject = assessSubject.trim();
+    if (sh?.assess && sh.assess.heroId === ch.id) await group.send({ type: "countdown.end", id: sh.assess.cdId });
+    const label = `Assess: ${assessStance[0].toUpperCase()}${assessStance.slice(1)}`;
+    const ok = await act({ name: `Assessed (${assessStance}${subject ? `: ${subject}` : ""})`, cost: 1, useKey: assessRes.key, used, max: assessRes.count, countdown: { label, value: n } });
+    if (ok && sh && lastCountdownId.current) await group.send({ type: "assess.set", assess: { heroId: ch.id, heroName: ch.name, stance: assessStance, subject, bonus: traitMods.PRE, cdId: lastCountdownId.current } });
+    setAssessSubject("");
+  };
+  const endAssess = async () => { if (sh?.assess) { await group.send({ type: "countdown.end", id: sh.assess.cdId }); feed.post("Assess stance ended by hand"); } };
+  /** Severe or Massive damage ends the stance early; with Steady Read only Massive does */
+  const endAssessOnDamage = (severity?: string) => {
+    if (!myAssess || !severity) return;
+    if (severity === "massive" || severity === "death" || (severity === "severe" && !steadyRead)) { void group.send({ type: "countdown.end", id: myAssess.cdId }); feed.post("Assess stance ended: you took heavy damage"); }
   };
 
   /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
@@ -186,6 +211,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   // Focus, Countdowns and rests are shared by the whole table when this Hero is in an adventure; on its own the sheet keeps its own
   const group = useSharedState(readOnly ? undefined : shared?.key);
   const sh = group.state;
+  const myAssess = sh?.assess && sh.assess.heroId === ch.id ? sh.assess : null;
+  const theirAssess = sh?.assess && sh.assess.heroId !== ch.id ? sh.assess : null;
   const gmFocus = sh ? sh.focus.holder === "gm" : gmHoldsFocus(play.used);
   const cds: { key: string; label: string; value: number }[] = sh ? sh.countdowns.map((c) => ({ key: c.id, label: c.label, value: c.value })) : countdownsOf(play.used);
   const attacked = useRef(false); // an attack or casting roll was made during this Focus
@@ -518,6 +545,31 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
             <button type="submit" className="link-action">Start</button>
           </form>
         )}
+        {assessRes && !readOnly && !gmFocus && (
+          <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); void assessNow(); }}>
+            <label>Assess <select value={assessStance} onChange={(e) => setAssessStance(e.target.value as typeof assessStance)}><option value="target">Target</option><option value="threat">Threat</option><option value="weakness">Weakness</option></select></label>
+            <label>{assessStance === "target" ? "Priority Target" : assessStance === "threat" ? "Threat" : "Opening"} <input value={assessSubject} onChange={(e) => setAssessSubject(e.target.value)} maxLength={60} placeholder={assessStance === "target" ? "The sniper" : assessStance === "threat" ? "The reactor" : "A gap in the armour"} /></label>
+            <button type="submit" className="link-action" disabled={(play.used[assessRes.key] ?? 0) >= assessRes.count}>Assess (1 Willpower, {Math.max(0, assessRes.count - (play.used[assessRes.key] ?? 0))} left)</button>
+          </form>
+        )}
+        {myAssess && (
+          <div className="cs-assess" role="status">
+            <p><strong>Assess: {myAssess.stance}{myAssess.subject ? ` (${myAssess.subject})` : ""}.</strong> Holds for its Countdown, or until you Assess again. {myAssess.stance === "target" ? `Each ally adds +${myAssess.bonus} damage to their first hit on the Priority Target, which cannot use Hidden against your allies.` : myAssess.stance === "threat" ? "Allies have Advantage on saves against it and need no Perception roll to notice it." : "The next ally to exploit the opening you described has Advantage. If it succeeds with Balance, they clear 1 Willpower."}</p>
+            {!readOnly && (
+              <p>
+                {myAssess.stance === "threat" && <button type="button" className="link-action" onClick={() => void act({ name: "Delay the threat", cost: 2, extra: "it loses its next action and the Focus passes to an ally of your choice. Tell the GM" })}>Delay it (2 Willpower)</button>}{" "}
+                {myAssess.stance === "weakness" && <button type="button" className="link-action" onClick={() => void act({ name: "Asked the GM about the opening", cost: 1, extra: "ask: its most significant vulnerability, what would make it stop or hesitate, or what it is hiding" })}>Ask the GM (1 Willpower)</button>}{" "}
+                <button type="button" className="link-action" onClick={() => void endAssess()}>End the stance</button>
+              </p>
+            )}
+          </div>
+        )}
+        {theirAssess && (
+          <div className="cs-assess" role="status">
+            <p><strong>{theirAssess.heroName} has Assessed: {theirAssess.stance}{theirAssess.subject ? ` (${theirAssess.subject})` : ""}.</strong> {theirAssess.stance === "target" ? (theirAssess.spent.includes(ch.id) ? "You have used the Priority Target bonus." : `Priority target: +${theirAssess.bonus} damage on your first hit.`) : theirAssess.stance === "threat" ? "You have Advantage on saves against it and need no Perception roll to notice it." : "The next ally to exploit the opening has Advantage."}
+              {!readOnly && theirAssess.stance === "target" && !theirAssess.spent.includes(ch.id) && <> <button type="button" className="link-action" onClick={() => void group.send({ type: "assess.spend", heroId: ch.id })}>I used it</button></>}</p>
+          </div>
+        )}
         {(tsGoal > 0 || !readOnly) && (
           <div className="cs-targetscore">
             {tsGoal > 0 ? (
@@ -555,7 +607,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         dying={dying}
         sent={sh?.incoming && sh.incoming.heroId === ch.id ? sh.incoming : null}
         patch={patch}
-        onApplied={(line, undo) => feed.post(line, undo)}
+        onApplied={(line, undo, severity) => { feed.post(line, undo); endAssessOnDamage(severity); }}
         onClearSent={() => void group.send({ type: "incoming.clear" })}
         readOnly={readOnly}
       />

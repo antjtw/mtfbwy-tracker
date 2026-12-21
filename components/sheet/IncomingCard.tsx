@@ -24,7 +24,7 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
   /** Numbers the GM sent to this Hero, which fill the card */
   sent: { id: string; attack: number; damage: number | null } | null;
   patch: (id: string, change: Partial<Character>) => void;
-  onApplied: (line: string, undo: () => void) => void;
+  onApplied: (line: string, undo: () => void, severity?: string) => void;
   onClearSent: () => void;
   readOnly: boolean;
 }) {
@@ -72,7 +72,7 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
       res.hits ? (out ? markLine(out.slots, out.severity).replace(/^Mark/, "marked") + (out.slots > 0 && hp - before.hp < out.slots ? ", the last slot reached" : "") : "hit") : "the attack missed",
       out && armourSpent ? `${armourSpent} Armour ${armourSpent === 1 ? "slot" : "slots"} spent` : "",
     ].filter(Boolean);
-    onApplied(`Incoming ${atk} against Evasion ${res.evasion}: ${bits.join("; ")}`, () => patch(ch.id, { wp_used: before.wp, hp_used: before.hp, ar_used: before.ar }));
+    onApplied(`Incoming ${atk} against Evasion ${res.evasion}: ${bits.join("; ")}`, () => patch(ch.id, { wp_used: before.wp, hp_used: before.hp, ar_used: before.ar }), out?.severity);
     if (sent) onClearSent();
     reset();
   };

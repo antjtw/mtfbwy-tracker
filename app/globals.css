@@ -1661,3 +1661,5 @@ html.item-sheet-open { overflow: hidden; }
 
 .cs-targetscore { margin-top: 0.75rem; }
 .cs-targetscore progress { width: 100%; max-width: 24rem; display: block; }
+
+.cs-assess { margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid currentColor; }
