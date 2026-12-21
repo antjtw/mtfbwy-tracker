@@ -28,6 +28,7 @@ import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
 import { useSharedState } from "./useSharedState";
+import { afterInterrupt, justRanOut, offers, type Interrupt } from "@/lib/hero/interrupts";
 import { IncomingCard } from "./IncomingCard";
 import { furyRiders } from "@/lib/hero/furyDamage";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
@@ -194,6 +195,30 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const restOpen: "short" | "full" | null = rest?.status === "started" ? rest.kind : rest?.status === "interrupted" && rest.gives === "short" ? "short" : null;
   const voter = !!sh && !group.gm && !readOnly;
   const voted = rest?.votes ? Object.keys(rest.votes).length : 0;
+  // Watched interrupts: when the last Hit Point or Willpower slot is marked, ask before using an ability that steps in
+  type Offer = Interrupt & { key: string; left: number };
+  const [offered, setOffered] = useState<Offer[]>([]);
+  const prevSlots = useRef({ hp: ch.hp_used, wp: ch.wp_used });
+  useEffect(() => {
+    const before = prevSlots.current;
+    prevSlots.current = { hp: ch.hp_used, wp: ch.wp_used };
+    if (readOnly) return;
+    const found: Offer[] = [];
+    if (justRanOut({ used: before.hp, max: ch.hp_max }, { used: ch.hp_used, max: ch.hp_max })) found.push(...offers("hp", sheet.abilities, play.used));
+    if (justRanOut({ used: before.wp, max: ch.wp_max }, { used: ch.wp_used, max: ch.wp_max })) found.push(...offers("wp", sheet.abilities, play.used));
+    if (found.length) setOffered((o) => [...o, ...found.filter((f) => !o.some((x) => x.name === f.name))]);
+  }, [ch.hp_used, ch.wp_used]); // eslint-disable-line react-hooks/exhaustive-deps
+  const useInterrupt = async (o: Offer) => {
+    setOffered((x) => x.filter((y) => y.name !== o.name));
+    const field = o.track === "hp" ? "hp_used" : "wp_used";
+    const max = o.track === "hp" ? ch.hp_max : ch.wp_max;
+    const prev = o.track === "hp" ? ch.hp_used : ch.wp_used;
+    const spentKey = `ability:${o.key}`;
+    const spent = play.used[spentKey] ?? 0;
+    if (!(await play.set(spentKey, spent + 1))) return;
+    patch(ch.id, { [field]: afterInterrupt(max, o) });
+    feed.post(`${o.name}: ${o.ask}${o.note ? ` ${o.note}` : ""} ${o.left - 1} left`, async () => { patch(ch.id, { [field]: prev }); await play.set(spentKey, spent); });
+  };
   const lastHp = useRef(ch.hp_used);
   useEffect(() => {
     const was = lastHp.current;
@@ -288,6 +313,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           {rest.status === "interrupted" && <p><strong>The {rest.kind} rest was interrupted.</strong> {rest.gives === "short" ? "It counts as a short rest." : "It gives nothing."} {restOpen && !readOnly && <button type="button" className="link-action" onClick={() => setView("short")}>Take the short rest</button>}</p>}
         </section>
       )}
+
+      {offered.length > 0 && !readOnly && offered.map((o) => (
+        <div className="cs-fury" role="alert" key={o.name}>
+          <div><p><strong>Use {o.name}?</strong> {o.ask} {o.left} left.</p></div>
+          <button type="button" className="cs-fury-end" onClick={() => void useInterrupt(o)}>Use {o.name}</button>
+          <button type="button" className="cs-fury-end" onClick={() => setOffered((x) => x.filter((y) => y.name !== o.name))}>No</button>
+        </div>
+      ))}
 
       {sustain && inFury && !readOnly && (
         <div className="cs-fury" role="alert">
