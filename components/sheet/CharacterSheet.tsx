@@ -326,6 +326,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     feed.post(`${o.name}: ${o.ask}${o.note ? ` ${o.note}` : ""} ${o.left - 1} left`, async () => { patch(ch.id, { [field]: prev }); await play.set(spentKey, spent); });
   };
   // Deathless Fury: Fury does not end on the last Hit Point slot, and you do not fall Dying until it ends
+  const warCry = sheet.abilities.some((a) => a.name === "War cry" && /enter Fury/i.test(a.text));
+  const coercion = sheet.skills.find((x) => x.skill === "Coercion");
   const deathless = sheet.abilities.some((a) => a.name === "Deathless Fury");
   const endFury = async (why: string) => {
     const atZero = furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max });
@@ -395,6 +397,9 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
             <p><strong>Furious · +{furyDmg} Fury damage</strong> on eligible attacks. {deathless ? "Deathless Fury: you keep fighting at 0 Hit Points, then fall Dying when Fury ends. Fury also ends if you fail to maintain it, or rest." : "Fury ends if you run out of Hit Points, fall unconscious, fail to maintain it, or rest."}</p>
             {gains && (
               <ul>{gains.map((g) => <li key={g}>{g}</li>)}</ul>
+            )}
+            {warCry && coercion && !readOnly && (
+              <p><button type="button" className="link-action" onClick={() => askRoll({ kind: "skill", label: "War cry (Coercion)", modifier: coercion.modifier, ...rollBonuses(sheet.rollMods.skills.Coercion, active), note: ["Compare to the Difficulty of each Adversary within Near range who can hear you", "On a success they are Frightened of you until your Fury ends"] })}>Roll War cry (Coercion {sign(coercion.modifier)})</button></p>
             )}
           </div>
           <button type="button" className="cs-fury-end" onClick={() => void endFury("Fury ended by hand")}>End Fury</button>
