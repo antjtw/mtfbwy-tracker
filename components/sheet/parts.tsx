@@ -32,7 +32,7 @@ export function Panel({ title, id, children, className = "" }: { title: string; 
  * A number the player can roll shows as a button with a border and a die in the corner; a number that is only a
  * value is plain. Pressing it opens the roller with this check ready.
  */
-export function Rollable({ value, label, onRoll, tone, target }: { value: string; label: string; onRoll: () => void; tone?: "damage"; /** A 44 × 44 px target with a 44 × 28 px face, as on the skills list */ target?: boolean }) {
+export function Rollable({ value, label, onRoll, tone, target }: { value: string; label: string; onRoll: () => void; tone?: "damage"; /** A 48 × 44 px target with a 48 × 32 px face, as on the skills list */ target?: boolean }) {
   return (
     <button type="button" className={`cs-roll ${tone ?? ""} ${target ? "cs-roll-target" : ""}`} onClick={onRoll} aria-label={label}>
       {target ? <span className="cs-roll-face">{value}</span> : value}
@@ -40,7 +40,7 @@ export function Rollable({ value, label, onRoll, tone, target }: { value: string
   );
 }
 
-/** A value that is only read: the same 44 × 44 footprint and 44 × 28 face as a rollable modifier, so the two line up in a column */
+/** A value that is only read: the same 48 × 44 footprint and 48 × 32 face as a rollable modifier, so the two line up in a column */
 export const Plain = ({ value }: { value: string | number }) => (
   <b className="cs-value-box"><span className="cs-roll-face cs-static-face">{value}</span></b>
 );

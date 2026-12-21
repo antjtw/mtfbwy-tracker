@@ -1266,7 +1266,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-skills { min-width: 0; max-width: 255px; }
 .cs-skill-list, .cs-tier-legend { list-style: none; margin: 0; padding: 0; }
 .cs-skill { display: flex; flex-direction: column; box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); } /* the rule sits inside the 52px row */
-.cs-skill-main { display: flex; align-items: center; gap: var(--pad-2xs); min-height: 52px; padding: var(--pad-3xs) 0 var(--pad-3xs) var(--pad-3xs); }
+.cs-skill-main { display: flex; align-items: center; gap: var(--pad-xs); min-height: 52px; padding: var(--pad-3xs) 0 var(--pad-3xs) var(--pad-3xs); }
 .cs-tier { position: relative; flex: none; width: 12px; height: 12px; }
 .cs-tier img { position: absolute; display: block; max-width: none; left: 0; top: 0; }
 .cs-tier.step-3 img, .cs-tier.step-4 img { left: -1px; top: -1px; } /* the 14px diamond and star centred in the 12px slot */
@@ -1276,12 +1276,12 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-skill-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-roll-status { flex: none; display: block; width: 28px; height: 28px; }
 .cs-roll-status img { display: block; }
-.cs-roll.cs-roll-target { position: relative; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; border-radius: 0; }
-.cs-roll-face { display: flex; align-items: center; justify-content: center; width: 44px; height: 28px; background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--pad-2xs); font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.cs-roll.cs-roll-target { position: relative; flex: none; width: 48px; height: 44px; min-width: 48px; min-height: 44px; padding: 0; border: 0; background: none; border-radius: 0; }
+.cs-roll-face { display: flex; align-items: center; justify-content: center; width: 48px; height: 32px; background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--pad-2xs); font: 700 16px/24px var(--font-body); color: var(--text-default); }
 .cs-roll.cs-roll-target:hover { background: none; border-color: transparent; }
 .cs-roll.cs-roll-target:hover .cs-roll-face { background: var(--text-gold); border-color: var(--text-gold); color: var(--surface-navy-lighter); }
 .cs-roll.cs-roll-target:focus-visible { outline: none; }
-.cs-roll.cs-roll-target:focus-visible::after { content: ""; position: absolute; left: -2px; top: 6px; width: 48px; height: 32px; box-sizing: border-box; border: 2px solid var(--text-gold); border-radius: 10px; pointer-events: none; }
+.cs-roll.cs-roll-target:focus-visible::after { content: ""; position: absolute; left: -2px; top: 4px; width: 52px; height: 36px; box-sizing: border-box; border: 2px solid var(--text-gold); border-radius: 10px; pointer-events: none; }
 .cs-skill-context { padding-bottom: var(--pad-xs); }
 .cs-skill-context p { margin: 0; padding: var(--pad-2xs) var(--pad-xs); background: var(--surface-navy-lighter); border-radius: var(--pad-2xs); font: 400 16px/24px var(--font-body); color: var(--text-subdued); overflow-wrap: anywhere; }
 .cs-skill-context p + p { margin-top: var(--pad-3xs); }
@@ -1407,11 +1407,11 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-more-links { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-md); margin: var(--pad-lg) 0 0; }
 @media (max-width: 768px) { .cs-more-links { display: none; } }
 .cs-save-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pad-xs); }
-.cs-save { display: flex; align-items: center; gap: var(--pad-2xs); min-height: 44px; padding-left: var(--pad-3xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
+.cs-save { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: var(--pad-3xs) var(--pad-2xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
 .cs-save .roll-marks { flex: none; }
 .cs-save-context { padding: var(--pad-2xs) 0 var(--pad-xs); }
 .cs-save-context p { margin-top: 0; }
-.cs-passive-rows li { justify-content: flex-start; min-height: 44px; gap: var(--pad-2xs); padding-left: var(--pad-3xs); border-top: 0 !important; }
+.cs-passive-rows li { justify-content: flex-start; min-height: 44px; gap: var(--pad-xs); padding-left: var(--pad-3xs); border-top: 0 !important; }
 .cs-passive-rows .cs-skill-trait { width: 26px; }
 .cs-passive-name { font: 500 16px/24px var(--font-body); }
 .cs-lockup-links, .cs-lockup-breakdown { display: none; }
@@ -1447,12 +1447,13 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 /* Bonuses sit like the skills: same row height and padding, the same name type, the same modifier box */
 .cs-bonus-rows li { min-height: 52px; padding: var(--pad-3xs) var(--pad-3xs) var(--pad-3xs) var(--pad-3xs); border: 0; box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
 .cs-bonus-rows li > span:first-child { font: 500 16px/24px var(--font-body); color: var(--text-default); }
-.cs-bonus-rows .cs-roll.cs-roll-target { width: auto; min-width: 44px; }
-.cs-bonus-rows .cs-roll-face { width: auto; min-width: 44px; padding: 0 var(--pad-2xs); }
+.cs-bonus-rows li { gap: var(--pad-xs); }
+.cs-bonus-rows .cs-roll.cs-roll-target { width: auto; min-width: 48px; }
+.cs-bonus-rows .cs-roll-face { width: auto; min-width: 48px; padding: 0 var(--pad-2xs); }
 
-/* A value that is only read shares the modifier's footprint: a 44 px tall box holding the 44 × 28 face, lighter and without a button's outline */
-.cs-value-box { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; }
-.cs-static-face { background: var(--surface-navy-lighter); border-color: transparent; color: var(--text-subdued); width: auto; min-width: 44px; padding: 0 var(--pad-2xs); }
+/* A value that is only read shares the modifier's footprint: a 44 px tall box holding the 48 × 32 face, lighter and without a button's outline */
+.cs-value-box { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 44px; }
+.cs-static-face { background: var(--surface-navy-lighter); border-color: transparent; color: var(--text-subdued); width: auto; min-width: 48px; padding: 0 var(--pad-2xs); }
 .cs-passive-rows li { min-height: 52px; padding: var(--pad-3xs) var(--pad-3xs) var(--pad-3xs) var(--pad-3xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); border-bottom: 0; }
 .cs-passive-rows .cs-passive-name { color: var(--text-default); }
 .cs-passive-rows .cs-static-face { color: var(--text-default); }
