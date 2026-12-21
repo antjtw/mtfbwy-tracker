@@ -38,6 +38,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     // The Target Score being worked on: its Target, Difficulty and the progress so far
     if (body.value === 0) delete used[body.key];
     else used[body.key] = body.value as number;
+  } else if (body.key === "over:paid" && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= 40) {
+    // Slots over capacity already paid for in Willpower, or waved through
+    if (body.value === 0) delete used[body.key];
+    else used[body.key] = body.value as number;
   } else if (typeof body.key === "string" && isAmmoKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_SHOTS) {
     // Shots marked on a weapon with a Reload property
     if (body.value === 0) delete used[body.key];

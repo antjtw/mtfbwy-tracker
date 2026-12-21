@@ -3,7 +3,7 @@
 import { chargeKey, chargeKind, type ChargeKind } from "@/lib/hero/charges";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
 import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
 import { carrying } from "@/lib/hero/carrying";
@@ -23,6 +23,7 @@ import { DIFFICULTIES, powerFor, type AreaPower } from "@/lib/hero/areaPowers";
 /** What the sheet does when an ability is used: pay, spend, post a line. Built by the character sheet. */
 export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; /** A Countdown the ability starts, named after it */ countdown?: { label: string; value: number }; /** A skill roll the ability calls for, opened once it is used */ roll?: { skill: string; label: string; note: string[] } }) => Promise<boolean>;
 
+const OVER_KEY = "over:paid";
 const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
 
 /**
@@ -256,7 +257,7 @@ function ItemRow({ entry, onOpen }: { entry: ItemEntry; onOpen: () => void }) {
 
 type Worn = { id: string; fixed: boolean } | null;
 
-function Inventory({ characterId, sheet, save, loadout }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
+function Inventory({ characterId, sheet, save, loadout, play, act }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; play: Play; act: Act }) {
   const router = useRouter();
   const weapons = loadout.weapons;
   const [credits, setCredits] = useState(String(sheet.credits));
@@ -291,6 +292,12 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
   };
 
   const carry = carrying(sheet.speciesId, sheet.careerId, sheet.gear, items, weapons);
+  // Over capacity: Willpower is owed when you first go over and each time it rises. What has been paid or waved through is kept, and falls with the load
+  const paid = play.used[OVER_KEY] ?? 0;
+  const owed = paid;
+  useEffect(() => {
+    if (!play.readOnly && paid > carry.over) void play.set(OVER_KEY, carry.over);
+  }, [carry.over, paid]); // eslint-disable-line react-hooks/exhaustive-deps
   const proficiencies = sheet.proficiencies.weapons;
   const entries = carriedEntries({ loadout: weapons, armour: worn, inventory: items, weaponProficiencies: proficiencies });
   const { pack, tool, toolText, kit } = sheet.gear;
@@ -400,6 +407,13 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
       <div className={`cs-carry${carry.over ? " over" : ""}`} role="status">
         <p className="cs-carry-line"><strong>Carrying {carry.used} of {carry.capacity} slots</strong></p>
         {carry.over > 0 && <p className="hint">{carry.over} over. Carrying beyond your slots costs 1 Willpower for each slot over, paid when you first go over and again each time it grows. Your Games Master rules on it.</p>}
+        {!play.readOnly && carry.over > owed && (
+          <p className="cs-over-ask" role="alert">
+            You are {carry.over} over capacity{paid > 0 ? `, and have paid for ${paid}` : ""}. Mark {carry.over - paid} Willpower?{" "}
+            <button type="button" className="link-action" onClick={() => void act({ name: "Over capacity", cost: carry.over - paid, also: () => play.set(OVER_KEY, carry.over), undoAlso: () => { void play.set(OVER_KEY, paid); }, extra: `carrying ${carry.over} slots over` })}>Mark {carry.over - paid} Willpower</button>{" "}
+            <button type="button" className="link-action" onClick={() => void play.set(OVER_KEY, carry.over)}>Not now</button>
+          </p>
+        )}
         <details className="cs-carry-detail">
           <summary>What counts</summary>
           <p className="hint">Capacity: {carry.capacityRows.map((r) => `${r.label} ${r.slots}`).join(", ")}. A stack of the same item is one slot. Power cells and ammunition take none. Armour takes none. Worn clothing and robes aren’t counted.</p>
@@ -495,7 +509,7 @@ export function ActionTabs({ characterId, sheet, play, act, area, ally, furyHeld
     <div className="cs-details" data-sec={section ?? "none"}>
       <Tabs tabs={TOP} initial="action" label="Hero details" value={carousel && section ? TOP_OF[section] : undefined} hideBar={carousel}>
         {(key) =>
-          key === "action" ? <TakingAction sheet={sheet} play={play} act={act} area={area} ally={ally} furyHeld={furyHeld} furyDmg={furyDmg} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
+          key === "action" ? <TakingAction sheet={sheet} play={play} act={act} area={area} ally={ally} furyHeld={furyHeld} furyDmg={furyDmg} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} play={play} act={act} /> : <Notes sheet={sheet} save={save} />
         }
       </Tabs>
     </div>
