@@ -32,6 +32,8 @@ export interface RollRequest {
   /** Where Advantage or Disadvantage comes from. A check that has some rolls with one d6 for it already added; the player can set it to 0. */
   advantage?: string[];
   disadvantage?: string[];
+  /** Settles the roll straight away against this Difficulty (an area power uses the lowest target) */
+  difficulty?: number;
   /** What makes up the roll, shown above it: "1d8 + 3 Fury". Information only. */
   note?: string[];
   /** Effects tied to a situation. They are shown as a reminder but never added: the player adds the die only when the condition is met. */
@@ -127,6 +129,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
   const autoRoll = useRef<RollOptions | null>(null);
   const titleId = useId();
   const askRef = useRef<string | undefined>(undefined);
+  const askDifficulty = useRef<number | undefined>(undefined);
 
   const awaiting = phase === "awaiting";
   const locked = phase === "rolling" || awaiting;
@@ -175,6 +178,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
     if (busy.current || phaseRef.current === "rolling" || phaseRef.current === "awaiting") return; // finish the roll in hand first
     setLabel(request.label);
     askRef.current = request.ref;
+    askDifficulty.current = request.difficulty;
     setAction(request.kind === "die" ? request.label : request.kind);
     setBaseMod(request.modifier);
     setExtraMod("0");
@@ -316,7 +320,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
       fadeLater();
       return;
     }
-    const out = resolveRoll({ balance: values[0], despair: values[1], modifier: mod - penaltyNow, advantage: values.slice(at, at + nAdv), disadvantage: values.slice(at + nAdv, at + nAdv + nDis) });
+    const out = resolveRoll({ balance: values[0], despair: values[1], modifier: mod - penaltyNow, difficulty: askDifficulty.current ?? null, advantage: values.slice(at, at + nAdv), disadvantage: values.slice(at + nAdv, at + nAdv + nDis) });
     // The total shows the modifier and the Willpower adjustment separately
     setRoll(out);
     if (named) setMessage("");

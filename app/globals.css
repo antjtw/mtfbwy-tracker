@@ -1647,3 +1647,10 @@ html.item-sheet-open { overflow: hidden; }
 .cs-inc-field input { min-height: 44px; width: 8ch; }
 .cs-inc-moves { border: 0; padding: 0; margin: 0; display: grid; gap: var(--pad-3xs); }
 .cs-inc-moves label { display: flex; gap: var(--pad-xs); align-items: center; min-height: 32px; }
+
+/* Area powers */
+.cs-area-targets { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pad-2xs); }
+.cs-area-targets li { display: flex; flex-wrap: wrap; gap: var(--pad-xs); align-items: center; }
+.cs-area-result { margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); border: 1px solid currentColor; border-radius: 12px; font-size: 16px; line-height: 24px; }
+.cs-area-result p, .cs-area-result ul { margin: 0; }
+.cs-area-result ul { padding-left: var(--pad-md); }

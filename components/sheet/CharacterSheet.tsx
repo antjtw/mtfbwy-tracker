@@ -29,6 +29,8 @@ import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
 import { useSharedState } from "./useSharedState";
 import { afterInterrupt, justRanOut, offers, type Interrupt } from "@/lib/hero/interrupts";
+import { beatsAny, compareTargets, type AreaPower } from "@/lib/hero/areaPowers";
+import { attackModifier } from "@/lib/hero/playData";
 import { IncomingCard } from "./IncomingCard";
 import { furyRiders } from "@/lib/hero/furyDamage";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
@@ -170,9 +172,46 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       feed.post(`${c.label} ended by hand`, async () => { await play.set(c.key, c.value); });
     }
   };
+  // Area powers: one roll against every adversary in range, then one damage roll for the ones it beat
+  const areaPending = useRef<{ power: AreaPower; key: string; difficulties: number[] } | null>(null);
+  const [areaResult, setAreaResult] = useState<{ power: AreaPower; total: number; kind: string; difficulties: number[]; hits: boolean[] } | null>(null);
+  const areaModifier = (p: AreaPower): number | null => {
+    if (p.roll.type === "attack") return weapons[0] ? attackModifier(weapons[0], traitMods, sheet.proficiencyBonus) : null;
+    const kind = p.roll.kind;
+    return sheet.casting.find((c) => c.kind === kind)?.modifier ?? null;
+  };
+  const castArea = async (key: string, power: AreaPower, difficulties: number[]) => {
+    const mod = areaModifier(power);
+    if (mod === null || difficulties.length === 0) return;
+    if (power.cost > 0 && !(await act({ name: power.name, cost: power.cost }))) return;
+    areaPending.current = { power, key, difficulties };
+    setAreaResult(null);
+    askRoll({ kind: power.roll.type === "casting" ? "casting" : "attack", label: power.name, modifier: mod, difficulty: Math.min(...difficulties), ref: `area:${key}` });
+  };
+  const settleArea = (out: { total: number; kind: string; label: string }) => {
+    const pend = areaPending.current;
+    areaPending.current = null;
+    if (!pend) return;
+    const hits = compareTargets(out.total, pend.difficulties, out.kind);
+    const n = hits.filter(Boolean).length;
+    if (beatsAny(hits) && pend.power.costOnHit) void act({ name: `${pend.power.name} (on a hit)`, cost: pend.power.costOnHit });
+    feed.post(`${pend.power.name}: ${out.total} (${out.label}), hit ${n} of ${hits.length}${n ? `, each ${pend.power.rider}` : ""}`);
+    setAreaResult({ power: pend.power, total: out.total, kind: out.label, difficulties: pend.difficulties, hits });
+  };
+  const rollAreaDamage = () => {
+    if (!areaResult) return;
+    const p = areaResult.power;
+    if (p.damage === "sentinel") {
+      const die = sheet.resources.find((r) => r.name === "Sentinel Die");
+      const count = die?.count ?? 1;
+      const flat = traitMods.FOR;
+      askRoll({ kind: "die", label: `${p.name} damage`, modifier: flat, dice: { d4: count }, note: [`${count}d4 Sentinel dice + ${flat} FOR to each adversary hit`, `Each adversary hit ${p.rider}`] });
+    }
+  };
   // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
   const onSettled = async (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
+    if (about.ref?.startsWith("area:")) settleArea(out as unknown as { total: number; kind: string; label: string });
     if (about.kind === "attack" || about.kind === "casting") attacked.current = true;
     if (about.ref && isAmmoKey(about.ref) && sh?.ammo !== false) {
       const o = out as unknown as { balance: number; despair: number };
@@ -328,6 +367,18 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           <button type="button" className="cs-fury-end" onClick={async () => { setSustain(false); await act({ name: "Sustained Fury", cost: 1 }); }}>Mark 1 Willpower</button>
           <button type="button" className="cs-fury-end" onClick={async () => { setSustain(false); await play.set("state:fury", 0); feed.post("Fury ended: not sustained", () => { void play.set("state:fury", 1); }); }}>End Fury</button>
         </div>
+      )}
+
+      {areaResult && !readOnly && (
+        <section className="cs-area-result" aria-label={`${areaResult.power.name} result`} role="status">
+          <p><strong>{areaResult.power.name}: {areaResult.total}, hit {areaResult.hits.filter(Boolean).length} of {areaResult.hits.length}.</strong> {areaResult.hits.some(Boolean) ? `Each adversary hit ${areaResult.power.rider}.` : "Nothing was hit."}</p>
+          <ul>{areaResult.hits.map((h, i) => <li key={i}>Adversary {i + 1}: {h ? "hit" : "missed"}</li>)}</ul>
+          <p>
+            {areaResult.hits.some(Boolean) && areaResult.power.damage === "sentinel" && <button type="button" className="btn" onClick={rollAreaDamage}>Roll damage</button>}
+            {areaResult.hits.some(Boolean) && areaResult.power.damage === "fury" && <span>Each adversary hit takes {furyDmg} Fury damage.</span>}
+            {" "}<button type="button" className="link-action" onClick={() => setAreaResult(null)}>Done</button>
+          </p>
+        </section>
       )}
 
       {feed.lines.length > 0 && (
@@ -528,6 +579,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 sheet={{ ...sheet, notes }}
                 play={play}
                 act={act}
+                area={{ inFury, gmFocus, modifier: areaModifier, cast: castArea }}
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
