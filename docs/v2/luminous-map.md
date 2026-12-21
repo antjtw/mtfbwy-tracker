@@ -10,7 +10,7 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 
 | Figma component (node) | Variants | Code twin | Status |
 |---|---|---|---|
-| Button (`141:3144`: Default, Ghost; each Default and Hover) | 2 styles x 2 states | `.btn` (and `.btn.quiet`) in `globals.css`. Danger variants (`.btn.danger`, `.btn.ghost-danger`) have no Figma design | to check |
+| Button (`141:3144`: Default, Ghost; each Default and Hover) | 2 styles x 2 states | `.btn` (Default) and `.btn.ghost` (Ghost) in `globals.css`: Regular 19/28, pill, gold hover fill; ghost has no outline and a 30% gold hover. Height is 44px, not the design's 40px, to keep a 44px pointer target. `.btn.quiet`, `.btn.danger`, `.btn.ghost-danger` have no Figma design | checked 21 Dec: weight, radius and hover fixed |
 | Button group (`142:2957`) | none | `.actions` | to check |
 | Card (`2016:503`) | none | `.pick-row` and the species card in `components/builder/PickLists.tsx` | to check |
 | Status tag (`220:30`) | 3 | `.tag`, `.tag.gold` | to check (only 2 styles in code) |
@@ -36,10 +36,10 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 
 | Figma pattern (node) | Code twin | Status |
 |---|---|---|
-| Masthead (`136:2845`, Lg and Sm) | `components/shell/SiteHeader.tsx`, `MobileMenu.tsx`; `.masthead` | to check |
+| Masthead (`136:2845`, Lg and Sm) | `components/shell/SiteHeader.tsx`, `MobileMenu.tsx`; `.masthead`, `.main-nav`, `.who` | checked Lg 21 Dec: 8px bar padding, 48px row, nav links 8 x 20 px, username max 120px (fixed). Sm menu not yet compared |
 | Phase banner (`140:3138`) | `components/shell/PhaseBanner.tsx`; `.phase-banner` | to check |
 | Avatar (`147:390`), Logged in? (`148:429`) | `SiteHeader.tsx`, `components/account/AvatarForm.tsx` | to check |
-| Footer (`150:55`) | `.site-footer` in `app/layout.tsx` | to check |
+| Footer (`150:55`) | `.site-footer` in `app/layout.tsx` | checked 21 Dec: matches (48px padding, 16/24 subdued text, top rule) |
 | Authentication (`157:2`) | `components/account/AuthPage.tsx`, `LogInForm.tsx`, `SignUpForm.tsx` | to check |
 | Create a character (`222:559`) | `components/builder/HeroOverview.tsx`, `Builder.tsx`, `PickLists.tsx` | to check |
 | Saving throw list, Skill roll list, Passive skill list (`22:1999`, `21:80`, `25:934`) | `SkillList.tsx`, `StatsTab.tsx` | to check |

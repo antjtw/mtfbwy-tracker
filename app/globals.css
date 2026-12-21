@@ -176,9 +176,13 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .tag.gold { background: var(--surface-gold-darker); color: var(--text-gold); }
 
 /* Primary button: content-width pill, 19/28 bold, 44px tall */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); font: inherit; font-size: 19px; line-height: 28px; font-weight: 700; color: var(--text-gold); background: transparent; border: 1px solid var(--outline-gold); border-radius: 24px; padding: 7px 24px; cursor: pointer; text-decoration: none; }
-.btn:hover { background: rgba(225, 223, 184, 0.08); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); font: inherit; font-size: 19px; line-height: 28px; font-weight: 400; color: var(--text-gold); background: transparent; border: 1px solid var(--outline-gold); border-radius: 999px; padding: 7px 24px; cursor: pointer; text-decoration: none; }
+/* Luminous Button: Regular 19/28 gold text on a gold outline; hover fills gold with Surface/Navy/Lighter text. The 44px height is our pointer-target minimum (the design is 40px). */
+@media (hover: hover) { .btn:not(.quiet):not(.danger):not(.ghost-danger):not(.ghost):not(:disabled):hover { background: var(--text-gold); color: var(--surface-navy-lighter); } }
 .btn:active { background: rgba(225, 223, 184, 0.16); }
+/* Luminous Button / Ghost: no outline; hover fills with Text/Gold at 30% */
+.btn.ghost { border-color: transparent; }
+@media (hover: hover) { .btn.ghost:not(:disabled):hover { background: rgba(225, 223, 184, 0.3); color: var(--text-gold); } }
 .btn:disabled { opacity: 0.5; cursor: default; }
 
 /* Form */
@@ -656,7 +660,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .main-nav { display: flex; gap: var(--pad-2xs); padding: 0 var(--pad-xl); }
 .main-nav a { color: #f5f5f5; text-decoration: none; text-transform: uppercase; font-weight: 600; font-size: 16px; line-height: 24px; letter-spacing: 0.32px; font-stretch: 95%; padding: 8px 20px; border-radius: 12px; min-height: var(--target); display: inline-flex; align-items: center; }
 .main-nav a:hover { background: rgba(255, 255, 255, 0.08); }
-.who { color: #f5f5f5; font-size: 16px; line-height: 24px; font-weight: 500; display: inline-flex; align-items: center; gap: var(--pad-2xs); min-height: var(--target); max-width: 200px; }
+.who { color: #f5f5f5; font-size: 16px; line-height: 24px; font-weight: 500; display: inline-flex; align-items: center; gap: var(--pad-2xs); min-height: var(--target); max-width: 152px; } /* Luminous: 24px avatar, 8px gap, name at most 120px */
 .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
 .who img { border-radius: 50%; flex: none; }
 .mobile-menu { display: none; }
