@@ -1656,3 +1656,5 @@ html.item-sheet-open { overflow: hidden; }
 .cs-area-result ul { padding-left: var(--pad-md); }
 
 .cs-inc-roll { width: 5.5rem; margin-left: 0.4rem; }
+
+.cs-charges label { display: inline-flex; gap: 0.4rem; align-items: center; }

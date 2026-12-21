@@ -1,5 +1,6 @@
 "use client";
 
+import { chargeKey, chargeKind, type ChargeKind } from "@/lib/hero/charges";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -61,6 +62,27 @@ export interface AllyProps {
 const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "condition")[]; /** Held abilities that raise the amount */ boost?: { name: string; amount: number } }> = {
   "patch up": { cost: 1, kinds: ["hp", "condition"], boost: { name: "Bacta Veteran", amount: 2 } },
 };
+
+/** A prepared resource: Prepare is a downtime move that sets the count, Use spends one, and what is left expires at the next full rest */
+function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind: ChargeKind; left: number; count: number; act: Act; play: Play }) {
+  const [pick, setPick] = useState(kind.options?.[0]?.label ?? "");
+  const key = chargeKey(name);
+  const word = (n: number) => kind.noun[n === 1 ? 0 : 1];
+  if (play.readOnly) return left > 0 ? <p className="ability-meta">{left} {word(left)} prepared</p> : null;
+  const opt = kind.options?.find((o) => o.label === pick);
+  return (
+    <div className="cs-charges">
+      <p className="ability-meta">{left > 0 ? `${left} ${word(left)} prepared. Unused ones expire at your next full rest.` : `None prepared. A downtime move prepares ${count}.`}</p>
+      {kind.options && left > 0 && (
+        <label>Effect <select value={pick} onChange={(e) => setPick(e.target.value)}>{kind.options.map((o) => <option key={o.label} value={o.label}>{o.label}</option>)}</select></label>
+      )}
+      <p>
+        <button type="button" className="link-action" onClick={() => void act({ name: `Prepared ${count} ${word(count)} (${name})`, cost: 0, also: () => play.set(key, count), undoAlso: () => { void play.set(key, left); }, extra: left > 0 ? `replacing the ${left} left` : "" })}>Prepare {count} {word(count)}</button>
+        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost: 0, also: () => play.set(key, left - 1), undoAlso: () => { void play.set(key, left); }, extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one</button></>}
+      </p>
+    </div>
+  );
+}
 
 function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey }: { name: string; cfg: (typeof ALLY_OFFERS)[string]; held: string[]; ally: AllyProps; used: number; max: number; per: keyof typeof PER_LABEL; uses: Play["used"]; act: Act; useKey: string }) {
   void uses;
@@ -180,6 +202,11 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                         ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
                       });
                       return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={fury ? furyHeld : null} locked={play.readOnly} />;
+                    })()}
+                    {chargeKind(a.name) && (() => {
+                      const k = chargeKind(a.name)!;
+                      const m = { proficiency: sheet.proficiencyBonus, INT: sheet.traits.find((t) => t.trait === "INT")?.modifier ?? 0 };
+                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} act={act} play={play} />;
                     })()}
                     {area && powerFor(a.name) && !play.readOnly && <AreaCastRow power={powerFor(a.name)!} area={area} onCast={(d) => area.cast(a.key, powerFor(a.name)!, d)} />}
                     {!a.per && !powerFor(a.name) && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
