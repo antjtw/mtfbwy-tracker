@@ -115,6 +115,7 @@
   :root {
     --pad-lg: 20px; --pad-xl: 24px; --pad-2xl: 32px; --pad-3xl: 48px; --pad-4xl: 64px;
     --column-margin: 12px;
+    --container-max: 756px; --column-full: 732px; --column-half: 732px;
     --h-xl: 32px; --h-xl-lh: 40px;
     --h-lg: 28px; --h-lg-lh: 36px;
     --h-md: 19px; --h-md-lh: 28px;

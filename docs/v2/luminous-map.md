@@ -1,0 +1,59 @@
+# Luminous to code: one component per row
+
+Figma file: Luminous Design System (`7boC3rf63FpKI7bLOBsvm4`), synced 21 December 2026. The Figma plan is Pro, so Code Connect cannot be used. This table does its job by hand: **before building from a design, find the component here and reuse its code twin. If a component has no row, or the row says "none", stop and ask rather than rebuild it.**
+
+Status: **checked** means the code was read against the Figma component. **to check** means the likely twin is named but not yet compared (variants and props not confirmed). Most Luminous components are CSS classes in `app/globals.css`, not React components, so "code twin" is often a class plus the markup that uses it.
+
+Tokens are separate: `design/tokens.json` is synced from the file's Colours, Responsive and Typography collections, and `lib/tokens.test.ts` fails if the CSS drifts.
+
+## Components
+
+| Figma component (node) | Variants | Code twin | Status |
+|---|---|---|---|
+| Button (`141:3144`: Default, Ghost; each Default and Hover) | 2 styles x 2 states | `.btn` (and `.btn.quiet`) in `globals.css`. Danger variants (`.btn.danger`, `.btn.ghost-danger`) have no Figma design | to check |
+| Button group (`142:2957`) | none | `.actions` | to check |
+| Card (`2016:503`) | none | `.pick-row` and the species card in `components/builder/PickLists.tsx` | to check |
+| Status tag (`220:30`) | 3 | `.tag`, `.tag.gold` | to check (only 2 styles in code) |
+| Form control (`136:4222`), Form label (`136:2811`), Text input, Slot | 9 | `.field`, `.field input`, `.field.error`, `.field .err`; builders in `components/builder/fields.tsx` | to check |
+| Checkbox, Toggle (`146:205`, `146:463`) | 2 each | `.switch` (toggle). No checkbox class found | to check |
+| Helper text (`22:2775`) | none | `.note` | to check |
+| Tabs: Tab bar (`250:1573`), Individual tab (`250:1008`) | 3 | `.tab-bar`, `.tab-item` | to check |
+| Notification (`155:5`) | 2 | `.notice` family | to check |
+| Advantage or disadvantage (`2069:1962`) | 4 | `RollStatus` in `components/sheet/SkillList.tsx` | checked (hexagon, green A and red D) |
+| Skill roll item (`2069:1906`) | none | `.cs-skill` row in `SkillList.tsx` | to check |
+| Skill roll - Training tier (`2069:1934`) | 5 | `components/sheet/SkillTier.tsx` (Untrained to Mastery) | checked (5 tiers match) |
+| Skill roll - Modifier button (`2069:1109`) | 4 | modifier roll button in `SkillList.tsx` | to check |
+| Modifier (`24:800`) | 2 | modifier/roll button in `SkillList.tsx` | to check |
+| Saving roll item (`2071:2651`) | none | `.cs-save-context` rows in `SkillList.tsx` | to check |
+| Passive skill item (`2071:2605`) | none | passives in `components/sheet/StatsTab.tsx` | to check |
+| Bonus (`2071:2777`) | 2 | none found | none |
+| Contextual note (`2076:24`) | none | `.cs-skill-context` | to check |
+| Species icon (`36:1506`) | image set | `SPECIES_IMAGE` in `lib/hero/data/pickInfo.ts` | to check |
+| Summary list item (`220:170`) | none | task list rows in `components/builder/HeroOverview.tsx` | to check |
+| Iconography (`13:135`), Typography (`136:4265`) | n/a | icons: `public/`; type: `--h-*` and `--font-*` tokens | n/a |
+
+## Patterns
+
+| Figma pattern (node) | Code twin | Status |
+|---|---|---|
+| Masthead (`136:2845`, Lg and Sm) | `components/shell/SiteHeader.tsx`, `MobileMenu.tsx`; `.masthead` | to check |
+| Phase banner (`140:3138`) | `components/shell/PhaseBanner.tsx`; `.phase-banner` | to check |
+| Avatar (`147:390`), Logged in? (`148:429`) | `SiteHeader.tsx`, `components/account/AvatarForm.tsx` | to check |
+| Footer (`150:55`) | `.site-footer` in `app/layout.tsx` | to check |
+| Authentication (`157:2`) | `components/account/AuthPage.tsx`, `LogInForm.tsx`, `SignUpForm.tsx` | to check |
+| Create a character (`222:559`) | `components/builder/HeroOverview.tsx`, `Builder.tsx`, `PickLists.tsx` | to check |
+| Saving throw list, Skill roll list, Passive skill list (`22:1999`, `21:80`, `25:934`) | `SkillList.tsx`, `StatsTab.tsx` | to check |
+
+## Blocks
+
+| Figma block (node) | Code twin | Status |
+|---|---|---|
+| Character content (`250:1724`): Life, Skills, Loadout, Powers, Moves, Inventory | `components/sheet/CharacterSheet.tsx`, `ActionTabs.tsx`, `StatsTab.tsx`, `AbilitiesTab.tsx`, `Loadout.tsx` | to check |
+
+## Findings from the sync
+
+- `tokens.json` was behind the CSS. It listed 10 colours and 9 spacing values; Luminous has 23 colours, 4 type weights, 4 families and 59 responsive values. All are now recorded.
+- Three Sm-mode widths were missing in the CSS and are now set to match Figma: container max 756px, Full width column 732px, Half column 732px.
+- Figma variables with no CSS yet are listed under `unmappedResponsive` in `tokens.json`. Colours with no CSS: Deep Space, Text Disabled Subdued, Text Sucess, Outline Disabled Sudued, Outline Success. The spellings are Figma's own.
+- **Still missing from Figma:** Balance (blue) and the Tiny (24px) token. `app/globals.css` keeps placeholders until they exist.
+- The old token note said the variables came from file `79z7LFuoylsD4m8rHeV7HP`. They now come from Luminous directly.
