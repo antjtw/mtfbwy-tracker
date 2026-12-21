@@ -59,7 +59,8 @@ export interface AllyProps {
 }
 
 /** Abilities that offer a clearing effect to an ally: pay, spend a use, and send the choice to their sheet to accept */
-const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "condition")[]; /** Held abilities that raise the amount */ boost?: { name: string; amount: number } }> = {
+const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "wp" | "condition")[]; /** Offered to every ally at once (Litany) */ everyone?: boolean; /** Held abilities that raise the amount */ boost?: { name: string; amount: number } }> = {
+  "litany": { cost: 0, kinds: ["wp"], everyone: true },
   "patch up": { cost: 1, kinds: ["hp", "condition"], boost: { name: "Bacta Veteran", amount: 2 } },
 };
 
@@ -87,14 +88,24 @@ function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind:
 function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey }: { name: string; cfg: (typeof ALLY_OFFERS)[string]; held: string[]; ally: AllyProps; used: number; max: number; per: keyof typeof PER_LABEL; uses: Play["used"]; act: Act; useKey: string }) {
   void uses;
   const [to, setTo] = useState("");
-  const [kind, setKind] = useState<"hp" | "condition">(cfg.kinds[0]);
+  const [kind, setKind] = useState<"hp" | "wp" | "condition">(cfg.kinds[0]);
   const [pending, setPending] = useState(false);
   const target = ally.roster.find((r) => r.id === (to || ally.roster[0]?.id));
   const amount = kind === "hp" && cfg.boost && held.some((h) => h.toLowerCase() === cfg.boost!.name.toLowerCase()) ? cfg.boost.amount : 1;
   const spent = used >= max;
   return (
     <div className="ability-uses cs-offer">
-      {ally.roster.length === 0 ? <p className="ability-count">No allies at the table to offer this to.</p> : (
+      {ally.roster.length === 0 ? <p className="ability-count">No allies at the table to offer this to.</p> : cfg.everyone ? (
+        <>
+          <p className="ability-count">When you enter Fury, each ally within Near range who can hear you clears 1 Willpower. The offer goes to every ally at the table; they accept on their own sheet if they were in range.</p>
+          <button type="button" className="ability-use-btn" disabled={pending || spent} onClick={async () => {
+            setPending(true);
+            await act({ name, cost: cfg.cost, useKey, used, max, also: async () => { const sent = await Promise.all(ally.roster.map((r) => ally.send(r, "wp", 1, name))); return sent.some(Boolean); }, extra: `offered to ${ally.roster.map((r) => r.name).join(", ")}` });
+            setPending(false);
+          }}>Offer to every ally</button>
+          <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
+        </>
+      ) : (
         <>
           <label>Ally in Close range <select value={target?.id ?? ""} onChange={(e) => setTo(e.target.value)}>{ally.roster.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
           <fieldset className="cs-inc-moves">
