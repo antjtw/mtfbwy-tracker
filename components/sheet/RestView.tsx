@@ -4,6 +4,7 @@ import { useState } from "react";
 import { keysToClear, type Sheet } from "@/lib/hero/sheet";
 import type { Character } from "@/lib/types";
 import type { Play } from "./usePlay";
+import { TS_DIFFICULTY, TS_PROGRESS, TS_TARGET } from "@/lib/hero/targetScore";
 
 type Target = "hp" | "ar" | "wp";
 interface Move {
@@ -61,6 +62,9 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone 
   const moves = MOVES[kind];
   const [picks, setPicks] = useState<[string, string]>(["", ""]);
   const [project, setProject] = useState("");
+  const [target, setTarget] = useState("");
+  const [difficulty, setDifficulty] = useState("");
+  const running = play.used[TS_TARGET] ?? 0;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ lines: string[]; renewed: string[] } | null>(null);
   const title = kind === "short" ? "Short rest" : "Full rest";
@@ -89,6 +93,12 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone 
           log.push(`${m.label} (cleared ${before})`);
         }
       } else if (m.id === "project") {
+        // Opens the Target Score tracker on the sheet unless one is already running
+        const t = Number(target), d = Number(difficulty);
+        if (!running && Number.isInteger(t) && t > 0 && Number.isInteger(d) && d > 0) {
+          await play.set(TS_TARGET, t); await play.set(TS_DIFFICULTY, d); await play.set(TS_PROGRESS, 0);
+          log.push(`Target Score ${t} / ${d} started`);
+        }
         lines.push(project.trim() ? `Working on a project: ${project.trim()}. Roll your Dyad Dice against its Target Score.` : "Working on a project. Roll your Dyad Dice against its Target Score.");
         log.push(project.trim() ? `Worked on a project: ${project.trim()}` : "Worked on a project");
       } else {
@@ -145,6 +155,17 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone 
             <div className="field">
               <label htmlFor="rest-project">Project (optional)</label>
               <input id="rest-project" value={project} maxLength={120} onChange={(e) => setProject(e.target.value)} autoComplete="off" />
+              {running > 0 ? (
+                <p className="hint">You already have a Target Score running ({play.used[TS_PROGRESS] ?? 0} of {running}). Work on it from the sheet after the rest.</p>
+              ) : (
+                <>
+                  <label htmlFor="rest-target">Target (from your GM, optional)</label>
+                  <input id="rest-target" type="number" min={1} max={999} value={target} onChange={(e) => setTarget(e.target.value)} />
+                  <label htmlFor="rest-difficulty">Difficulty</label>
+                  <input id="rest-difficulty" type="number" min={1} max={999} value={difficulty} onChange={(e) => setDifficulty(e.target.value)} />
+                  <p className="hint">With both filled in, the Target Score tracker opens on your sheet.</p>
+                </>
+              )}
             </div>
           )}
           <p className="hint">Features that come back with a {title.toLowerCase()} are restored when you take it.</p>
