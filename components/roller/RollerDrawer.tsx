@@ -45,6 +45,8 @@ export interface RollRequest {
 interface Props {
   characterId: string;
   wpUsed: number;
+  /** Dying doubles the Willpower penalty */
+  penaltyFactor?: number;
   wpMax: number;
   request?: RollRequest | null;
   /** An ability that rerolls a failed Dyad roll (Resourceful). The failed result is held, and nothing applies, until the player rerolls or keeps it. */
@@ -91,7 +93,7 @@ interface RollOptions {
   noDyad?: boolean;
 }
 
-export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, reroll, setWillpower, addDespair }: Props) {
+export function RollerDrawer({ characterId, penaltyFactor = 1, wpUsed, wpMax, request, onSettled, reroll, setWillpower, addDespair }: Props) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [label, setLabel] = useState(""); // what is being rolled, such as Perception
@@ -137,7 +139,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, r
 
   const awaiting = phase === "awaiting";
   const locked = phase === "rolling" || awaiting;
-  const wpAdjust = willpowerPenalty(wpUsed); // how much to take off, from the slots marked right now
+  const wpAdjust = willpowerPenalty(wpUsed) * penaltyFactor; // how much to take off, from the slots marked right now
 
   // Where the dice may land: everything the drawer isn't covering
   const freeArea = useCallback((peekNow: boolean) => {
@@ -292,7 +294,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, r
     setMessage("");
     setRoll(null);
     setExtraResult(null);
-    const penaltyNow = willpowerPenalty(wp.current.used); // the count before this roll's own effects
+    const penaltyNow = willpowerPenalty(wp.current.used) * penaltyFactor; // the count before this roll's own effects
     setPenalty(penaltyNow);
     const mod = baseMod + (parseInt(extraMod, 10) || 0);
     // Advantage and Disadvantage cancel each other out, one die for one: only the difference is rolled
@@ -479,7 +481,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, r
               <dd>{wpAdjust ? `−${wpAdjust}` : "None"}</dd>
             </div>
           </dl>
-          {wpAdjust > 0 && <p className="roller-hint">{wpUsed} Willpower slots are marked, so every Dyad roll takes off 2 for each past the sixth.</p>}
+          {wpAdjust > 0 && <p className="roller-hint">{wpUsed} Willpower slots are marked, so every Dyad roll takes off 2 for each past the sixth.{penaltyFactor > 1 ? " Dying doubles it." : ""}</p>}
 
           {!noDyad && (
             <div className="roller-steppers">

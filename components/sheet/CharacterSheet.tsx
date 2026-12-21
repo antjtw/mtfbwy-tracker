@@ -18,6 +18,7 @@ import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
 import { stateLabel, withStates } from "@/lib/hero/effectsApply";
 import { rollBonuses, type RollAsk } from "./StatsTab";
+import { conditionDisadvantage, conditionReminders, penaltyFactor, speedFactor, focusWarning } from "@/lib/hero/conditionEffects";
 import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
@@ -65,7 +66,13 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const [weapons, setWeapons] = useState<Weapon[]>(sheet.loadout);
   const [activeConditions, setActiveConditions] = useState<string[]>(sheet.conditions);
   const [rollRequest, setRollRequest] = useState<RollRequest | null>(null);
-  const askRoll = (ask: RollAsk) => setRollRequest((r) => ({ ...ask, id: (r?.id ?? 0) + 1 }));
+  const askRoll = (ask: RollAsk) => setRollRequest((r) => {
+    // Conditions apply to action rolls on their own; damage dice and other plain dice are left alone
+    const actionRoll = ask.kind !== "die";
+    const sure = actionRoll ? conditionDisadvantage(activeConditions).filter((s) => !(ask.disadvantage ?? []).includes(s)) : [];
+    const maybe = [...(ask.maybe ?? []), ...conditionReminders(activeConditions, ask.kind)];
+    return { ...ask, disadvantage: [...(ask.disadvantage ?? []), ...sure], maybe, id: (r?.id ?? 0) + 1 };
+  });
 
   const traitMods = Object.fromEntries(sheet.traits.map((t) => [t.trait, t.modifier])) as Record<(typeof sheet.traits)[number]["trait"], number>;
   const linked = new Set(sheet.abilities.map((a) => a.resourceKey)); // uses shown on their feature, not as boxes
@@ -91,6 +98,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
   const inFury = !!play.used["state:fury"];
   const dying = activeConditions.includes("dying");
+  const sp = speedFactor(activeConditions);
+  const speed = { metres: Math.floor(sheet.speed.metres * sp.factor * 10) / 10, squares: Math.floor(sheet.speed.squares * sp.factor), why: sp.why };
   const unconscious = activeConditions.includes("unconscious");
 
   /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
@@ -377,6 +386,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         <p className="cs-focus-line" role="status">
           <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}{sh ? " (shared with the table)" : ""}
           {!readOnly && <button type="button" className="link-action" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>}
+          {gmFocus && focusWarning(activeConditions) && <span className="cs-tile-note"> {focusWarning(activeConditions)}. Check with the GM before you take it.</span>}
         </p>
         {cds.length > 0 && (
           <ul className="cs-countdowns" aria-label="Countdowns">
@@ -640,8 +650,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
                   <section className="cs-tile cs-speed" aria-labelledby="cs-speed-h">
                     <h2 id="cs-speed-h" className="cs-tile-title">Speed</h2>
-                    <p className="cs-big" title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</p>
-                    <p className="cs-tile-note">{sheet.speed.squares} squares</p>
+                    <p className="cs-big" title={`${sheet.speed.note}. One grid square is 1.5m.`}>{speed.metres}m</p>
+                    <p className="cs-tile-note">{speed.squares} squares{speed.why.length ? ` (${speed.why.join(", ")})` : ""}</p>
                   </section>
                 </div>
 
@@ -706,7 +716,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer reroll={resourceful} onSettled={onSettled} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer penaltyFactor={penaltyFactor(activeConditions)} reroll={resourceful} onSettled={onSettled} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );
