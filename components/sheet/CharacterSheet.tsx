@@ -461,6 +461,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}{sh ? " (shared with the table)" : ""}
           {!readOnly && <button type="button" className="link-action" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>}
           {!readOnly && gmFocus && <button type="button" className="link-action" title="Mark 3 Willpower to take the Focus from the GM" onClick={() => void act({ name: "Interrupted the GM", cost: 3, also: async () => { await setFocus(false, "Focus taken by interrupting"); return true; } })}>Interrupt the GM (3 Willpower)</button>}
+          {!readOnly && activeConditions.includes("ignited") && <button type="button" className="link-action" title="Mark 1 Willpower to submerge or douse yourself" onClick={() => void act({ name: "Doused the flames", cost: 1, also: async () => { const next = activeConditions.filter((c) => c !== "ignited"); setActiveConditions(next); save({ conditions: next }); return true; }, undoAlso: () => { setActiveConditions(activeConditions); save({ conditions: activeConditions }); } })}>Douse the flames (1 Willpower)</button>}
           {gmFocus && focusWarning(activeConditions) && <span className="cs-tile-note"> {focusWarning(activeConditions)}. Check with the GM before you take it.</span>}
         </p>
         {cds.length > 0 && (
