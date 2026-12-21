@@ -10,7 +10,7 @@ export interface ChargeKind {
   /** The move that uses one, and what it costs */
   use: string;
   /** Choices made when using one (Sabotage charges: Breach, Burn, Blind) */
-  options?: { label: string; text: string }[];
+  options?: { label: string; text: string; /** a Countdown the effect starts */ countdown?: number }[];
 }
 
 const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -23,7 +23,7 @@ export const CHARGES: Record<string, ChargeKind> = {
     options: [
       { label: "Breach", text: "destroy a door, lock, console or vehicle system" },
       { label: "Burn", text: "2d6 Fire damage to each creature within Close range of the charge" },
-      { label: "Blind", text: "smoke fills Near range of the charge: start a Countdown (4)" },
+      { label: "Blind", text: "smoke fills Near range of the charge: start a Countdown (4)", countdown: 4 },
     ],
   },
   "heavy ordnance": { noun: ["grenade", "grenades"], count: (m) => Math.max(1, m.INT), use: "Throw" },

@@ -78,7 +78,7 @@ function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind:
       )}
       <p>
         <button type="button" className="link-action" onClick={() => void act({ name: `Prepared ${count} ${word(count)} (${name})`, cost: 0, also: () => play.set(key, count), undoAlso: () => { void play.set(key, left); }, extra: left > 0 ? `replacing the ${left} left` : "" })}>Prepare {count} {word(count)}</button>
-        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost: 0, also: () => play.set(key, left - 1), undoAlso: () => { void play.set(key, left); }, extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one</button></>}
+        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost: 0, also: () => play.set(key, left - 1), undoAlso: () => { void play.set(key, left); }, ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one</button></>}
       </p>
     </div>
   );
