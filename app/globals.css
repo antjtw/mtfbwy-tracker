@@ -1658,3 +1658,6 @@ html.item-sheet-open { overflow: hidden; }
 .cs-inc-roll { width: 5.5rem; margin-left: 0.4rem; }
 
 .cs-charges label { display: inline-flex; gap: 0.4rem; align-items: center; }
+
+.cs-targetscore { margin-top: 0.75rem; }
+.cs-targetscore progress { width: 100%; max-width: 24rem; display: block; }

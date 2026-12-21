@@ -3,6 +3,7 @@ import { accessFor } from "@/lib/accounts/heroAccess";
 import { FOCUS_KEY, MAX_COUNTDOWN, isCountdownKey } from "@/lib/hero/focus";
 import { MAX_SHOTS, isAmmoKey } from "@/lib/hero/ammo";
 import { MAX_CHARGES, isChargeKey } from "@/lib/hero/charges";
+import { MAX_TS, isTargetKey } from "@/lib/hero/targetScore";
 import { buildSheet, keysToClear } from "@/lib/hero/sheet";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     else used[body.key] = body.value as number;
   } else if (typeof body.key === "string" && isChargeKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_CHARGES) {
     // Charges, grenades, stims or snares prepared and not yet used
+    if (body.value === 0) delete used[body.key];
+    else used[body.key] = body.value as number;
+  } else if (typeof body.key === "string" && isTargetKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_TS) {
+    // The Target Score being worked on: its Target, Difficulty and the progress so far
     if (body.value === 0) delete used[body.key];
     else used[body.key] = body.value as number;
   } else if (typeof body.key === "string" && isAmmoKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_SHOTS) {

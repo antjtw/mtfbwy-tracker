@@ -37,6 +37,7 @@ import { furyRiders } from "@/lib/hero/furyDamage";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
 import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
 import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
+import { TS_DIFFICULTY, TS_PROGRESS, TS_TARGET, progressFor, toolEffect } from "@/lib/hero/targetScore";
 import { useSheetSave } from "./useSheetSave";
 
 /**
@@ -276,8 +277,34 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     ? { name: "Resourceful", left: resourcefulLeft, use: async () => { const ok = await play.set(resourcefulKey, resourcefulUsed + 1); if (ok) feed.post(`Resourceful: rerolled both dice, ${resourcefulLeft - 1} left`, async () => { await play.set(resourcefulKey, resourcefulUsed); }); return ok; } }
     : null;
   // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
+  // Target Score work: set the Target and Difficulty, each roll adds progress by the rules table
+  const [tsTarget, setTsTarget] = useState("");
+  const [tsDiff, setTsDiff] = useState("");
+  const [tsTool, setTsTool] = useState<"none" | "proficient" | "expertise">("proficient");
+  const tsGoal = play.used[TS_TARGET] ?? 0;
+  const tsHave = play.used[TS_PROGRESS] ?? 0;
+  const startTargetScore = async () => {
+    const t = Number(tsTarget), d = Number(tsDiff);
+    if (!Number.isInteger(t) || t < 1 || !Number.isInteger(d) || d < 1) return;
+    await play.set(TS_TARGET, t); await play.set(TS_DIFFICULTY, d); await play.set(TS_PROGRESS, 0);
+    feed.post(`Target Score ${t} / ${d} started`, async () => { await play.set(TS_TARGET, 0); await play.set(TS_DIFFICULTY, 0); await play.set(TS_PROGRESS, 0); });
+    setTsTarget(""); setTsDiff("");
+  };
+  const workTargetScore = () => {
+    const fx = toolEffect(tsTool);
+    askRoll({ kind: "skill", label: "Target Score work", modifier: fx.modifier, difficulty: play.used[TS_DIFFICULTY] ?? undefined, ref: "ts", note: [fx.note, `Target ${tsGoal}, ${tsHave} so far`] });
+  };
+  const settleTargetScore = (out: { kind: string | null; total: number }) => {
+    if (!out.kind || !tsGoal) return;
+    const r = progressFor(out.kind, out.total, tsGoal);
+    const before = latest.current.used[TS_PROGRESS] ?? 0;
+    const next = Math.min(tsGoal, before + r.added);
+    void play.set(TS_PROGRESS, next);
+    feed.post(`Target Score: ${r.note}. ${next} of ${tsGoal}${next >= tsGoal ? ". Complete" : ""}`, async () => { await play.set(TS_PROGRESS, before); });
+  };
   const onSettled = async (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
+    if (about.ref === "ts") settleTargetScore(out as unknown as { kind: string | null; total: number });
     if (about.ref?.startsWith("area:")) settleArea(out as unknown as { total: number; kind: string; label: string });
     if (about.kind === "attack" || about.kind === "casting") attacked.current = true;
     if (about.ref && isAmmoKey(about.ref) && sh?.ammo !== false) {
@@ -427,6 +454,31 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
             <label>Rolls <input type="number" min={1} max={MAX_COUNTDOWN} value={cdValue} onChange={(e) => setCdValue(e.target.value)} /></label>
             <button type="submit" className="link-action">Start</button>
           </form>
+        )}
+        {(tsGoal > 0 || !readOnly) && (
+          <div className="cs-targetscore">
+            {tsGoal > 0 ? (
+              <>
+                <p role="status"><strong>Target Score {tsGoal} / {play.used[TS_DIFFICULTY] ?? 0}:</strong> {tsHave} of {tsGoal}{tsHave >= tsGoal ? ". Complete" : ""}</p>
+                <progress max={tsGoal} value={tsHave} aria-label="Progress towards the Target" />
+                {!readOnly && (
+                  <p>
+                    {tsHave < tsGoal && <>
+                      <label>Tool <select value={tsTool} onChange={(e) => setTsTool(e.target.value as typeof tsTool)}><option value="proficient">Proficient (+1d6)</option><option value="expertise">Expertise (+2d6)</option><option value="none">None (-12)</option></select></label>{" "}
+                      <button type="button" className="link-action" onClick={workTargetScore}>Work on it</button>{" "}
+                    </>}
+                    <button type="button" className="link-action" onClick={() => { const g = tsGoal, d = play.used[TS_DIFFICULTY] ?? 0, h = tsHave; void play.set(TS_TARGET, 0); void play.set(TS_DIFFICULTY, 0); void play.set(TS_PROGRESS, 0); feed.post("Target Score cleared", async () => { await play.set(TS_TARGET, g); await play.set(TS_DIFFICULTY, d); await play.set(TS_PROGRESS, h); }); }}>{tsHave >= tsGoal ? "Done" : "Abandon"}</button>
+                  </p>
+                )}
+              </>
+            ) : (
+              <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); void startTargetScore(); }}>
+                <label>Target Score, Target <input type="number" min={1} max={999} value={tsTarget} onChange={(e) => setTsTarget(e.target.value)} placeholder="48" /></label>
+                <label>Difficulty <input type="number" min={1} max={999} value={tsDiff} onChange={(e) => setTsDiff(e.target.value)} placeholder="12" /></label>
+                <button type="submit" className="link-action">Start</button>
+              </form>
+            )}
+          </div>
         )}
       </section>
 
