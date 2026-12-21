@@ -1,5 +1,5 @@
 import { halfLanguages, isHalfHuman, otherHalfOf, speciesOf, speciesFeaturesOf } from "./halfHuman";
-import { effectRows, type EffectRow } from "./effectsApply";
+import { damageRows, effectRows, type DamageRow, type EffectRow } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import { SPECIES_LANGUAGES } from "./data/languages";
@@ -100,6 +100,8 @@ export interface Sheet {
   abilities: SheetAbility[];
   /** What abilities add to Evasion and the thresholds; rows with a state count only while that state is on (see withStates) */
   effects: EffectRow[];
+  /** Dice an ability adds to damage rolls, in a state or always */
+  damageBonuses: DamageRow[];
   used: Record<string, number>;
 }
 
@@ -354,6 +356,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     resources,
     abilities,
     effects,
+    damageBonuses: damageRows(hero, abilities),
     used: hero.play?.used ?? {},
   };
 }

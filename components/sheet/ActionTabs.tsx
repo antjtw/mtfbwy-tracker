@@ -352,7 +352,7 @@ export interface LoadoutProps {
   onChange: (next: Weapon[]) => void;
   onRoll: (ask: RollAsk) => void;
   ammo?: Record<string, number>;
-  fury?: { damage: number; riders: string[] };
+  fury?: { damage: number; riders: string[]; bonuses?: { source: string; dice: string; scope?: string }[] };
   onReload?: (weaponId: string, name: string, marked: number) => void;
 }
 

@@ -22,3 +22,18 @@ export function furyRiders(abilityNames: readonly string[], damage: number): str
   if (has("Seeing red")) out.push(`Seeing red: after Major damage or worse, add ${damage} Fury damage twice to your next melee damage roll`);
   return out;
 }
+
+/** A melee attack: a melee weapon from the list, unarmed, or one the player wrote as Close or Melee */
+export function isMelee(w: Weapon, slot: number): boolean {
+  const item = weaponById(w.id);
+  if (item) return item.range !== "Ranged";
+  return slot === 0 || /\b(Close|Melee)\b/i.test(w.kind);
+}
+
+/** Adds "1d6" style dice to a dice record, leaving the input alone. Dice the roller has no model for are ignored. */
+export function addDice<T extends Partial<Record<string, number>>>(dice: T, spec: string): T {
+  const m = spec.match(/^(\d+)d(4|6|8|10|12|20)$/);
+  if (!m) return dice;
+  const key = `d${m[2]}`;
+  return { ...dice, [key]: (dice[key] ?? 0) + Number(m[1]) };
+}

@@ -38,7 +38,7 @@ export function stateLabel(state: string): string {
  * Every effect the Hero's abilities carry for Evasion and the damage thresholds, as rows.
  * `held` is what the sheet lists as the Hero's abilities (name and key), so level-gated features only count once earned.
  */
-export function effectRows(hero: Hero, held: readonly { key: string; name: string }[], traits: Record<Trait, number>): EffectRow[] {
+function heldTest(hero: Hero, held: readonly { key: string; name: string }[]) {
   const names = new Set(held.map((a) => norm(a.name)));
   const keys = new Set(held.map((a) => a.key));
   const archPrefixes = [hero.path.id, ...hero.levelLog.map((l) => l.pathId)].filter(Boolean).flatMap((p) =>
@@ -54,6 +54,11 @@ export function effectRows(hero: Hero, held: readonly { key: string; name: strin
     const own = species.some((p) => k.startsWith(p)) || (!!sub && k.startsWith(sub)) || k.startsWith(origin) || k.startsWith(career) || archPrefixes.some((p) => k.startsWith(p));
     return own && names.has(norm(e.name));
   };
+  return isHeld;
+}
+
+export function effectRows(hero: Hero, held: readonly { key: string; name: string }[], traits: Record<Trait, number>): EffectRow[] {
+  const isHeld = heldTest(hero, held);
   const worn = equippedArmour(hero);
   const rows: EffectRow[] = [];
   for (const e of ENTRIES) {
@@ -66,6 +71,31 @@ export function effectRows(hero: Hero, held: readonly { key: string; name: strin
       let state = f.state ?? e.temporary;
       if (f.scope && /light armour or none/i.test(f.scope) && worn && !state) state = "light-armour";
       rows.push({ target: f.target as SumTarget, amount, source: e.name, ...(state ? { state } : {}), ...(f.note ? { note: f.note } : {}) });
+    }
+  }
+  return rows;
+}
+
+/** Extra damage an ability adds to a damage roll: dice or a flat number, for some attacks, only in a state */
+export interface DamageRow {
+  source: string;
+  dice?: string;
+  flat?: number;
+  /** "melee", "unarmed" and so on, as the index wrote it */
+  scope?: string;
+  state?: string;
+}
+
+/** Damage bonuses that are dice (Savage Fury's 1d6) or plain numbers. Fury's own damage comes from the Path die and is added separately. */
+export function damageRows(hero: Hero, held: readonly { key: string; name: string }[]): DamageRow[] {
+  const isHeld = heldTest(hero, held);
+  const rows: DamageRow[] = [];
+  for (const e of ENTRIES) {
+    if (!e.effects.length || !isHeld(e)) continue;
+    for (const f of e.effects) {
+      if (f.target !== "damage" || f.op !== "add" || !f.value || typeof f.value === "number") continue;
+      const state = f.state ?? e.temporary;
+      if ("dice" in f.value) rows.push({ source: e.name, dice: f.value.dice, ...(f.scope ? { scope: f.scope } : {}), ...(state ? { state } : {}) });
     }
   }
   return rows;

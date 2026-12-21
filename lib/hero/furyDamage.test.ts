@@ -27,3 +27,19 @@ describe("Fury damage eligibility", () => {
     expect(furyRiders([], 3)).toEqual([]);
   });
 });
+
+import { addDice, isMelee } from "./furyDamage";
+describe("damage dice and melee", () => {
+  it("adds dice without changing the input", () => {
+    const base = { d8: 1 };
+    expect(addDice(base, "1d6")).toEqual({ d8: 1, d6: 1 });
+    expect(addDice({ d6: 1 }, "2d6")).toEqual({ d6: 3 });
+    expect(addDice(base, "bogus")).toBe(base);
+    expect(base).toEqual({ d8: 1 });
+  });
+  it("tells melee from ranged", () => {
+    expect(isMelee(w("slot0"), 0)).toBe(true);
+    expect(isMelee(w("slot1", "Near, NRG"), 1)).toBe(false);
+    expect(isMelee(w("slot1", "Close, PHY"), 1)).toBe(true);
+  });
+});
