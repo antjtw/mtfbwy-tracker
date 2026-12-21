@@ -49,7 +49,7 @@ const SLOT_FIELD = { hp: "hp_used", ar: "ar_used", wp: "wp_used" } as const;
  * all of them on a full rest), and the features that come back with that kind of rest are restored. What was done is written into
  * the Hero's notes, so a long project keeps its history.
  */
-export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone }: {
+export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onTaken, onDone }: {
   kind: "short" | "full";
   sheet: Sheet;
   ch: Character;
@@ -57,6 +57,8 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone 
   play: Play;
   notes: string;
   onNotes: (text: string) => void;
+  /** Called once the rest has actually been taken, not when the player backs out */
+  onTaken?: () => void;
   onDone: () => void;
 }) {
   const moves = MOVES[kind];
@@ -117,6 +119,7 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone 
     const entry = `${title}: ${log.join("; ")}.`;
     const next = notes.trim() ? `${notes.replace(/\s+$/, "")}\n${entry}` : entry;
     onNotes(next);
+    onTaken?.();
     setResult({ lines, renewed: ok ? [...new Set(renewed)] : [] });
     setBusy(false);
   }
