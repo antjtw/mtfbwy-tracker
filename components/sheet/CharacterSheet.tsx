@@ -236,6 +236,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       askRoll({ kind: "die", label: `${p.name} damage`, modifier: flat, dice: { d4: count }, note: [`${count}d4 Sentinel dice + ${flat} FOR to each adversary hit`, `Each adversary hit ${p.rider}`] });
     }
   };
+  // Resourceful: once per full rest, after failing a Dyad roll, reroll both dice and use the new result
+  const resourcefulAbility = sheet.abilities.find((a) => a.name.trim().toLowerCase() === "resourceful");
+  const resourcefulKey = resourcefulAbility ? `ability:${resourcefulAbility.key}` : "";
+  const resourcefulUsed = resourcefulAbility ? play.used[resourcefulKey] ?? 0 : 0;
+  const resourcefulLeft = resourcefulAbility ? (resourcefulAbility.uses ?? 1) - resourcefulUsed : 0;
+  const resourceful = resourcefulAbility && !readOnly && resourcefulLeft > 0
+    ? { name: "Resourceful", left: resourcefulLeft, use: async () => { const ok = await play.set(resourcefulKey, resourcefulUsed + 1); if (ok) feed.post(`Resourceful: rerolled both dice, ${resourcefulLeft - 1} left`, async () => { await play.set(resourcefulKey, resourcefulUsed); }); return ok; } }
+    : null;
   // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
   const onSettled = async (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
@@ -639,7 +647,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer onSettled={onSettled} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer reroll={resourceful} onSettled={onSettled} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );

@@ -47,6 +47,8 @@ interface Props {
   wpUsed: number;
   wpMax: number;
   request?: RollRequest | null;
+  /** An ability that rerolls a failed Dyad roll (Resourceful). The failed result is held, and nothing applies, until the player rerolls or keeps it. */
+  reroll?: { name: string; left: number; use: () => Promise<boolean> } | null;
   /** Told once each time a roll settles, with the kind of roll, so the sheet can move the Focus and tick Countdowns */
   onSettled?: (out: SettledRoll, about: { kind: string; label: string; ref?: string }) => void;
   /** Sets the number of marked Willpower slots on the sheet */
@@ -89,7 +91,7 @@ interface RollOptions {
   noDyad?: boolean;
 }
 
-export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, setWillpower, addDespair }: Props) {
+export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, reroll, setWillpower, addDespair }: Props) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [label, setLabel] = useState(""); // what is being rolled, such as Perception
@@ -129,6 +131,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
   const autoRoll = useRef<RollOptions | null>(null);
   const titleId = useId();
   const askRef = useRef<string | undefined>(undefined);
+  const lastOpts = useRef<RollOptions | undefined>(undefined);
+  const [held, setHeld] = useState<{ out: SettledRoll; mod: number; penalty: number; note: string } | null>(null);
   const askDifficulty = useRef<number | undefined>(undefined);
 
   const awaiting = phase === "awaiting";
@@ -276,6 +280,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
   /** One roll: the Dyad (unless it is left out), any Advantage and Disadvantage d6s, and any extra dice, all thrown together */
   async function doRoll(opts?: RollOptions) {
     if (busy.current || awaiting) return;
+    lastOpts.current = opts;
     const extrasNow = opts?.extras ?? extras;
     const dyad = !(opts?.noDyad ?? noDyad);
     const chosen = EXTRAS.flatMap((o) => Array.from({ length: extrasNow[o.key] }, () => o));
@@ -325,7 +330,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
     setRoll(out);
     if (named) setMessage("");
     if (out.pending) setPhase("awaiting");
-    else await finish(out, mod, penaltyNow, named ? `${named}: ${extraValues.join(" + ")} = ${extraTotal}` : "");
+    else await finishOrHold(out, mod, penaltyNow, named ? `${named}: ${extraValues.join(" + ")} = ${extraTotal}` : "");
   }
 
   const fadeLater = () => {
@@ -337,7 +342,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
     if (!roll || !roll.pending || busy.current) return;
     busy.current = true; // one press only: a double-tap can't apply twice
     const mod = (roll.modifier ?? 0) + penalty;
-    await finish(settle(roll, succeeded), mod, penalty, extraResult ? `${extraResult.rolls.map((r) => r.value).join(" + ")} = ${extraResult.total}` : "");
+    await finishOrHold(settle(roll, succeeded), mod, penalty, extraResult ? `${extraResult.rolls.map((r) => r.value).join(" + ")} = ${extraResult.total}` : "");
     busy.current = false;
   }
 
@@ -348,6 +353,35 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
     setPhase("idle");
     setMessage("Roll disregarded");
     fadeLater();
+  }
+
+  /** A failed roll waits when the Hero can reroll it: nothing applies until they choose */
+  async function finishOrHold(out: SettledRoll, mod: number, penaltyUsed: number, extrasNote: string) {
+    if (reroll && reroll.left > 0 && !out.success) {
+      setRoll(out);
+      setPhase("resolved");
+      setApplied([]);
+      setHeld({ out, mod, penalty: penaltyUsed, note: extrasNote });
+      return;
+    }
+    await finish(out, mod, penaltyUsed, extrasNote);
+  }
+
+  async function keepHeld() {
+    if (!held || busy.current) return;
+    busy.current = true;
+    const h = held;
+    setHeld(null);
+    await finish(h.out, h.mod, h.penalty, h.note);
+    busy.current = false;
+  }
+
+  async function rerollHeld() {
+    if (!held || !reroll || busy.current) return;
+    if (!(await reroll.use())) return;
+    setHeld(null);
+    setRoll(null);
+    await doRoll(lastOpts.current);
   }
 
   /** Applies a settled roll to the sheet once: Despair first (safe to retry), then Willpower */
@@ -509,6 +543,13 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
             )}
             {phase === "idle" && message && <p className="muted">{message}</p>}
           </div>
+
+          {held && reroll && (
+            <div className="roller-choices">
+              <button type="button" className="btn" onClick={rerollHeld}>Reroll both dice ({reroll.name}, {reroll.left} left)</button>
+              <button type="button" className="btn" onClick={keepHeld}>Keep this result</button>
+            </div>
+          )}
 
           {awaiting && (
             <div className="roller-choices">
