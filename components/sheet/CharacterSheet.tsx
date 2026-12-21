@@ -134,6 +134,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     if (!ok) return;
     feed.post(`${why}: ${holderLine(toGM)}`, async () => { if (sh) await group.send({ type: "focus", holder: toGM ? "heroes" : "gm" }); else await play.set(FOCUS_KEY, toGM ? 0 : 1); });
   };
+  // Taking the Focus back ends last Focus's stance, so the Hero picks again
+  const stanceReset = useRef<() => void>(() => undefined);
   // Losing the Focus in Fury without an attack asks to sustain it; getting the Focus back starts a fresh count
   const ready = !shared?.key || sh !== null;
   const prevGm = useRef<boolean | null>(null);
@@ -143,8 +145,13 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     prevGm.current = gmFocus;
     if (was === null || was === gmFocus) return;
     if (gmFocus) { if (inFury && !attacked.current && !readOnly) setSustain(true); }
-    else { attacked.current = false; setSustain(false); }
+    else { attacked.current = false; setSustain(false); stanceReset.current(); }
   }, [gmFocus, ready, inFury, readOnly]);
+  stanceReset.current = () => {
+    if (readOnly || stanceStates.length === 0) return;
+    for (const x of stanceStates) if (play.used[`state:${x}`]) void play.set(`state:${x}`, 0);
+    setStancePrompt(true);
+  };
   const startCountdown = async () => {
     const label = cdLabel.trim();
     const n = Math.max(1, Math.min(MAX_COUNTDOWN, parseInt(cdValue, 10) || 0));
@@ -322,7 +329,23 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const evasion = withStates(sheet.evasion, sheet.effects, "evasion", onStates);
   const major = withStates(sheet.thresholds.major, sheet.effects, "threshold.major", onStates);
   const thresholds = { minor: withStates(sheet.thresholds.minor, sheet.effects, "threshold.minor", onStates), major, severe: major * 2, massive: major * 4 };
-  const toggleStates = effectStates.filter((x) => x !== "fury");
+  // Stances (Form mastery, Battle harmony) are chosen when you take the Focus: one at a time, free the first time, 1 Willpower to switch
+  const isStance = (x: string) => x.startsWith("stance:") || x.startsWith("form:");
+  const stanceStates = effectStates.filter(isStance);
+  const toggleStates = effectStates.filter((x) => x !== "fury" && !isStance(x));
+  const activeStance = stanceStates.find((x) => !!play.used[`state:${x}`]);
+  const attackBonus = withStates(0, sheet.effects, "attack", onStates);
+  const [stancePrompt, setStancePrompt] = useState(false);
+  const chooseStance = async (x: string) => {
+    if (readOnly || x === activeStance) return;
+    const switching = !!activeStance && !gmFocus;
+    if (activeStance) await play.set(`state:${activeStance}`, 0);
+    const ok = await play.set(`state:${x}`, 1);
+    if (!ok) return;
+    const prev = activeStance;
+    if (switching) await act({ name: `Switched to ${stateLabel(x)}`, cost: 1 });
+    else feed.post(`${stateLabel(x)} chosen`, async () => { await play.set(`state:${x}`, 0); if (prev) await play.set(`state:${prev}`, 1); });
+  };
   const gains = inFury ? sheet.abilities.map((a) => stateGains(a.text)).find((g) => g?.state.toLowerCase() === "fury")?.items : undefined;
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
@@ -593,6 +616,16 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                   <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
                     <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
                     <p className="cs-big">{evasion}</p>
+                    {stanceStates.length > 0 && (
+                      <div className="cs-states" role="radiogroup" aria-label="Combat stance">
+                        {stanceStates.map((x) => {
+                          const rows = sheet.effects.filter((r) => r.state === x);
+                          const tip = rows.map((r) => `${r.source}: ${r.amount > 0 ? "+" : ""}${r.amount} ${r.target === "attack" ? "attack rolls" : r.target.replace("threshold.", "").replace("evasion", "Evasion")}`).join(", ");
+                          return <button key={x} type="button" role="radio" aria-checked={activeStance === x} className="cs-state" aria-pressed={activeStance === x} title={tip} disabled={readOnly} onClick={() => { setStancePrompt(false); void chooseStance(x); }}>{stateLabel(x)}{activeStance && activeStance !== x && !gmFocus ? " (1 Willpower)" : ""}</button>;
+                        })}
+                      </div>
+                    )}
+                    {stancePrompt && !activeStance && stanceStates.length > 0 && !readOnly && <p className="cs-tile-note" role="status">You hold the Focus: choose a stance.</p>}
                     {toggleStates.length > 0 && (
                       <div className="cs-states" role="group" aria-label="States that change Evasion and thresholds">
                         {toggleStates.map((x) => {
@@ -655,7 +688,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
-                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, fury: inFury ? { damage: furyDmg, riders: furyRiders(sheet.abilities.map((a) => a.name), furyDmg), bonuses: sheet.damageBonuses.filter((b) => b.dice && (!b.state || b.state === "fury" || onStates.includes(b.state))).map((b) => ({ source: b.source, dice: b.dice!, scope: b.scope })) } : undefined, ammo: sh?.ammo === false ? undefined : play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
+                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, attackBonus, fury: inFury ? { damage: furyDmg, riders: furyRiders(sheet.abilities.map((a) => a.name), furyDmg), bonuses: sheet.damageBonuses.filter((b) => b.dice && (!b.state || b.state === "fury" || onStates.includes(b.state))).map((b) => ({ source: b.source, dice: b.dice!, scope: b.scope })) } : undefined, ammo: sh?.ammo === false ? undefined : play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
               />
             </div>
           </div>

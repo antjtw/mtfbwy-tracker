@@ -6,8 +6,8 @@ import { otherHalfOf } from "./halfHuman";
 import type { Hero, Trait } from "./types";
 
 /** Targets the sheet adds up as plain numbers */
-export type SumTarget = "evasion" | "threshold.minor" | "threshold.major";
-const SUM_TARGETS: readonly string[] = ["evasion", "threshold.minor", "threshold.major"];
+export type SumTarget = "evasion" | "threshold.minor" | "threshold.major" | "attack";
+const SUM_TARGETS: readonly string[] = ["evasion", "threshold.minor", "threshold.major", "attack"];
 
 /** One number an ability adds to the sheet. Without a state it is always on; with one it counts only while that state is on. */
 export interface EffectRow {
@@ -66,6 +66,8 @@ export function effectRows(hero: Hero, held: readonly { key: string; name: strin
     for (const f of e.effects) {
       if (!SUM_TARGETS.includes(f.target) || f.op !== "add") continue;
       if (f.scope && /ship/i.test(f.scope)) continue; // applies to the ship, not the Hero
+      // Attack bonuses count here only when they are plain and tied to a state (a stance): scoped ones ("blaster attacks") stay with their ability
+      if (f.target === "attack" && (f.scope || !(f.state ?? e.temporary))) continue;
       const amount = typeof f.value === "number" ? f.value : f.value && "trait" in f.value ? traits[f.value.trait] : undefined;
       if (amount === undefined || amount === 0) continue;
       let state = f.state ?? e.temporary;

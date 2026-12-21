@@ -14,7 +14,7 @@ import { addDice, furyApplies, isMelee } from "@/lib/hero/furyDamage";
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo, onReload, fury }: { /** Fury damage while the Hero is in Fury, and the riders they hold */ fury?: { damage: number; riders: string[]; bonuses?: { source: string; dice: string; scope?: string }[] }; bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo, onReload, fury, attackBonus = 0 }: { /** Added to every attack roll: a stance that gives +2 attack */ attackBonus?: number; /** Fury damage while the Hero is in Fury, and the riders they hold */ fury?: { damage: number; riders: string[]; bonuses?: { source: string; dice: string; scope?: string }[] }; bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
@@ -23,7 +23,7 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, a
     <ul className="cs-lo" aria-label="Load out">
       {weapons.map((w, i) => {
         const card = loadoutCard(w, i);
-        const atk = attackModifier(w, traits, proficiencyBonus);
+        const atk = attackModifier(w, traits, proficiencyBonus) + attackBonus;
         const dmg = parseDamage(w.damage);
         const name = card.name || card.slot;
         const flat = dmg?.flat ?? 0;

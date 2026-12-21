@@ -54,7 +54,7 @@ export function Breakdown({ sheet }: { sheet: Sheet }) {
             <h3 className="cs-derived">Only in a state</h3>
             <ul className="row-list">
               {sheet.effects.filter((r) => r.state).map((r, i) => (
-                <li key={i}><span>{r.source}: {r.target === "evasion" ? "Evasion" : r.target === "threshold.major" ? "Major threshold" : "Minor threshold"}</span><span>{r.amount > 0 ? "+" : ""}{r.amount} while {stateLabel(r.state!).toLowerCase()}</span></li>
+                <li key={i}><span>{r.source}: {r.target === "evasion" ? "Evasion" : r.target === "attack" ? "Attack rolls" : r.target === "threshold.major" ? "Major threshold" : "Minor threshold"}</span><span>{r.amount > 0 ? "+" : ""}{r.amount} while {stateLabel(r.state!).toLowerCase()}</span></li>
               ))}
             </ul>
           </>
