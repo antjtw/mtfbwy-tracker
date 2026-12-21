@@ -202,6 +202,8 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       break;
     case "rest.done":
       if (s.rest && !s.rest.done.includes(ctx.user)) s.rest.done.push(ctx.user);
+      // Once every player has rested, the rest closes on its own
+      if (s.rest && ctx.electorate > 0 && s.rest.done.length >= ctx.electorate) { notes.push(`Everyone has taken the ${s.rest.kind} rest`); s.rest = null; }
       break;
     case "rest.clear":
       if (!ctx.gm && !(s.rest && s.rest.proposedBy === ctx.user) && s.rest?.status !== "interrupted") return { ok: false, error: "forbidden" };

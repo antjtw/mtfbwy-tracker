@@ -85,4 +85,12 @@ describe("shared adventure state", () => {
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: " ", value: 3, by: "h" }, player("p1")).ok).toBe(false);
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: "A", value: 99, by: "h" }, player("p1")).ok).toBe(false);
   });
+  it("closes a rest once every player has taken it", () => {
+    let s = go(emptyState(), { type: "rest.start", kind: "short" }, gm).state;
+    for (const u of ["a", "b", "c"]) s = go(s, { type: "rest.done" }, player(u)).state;
+    expect(s.rest?.done).toHaveLength(3);
+    const last = go(s, { type: "rest.done" }, player("d"));
+    expect(last.state.rest).toBeNull();
+    expect(last.notes[0]).toMatch(/Everyone/);
+  });
 });

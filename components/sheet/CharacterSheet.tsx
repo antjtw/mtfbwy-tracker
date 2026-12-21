@@ -442,7 +442,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
               )}
             </>
           )}
-          {rest.status === "started" && <p><strong>A {rest.kind} rest has started.</strong> {!readOnly && <button type="button" className="link-action" onClick={() => setView(rest.kind)}>Take the {rest.kind} rest</button>}</p>}
+          {rest.status === "started" && <p><strong>A {rest.kind} rest has started.</strong> {rest.done.length > 0 && <>{rest.done.length} of {group.electorate} have taken it. </>}{!readOnly && <button type="button" className="link-action" onClick={() => setView(rest.kind)}>Take the {rest.kind} rest</button>}</p>}
           {rest.status === "interrupted" && <p><strong>The {rest.kind} rest was interrupted.</strong> {rest.gives === "short" ? "It counts as a short rest." : "It gives nothing."} {restOpen && !readOnly && <button type="button" className="link-action" onClick={() => setView("short")}>Take the short rest</button>}</p>}
         </section>
       )}
