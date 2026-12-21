@@ -1654,3 +1654,5 @@ html.item-sheet-open { overflow: hidden; }
 .cs-area-result { margin-top: var(--pad-sm); padding: var(--pad-xs) var(--pad-sm); border: 1px solid currentColor; border-radius: 12px; font-size: 16px; line-height: 24px; }
 .cs-area-result p, .cs-area-result ul { margin: 0; }
 .cs-area-result ul { padding-left: var(--pad-md); }
+
+.cs-inc-roll { width: 5.5rem; margin-left: 0.4rem; }

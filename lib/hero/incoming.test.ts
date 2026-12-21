@@ -36,3 +36,20 @@ describe("incoming damage", () => {
     expect(damageResult({ damage: 2, resist: false, reduction: 5, armour: 3 }, t).final).toBe(0);
   });
 });
+
+import { damageMoves, dropTier } from "./incoming";
+describe("damage trigger moves", () => {
+  const t = { minor: 5, major: 10, severe: 15, massive: 20 };
+  it("drops a threshold", () => {
+    expect(dropTier(16, t)).toBe(14);
+    expect(dropTier(22, t)).toBe(19);
+    expect(dropTier(45, t)).toBe(20);
+    expect(dropTier(3, t)).toBe(3);
+    expect(damageResult({ damage: 16, resist: false, reduction: 0, armour: 0, tiersDown: 1 }, t).severity).toBe("major");
+    expect(damageResult({ damage: 16, resist: false, reduction: 0, armour: 2, tiersDown: 1 }, t).final).toBe(12);
+  });
+  it("offers only what the Hero has", () => {
+    const have = new Set(["Stand firm", "Slip the blade"]);
+    expect(damageMoves((n) => have.has(n)).map((m) => m.id)).toEqual(["standfirm", "slip"]);
+  });
+});

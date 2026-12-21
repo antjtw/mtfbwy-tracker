@@ -50,11 +50,34 @@ export interface DamageInput {
   reduction: number;
   /** Armour slots spent: each takes 1 off, last */
   armour: number;
+  /** Thresholds the damage drops by (Stand firm, Mental toughness), applied before armour */
+  tiersDown?: number;
+}
+
+/** Drops damage by one threshold: it lands one step lower, at the top of the tier below. Twice Massive drops to Massive. */
+export function dropTier(damage: number, t: Thresholds): number {
+  if (damage >= t.massive * 2) return t.massive;
+  for (const n of [t.massive, t.severe, t.major, t.minor]) if (damage >= n) return Math.min(damage, n - 1);
+  return damage;
+}
+
+export type DamageMoveId = "standfirm" | "toughness" | "parry" | "slip";
+export interface DamageMove { id: DamageMoveId; label: string; cost: number; text: string; /** a die is rolled and taken off */ roll?: boolean; /** only for Severe or worse */ severeOnly?: boolean }
+
+/** Trigger moves on the damage card, offered only to a Hero who has the feature behind them */
+export function damageMoves(has: (name: string) => boolean): DamageMove[] {
+  const out: DamageMove[] = [];
+  if (has("Stand firm")) out.push({ id: "standfirm", label: "Stand firm", cost: 1, severeOnly: true, text: "Severe or Massive damage drops by one threshold before armour" });
+  if (has("Mental toughness")) out.push({ id: "toughness", label: "Mental toughness", cost: 1, text: "damage drops by one threshold" });
+  if (has("Parry") || has("Duelist")) out.push({ id: "parry", label: "Parry", cost: 0, roll: true, text: "melee only: roll your Sentinel die and take it off the damage" });
+  if (has("Slip the blade")) out.push({ id: "slip", label: "Slip the blade", cost: 0, roll: true, text: "roll your Sentinel die and take it off the damage, then move up to Close range" });
+  return out;
 }
 
 export function damageResult(i: DamageInput, t: Thresholds) {
   const afterResist = i.resist ? Math.floor(i.damage / 2) : i.damage;
-  const afterReduction = Math.max(0, afterResist - Math.max(0, i.reduction));
+  let afterReduction = Math.max(0, afterResist - Math.max(0, i.reduction));
+  for (let n = 0; n < (i.tiersDown ?? 0); n++) afterReduction = dropTier(afterReduction, t);
   const final = Math.max(0, afterReduction - Math.max(0, i.armour));
   const { severity, slots } = severityOf(final, t);
   return { afterResist, afterReduction, final, severity, slots };
