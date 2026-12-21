@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
 import { FOCUS_KEY, MAX_COUNTDOWN, isCountdownKey } from "@/lib/hero/focus";
+import { MAX_SHOTS, isAmmoKey } from "@/lib/hero/ammo";
 import { buildSheet, keysToClear } from "@/lib/hero/sheet";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     if (body.value === 0) delete used[FOCUS_KEY];
     else used[FOCUS_KEY] = 1;
   } else if (typeof body.key === "string" && isCountdownKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_COUNTDOWN) {
+    if (body.value === 0) delete used[body.key];
+    else used[body.key] = body.value as number;
+  } else if (typeof body.key === "string" && isAmmoKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_SHOTS) {
+    // Shots marked on a weapon with a Reload property
     if (body.value === 0) delete used[body.key];
     else used[body.key] = body.value as number;
   } else if (typeof body.key === "string" && /^state:[a-z]+(?:[:-][a-z]+)*$/.test(body.key) && (body.value === 0 || body.value === 1)) {

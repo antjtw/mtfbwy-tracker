@@ -6,13 +6,14 @@ import { attackModifier, parseDamage } from "@/lib/hero/playData";
 import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
 import type { RollAsk } from "./StatsTab";
 import { sign } from "./parts";
+import { ammoKey, reloadOf } from "@/lib/hero/ammo";
 
 /**
  * The loadout cards that open Abilities, Moves: Unarmed attack, Primary weapon, Secondary weapon, as divider-separated rows with no
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo = {}, onReload }: { bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
@@ -25,6 +26,9 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }:
         const dmg = parseDamage(w.damage);
         const name = card.name || card.slot;
         const flat = dmg?.flat ?? 0;
+        const shots = reloadOf(card.tags);
+        const marked = Math.min(shots, ammo[ammoKey(w.id)] ?? 0);
+        const empty = shots > 0 && marked >= shots;
         return (
           <li key={w.id} className="cs-lo-card">
             <div className="cs-lo-head">
@@ -40,9 +44,19 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }:
                 {card.tags.map((t, k) => <li key={`${t}-${k}`} className="cs-lo-tag">{t}</li>)}
               </ul>
             )}
+            {shots > 0 && (
+              <div className="cs-ammo" role="img" aria-label={`${name}: ${shots - marked} of ${shots} shots left`}>
+                {Array.from({ length: shots }, (_, k) => <span key={k} className="cs-shot" data-marked={k < marked || undefined} />)}
+              </div>
+            )}
             {!card.empty && (
               <div className="cs-lo-actions">
-                <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}`} onClick={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk })}>Roll to hit</button>
+                {empty ? (
+                  <button type="button" className="cs-lo-btn" onClick={() => onReload?.(w.id, name, marked)} disabled={!onReload}>Reload (manoeuvre)</button>
+                ) : (
+                  <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}`} onClick={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk, ...(shots > 0 ? { ref: ammoKey(w.id) } : {}) })}>Roll to hit</button>
+                )}
+                {shots > 0 && !empty && marked > 0 && onReload && <button type="button" className="cs-lo-btn ghost" onClick={() => onReload(w.id, name, marked)}>Reload</button>}
                 {dmg && (
                   <button type="button" className="cs-lo-btn ghost" aria-label={`Roll ${name} damage, ${w.damage}`} onClick={() => onRoll({ kind: "die", label: `${name} damage`, modifier: flat, dice: dmg.dice })}>Roll damage</button>
                 )}

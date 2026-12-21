@@ -27,6 +27,7 @@ import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type Secti
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
+import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
 import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
 import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
 import { useSheetSave } from "./useSheetSave";
@@ -136,9 +137,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     }
   };
   // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
-  const onSettled = (out: { effects: { focusToGM: boolean } }, about: { kind: string }) => {
+  const onSettled = (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
     if (about.kind === "attack" || about.kind === "casting") attacked.current = true;
+    if (about.ref && isAmmoKey(about.ref)) {
+      const o = out as unknown as { balance: number; despair: number };
+      const before = latest.current.used[about.ref] ?? 0;
+      if (isLuckyShot(o.balance, o.despair)) feed.post(`${about.label}: Lucky shot, no shot marked`);
+      else { void play.set(about.ref, before + 1); feed.post(`${about.label}: 1 shot marked`, async () => { await play.set(about.ref!, before); }); }
+    }
     const { next, ended, ticked } = tickCountdowns(latest.current.used);
     for (const k of ticked) void play.set(k, next[k]);
     for (const k of ended) feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); });
@@ -420,7 +427,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
-                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll }}
+                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, ammo: play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
               />
             </div>
           </div>

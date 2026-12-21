@@ -351,6 +351,8 @@ export interface LoadoutProps {
   proficiencyBonus: number;
   onChange: (next: Weapon[]) => void;
   onRoll: (ask: RollAsk) => void;
+  ammo?: Record<string, number>;
+  onReload?: (weaponId: string, name: string, marked: number) => void;
 }
 
 const TOP_OF = { abilities: "action", inventory: "inventory", notes: "notes" } as const;

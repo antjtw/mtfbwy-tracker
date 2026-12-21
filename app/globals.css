@@ -1628,3 +1628,8 @@ html.item-sheet-open { overflow: hidden; }
 .cs-countdown-add label { display: inline-flex; gap: var(--pad-2xs); align-items: center; }
 .cs-countdown-add input { min-height: 36px; width: 9ch; }
 .cs-countdown-add input[type="number"] { width: 5ch; }
+
+/* Ammunition: one small box per shot, smaller than a slot */
+.cs-ammo { display: flex; flex-wrap: wrap; gap: var(--pad-3xs); margin: var(--pad-2xs) 0; }
+.cs-shot { width: 12px; height: 12px; border: 1px solid currentColor; border-radius: 2px; box-sizing: border-box; }
+.cs-shot[data-marked] { background: currentColor; }

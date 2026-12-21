@@ -22,6 +22,8 @@ type Phase = "idle" | "rolling" | "awaiting" | "resolved";
 export interface RollRequest {
   /** Changes with every request, so asking twice for the same check still opens it */
   id: number;
+  /** What this roll belongs to on the sheet (an ammunition key), handed back when the roll settles */
+  ref?: string;
   label: string;
   /** What sort of roll this is, for the title: "Make a skill roll", "Make a saving roll". A class die uses its own name. */
   kind: "skill" | "saving" | "trait" | "attack" | "casting" | "die";
@@ -42,7 +44,7 @@ interface Props {
   wpMax: number;
   request?: RollRequest | null;
   /** Told once each time a roll settles, with the kind of roll, so the sheet can move the Focus and tick Countdowns */
-  onSettled?: (out: SettledRoll, about: { kind: string; label: string }) => void;
+  onSettled?: (out: SettledRoll, about: { kind: string; label: string; ref?: string }) => void;
   /** Sets the number of marked Willpower slots on the sheet */
   setWillpower: (marked: number) => void;
   /** Adds Despair to the character's pool; resolves with the server's figure, or null if it couldn't be saved */
@@ -121,6 +123,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
   const focusRoll = useRef(false);
   const autoRoll = useRef<RollOptions | null>(null);
   const titleId = useId();
+  const askRef = useRef<string | undefined>(undefined);
 
   const awaiting = phase === "awaiting";
   const locked = phase === "rolling" || awaiting;
@@ -168,6 +171,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
     setOpen(true);
     if (busy.current || phaseRef.current === "rolling" || phaseRef.current === "awaiting") return; // finish the roll in hand first
     setLabel(request.label);
+    askRef.current = request.ref;
     setAction(request.kind === "die" ? request.label : request.kind);
     setBaseMod(request.modifier);
     setExtraMod("0");
@@ -365,7 +369,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, s
     if (despairNote) notes.push(despairNote);
     if (w.exhausted && w.changed) notes.push("Every Willpower slot is marked.");
     setApplied(notes);
-    onSettled?.(out, { kind: action, label });
+    onSettled?.(out, { kind: action, label, ref: askRef.current });
     const dice = `${out.balance} + ${out.despair}${mod ? ` ${sign(mod)}` : ""}${penaltyUsed ? ` − ${penaltyUsed}` : ""}${out.advantage.length ? ` + A(${out.advantage.join(", ")})` : ""}${out.disadvantage.length ? ` − D(${out.disadvantage.join(", ")})` : ""}`;
     setLog((l) => [`${label ? `${label}: ` : ""}${dice} = ${out.total} · ${out.label}${extrasNote ? `; ${extrasNote}` : ""}`, ...l].slice(0, 6));
     fadeLater();
