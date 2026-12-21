@@ -1,4 +1,5 @@
 "use client";
+import { speciesOf } from "@/lib/hero/halfHuman";
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -8,6 +9,7 @@ import { CAREER_BLURBS, ORIGIN_BLURBS, SPECIES_BLURBS } from "@/lib/hero/data/bl
 import { CAREER_FEATURES, ORIGIN_FEATURES, SPECIES_FEATURES } from "@/lib/hero/data/features";
 import { ancestryOf } from "@/lib/hero/ancestry";
 import { bookOf, SPECIES_BY_BOOK, type Book } from "@/lib/hero/data/species";
+import { HalfHumanPicker } from "./HalfHumanPicker";
 import { AncestryPicker } from "./AncestryPicker";
 import { careerAllowed, originAllowed, packOfBook, pathAllowed } from "@/lib/hero/packs";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREERS, ORIGINS, PATHS, PATH_BY_ID, SPECIES_BY_ID, CAREER_BY_ID, ORIGIN_BY_ID } from "@/lib/hero/data";
@@ -187,7 +189,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
     }
   }
 
-  const species = SPECIES_BY_ID[hero.species.id];
+  const species = speciesOf(hero.species);
   const sub = species?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
   const origin = ORIGIN_BY_ID[hero.origin.id];
   const path = PATH_BY_ID[hero.path.id];
@@ -259,7 +261,7 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
 
   /** Pages where picking an option is the whole decision: no Continue button, the link moves on */
   const autoAdvance =
-    ((step === "species" || step === "origin" || step === "career") && part.kind !== "languages" && (part.kind !== "choice" || (part.choice.kind === "skill" ? part.choice.n === 1 : part.choice.kind === "text" ? isLanguageChoice(part.choice.id) : true))) ||
+    ((step === "species" || step === "origin" || step === "career") && part.kind !== "languages" && part.kind !== "otherhalf" && (part.kind !== "choice" || (part.choice.kind === "skill" ? part.choice.n === 1 : part.choice.kind === "text" ? isLanguageChoice(part.choice.id) : true))) ||
     (step === "path" && part.kind !== "pathskills") ||
     step === "adventure";
 
@@ -314,7 +316,9 @@ export function Builder({ playerId, playerName, adventures, edit, cards, mine, p
         )}
 
         {step === "species" && (
-          part.kind === "kind" && species?.subspecies ? (
+          part.kind === "otherhalf" ? (
+            <HalfHumanPicker value={hero.species} onChange={(next, reset) => patch((h) => ({ ...h, species: next, ...(reset ? { choices: dropChoices(h, "species:", "subspecies:") } : {}) }))} />
+          ) : part.kind === "kind" && species?.subspecies ? (
             <AncestryPicker
               species={species}
               value={hero.species}
@@ -553,7 +557,7 @@ function TraitStep({ hero, d, setHero }: { hero: Hero; d: ReturnType<typeof comp
 }
 
 function Review({ hero, d, adventure, editing, characterId, hideAdventure, onChange }: { onChange: (step: StepKey) => void; hero: Hero; d: ReturnType<typeof computeHero>; adventure: string; hideAdventure?: boolean; editing: boolean; characterId?: string }) {
-  const species = SPECIES_BY_ID[hero.species.id];
+  const species = speciesOf(hero.species);
   const sub = species?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
   const path = PATH_BY_ID[hero.path.id];
   const arch = path?.archetypes.find((a) => a.id === hero.path.archetypeId);

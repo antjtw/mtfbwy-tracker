@@ -183,6 +183,7 @@ export const SPECIES_LANGUAGES: Record<string, { speaks: string[]; understands?:
   Nautolan: { speaks: ["Galactic Basic", "Nautila"] },
   Lasat: { speaks: ["Galactic Basic", "Lasat"] },
   Trandoshan: { speaks: ["Dosh", "Galactic Basic"] },
+  Umbaran: { speaks: ["Galactic Basic", "Umbaran"] },
   Zabrak: { speaks: ["Galactic Basic", "Zabraki"] },
   Kalleran: { speaks: ["Galactic Basic", "Kall"] },
   Nikto: { speaks: ["Galactic Basic", "Nikto"] },

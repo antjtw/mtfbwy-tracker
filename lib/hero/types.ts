@@ -174,7 +174,15 @@ export interface InventoryItem {
 export interface Hero {
   rulesVersion: string;
   startingLevel: number;
-  species: { id: string; subspeciesId?: string; /** Mixed ancestry: the second ancestral origin (the first gives the trait increase, this one the proficiency or feature) */ mixedWithId?: string };
+  species: { id: string; subspeciesId?: string; /** Mixed ancestry: the second ancestral origin (the first gives the trait increase, this one the proficiency or feature) */ mixedWithId?: string;
+    /** Half-human: the species of the other parent (never Human) */
+    otherHalfId?: string;
+    /** Half-human: which of the other half's trait increases moves, and to which trait */
+    redirect?: { from: Trait; to: Trait };
+    /** Half-human: one further feature the GM has removed, with the GM's note */
+    removedFeature?: string;
+    removedNote?: string;
+  };
   origin: { id: string };
   path: { id: string; archetypeId: string };
   career: { id: string };

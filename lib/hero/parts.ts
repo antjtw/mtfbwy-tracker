@@ -1,5 +1,7 @@
+import { speciesOf } from "./halfHuman";
 import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { ancestryOf } from "./ancestry";
+import { halfHumanProblems, isHalfHuman } from "./halfHuman";
 import { careerKey, choiceKey, originKey, pathKey, speciesKey, subspeciesKey } from "./engine";
 import { choiceProblems, stepProblems, type StepKey } from "./steps";
 import { isLanguageChoice } from "./data/languages";
@@ -12,6 +14,8 @@ import type { Choice, Hero } from "./types";
 export type Part =
   | { key: "pick"; kind: "pick" }
   | { key: "kind"; kind: "kind" }
+  /** Half-human only: the other parent's species, which of its increases moves, and any feature the GM removes */
+  | { key: "otherhalf"; kind: "otherhalf" }
   | { key: "archetype"; kind: "archetype" }
   | { key: "pathskills"; kind: "pathskills" }
   | { key: string; kind: "choice"; sourceKey: string; choice: Choice; from: string }
@@ -52,12 +56,13 @@ const choiceParts = (prefix: string, sourceKey: string, from: string, choices: r
 /** The pages a step is made of, given what has been chosen so far. Steps with a single page return just the first. */
 export function partsFor(hero: Hero, step: StepKey): Part[] {
   if (step === "species") {
-    const sp = SPECIES_BY_ID[hero.species.id];
+    const sp = speciesOf(hero.species);
     if (!sp) return [PICK];
     const anc = ancestryOf(hero);
     const sub = anc.source;
     return [
       PICK,
+      ...(isHalfHuman(hero.species) ? [{ key: "otherhalf", kind: "otherhalf" } as Part] : []),
       ...(sp.subspecies ? [{ key: "kind", kind: "kind" } as Part] : []),
       ...choiceParts("s", speciesKey(sp.id), sp.name, sp.choices),
       ...(sub && anc.primary ? choiceParts("k", subspeciesKey(sp.id, anc.primary.id), sub.name, sub.choices) : []),
@@ -91,13 +96,14 @@ export function partProblems(hero: Hero, step: StepKey, part: Part): string[] {
     const chosen = path ? [hero.choices[choiceKey(pathKey(path.id), "skills")]].flat().filter(Boolean) : [];
     return chosen.length === 2 ? [] : [`Choose 2 skills (you have ${chosen.length})`];
   }
+  if (part.kind === "otherhalf") return halfHumanProblems(hero.species);
   if (part.kind === "kind") {
-    const sp = SPECIES_BY_ID[hero.species.id];
+    const sp = speciesOf(hero.species);
     const anc = ancestryOf(hero);
     if (!anc.primary) return [`Choose ${(sp?.subspeciesLabel ?? "a kind").toLowerCase()}`];
     return anc.problem ? [anc.problem] : [];
   }
-  if (step === "species") return SPECIES_BY_ID[hero.species.id] ? [] : ["Choose a species"];
+  if (step === "species") return speciesOf(hero.species) ? [] : ["Choose a species"];
   if (step === "origin") return ORIGIN_BY_ID[hero.origin.id] ? [] : ["Choose an origin"];
   if (step === "career") return CAREER_BY_ID[hero.career.id] ? [] : ["Choose a career"];
   if (step === "path") return PATH_BY_ID[hero.path.id] ? [] : ["Choose a path"];
@@ -112,8 +118,9 @@ export function firstOpenPart(hero: Hero, step: StepKey): Part {
 
 /** Heading and lead line for a page */
 export function partCopy(part: Part, hero: Hero, step: StepKey): { title: string; lede: string } | null {
+  if (part.kind === "otherhalf") return { title: "Select the other half", lede: "Which species is your non-Human parent?" };
   if (part.kind === "kind") {
-    const sp = SPECIES_BY_ID[hero.species.id];
+    const sp = speciesOf(hero.species);
     const label = (sp?.subspeciesLabel ?? "kind").toLowerCase();
     return { title: `Select your ${label}`, lede: `Which kind of ${sp?.name ?? "species"} are you?` };
   }

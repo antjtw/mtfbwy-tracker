@@ -143,6 +143,11 @@ export const SPECIES: readonly Species[] = [
   }),
   species("Tiss’shar", 3, [t("PRE")], { choices: [oneOf("Negotiation", "Deception")] }),
   species("Iktotchi", 3, [t("PRE"), sk("Perception")], { notes: ["Flicker of foresight and Touch of minds are on the sheet as features"] }),
+  species("Umbaran", 3, [t("INT"), t("PRE")], {
+    choices: [{ id: "skill", label: "Deception, Insight, Perception or Technology", kind: "skill", n: 1, options: ["Deception", "Insight", "Perception", "Technology"] }],
+  }),
+  // The other half is chosen in a second step (hero.species.otherHalfId); see halfHuman.ts for what it takes from that species
+  species("Half-human", 3, []),
   species("Droid, second class", 2, [t("INT")], { id: "droid-2", notes: ["Small", "4 module slots", "Cannot wear armour"] }),
   species("Droid, third class", 3, [t("INT")], { id: "droid-3", choices: [{ id: "languages", label: "Five extra languages", kind: "text" }], notes: ["3 module slots"] }),
   species("Droid, fourth class", 3, [t("STR"), t("AGI")], { id: "droid-4", notes: ["2 module slots", "Plating armour 2"] }),
@@ -169,7 +174,7 @@ const BOOK_OF: Record<string, Book> = {};
 const put = (book: Book, ...names: string[]) => names.forEach((n) => { BOOK_OF[n] = book; });
 put("Core rules", "Human", "Bith", "Cerean", "Rodian", "Twi’lek", "Wookiee");
 put("Myths and Fables", "Chironian");
-put("B. Clandis and V. Khargon’s Unlikely Intergalactic Collection", "Anzellan", "Besalisk", "Clawdite", "Dashade", "Kalleran", "Kiffar", "Lasat", "Mon Calamari", "Nautolan", "Nikto", "Tiss’shar", "Trandoshan", "Zabrak");
+put("B. Clandis and V. Khargon’s Unlikely Intergalactic Collection", "Anzellan", "Besalisk", "Clawdite", "Dashade", "Kalleran", "Kiffar", "Lasat", "Mon Calamari", "Nautolan", "Nikto", "Tiss’shar", "Trandoshan", "Umbaran", "Half-human", "Zabrak");
 put("The Essential Guide to Droids", "Droid, second class", "Droid, third class", "Droid, fourth class");
 put("Beyond the Stormwall", "Evereni", "Ikkrukkian", "Kage", "Pooba", "Tynnan", "Vintian");
 put("Allies and adversaries", "Iktotchi", "Aqualish", "Barabel", "Gand", "Pantoran", "Pkorian", "Togorian", "Tusken");

@@ -1,3 +1,4 @@
+import { halfHumanProblems, speciesOf } from "./halfHuman";
 import { ancestryOf } from "./ancestry";
 import { equippedArmour } from "./equipment";
 import { tierOf } from "./tier";
@@ -122,7 +123,7 @@ const ordinalTier = (t: 0 | 1 | 2 | 3): 1 | 2 | 3 => (t === 0 ? 1 : t);
 /** Computes everything for a Hero as it stands after `log` (levels 2 and up) */
 function build(hero: Hero, log: readonly LevelEntry[]): Built {
   const issues: Issue[] = [];
-  const species = SPECIES_BY_ID[hero.species.id];
+  const species = speciesOf(hero.species);
   const origin = ORIGIN_BY_ID[hero.origin.id];
   const path = PATH_BY_ID[hero.path.id];
   const career = CAREER_BY_ID[hero.career.id];
@@ -130,6 +131,7 @@ function build(hero: Hero, log: readonly LevelEntry[]): Built {
   const tier = tierOf(characterLevel);
 
   if (!species) issues.push({ code: "missing", message: "Choose a species" });
+  for (const m of halfHumanProblems(hero.species)) issues.push({ code: "choice", message: m });
   if (!origin) issues.push({ code: "missing", message: "Choose an origin" });
   if (!path) issues.push({ code: "missing", message: "Choose a path" });
   if (path && !path.archetypes.some((a) => a.id === hero.path.archetypeId && !a.locked)) {

@@ -1,3 +1,4 @@
+import { speciesOf } from "./halfHuman";
 import { SPECIES_BY_ID } from "./data/species";
 import type { Hero, Source } from "./types";
 
@@ -23,7 +24,7 @@ export interface Ancestry {
  * either is spoken. Everything else comes from the species. `subspeciesId` holds the trait origin, `mixedWithId` the other.
  */
 export function ancestryOf(hero: Pick<Hero, "species">): Ancestry {
-  const sp = SPECIES_BY_ID[hero.species.id];
+  const sp = speciesOf(hero.species);
   const primary = sp?.subspecies?.find((s) => s.id === hero.species.subspeciesId);
   if (!sp || !primary) return { name: "" };
   const mixedId = hero.species.mixedWithId;

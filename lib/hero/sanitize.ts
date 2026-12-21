@@ -14,7 +14,12 @@ export function sanitizeHero(raw: unknown): Hero | null {
   const r = raw as Record<string, any>;
   const h = emptyHero();
   h.rulesVersion = RULES_VERSION;
-  h.species = { id: str(r.species?.id, 60), subspeciesId: r.species?.subspeciesId ? str(r.species.subspeciesId, 60) : undefined, ...(r.species?.mixedWithId ? { mixedWithId: str(r.species.mixedWithId, 60) } : {}) };
+  h.species = { id: str(r.species?.id, 60), subspeciesId: r.species?.subspeciesId ? str(r.species.subspeciesId, 60) : undefined, ...(r.species?.mixedWithId ? { mixedWithId: str(r.species.mixedWithId, 60) } : {}),
+    ...(r.species?.otherHalfId ? { otherHalfId: str(r.species.otherHalfId, 60) } : {}),
+    ...(r.species?.redirect && TRAITS.includes(r.species.redirect.from) && TRAITS.includes(r.species.redirect.to) ? { redirect: { from: r.species.redirect.from, to: r.species.redirect.to } } : {}),
+    ...(r.species?.removedFeature ? { removedFeature: str(r.species.removedFeature, 80) } : {}),
+    ...(r.species?.removedNote ? { removedNote: str(r.species.removedNote, 300) } : {}),
+  };
   h.origin = { id: str(r.origin?.id, 60) };
   h.path = { id: str(r.path?.id, 60), archetypeId: str(r.path?.archetypeId, 60) };
   h.career = { id: str(r.career?.id, 60) };

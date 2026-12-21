@@ -1671,6 +1671,63 @@
    "updated": "16 Dec 2026",
    "release": "v1.2",
    "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "umbaran",
+   "name": "Umbaran",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Pale, bluish near-humans from the fog-bound world of Umbara, whose castes scheme without rest for a higher rank. Their technology is far ahead of most of the galaxy, and their sunken, colourless eyes are made for the dark.",
+   "facts": {
+    "Ancestral origin": "Umbara. A shadowed world in the Ghost Nebula",
+    "Trait increases": "Intellect (INT) +1 and Presence (PRE) +1",
+    "Species Damage Threshold": "3",
+    "Size": "Medium. You can squeeze through small spaces",
+    "Height": "Around 1.7m in height on average",
+    "Movement": "You can cover from Far to Close easily, around 9m. Swimming or climbing takes twice as long",
+    "Lifespan": "Around 80 years, reach adulthood in late teens and are considered venerable from 60"
+   },
+   "languages": "Galactic Basic and Umbaran",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Shadow-born eyes",
+     "text": "You have Enhanced vision. However, you have disadvantage on Perception rolls that rely on sight while in direct sunlight or in the glare of a flash or floodlight"
+    },
+    {
+     "name": "Shadow people",
+     "text": "You may attempt to become Hidden while you are only Lightly Obscured by Dim Light"
+    },
+    {
+     "name": "Umbaran specialisation",
+     "text": "Proficiency in Deception, Insight, Perception or Technology (your choice)"
+    }
+   ],
+   "updated": "21 Dec 2026",
+   "release": "v1.2",
+   "source": "Luminous Beings Collection"
+  },
+  {
+   "id": "half-human",
+   "name": "Half-human",
+   "book": "B. Clandis and V. Khargon’s Unlikely Intergalactic Collection",
+   "blurb": "Some Heroes grow up between two worlds, with a Human parent and a parent from somewhere else. They carry a little of both, and the galaxy rarely lets them forget it. Needs your GM's agreement.",
+   "facts": {
+    "Parentage": "One Human parent and one parent of another playable species, your other half. Name both on your sheet",
+    "Trait increases": "The trait increases of your other half. You may move one of them to any trait of your choice. Both increases cannot land on the same trait",
+    "Species Damage Threshold": "3, or the threshold of your other half if it is lower",
+    "Size, Height, Movement and Lifespan": "As your other half"
+   },
+   "languages": "Galactic Basic and the language of your other half",
+   "kinds": null,
+   "features": [
+    {
+     "name": "Defiant",
+     "text": "Once per short rest, add 1d4 to any unsuccessful action roll"
+    }
+   ],
+   "updated": "21 Dec 2026",
+   "release": "v1.2",
+   "source": "Luminous Beings Collection"
   }
  ]
 }
