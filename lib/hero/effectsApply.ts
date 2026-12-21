@@ -6,8 +6,8 @@ import { otherHalfOf } from "./halfHuman";
 import type { Hero, Trait } from "./types";
 
 /** Targets the sheet adds up as plain numbers */
-export type SumTarget = "evasion" | "threshold.minor" | "threshold.major" | "attack";
-const SUM_TARGETS: readonly string[] = ["evasion", "threshold.minor", "threshold.major", "attack"];
+export type SumTarget = "evasion" | "threshold.minor" | "threshold.major" | "attack" | "speed";
+const SUM_TARGETS: readonly string[] = ["evasion", "threshold.minor", "threshold.major", "attack", "speed"];
 
 /** One number an ability adds to the sheet. Without a state it is always on; with one it counts only while that state is on. */
 export interface EffectRow {

@@ -171,11 +171,13 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                       const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
                       const used = play.used[key] ?? 0;
                       const max = a.uses ?? 1;
-                      const cost = fury ? 1 : costOf(a.cost);
+                      // Adrenaline surge marks 1 more Willpower on entering Fury
+                      const surge = fury && sheet.abilities.some((x) => x.name === "Adrenaline surge");
+                      const cost = fury ? 1 + (surge ? 1 : 0) : costOf(a.cost);
                       // Entering Fury marks 1 Willpower, spends a use and puts the Hero in the Fury state until they end it
                       const onUse = () => act({
                         name: fury ? "Entered Fury" : a.name, cost, useKey: key, used, max,
-                        ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage` } : {}),
+                        ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
                       });
                       return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={fury ? furyHeld : null} locked={play.readOnly} />;
                     })()}

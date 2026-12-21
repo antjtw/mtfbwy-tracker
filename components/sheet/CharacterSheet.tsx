@@ -99,7 +99,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const inFury = !!play.used["state:fury"];
   const dying = activeConditions.includes("dying");
   const sp = speedFactor(activeConditions);
-  const speed = { metres: Math.floor(sheet.speed.metres * sp.factor * 10) / 10, squares: Math.floor(sheet.speed.squares * sp.factor), why: sp.why };
+  // Speed abilities that hold only in a state (Adrenaline surge in Fury) are added while the state is on, then conditions halve or stop it
+  const speedBonus = sheet.effects.filter((r) => r.target === "speed" && (!r.state || !!play.used[`state:${r.state}`])).reduce((n, r) => n + r.amount, 0);
+  const speedBase = sheet.speed.metres + speedBonus;
+  const speed = { metres: Math.floor(speedBase * sp.factor * 10) / 10, squares: Math.floor(Math.round(speedBase / 1.5) * sp.factor), why: sp.why };
   const unconscious = activeConditions.includes("unconscious");
 
   /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
