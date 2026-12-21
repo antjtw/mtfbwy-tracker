@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { emptyState, normalise, reduce, restOutcome, type Action, type AdventureState } from "./adventureState";
+
+const player = (user: string, electorate = 4) => ({ user, gm: false, electorate });
+const gm = { user: "gm", gm: true, electorate: 4 };
+const go = (s: AdventureState, a: Action, c = player("p1")) => {
+  const r = reduce(s, a, c);
+  if (!r.ok) throw new Error(r.error);
+  return r;
+};
+
+describe("shared adventure state", () => {
+  it("reads an empty record as a fresh table", () => {
+    expect(normalise({})).toEqual(emptyState());
+    expect(normalise(null).focus.holder).toBe("heroes");
+  });
+  it("ticks Countdowns on every Hero roll, ends them at zero and passes the Focus on a failure", () => {
+    let s = go(emptyState(), { type: "countdown.add", id: "a", label: "Wrath", value: 2, by: "h1" }).state;
+    s = go(s, { type: "countdown.add", id: "b", label: "Assess", value: 4, by: "h2" }).state;
+    const r1 = go(s, { type: "roll", failed: false }, player("p2"));
+    expect(r1.state.countdowns.map((c) => c.value)).toEqual([1, 3]);
+    const r2 = go(r1.state, { type: "roll", failed: true });
+    expect(r2.state.countdowns.map((c) => c.label)).toEqual(["Assess"]);
+    expect(r2.notes).toContain("Wrath ended");
+    expect(r2.state.focus.holder).toBe("gm");
+  });
+  it("starts a rest on a majority or a tie, the proposer counting as yes", () => {
+    expect(restOutcome({ a: true }, 4)).toBe("voting");
+    expect(restOutcome({ a: true, b: true }, 4)).toBe("started");
+    expect(restOutcome({ a: true, b: false, c: false, d: false }, 4)).toBe("refused");
+    expect(restOutcome({ a: true }, 1)).toBe("started");
+    let s = go(emptyState(), { type: "rest.propose", kind: "short" }).state;
+    expect(s.rest?.status).toBe("voting");
+    s = go(s, { type: "rest.vote", yes: true }, player("p2")).state;
+    expect(s.rest?.status).toBe("started");
+  });
+  it("calls a rest off when the vote is lost", () => {
+    let s = go(emptyState(), { type: "rest.propose", kind: "full" }, player("p1", 3)).state;
+    s = go(s, { type: "rest.vote", yes: false }, player("p2", 3)).state;
+    const r = go(s, { type: "rest.vote", yes: false }, player("p3", 3));
+    expect(r.state.rest).toBeNull();
+  });
+  it("lets only the GM start, interrupt and switch ammunition; an interrupted full rest counts as short", () => {
+    expect(reduce(emptyState(), { type: "rest.start", kind: "short" }, player("p1")).ok).toBe(false);
+    expect(reduce(emptyState(), { type: "ammo", on: false }, player("p1")).ok).toBe(false);
+    expect(reduce(emptyState(), { type: "rest.propose", kind: "short" }, gm).ok).toBe(false);
+    let s = go(emptyState(), { type: "rest.start", kind: "full" }, gm).state;
+    s = go(s, { type: "rest.interrupt" }, gm).state;
+    expect(s.rest).toMatchObject({ status: "interrupted", gives: "short" });
+    s = go(emptyState(), { type: "rest.start", kind: "short" }, gm).state;
+    expect(go(s, { type: "rest.interrupt" }, gm).state.rest?.gives).toBe("none");
+    expect(go(emptyState(), { type: "ammo", on: false }, gm).state.ammo).toBe(false);
+  });
+  it("rejects bad Countdowns", () => {
+    expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: " ", value: 3, by: "h" }, player("p1")).ok).toBe(false);
+    expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: "A", value: 99, by: "h" }, player("p1")).ok).toBe(false);
+  });
+});

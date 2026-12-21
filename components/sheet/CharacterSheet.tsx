@@ -27,6 +27,7 @@ import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type Secti
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
+import { useSharedState } from "./useSharedState";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
 import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
 import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
@@ -111,46 +112,86 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const furyDmg = furyDamage(sheet.level);
   // Marking the last Hit Point slot ends Fury, and says so
 
-  // Focus: the Heroes hold it until one fails; then it passes to the GM, who hands it back
-  const gmFocus = gmHoldsFocus(play.used);
+  // Focus, Countdowns and rests are shared by the whole table when this Hero is in an adventure; on its own the sheet keeps its own
+  const group = useSharedState(readOnly ? undefined : shared?.key);
+  const sh = group.state;
+  const gmFocus = sh ? sh.focus.holder === "gm" : gmHoldsFocus(play.used);
+  const cds: { key: string; label: string; value: number }[] = sh ? sh.countdowns.map((c) => ({ key: c.id, label: c.label, value: c.value })) : countdownsOf(play.used);
   const attacked = useRef(false); // an attack or casting roll was made during this Focus
   const [sustain, setSustain] = useState(false);
   const [cdLabel, setCdLabel] = useState("");
   const [cdValue, setCdValue] = useState("4");
   const latest = useRef({ used: play.used, inFury, gmFocus });
   latest.current = { used: play.used, inFury, gmFocus };
+  const holderLine = (toGM: boolean) => (toGM ? "the GM holds the Focus" : "the Heroes hold the Focus");
   const setFocus = async (toGM: boolean, why: string) => {
-    if (!(await play.set(FOCUS_KEY, toGM ? 1 : 0))) return;
-    if (toGM) {
-      if (latest.current.inFury && !attacked.current) setSustain(true);
-    } else { attacked.current = false; setSustain(false); }
-    feed.post(`${why}: ${toGM ? "the GM holds the Focus" : "the Heroes hold the Focus"}`, async () => { await play.set(FOCUS_KEY, toGM ? 0 : 1); setSustain(false); });
+    const ok = sh ? (await group.send({ type: "focus", holder: toGM ? "gm" : "heroes" })) !== null : await play.set(FOCUS_KEY, toGM ? 1 : 0);
+    if (!ok) return;
+    feed.post(`${why}: ${holderLine(toGM)}`, async () => { if (sh) await group.send({ type: "focus", holder: toGM ? "heroes" : "gm" }); else await play.set(FOCUS_KEY, toGM ? 0 : 1); });
   };
+  // Losing the Focus in Fury without an attack asks to sustain it; getting the Focus back starts a fresh count
+  const ready = !shared?.key || sh !== null;
+  const prevGm = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    const was = prevGm.current;
+    prevGm.current = gmFocus;
+    if (was === null || was === gmFocus) return;
+    if (gmFocus) { if (inFury && !attacked.current && !readOnly) setSustain(true); }
+    else { attacked.current = false; setSustain(false); }
+  }, [gmFocus, ready, inFury, readOnly]);
   const startCountdown = async () => {
     const label = cdLabel.trim();
     const n = Math.max(1, Math.min(MAX_COUNTDOWN, parseInt(cdValue, 10) || 0));
     if (!label || !n) return;
+    if (sh) {
+      const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `c${Date.now()}`;
+      if ((await group.send({ type: "countdown.add", id, label, value: n, by: ch.id })) === null) return;
+      setCdLabel("");
+      feed.post(`Countdown started: ${label} (${n})`, async () => { await group.send({ type: "countdown.end", id }); });
+      return;
+    }
     const key = countdownKey(label);
     if (await play.set(key, n)) {
       setCdLabel("");
       feed.post(`Countdown started: ${label} (${n})`, async () => { await play.set(key, 0); });
     }
   };
+  const endCountdown = async (c: { key: string; label: string; value: number }) => {
+    if (sh) {
+      const mine = sh.countdowns.find((x) => x.id === c.key);
+      if ((await group.send({ type: "countdown.end", id: c.key })) === null) return;
+      feed.post(`${c.label} ended by hand`, async () => { if (mine) await group.send({ type: "countdown.add", id: mine.id, label: mine.label, value: mine.value, by: mine.by }); });
+    } else {
+      await play.set(c.key, 0);
+      feed.post(`${c.label} ended by hand`, async () => { await play.set(c.key, c.value); });
+    }
+  };
   // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
-  const onSettled = (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
+  const onSettled = async (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
     if (about.kind === "attack" || about.kind === "casting") attacked.current = true;
-    if (about.ref && isAmmoKey(about.ref)) {
+    if (about.ref && isAmmoKey(about.ref) && sh?.ammo !== false) {
       const o = out as unknown as { balance: number; despair: number };
       const before = latest.current.used[about.ref] ?? 0;
       if (isLuckyShot(o.balance, o.despair)) feed.post(`${about.label}: Lucky shot, no shot marked`);
       else { void play.set(about.ref, before + 1); feed.post(`${about.label}: 1 shot marked`, async () => { await play.set(about.ref!, before); }); }
+    }
+    if (sh) {
+      const notes = await group.send({ type: "roll", failed: out.effects.focusToGM });
+      for (const n of notes ?? []) feed.post(n);
+      return;
     }
     const { next, ended, ticked } = tickCountdowns(latest.current.used);
     for (const k of ticked) void play.set(k, next[k]);
     for (const k of ended) feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); });
     if (out.effects.focusToGM && !latest.current.gmFocus) void setFocus(true, "Roll failed");
   };
+  // A rest the table voted for, or the GM called
+  const rest = sh?.rest ?? null;
+  const restOpen: "short" | "full" | null = rest?.status === "started" ? rest.kind : rest?.status === "interrupted" && rest.gives === "short" ? "short" : null;
+  const voter = !!sh && !group.gm && !readOnly;
+  const voted = rest?.votes ? Object.keys(rest.votes).length : 0;
   const lastHp = useRef(ch.hp_used);
   useEffect(() => {
     const was = lastHp.current;
@@ -197,14 +238,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
       <section className="cs-focus" aria-label="Focus and Countdowns">
         <p className="cs-focus-line" role="status">
-          <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}
+          <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}{sh ? " (shared with the table)" : ""}
           {!readOnly && <button type="button" className="link-action" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>}
         </p>
-        {countdownsOf(play.used).length > 0 && (
+        {cds.length > 0 && (
           <ul className="cs-countdowns" aria-label="Countdowns">
-            {countdownsOf(play.used).map((c) => (
+            {cds.map((c) => (
               <li key={c.key}><span>{c.label}</span> <strong>{c.value}</strong>
-                {!readOnly && <button type="button" className="link-action" aria-label={`End ${c.label}`} onClick={async () => { await play.set(c.key, 0); feed.post(`${c.label} ended by hand`, async () => { await play.set(c.key, c.value); }); }}>End</button>}
+                {!readOnly && <button type="button" className="link-action" aria-label={`End ${c.label}`} onClick={() => void endCountdown(c)}>End</button>}
               </li>
             ))}
           </ul>
@@ -217,6 +258,21 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           </form>
         )}
       </section>
+
+      {rest && sh && (
+        <section className="cs-rest-banner" aria-label="Rest" role="status">
+          {rest.status === "voting" && (
+            <>
+              <p><strong>A {rest.kind} rest has been proposed.</strong> {voted} of {group.electorate} players have voted. It starts on a majority or a tie.</p>
+              {voter && !(group.me in rest.votes) && (
+                <p><button type="button" className="link-action" onClick={() => void group.send({ type: "rest.vote", yes: true })}>Vote yes</button> <button type="button" className="link-action" onClick={() => void group.send({ type: "rest.vote", yes: false })}>Vote no</button></p>
+              )}
+            </>
+          )}
+          {rest.status === "started" && <p><strong>A {rest.kind} rest has started.</strong> {!readOnly && <button type="button" className="link-action" onClick={() => setView(rest.kind)}>Take the {rest.kind} rest</button>}</p>}
+          {rest.status === "interrupted" && <p><strong>The {rest.kind} rest was interrupted.</strong> {rest.gives === "short" ? "It counts as a short rest." : "It gives nothing."} {restOpen && !readOnly && <button type="button" className="link-action" onClick={() => setView("short")}>Take the short rest</button>}</p>}
+        </section>
+      )}
 
       {sustain && inFury && !readOnly && (
         <div className="cs-fury" role="alert">
@@ -253,7 +309,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           play={play}
           notes={notes}
           onNotes={(text) => { setNotes(text); save({ notes: text }); }}
-          onDone={() => { setView("sheet"); setOverview(true); }}
+          onDone={() => { setView("sheet"); setOverview(true); if (sh?.rest?.status === "started" || sh?.rest?.status === "interrupted") void group.send({ type: "rest.done" }); }}
         />
       ) : view === "breakdown" ? (
         <>
@@ -427,13 +483,13 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
-                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, ammo: play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
+                loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, ammo: sh?.ammo === false ? undefined : play.used, onReload: (id, name, marked) => { const k = ammoKey(id); void play.set(k, 0); feed.post(`${name}: reloaded (manoeuvre). Needs ammunition or a power cell in your inventory or within Close range`, async () => { await play.set(k, marked); }); } }}
               />
             </div>
           </div>
           <p className="cs-more-links">
-            {!readOnly && <button type="button" className="link-action" onClick={() => setView("short")}>Short rest</button>}
-            {!readOnly && <button type="button" className="link-action" onClick={() => setView("full")}>Full rest</button>}
+            {!readOnly && <button type="button" className="link-action" onClick={() => { if (!sh || group.gm || restOpen === "short") setView("short"); else void group.send({ type: "rest.propose", kind: "short" }).then((n) => n && n.forEach((x) => feed.post(x))); }}>{sh && !group.gm && restOpen !== "short" ? "Propose a short rest" : "Short rest"}</button>}
+            {!readOnly && <button type="button" className="link-action" onClick={() => { if (!sh || group.gm || restOpen === "full") setView("full"); else void group.send({ type: "rest.propose", kind: "full" }).then((n) => n && n.forEach((x) => feed.post(x))); }}>{sh && !group.gm && restOpen !== "full" ? "Propose a full rest" : "Full rest"}</button>}
             <button type="button" className="link-action" onClick={() => setView("breakdown")}>Breakdown</button>
           </p>
           <section className="cs-imagery" data-sec="imagery" aria-labelledby="cs-imagery-h">

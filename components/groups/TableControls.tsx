@@ -1,0 +1,53 @@
+"use client";
+
+import { useSharedState } from "@/components/sheet/useSharedState";
+
+/**
+ * The table's shared state as the Games Master sees it: who holds the Focus, the Countdowns, a rest in progress and the ammunition switch.
+ * Players see the same numbers on their sheets and can propose a rest; only the Games Master can hand the Focus back to the Heroes, start or
+ * interrupt a rest and turn ammunition tracking off.
+ */
+export function TableControls({ adventureId }: { adventureId: string }) {
+  const { state, gm, electorate, send } = useSharedState(adventureId);
+  if (!state || !gm) return null;
+  const rest = state.rest;
+  return (
+    <section className="group-block table-controls" aria-labelledby="table-h">
+      <h2 id="table-h">At the table</h2>
+      <p role="status">
+        <strong>Focus:</strong> {state.focus.holder === "gm" ? "the GM" : "the Heroes"}{" "}
+        <button type="button" className="link-action" onClick={() => void send({ type: "focus", holder: state.focus.holder === "gm" ? "heroes" : "gm" })}>
+          {state.focus.holder === "gm" ? "Hand it to the Heroes" : "Take the Focus"}
+        </button>
+      </p>
+      {state.countdowns.length > 0 && (
+        <ul className="cs-countdowns" aria-label="Countdowns">
+          {state.countdowns.map((c) => (
+            <li key={c.id}><span>{c.label}</span> <strong>{c.value}</strong> <button type="button" className="link-action" onClick={() => void send({ type: "countdown.end", id: c.id })} aria-label={`End ${c.label}`}>End</button></li>
+          ))}
+        </ul>
+      )}
+      <p role="status">
+        <strong>Rest:</strong>{" "}
+        {!rest && "none"}
+        {rest?.status === "voting" && `${rest.kind} rest proposed, ${Object.keys(rest.votes).length} of ${electorate} voted`}
+        {rest?.status === "started" && `${rest.kind} rest in progress, ${rest.done.length} of ${electorate} done`}
+        {rest?.status === "interrupted" && `${rest.kind} rest interrupted`}
+      </p>
+      <p className="table-actions">
+        {!rest && (
+          <>
+            <button type="button" className="link-action" onClick={() => void send({ type: "rest.start", kind: "short" })}>Start a short rest</button>
+            <button type="button" className="link-action" onClick={() => void send({ type: "rest.start", kind: "full" })}>Start a full rest</button>
+          </>
+        )}
+        {rest?.status === "started" && <button type="button" className="link-action" onClick={() => void send({ type: "rest.interrupt" })}>Interrupt the rest</button>}
+        {rest && <button type="button" className="link-action" onClick={() => void send({ type: "rest.clear" })}>{rest.status === "voting" ? "Call off" : "Close the rest"}</button>}
+      </p>
+      <label className="switch">
+        <input type="checkbox" role="switch" checked={state.ammo} onChange={(e) => void send({ type: "ammo", on: e.target.checked })} />
+        <span>Track ammunition</span>
+      </label>
+    </section>
+  );
+}

@@ -1,0 +1,168 @@
+/*
+ * What the whole table shares during an adventure: who holds the Focus, the Countdowns, a rest being voted on, and whether ammunition is
+ * tracked. Kept in v2.adventures.state, changed only through `reduce` so the rules live in one tested place.
+ */
+export type Holder = "heroes" | "gm";
+
+export interface SharedCountdown {
+  id: string;
+  label: string;
+  value: number;
+  /** The Hero that started it */
+  by: string;
+}
+
+export interface RestState {
+  kind: "short" | "full";
+  proposedBy: string;
+  /** user id -> yes or no */
+  votes: Record<string, boolean>;
+  status: "voting" | "started" | "interrupted";
+  /** Heroes (by owner's user id) who have taken their moves */
+  done: string[];
+  /** What an interrupted rest gives: a short rest gives nothing, a full rest counts as a short one */
+  gives?: "short" | "none";
+}
+
+export interface AdventureState {
+  focus: { holder: Holder };
+  countdowns: SharedCountdown[];
+  rest: RestState | null;
+  /** The GM can switch ammunition tracking off for the whole adventure */
+  ammo: boolean;
+}
+
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true });
+export const MAX_COUNTDOWNS = 12;
+export const MAX_CD_VALUE = 20;
+
+export type Action =
+  | { type: "focus"; holder: Holder }
+  /** A Hero's roll settled: every standard Countdown ticks, and a failure passes the Focus to the GM */
+  | { type: "roll"; failed: boolean }
+  | { type: "countdown.add"; id: string; label: string; value: number; by: string }
+  | { type: "countdown.end"; id: string }
+  | { type: "countdown.set"; id: string; value: number }
+  | { type: "rest.propose"; kind: "short" | "full" }
+  | { type: "rest.vote"; yes: boolean }
+  | { type: "rest.start"; kind: "short" | "full" }
+  | { type: "rest.interrupt" }
+  | { type: "rest.done" }
+  | { type: "rest.clear" }
+  | { type: "ammo"; on: boolean };
+
+/** Who is acting and what the table looks like right now */
+export interface Ctx {
+  user: string;
+  gm: boolean;
+  /** Players with a Hero in the adventure: the people who vote on a rest */
+  electorate: number;
+}
+
+export type Result = { ok: true; state: AdventureState; notes: string[] } | { ok: false; error: string };
+
+/** Reads whatever is stored into a full state, tolerating an empty or older record */
+export function normalise(raw: unknown): AdventureState {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<AdventureState>;
+  return {
+    focus: { holder: r.focus?.holder === "gm" ? "gm" : "heroes" },
+    countdowns: Array.isArray(r.countdowns) ? r.countdowns.filter((c) => c && typeof c.id === "string" && Number.isInteger(c.value)) : [],
+    rest: r.rest && typeof r.rest === "object" ? (r.rest as RestState) : null,
+    ammo: r.ammo !== false,
+  };
+}
+
+/** A rest starts on a majority of yes votes, or a tie, the proposer counting as a yes. It is called off once no can no longer lose. */
+export function restOutcome(votes: Record<string, boolean>, electorate: number): "voting" | "started" | "refused" {
+  const n = Math.max(1, electorate);
+  const yes = Object.values(votes).filter(Boolean).length;
+  const no = Object.values(votes).filter((v) => !v).length;
+  if (yes * 2 >= n) return "started";
+  if (no * 2 > n) return "refused";
+  return "voting";
+}
+
+export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
+  const s: AdventureState = JSON.parse(JSON.stringify(prev));
+  const notes: string[] = [];
+  switch (a.type) {
+    case "focus":
+      s.focus.holder = a.holder;
+      break;
+    case "roll": {
+      // GM rolls never tick; only Hero rolls reach here
+      s.countdowns = s.countdowns.flatMap((c) => {
+        const value = c.value - 1;
+        if (value <= 0) {
+          notes.push(`${c.label} ended`);
+          return [];
+        }
+        return [{ ...c, value }];
+      });
+      if (a.failed && s.focus.holder !== "gm") {
+        s.focus.holder = "gm";
+        notes.push("The Focus passes to the GM");
+      }
+      break;
+    }
+    case "countdown.add": {
+      const label = a.label.trim().slice(0, 30);
+      if (!label || !Number.isInteger(a.value) || a.value < 1 || a.value > MAX_CD_VALUE) return { ok: false, error: "invalid" };
+      if (s.countdowns.length >= MAX_COUNTDOWNS) return { ok: false, error: "too_many" };
+      if (s.countdowns.some((c) => c.id === a.id)) return { ok: false, error: "duplicate" };
+      s.countdowns.push({ id: a.id, label, value: a.value, by: a.by });
+      break;
+    }
+    case "countdown.end":
+      s.countdowns = s.countdowns.filter((c) => c.id !== a.id);
+      break;
+    case "countdown.set": {
+      if (!Number.isInteger(a.value) || a.value < 1 || a.value > MAX_CD_VALUE) return { ok: false, error: "invalid" };
+      s.countdowns = s.countdowns.map((c) => (c.id === a.id ? { ...c, value: a.value } : c));
+      break;
+    }
+    case "rest.propose": {
+      if (s.rest && s.rest.status !== "interrupted") return { ok: false, error: "rest_in_progress" };
+      if (ctx.gm) return { ok: false, error: "gm_starts" }; // the GM starts a rest directly
+      const votes = { [ctx.user]: true };
+      const outcome = restOutcome(votes, ctx.electorate);
+      s.rest = { kind: a.kind, proposedBy: ctx.user, votes, status: outcome === "started" ? "started" : "voting", done: [] };
+      if (outcome === "started") notes.push(`A ${a.kind} rest has started`);
+      break;
+    }
+    case "rest.vote": {
+      if (!s.rest || s.rest.status !== "voting") return { ok: false, error: "no_vote" };
+      if (ctx.gm) return { ok: false, error: "gm_does_not_vote" };
+      s.rest.votes[ctx.user] = a.yes;
+      const outcome = restOutcome(s.rest.votes, ctx.electorate);
+      if (outcome === "started") { s.rest.status = "started"; notes.push(`A ${s.rest.kind} rest has started`); }
+      else if (outcome === "refused") { s.rest = null; notes.push("The rest vote did not pass"); }
+      break;
+    }
+    case "rest.start":
+      if (!ctx.gm) return { ok: false, error: "gm_only" };
+      s.rest = { kind: a.kind, proposedBy: ctx.user, votes: {}, status: "started", done: [] };
+      notes.push(`The GM started a ${a.kind} rest`);
+      break;
+    case "rest.interrupt":
+      if (!ctx.gm) return { ok: false, error: "gm_only" };
+      if (!s.rest || s.rest.status !== "started") return { ok: false, error: "no_rest" };
+      s.rest = { ...s.rest, status: "interrupted", gives: s.rest.kind === "full" ? "short" : "none" };
+      notes.push(s.rest.gives === "short" ? "The full rest was interrupted: it counts as a short rest" : "The short rest was interrupted: it gives nothing");
+      break;
+    case "rest.done":
+      if (s.rest && !s.rest.done.includes(ctx.user)) s.rest.done.push(ctx.user);
+      break;
+    case "rest.clear":
+      if (!ctx.gm && !(s.rest && s.rest.proposedBy === ctx.user) && s.rest?.status !== "interrupted") return { ok: false, error: "forbidden" };
+      s.rest = null;
+      break;
+    case "ammo":
+      if (!ctx.gm) return { ok: false, error: "gm_only" };
+      s.ammo = a.on;
+      break;
+    default:
+      return { ok: false, error: "invalid" };
+  }
+  return { ok: true, state: s, notes };
+}

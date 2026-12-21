@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdventureDespair } from "@/components/groups/AdventureDespair";
+import { TableControls } from "@/components/groups/TableControls";
 import { HeroPicker } from "@/components/groups/HeroPicker";
 import { formatYear } from "@/lib/groups/rules";
 import type { Adventure, GroupDetail, GroupHero } from "@/lib/groups/store";
@@ -80,6 +81,7 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
 
           <aside className="group-side" aria-label="Play">
             <AdventureDespair initial={despair} adventureId={adventure.id} title={adventure.title} />
+            {isGm && <TableControls adventureId={adventure.id} />}
             <p className="group-gm">
               <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
               <span className="member-who"><span className="member-name">{adventure.gmName}</span><span className="member-meta">Games Master</span></span>

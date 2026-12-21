@@ -13,7 +13,7 @@ import { ammoKey, reloadOf } from "@/lib/hero/ammo";
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo = {}, onReload }: { bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo, onReload }: { bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
@@ -26,8 +26,8 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, a
         const dmg = parseDamage(w.damage);
         const name = card.name || card.slot;
         const flat = dmg?.flat ?? 0;
-        const shots = reloadOf(card.tags);
-        const marked = Math.min(shots, ammo[ammoKey(w.id)] ?? 0);
+        const shots = ammo ? reloadOf(card.tags) : 0;
+        const marked = Math.min(shots, ammo?.[ammoKey(w.id)] ?? 0);
         const empty = shots > 0 && marked >= shots;
         return (
           <li key={w.id} className="cs-lo-card">

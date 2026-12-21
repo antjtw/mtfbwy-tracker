@@ -5,6 +5,8 @@ import type { AdventureInput, Era, GroupInput } from "./rules";
 
 type Run = <T>(fn: (x: Executor) => Promise<T>) => Promise<T>;
 
+import { normalise as normaliseState, reduce as reduceShared, type Action as SharedAction, type AdventureState } from "./adventureState";
+
 export type Role = "gm" | "player" | "spectator";
 
 export interface Avatar {
@@ -483,6 +485,47 @@ export function groupStore(run: Run = withDatabase) {
     async adventureAccess(adventureId: string, user: string): Promise<{ gm: boolean; active: boolean } | null> {
       const rows = await run((x) => x.all("select (gm_id = $2::uuid) as gm, active from v2.adventures where id = $1::uuid", [adventureId, user]));
       return rows[0] ? { gm: rows[0].gm === true, active: rows[0].active === true } : null;
+    },
+
+    /** What the table shares in an adventure, for a member of its group. Null when the person is not in the group. */
+    async sharedState(adventureId: string, user: string): Promise<{ state: AdventureState; gm: boolean; electorate: number } | null> {
+      const rows = await run((x) =>
+        x.all(
+          `select a.state, (a.gm_id = $2::uuid or m.role = 'gm') as gm,
+                  (select count(distinct gh.user_id) from v2.adventure_heroes ah join v2.group_heroes gh on gh.hero_id = ah.hero_id and gh.group_id = a.group_id
+                   where ah.adventure_id = a.id and ah.active and gh.user_id <> coalesce(a.gm_id, '00000000-0000-0000-0000-000000000000'::uuid)) as electorate
+           from v2.adventures a join v2.group_members m on m.group_id = a.group_id and m.user_id = $2::uuid
+           where a.id = $1::uuid`,
+          [adventureId, user],
+        ),
+      );
+      return rows[0] ? { state: normaliseState(rows[0].state), gm: rows[0].gm === true, electorate: Math.max(1, Number(rows[0].electorate) || 1) } : null;
+    },
+
+    /** Changes the shared state with one action, under a row lock so two Heroes rolling at once both count */
+    async actShared(adventureId: string, user: string, action: SharedAction): Promise<{ state: AdventureState; notes: string[] } | "forbidden" | { error: string }> {
+      return run(async (x) => {
+        await x.run("begin");
+        try {
+          const rows = await x.all(
+            `select a.state, (a.gm_id = $2::uuid or m.role = 'gm') as gm,
+                    (select count(distinct gh.user_id) from v2.adventure_heroes ah join v2.group_heroes gh on gh.hero_id = ah.hero_id and gh.group_id = a.group_id
+                     where ah.adventure_id = a.id and ah.active and gh.user_id <> coalesce(a.gm_id, '00000000-0000-0000-0000-000000000000'::uuid)) as electorate
+             from v2.adventures a join v2.group_members m on m.group_id = a.group_id and m.user_id = $2::uuid
+             where a.id = $1::uuid for update of a`,
+            [adventureId, user],
+          );
+          if (!rows[0]) { await x.run("rollback"); return "forbidden" as const; }
+          const res = reduceShared(normaliseState(rows[0].state), action, { user, gm: rows[0].gm === true, electorate: Number(rows[0].electorate) || 1 });
+          if (!res.ok) { await x.run("rollback"); return { error: res.error }; }
+          await x.all("update v2.adventures set state = $2::jsonb where id = $1::uuid returning id", [adventureId, JSON.stringify(res.state)]);
+          await x.run("commit");
+          return { state: res.state, notes: res.notes };
+        } catch (e) {
+          await x.run("rollback").catch(() => undefined);
+          throw e;
+        }
+      });
     },
 
     /** Anyone in the group can start an adventure and be its Games Master. Players then bring their own Heroes. False when the caller is not in the group. */
