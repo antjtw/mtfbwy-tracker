@@ -41,6 +41,8 @@ interface Props {
   wpUsed: number;
   wpMax: number;
   request?: RollRequest | null;
+  /** Told once each time a roll settles, with the kind of roll, so the sheet can move the Focus and tick Countdowns */
+  onSettled?: (out: SettledRoll, about: { kind: string; label: string }) => void;
   /** Sets the number of marked Willpower slots on the sheet */
   setWillpower: (marked: number) => void;
   /** Adds Despair to the character's pool; resolves with the server's figure, or null if it couldn't be saved */
@@ -81,7 +83,7 @@ interface RollOptions {
   noDyad?: boolean;
 }
 
-export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair }: Props) {
+export function RollerDrawer({ characterId, wpUsed, wpMax, request, onSettled, setWillpower, addDespair }: Props) {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [label, setLabel] = useState(""); // what is being rolled, such as Perception
@@ -363,6 +365,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     if (despairNote) notes.push(despairNote);
     if (w.exhausted && w.changed) notes.push("Every Willpower slot is marked.");
     setApplied(notes);
+    onSettled?.(out, { kind: action, label });
     const dice = `${out.balance} + ${out.despair}${mod ? ` ${sign(mod)}` : ""}${penaltyUsed ? ` − ${penaltyUsed}` : ""}${out.advantage.length ? ` + A(${out.advantage.join(", ")})` : ""}${out.disadvantage.length ? ` − D(${out.disadvantage.join(", ")})` : ""}`;
     setLog((l) => [`${label ? `${label}: ` : ""}${dice} = ${out.total} · ${out.label}${extrasNote ? `; ${extrasNote}` : ""}`, ...l].slice(0, 6));
     fadeLater();

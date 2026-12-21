@@ -27,6 +27,7 @@ import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type Secti
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useFeed } from "./useFeed";
+import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
 import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
 import { useSheetSave } from "./useSheetSave";
 
@@ -108,6 +109,41 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const furyHeld = furyBlocked({ dying, unconscious, hpUsed: ch.hp_used, hpMax: ch.hp_max });
   const furyDmg = furyDamage(sheet.level);
   // Marking the last Hit Point slot ends Fury, and says so
+
+  // Focus: the Heroes hold it until one fails; then it passes to the GM, who hands it back
+  const gmFocus = gmHoldsFocus(play.used);
+  const attacked = useRef(false); // an attack or casting roll was made during this Focus
+  const [sustain, setSustain] = useState(false);
+  const [cdLabel, setCdLabel] = useState("");
+  const [cdValue, setCdValue] = useState("4");
+  const latest = useRef({ used: play.used, inFury, gmFocus });
+  latest.current = { used: play.used, inFury, gmFocus };
+  const setFocus = async (toGM: boolean, why: string) => {
+    if (!(await play.set(FOCUS_KEY, toGM ? 1 : 0))) return;
+    if (toGM) {
+      if (latest.current.inFury && !attacked.current) setSustain(true);
+    } else { attacked.current = false; setSustain(false); }
+    feed.post(`${why}: ${toGM ? "the GM holds the Focus" : "the Heroes hold the Focus"}`, async () => { await play.set(FOCUS_KEY, toGM ? 0 : 1); setSustain(false); });
+  };
+  const startCountdown = async () => {
+    const label = cdLabel.trim();
+    const n = Math.max(1, Math.min(MAX_COUNTDOWN, parseInt(cdValue, 10) || 0));
+    if (!label || !n) return;
+    const key = countdownKey(label);
+    if (await play.set(key, n)) {
+      setCdLabel("");
+      feed.post(`Countdown started: ${label} (${n})`, async () => { await play.set(key, 0); });
+    }
+  };
+  // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
+  const onSettled = (out: { effects: { focusToGM: boolean } }, about: { kind: string }) => {
+    if (readOnly) return;
+    if (about.kind === "attack" || about.kind === "casting") attacked.current = true;
+    const { next, ended, ticked } = tickCountdowns(latest.current.used);
+    for (const k of ticked) void play.set(k, next[k]);
+    for (const k of ended) feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); });
+    if (out.effects.focusToGM && !latest.current.gmFocus) void setFocus(true, "Roll failed");
+  };
   const lastHp = useRef(ch.hp_used);
   useEffect(() => {
     const was = lastHp.current;
@@ -149,6 +185,37 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
             )}
           </div>
           <button type="button" className="cs-fury-end" onClick={async () => { await play.set("state:fury", 0); feed.post("Fury ended by hand", () => { void play.set("state:fury", 1); }); }}>End Fury</button>
+        </div>
+      )}
+
+      <section className="cs-focus" aria-label="Focus and Countdowns">
+        <p className="cs-focus-line" role="status">
+          <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}
+          {!readOnly && <button type="button" className="link-action" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>}
+        </p>
+        {countdownsOf(play.used).length > 0 && (
+          <ul className="cs-countdowns" aria-label="Countdowns">
+            {countdownsOf(play.used).map((c) => (
+              <li key={c.key}><span>{c.label}</span> <strong>{c.value}</strong>
+                {!readOnly && <button type="button" className="link-action" aria-label={`End ${c.label}`} onClick={async () => { await play.set(c.key, 0); feed.post(`${c.label} ended by hand`, async () => { await play.set(c.key, c.value); }); }}>End</button>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {!readOnly && (
+          <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); void startCountdown(); }}>
+            <label>Countdown <input value={cdLabel} onChange={(e) => setCdLabel(e.target.value)} placeholder="Wrath" maxLength={30} /></label>
+            <label>Rolls <input type="number" min={1} max={MAX_COUNTDOWN} value={cdValue} onChange={(e) => setCdValue(e.target.value)} /></label>
+            <button type="submit" className="link-action">Start</button>
+          </form>
+        )}
+      </section>
+
+      {sustain && inFury && !readOnly && (
+        <div className="cs-fury" role="alert">
+          <div><p><strong>Sustain Fury?</strong> You lost the Focus without attacking. Mark 1 Willpower to stay Furious, or Fury ends.</p></div>
+          <button type="button" className="cs-fury-end" onClick={async () => { setSustain(false); await act({ name: "Sustained Fury", cost: 1 }); }}>Mark 1 Willpower</button>
+          <button type="button" className="cs-fury-end" onClick={async () => { setSustain(false); await play.set("state:fury", 0); feed.post("Fury ended: not sustained", () => { void play.set("state:fury", 1); }); }}>End Fury</button>
         </div>
       )}
 
@@ -371,7 +438,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer onSettled={onSettled} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );

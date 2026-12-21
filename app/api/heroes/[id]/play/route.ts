@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
+import { FOCUS_KEY, MAX_COUNTDOWN, isCountdownKey } from "@/lib/hero/focus";
 import { buildSheet, keysToClear } from "@/lib/hero/sheet";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   if (body.rest === "short" || body.rest === "full") {
     for (const k of keysToClear(sheet, body.rest)) delete used[k];
-    for (const k of Object.keys(used)) if (k.startsWith("state:")) delete used[k]; // a rest ends Fury and every other state
+    for (const k of Object.keys(used)) if (k.startsWith("state:") || isCountdownKey(k)) delete used[k]; // a rest ends Fury, every other state and every Countdown
+  } else if (body.key === FOCUS_KEY && (body.value === 0 || body.value === 1)) {
+    // Who holds the Focus: present means the GM does
+    if (body.value === 0) delete used[FOCUS_KEY];
+    else used[FOCUS_KEY] = 1;
+  } else if (typeof body.key === "string" && isCountdownKey(body.key) && Number.isInteger(body.value) && (body.value as number) >= 0 && (body.value as number) <= MAX_COUNTDOWN) {
+    if (body.value === 0) delete used[body.key];
+    else used[body.key] = body.value as number;
   } else if (typeof body.key === "string" && /^state:[a-z]+(?:[:-][a-z]+)*$/.test(body.key) && (body.value === 0 || body.value === 1)) {
     // A state the Hero is in right now, such as Fury: on or off, and only the player ends it
     if (body.value === 0) delete used[body.key];
