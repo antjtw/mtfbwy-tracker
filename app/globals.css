@@ -1613,3 +1613,8 @@ html.item-sheet-open { overflow: hidden; }
 /* Groups hub and new adventure: the heading carries its own 48/32px padding (Heading XL spec) and the lead sits flush under the title */
 .groups-col .page-heading { padding: var(--pad-2xl) 0; margin-bottom: 0; }
 .groups-col .page-heading .lede { margin: 0; }
+
+/* The sheet's feed of automatic changes, each with Undo */
+.cs-feed { list-style: none; margin: var(--pad-sm) 0 0; padding: 0; display: grid; gap: var(--pad-3xs); }
+.cs-feed li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs) var(--pad-sm); padding: var(--pad-2xs) var(--pad-sm); border: 1px solid var(--border-subtle, rgba(255,255,255,.2)); border-radius: 12px; font-size: 16px; line-height: 24px; }
+.cs-feed li > span { flex: 1 1 240px; }

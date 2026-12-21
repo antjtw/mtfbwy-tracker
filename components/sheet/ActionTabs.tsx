@@ -16,6 +16,10 @@ import type { RollAsk } from "./StatsTab";
 import { RichText } from "@/components/RichText";
 import type { Play } from "./usePlay";
 import { Tabs } from "./parts";
+import { costOf } from "@/lib/hero/playRules";
+
+/** What the sheet does when an ability is used: pay, spend, post a line. Built by the character sheet. */
+export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string }) => Promise<boolean>;
 
 const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
 
@@ -23,7 +27,7 @@ const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Pe
  * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records
  * one use. The button waits while the save is in flight and stops at the limit; a failed save leaves the confirmed count as it was.
  */
-function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean; /** Reading someone else's sheet: nothing can be spent */ locked?: boolean }) {
+function UseRow({ name, max, used, per, onUse, label = "Use", cost = 0, reason = null, hold, locked }: { /** Willpower marked on press, shown on the button */ cost?: number; /** Why the button is greyed, in words */ reason?: string | null; name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean; /** Reading someone else's sheet: nothing can be spent */ locked?: boolean }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const spent = used >= max;
@@ -37,15 +41,26 @@ function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked }: { 
   };
   return (
     <div className="ability-uses">
-      <button type="button" className="ability-use-btn" disabled={pending || spent || hold || locked} onClick={press} aria-label={`${label}: ${name}`}>{label}</button>
+      <button type="button" className="ability-use-btn" disabled={pending || spent || hold || locked} onClick={press} aria-label={`${label}: ${name}`}>{label}{cost > 0 ? ` · ${cost} Willpower` : ""}</button>
       <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
+      {reason && <p className="ability-count" role="status">Unavailable: {reason}</p>}
       {failed && <p className="ability-count err-text" role="alert">Couldn’t save that use. Try again.</p>}
     </div>
   );
 }
 
+/** An ability with a Willpower cost and no limit on uses: one press marks the cost */
+function CostRow({ name, cost, onUse }: { name: string; cost: number; onUse: () => Promise<boolean> }) {
+  const [pending, setPending] = useState(false);
+  return (
+    <div className="ability-uses">
+      <button type="button" className="ability-use-btn" disabled={pending} aria-label={`Use: ${name}`} onClick={async () => { setPending(true); await onUse(); setPending(false); }}>Use · {cost} Willpower</button>
+    </div>
+  );
+}
+
 /** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
-function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: Play; loadout: LoadoutProps; carousel?: boolean }) {
+function TakingAction({ sheet, play, act, furyHeld, furyDmg, loadout, carousel }: { sheet: Sheet; play: Play; act: Act; furyHeld: string | null; furyDmg: number; loadout: LoadoutProps; carousel?: boolean }) {
   const hasCasting = sheet.casting.length > 0;
   const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
   return (
@@ -73,14 +88,16 @@ function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: 
                       const key = a.resourceKey ?? `ability:${a.key}`;
                       const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
                       const used = play.used[key] ?? 0;
-                      // Entering Fury spends a use and puts the Hero in the Fury state, which the sheet shows until they end it
-                      const onUse = async () => {
-                        const ok = await play.set(key, used + 1);
-                        if (ok && fury) await play.set("state:fury", 1);
-                        return ok;
-                      };
-                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} hold={fury && !!play.used["state:fury"]} locked={play.readOnly} />;
+                      const max = a.uses ?? 1;
+                      const cost = fury ? 1 : costOf(a.cost);
+                      // Entering Fury marks 1 Willpower, spends a use and puts the Hero in the Fury state until they end it
+                      const onUse = () => act({
+                        name: fury ? "Entered Fury" : a.name, cost, useKey: key, used, max,
+                        ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage` } : {}),
+                      });
+                      return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={fury ? furyHeld : null} locked={play.readOnly} />;
                     })()}
+                    {!a.per && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
                   </li>
                 ))}
               </ul>
@@ -342,12 +359,12 @@ const TOP_OF = { abilities: "action", inventory: "inventory", notes: "notes" } a
  * Everything under the status tiles. On large screens it is three tabs; on small screens the carousel chooses the tab
  * (`section`), the tab bar is hidden and the weapons move under Moves.
  */
-export function ActionTabs({ characterId, sheet, play, save, loadout, section, carousel }: { characterId: string; sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; section?: "abilities" | "inventory" | "notes"; carousel?: boolean }) {
+export function ActionTabs({ characterId, sheet, play, act, furyHeld, furyDmg, save, loadout, section, carousel }: { characterId: string; sheet: Sheet; play: Play; act: Act; furyHeld: string | null; furyDmg: number; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; section?: "abilities" | "inventory" | "notes"; carousel?: boolean }) {
   return (
     <div className="cs-details" data-sec={section ?? "none"}>
       <Tabs tabs={TOP} initial="action" label="Hero details" value={carousel && section ? TOP_OF[section] : undefined} hideBar={carousel}>
         {(key) =>
-          key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
+          key === "action" ? <TakingAction sheet={sheet} play={play} act={act} furyHeld={furyHeld} furyDmg={furyDmg} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
         }
       </Tabs>
     </div>

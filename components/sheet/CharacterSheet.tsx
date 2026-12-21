@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConditionNotice, CharacterBuild, WillpowerPenalty } from "@/components/Tracker";
 import { DespairChip, usePolledDespair } from "@/components/Despair";
 import { RollerDrawer, type RollRequest } from "@/components/roller/RollerDrawer";
@@ -26,6 +26,8 @@ import { RestView } from "./RestView";
 import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
+import { useFeed } from "./useFeed";
+import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
 import { useSheetSave } from "./useSheetSave";
 
 /**
@@ -44,6 +46,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const { values, add: addDespair } = usePolledDespair(despair);
   const play = usePlay(initial.id, sheet.used, readOnly);
   const { save, error: saveError } = useSheetSave(initial.id, readOnly);
+  const feed = useFeed();
   const [view, setView] = useState<"sheet" | "breakdown" | "short" | "full">("sheet");
   const [section, setSection] = useState<SectionKey>("stats"); // the open section of the small-screen sheet
   const [overview, setOverview] = useState(false); // the small-screen dashboard of sections
@@ -79,6 +82,41 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   };
 
   const inFury = !!play.used["state:fury"];
+  const dying = activeConditions.includes("dying");
+  const unconscious = activeConditions.includes("unconscious");
+
+  /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
+  const act = async (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string }): Promise<boolean> => {
+    const pay = payWillpower(ch.wp_used, ch.wp_max, o.cost, dying);
+    const prevWp = ch.wp_used;
+    if (o.useKey && !(await play.set(o.useKey, (o.used ?? 0) + 1))) return false;
+    if (o.also && !(await o.also())) { if (o.useKey) await play.set(o.useKey, o.used ?? 0); return false; }
+    if (pay.paid > 0) patch(ch.id, { wp_used: pay.used });
+    const bits = [
+      pay.paid > 0 ? `marked ${pay.paid} Willpower${dying ? " (doubled, you are Dying)" : ""}` : "",
+      pay.paid < pay.owed ? `${pay.owed - pay.paid} Willpower short, no slots left` : "",
+      o.useKey && o.max ? `${(o.used ?? 0) + 1} of ${o.max} uses spent` : "",
+      o.extra ?? "",
+    ].filter(Boolean);
+    feed.post(`${o.name}: ${bits.join(", ") || "used"}`, async () => {
+      if (pay.paid > 0) patch(ch.id, { wp_used: prevWp });
+      if (o.useKey) await play.set(o.useKey, o.used ?? 0);
+      o.undoAlso?.();
+    });
+    return true;
+  };
+  const furyHeld = furyBlocked({ dying, unconscious, hpUsed: ch.hp_used, hpMax: ch.hp_max });
+  const furyDmg = furyDamage(sheet.level);
+  // Marking the last Hit Point slot ends Fury, and says so
+  const lastHp = useRef(ch.hp_used);
+  useEffect(() => {
+    const was = lastHp.current;
+    lastHp.current = ch.hp_used;
+    if (was !== ch.hp_used && inFury && !readOnly && furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max })) {
+      void play.set("state:fury", 0);
+      feed.post("Fury ended: the last Hit Point slot was marked", () => { void play.set("state:fury", 1); });
+    }
+  }, [ch.hp_used, ch.hp_max, inFury, readOnly, play, feed]);
   const active = inFury ? ["fury"] : [];
   // Abilities that add to Evasion or the thresholds only in a state: the ones switched on count, the rest wait
   const effectStates = [...new Set(sheet.effects.map((r) => r.state).filter((x): x is string => !!x))];
@@ -105,13 +143,25 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       {inFury && (
         <div className="cs-fury" role="status">
           <div>
-            <p><strong>You are in Fury.</strong> Fury lasts 1 minute, and ends early if you run out of Hit Points, fall unconscious or fail to maintain it.</p>
+            <p><strong>Furious · +{furyDmg} Fury damage</strong> on eligible attacks. Fury ends if you run out of Hit Points, fall unconscious, fail to maintain it, or rest.</p>
             {gains && (
               <ul>{gains.map((g) => <li key={g}>{g}</li>)}</ul>
             )}
           </div>
-          <button type="button" className="cs-fury-end" onClick={() => play.set("state:fury", 0)}>End Fury</button>
+          <button type="button" className="cs-fury-end" onClick={async () => { await play.set("state:fury", 0); feed.post("Fury ended by hand", () => { void play.set("state:fury", 1); }); }}>End Fury</button>
         </div>
+      )}
+
+      {feed.lines.length > 0 && (
+        <ul className="cs-feed" aria-label="Recent changes" aria-live="polite">
+          {feed.lines.map((l) => (
+            <li key={l.id}>
+              <span>{l.text}</span>
+              {l.undo && !readOnly && <button type="button" className="link-action" onClick={() => feed.undo(l.id)}>Undo</button>}
+              <button type="button" className="link-action" onClick={() => feed.dismiss(l.id)} aria-label="Dismiss">Dismiss</button>
+            </li>
+          ))}
+        </ul>
       )}
 
       {!sheet.complete && !readOnly && (
@@ -299,6 +349,9 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 characterId={ch.id}
                 sheet={{ ...sheet, notes }}
                 play={play}
+                act={act}
+                furyHeld={furyHeld}
+                furyDmg={furyDmg}
                 save={(b) => { if (readOnly) return; if (typeof b.notes === "string") setNotes(b.notes); save(b); }}
                 loadout={{ weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll }}
               />
