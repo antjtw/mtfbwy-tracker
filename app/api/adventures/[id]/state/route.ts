@@ -13,10 +13,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!account) return json({ error: "unauthorised" }, 401);
   const { id } = await params;
   const got = await groupStore().sharedState(id, account.userId).catch(() => null);
-  return got ? json({ state: got.state, gm: got.gm, electorate: got.electorate, me: account.userId }) : json({ error: "forbidden" }, 403);
+  return got ? json({ state: got.state, gm: got.gm, electorate: got.electorate, roster: got.roster, me: account.userId }) : json({ error: "forbidden" }, 403);
 }
 
-const TYPES = new Set(["focus", "roll", "countdown.add", "countdown.end", "countdown.set", "rest.propose", "rest.vote", "rest.start", "rest.interrupt", "rest.done", "rest.clear", "ammo", "incoming.send", "incoming.clear", "area.open", "area.targets", "area.result", "area.override", "area.clear"]);
+const TYPES = new Set(["focus", "roll", "countdown.add", "countdown.end", "countdown.set", "rest.propose", "rest.vote", "rest.start", "rest.interrupt", "rest.done", "rest.clear", "ammo", "incoming.send", "incoming.clear", "area.open", "area.targets", "area.result", "area.override", "area.clear", "offer.send", "offer.resolve"]);
 
 /** One change: { type, ... }. Returns the new state and a line for each automatic consequence. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {

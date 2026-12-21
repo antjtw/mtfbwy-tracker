@@ -12,6 +12,7 @@ export function useSharedState(adventureId: string | undefined, intervalMs = 300
   const [gm, setGm] = useState(false);
   const [me, setMe] = useState("");
   const [electorate, setElectorate] = useState(1);
+  const [roster, setRoster] = useState<{ id: string; name: string }[]>([]);
   const busy = useRef(0);
 
   const load = useCallback(async () => {
@@ -19,11 +20,12 @@ export function useSharedState(adventureId: string | undefined, intervalMs = 300
     try {
       const res = await fetch(`/api/adventures/${adventureId}/state`, { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { state: AdventureState; gm: boolean; me: string; electorate: number };
+      const data = (await res.json()) as { state: AdventureState; gm: boolean; me: string; electorate: number; roster: { id: string; name: string }[] };
       setState(data.state);
       setGm(data.gm);
       setMe(data.me);
       setElectorate(data.electorate);
+      setRoster(data.roster ?? []);
     } catch {
       /* a missed poll is fine */
     }
@@ -53,6 +55,6 @@ export function useSharedState(adventureId: string | undefined, intervalMs = 300
     }
   }, [adventureId]);
 
-  return { state, gm, me, electorate, send, reload: load };
+  return { state, gm, me, electorate, roster, send, reload: load };
 }
 export type Shared = ReturnType<typeof useSharedState>;

@@ -47,6 +47,18 @@ export interface AreaCast {
   hits: boolean[] | null;
 }
 
+/** Something one Hero offers another, who accepts or declines it on their own sheet (Patch Up clearing a Hit Point slot, for example) */
+export interface AllyOffer {
+  id: string;
+  from: string;
+  fromName: string;
+  to: string;
+  toName: string;
+  kind: "hp" | "wp" | "condition";
+  amount: number;
+  source: string;
+}
+
 export interface AdventureState {
   focus: { holder: Holder };
   countdowns: SharedCountdown[];
@@ -55,9 +67,10 @@ export interface AdventureState {
   ammo: boolean;
   incoming: IncomingAttack | null;
   area: AreaCast | null;
+  offers: AllyOffer[];
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [] });
 export const MAX_COUNTDOWNS = 12;
 export const MAX_CD_VALUE = 20;
 
@@ -81,7 +94,9 @@ export type Action =
   | { type: "area.targets"; difficulties: number[] }
   | { type: "area.result"; total: number; outcome: string; hits: boolean[] }
   | { type: "area.override"; hits: boolean[] }
-  | { type: "area.clear" };
+  | { type: "area.clear" }
+  | { type: "offer.send"; offer: AllyOffer }
+  | { type: "offer.resolve"; id: string; accepted: boolean };
 
 /** Who is acting and what the table looks like right now */
 export interface Ctx {
@@ -102,6 +117,7 @@ export function normalise(raw: unknown): AdventureState {
     rest: r.rest && typeof r.rest === "object" ? (r.rest as RestState) : null,
     ammo: r.ammo !== false,
     incoming: r.incoming && typeof r.incoming === "object" && typeof r.incoming.heroId === "string" ? r.incoming : null,
+    offers: Array.isArray(r.offers) ? r.offers.filter((o) => o && typeof o.id === "string") : [],
     area: r.area && typeof r.area === "object" && typeof (r.area as AreaCast).heroId === "string" ? (r.area as AreaCast) : null,
   };
 }
@@ -232,6 +248,20 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
     case "area.clear":
       s.area = null;
       break;
+    case "offer.send": {
+      const o = a.offer;
+      if (!o || !o.id || !o.from || !o.to || o.from === o.to || !["hp", "wp", "condition"].includes(o.kind) || !Number.isInteger(o.amount) || o.amount < 1 || o.amount > 4) return { ok: false, error: "invalid" };
+      if (s.offers.length >= 12) return { ok: false, error: "too_many" };
+      s.offers.push({ id: o.id, from: o.from, fromName: o.fromName.slice(0, 40), to: o.to, toName: o.toName.slice(0, 40), kind: o.kind, amount: o.amount, source: o.source.slice(0, 40) });
+      break;
+    }
+    case "offer.resolve": {
+      const found = s.offers.find((o) => o.id === a.id);
+      if (!found) return { ok: false, error: "no_offer" };
+      s.offers = s.offers.filter((o) => o.id !== a.id);
+      notes.push(`${found.toName} ${a.accepted ? "accepted" : "declined"} ${found.source} from ${found.fromName}`);
+      break;
+    }
     default:
       return { ok: false, error: "invalid" };
   }

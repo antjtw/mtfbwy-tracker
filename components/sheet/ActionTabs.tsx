@@ -50,6 +50,48 @@ function UseRow({ name, max, used, per, onUse, label = "Use", cost = 0, reason =
   );
 }
 
+/** What the sheet gives an ability that offers something to an ally: who is at the table and how to send it */
+export interface AllyProps {
+  roster: { id: string; name: string }[];
+  /** Offers the effect to that ally; resolves false when the table could not be reached */
+  send: (to: { id: string; name: string }, kind: "hp" | "wp" | "condition", amount: number, source: string) => Promise<boolean>;
+}
+
+/** Abilities that offer a clearing effect to an ally: pay, spend a use, and send the choice to their sheet to accept */
+const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "condition")[]; /** Held abilities that raise the amount */ boost?: { name: string; amount: number } }> = {
+  "patch up": { cost: 1, kinds: ["hp", "condition"], boost: { name: "Bacta Veteran", amount: 2 } },
+};
+
+function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey }: { name: string; cfg: (typeof ALLY_OFFERS)[string]; held: string[]; ally: AllyProps; used: number; max: number; per: keyof typeof PER_LABEL; uses: Play["used"]; act: Act; useKey: string }) {
+  void uses;
+  const [to, setTo] = useState("");
+  const [kind, setKind] = useState<"hp" | "condition">(cfg.kinds[0]);
+  const [pending, setPending] = useState(false);
+  const target = ally.roster.find((r) => r.id === (to || ally.roster[0]?.id));
+  const amount = kind === "hp" && cfg.boost && held.some((h) => h.toLowerCase() === cfg.boost!.name.toLowerCase()) ? cfg.boost.amount : 1;
+  const spent = used >= max;
+  return (
+    <div className="ability-uses cs-offer">
+      {ally.roster.length === 0 ? <p className="ability-count">No allies at the table to offer this to.</p> : (
+        <>
+          <label>Ally in Close range <select value={target?.id ?? ""} onChange={(e) => setTo(e.target.value)}>{ally.roster.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+          <fieldset className="cs-inc-moves">
+            <legend>Effect</legend>
+            {cfg.kinds.map((k) => <label key={k}><input type="radio" name={`offer-${useKey}`} checked={kind === k} onChange={() => setKind(k)} /> {k === "hp" ? `Clear ${amount} Hit Point ${amount === 1 ? "slot" : "slots"}` : "Clear a condition"}</label>)}
+          </fieldset>
+          <button type="button" className="ability-use-btn" disabled={pending || spent || !target} onClick={async () => {
+            if (!target) return;
+            setPending(true);
+            await act({ name, cost: cfg.cost, useKey, used, max, also: () => ally.send(target, kind, kind === "hp" ? amount : 1, name), extra: `offered to ${target.name}` });
+            setPending(false);
+          }}>Offer · {cfg.cost} Willpower</button>
+          <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** What the sheet gives an area power: whether it can be cast now, its modifier, and how to start the cast */
 export interface AreaProps {
   inFury: boolean;
@@ -98,7 +140,7 @@ function CostRow({ name, cost, onUse }: { name: string; cost: number; onUse: () 
 }
 
 /** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
-function TakingAction({ sheet, play, act, area, furyHeld, furyDmg, loadout, carousel }: { sheet: Sheet; play: Play; act: Act; area?: AreaProps; furyHeld: string | null; furyDmg: number; loadout: LoadoutProps; carousel?: boolean }) {
+function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout, carousel }: { sheet: Sheet; play: Play; act: Act; area?: AreaProps; ally?: AllyProps; furyHeld: string | null; furyDmg: number; loadout: LoadoutProps; carousel?: boolean }) {
   const hasCasting = sheet.casting.length > 0;
   const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
   return (
@@ -122,7 +164,9 @@ function TakingAction({ sheet, play, act, area, furyHeld, furyDmg, loadout, caro
                     <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
                     <h3>{a.name}</h3>
                     <div className="ability-text"><RichText text={a.text} /></div>
-                    {a.per && (() => {
+                    {a.per && ally && ALLY_OFFERS[a.name.trim().toLowerCase()] && !play.readOnly ? (
+                      <AllyOfferRow name={a.name} cfg={ALLY_OFFERS[a.name.trim().toLowerCase()]} held={sheet.abilities.map((x) => x.name)} ally={ally} used={play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0} max={a.uses ?? 1} per={a.per} uses={play.used} act={act} useKey={a.resourceKey ?? `ability:${a.key}`} />
+                    ) : a.per && (() => {
                       const key = a.resourceKey ?? `ability:${a.key}`;
                       const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
                       const used = play.used[key] ?? 0;
@@ -401,12 +445,12 @@ const TOP_OF = { abilities: "action", inventory: "inventory", notes: "notes" } a
  * Everything under the status tiles. On large screens it is three tabs; on small screens the carousel chooses the tab
  * (`section`), the tab bar is hidden and the weapons move under Moves.
  */
-export function ActionTabs({ characterId, sheet, play, act, area, furyHeld, furyDmg, save, loadout, section, carousel }: { characterId: string; sheet: Sheet; play: Play; act: Act; area?: AreaProps; furyHeld: string | null; furyDmg: number; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; section?: "abilities" | "inventory" | "notes"; carousel?: boolean }) {
+export function ActionTabs({ characterId, sheet, play, act, area, ally, furyHeld, furyDmg, save, loadout, section, carousel }: { characterId: string; sheet: Sheet; play: Play; act: Act; area?: AreaProps; ally?: AllyProps; furyHeld: string | null; furyDmg: number; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; section?: "abilities" | "inventory" | "notes"; carousel?: boolean }) {
   return (
     <div className="cs-details" data-sec={section ?? "none"}>
       <Tabs tabs={TOP} initial="action" label="Hero details" value={carousel && section ? TOP_OF[section] : undefined} hideBar={carousel}>
         {(key) =>
-          key === "action" ? <TakingAction sheet={sheet} play={play} act={act} area={area} furyHeld={furyHeld} furyDmg={furyDmg} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
+          key === "action" ? <TakingAction sheet={sheet} play={play} act={act} area={area} ally={ally} furyHeld={furyHeld} furyDmg={furyDmg} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
         }
       </Tabs>
     </div>

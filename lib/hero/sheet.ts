@@ -113,6 +113,8 @@ const SPEED: Record<string, { metres: number; note: string }> = {
 
 export function refreshOf(text: string): Refresh | undefined {
   const m = text.match(/\b(?:once|(?:\d+|one|two|three) times?)\s+per\s+(short rest|full rest|session|encounter|scene)\b/i) ?? text.match(/\bper\s+(short rest|full rest)\b/i);
+  // "per rest" comes back on either rest, so it clears on a short rest (and so on a full one)
+  if (!m && /\bper rest\b/i.test(text)) return "short";
   if (!m) return undefined;
   const w = m[1].toLowerCase();
   return w === "short rest" ? "short" : w === "full rest" ? "full" : (w as Refresh);
@@ -126,6 +128,12 @@ export function usesOf(text: string): number {
   if (!m) return 1;
   const n = COUNT_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
   return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
+}
+
+/** The trait a use limit is tied to: "equal to your Intelligence (INT) modifier" gives INT. Null when the limit is a plain number. */
+export function traitLimit(text: string): Trait | null {
+  const m = text.match(/\b(?:times?|uses?)\b[^.]{0,80}?\bequal(?:s)?\b(?: to)?(?: your)?\s+(?:[A-Za-z]+\s*\()?(STR|AGI|RES|FOR|INT|PRE)\)?(?:\s+trait)?\s+modifier/i);
+  return m ? (m[1].toUpperCase() as Trait) : null;
 }
 
 /** The career's gear, less any starter-pack items the Hero has set aside (play.droppedPack) */
@@ -278,6 +286,13 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     a.uses = r.count;
     a.per = r.refresh;
     a.text = a.text.replace(/\s*You may use this feature a number of times[^.]*\blisted in the \w+ section\.?/i, "").trim();
+  }
+
+  // A limit worded as a trait modifier ("a number of times per short rest equal to your Intelligence (INT) modifier, minimum once") is that modifier, worked out live
+  for (const a of abilities) {
+    if (!a.per || a.resourceKey) continue;
+    const t = traitLimit(a.text);
+    if (t) a.uses = Math.max(1, d.traits[t]);
   }
 
   // What abilities add to Evasion and the thresholds: the always-on rows are in the numbers, the rest wait for their state

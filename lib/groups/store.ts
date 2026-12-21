@@ -488,7 +488,7 @@ export function groupStore(run: Run = withDatabase) {
     },
 
     /** What the table shares in an adventure, for a member of its group. Null when the person is not in the group. */
-    async sharedState(adventureId: string, user: string): Promise<{ state: AdventureState; gm: boolean; electorate: number } | null> {
+    async sharedState(adventureId: string, user: string): Promise<{ state: AdventureState; gm: boolean; electorate: number; roster: { id: string; name: string }[] } | null> {
       const rows = await run((x) =>
         x.all(
           `select a.state, (a.gm_id = $2::uuid or m.role = 'gm') as gm,
@@ -499,7 +499,14 @@ export function groupStore(run: Run = withDatabase) {
           [adventureId, user],
         ),
       );
-      return rows[0] ? { state: normaliseState(rows[0].state), gm: rows[0].gm === true, electorate: Math.max(1, Number(rows[0].electorate) || 1) } : null;
+      if (!rows[0]) return null;
+      const people = await run((x) =>
+        x.all(
+          `select ah.hero_id, h.name from v2.adventure_heroes ah join v2.heroes h on h.id = ah.hero_id where ah.adventure_id = $1::uuid and ah.active order by ah.added_at`,
+          [adventureId],
+        ),
+      ).catch(() => [] as Record<string, unknown>[]);
+      return { state: normaliseState(rows[0].state), gm: rows[0].gm === true, electorate: Math.max(1, Number(rows[0].electorate) || 1), roster: people.map((p) => ({ id: p.hero_id as string, name: String(p.name ?? "") })) };
     },
 
     /** Changes the shared state with one action, under a row lock so two Heroes rolling at once both count */

@@ -71,6 +71,16 @@ describe("shared adventure state", () => {
     expect(s.area?.hits).toEqual([true, false, false]);
     expect(go(s, { type: "area.clear" }).state.area).toBeNull();
   });
+  it("passes an offer from one Hero to another until they accept or decline", () => {
+    const offer = { id: "o", from: "a", fromName: "Ana", to: "b", toName: "Bo", kind: "hp" as const, amount: 1, source: "Patch Up" };
+    let s = go(emptyState(), { type: "offer.send", offer }).state;
+    expect(s.offers).toHaveLength(1);
+    expect(reduce(s, { type: "offer.send", offer: { ...offer, id: "p", to: "a" } }, player("p1")).ok).toBe(false); // not to yourself
+    const r = go(s, { type: "offer.resolve", id: "o", accepted: true });
+    expect(r.state.offers).toEqual([]);
+    expect(r.notes[0]).toBe("Bo accepted Patch Up from Ana");
+    expect(reduce(r.state, { type: "offer.resolve", id: "o", accepted: true }, player("p1")).ok).toBe(false);
+  });
   it("rejects bad Countdowns", () => {
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: " ", value: 3, by: "h" }, player("p1")).ok).toBe(false);
     expect(reduce(emptyState(), { type: "countdown.add", id: "x", label: "A", value: 99, by: "h" }, player("p1")).ok).toBe(false);

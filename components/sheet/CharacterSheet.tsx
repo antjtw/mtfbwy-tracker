@@ -236,6 +236,18 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       askRoll({ kind: "die", label: `${p.name} damage`, modifier: flat, dice: { d4: count }, note: [`${count}d4 Sentinel dice + ${flat} FOR to each adversary hit`, `Each adversary hit ${p.rider}`] });
     }
   };
+  // Offers from allies: accepting changes this sheet and tells the table
+  const [offerPick, setOfferPick] = useState("");
+  const acceptOffer = async (o: { id: string; kind: "hp" | "wp" | "condition"; amount: number; source: string; fromName: string }) => {
+    const before = { hp: ch.hp_used, wp: ch.wp_used, conds: activeConditions };
+    if (o.kind === "hp") patch(ch.id, { hp_used: Math.max(0, ch.hp_used - o.amount) });
+    else if (o.kind === "wp") patch(ch.id, { wp_used: Math.max(0, ch.wp_used - o.amount) });
+    else if (offerPick) { const next = activeConditions.filter((c) => c !== offerPick); setActiveConditions(next); save({ conditions: next }); }
+    setOfferPick("");
+    const ok = await group.send({ type: "offer.resolve", id: o.id, accepted: true });
+    feed.post(`${o.source} from ${o.fromName}: accepted`, () => { patch(ch.id, { hp_used: before.hp, wp_used: before.wp }); setActiveConditions(before.conds); save({ conditions: before.conds }); });
+    void ok;
+  };
   // Resourceful: once per full rest, after failing a Dyad roll, reroll both dice and use the new result
   const resourcefulAbility = sheet.abilities.find((a) => a.name.trim().toLowerCase() === "resourceful");
   const resourcefulKey = resourcefulAbility ? `ability:${resourcefulAbility.key}` : "";
@@ -373,6 +385,19 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         onClearSent={() => void group.send({ type: "incoming.clear" })}
         readOnly={readOnly}
       />
+
+      {!readOnly && sh && sh.offers.filter((o) => o.to === ch.id).map((o) => (
+        <div className="cs-fury cs-offer-card" role="alert" key={o.id}>
+          <div>
+            <p><strong>{o.fromName} offers {o.source}:</strong> {o.kind === "hp" ? `clear ${o.amount} Hit Point ${o.amount === 1 ? "slot" : "slots"}` : o.kind === "wp" ? `clear ${o.amount} Willpower ${o.amount === 1 ? "slot" : "slots"}` : "clear a condition"}.</p>
+            {o.kind === "condition" && (activeConditions.length > 0
+              ? <label>Condition to clear <select value={offerPick} onChange={(e) => setOfferPick(e.target.value)}><option value="">Choose one</option>{activeConditions.map((c) => <option key={c} value={c}>{conditions.find((x) => x.id === c)?.name ?? c}</option>)}</select></label>
+              : <p>You have no conditions to clear.</p>)}
+          </div>
+          <button type="button" className="cs-fury-end" disabled={o.kind === "condition" && !offerPick} onClick={() => void acceptOffer(o)}>Accept</button>
+          <button type="button" className="cs-fury-end" onClick={() => void group.send({ type: "offer.resolve", id: o.id, accepted: false })}>Decline</button>
+        </div>
+      ))}
 
       {rest && sh && (
         <section className="cs-rest-banner" aria-label="Rest" role="status">
@@ -625,6 +650,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 sheet={{ ...sheet, notes }}
                 play={play}
                 act={act}
+                ally={sh ? { roster: group.roster.filter((r) => r.id !== ch.id), send: async (to, kind, amount, source) => (await group.send({ type: "offer.send", offer: { id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `o${Date.now()}`, from: ch.id, fromName: ch.name, to: to.id, toName: to.name, kind, amount, source } })) !== null } : undefined}
                 area={{ inFury, gmFocus, shared: !!sh, modifier: areaModifier, cast: castArea }}
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
