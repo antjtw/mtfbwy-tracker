@@ -11,8 +11,10 @@ import type { Character } from "@/lib/types";
  * the player presses Apply, and Apply posts one line to the feed that can be undone. The GM can send the numbers from the table; players can
  * also type what the GM tells them.
  */
-export function IncomingCard({ ch, features, evasion, thresholds, mods, dying, sent, patch, onApplied, onClearSent, readOnly }: {
+export function IncomingCard({ ch, conditions = [], features, evasion, thresholds, mods, dying, sent, patch, onApplied, onClearSent, readOnly }: {
   ch: Character;
+  /** Condition ids on the Hero, which change how attacks against them are made */
+  conditions?: string[];
   /** Names of the features the Hero has, which decide the damage trigger moves offered */
   features: string[];
   evasion: number;
@@ -79,6 +81,8 @@ export function IncomingCard({ ch, features, evasion, thresholds, mods, dying, s
     <details className="cs-incoming" open={!!sent || undefined}>
       <summary>Incoming attack{sent ? " (sent by the GM)" : ""}</summary>
       <div className="cs-incoming-body">
+        {conditions.includes("prone") && <p className="roller-hint">You are Prone: melee attacks against you have Advantage and ranged attacks have Disadvantage.</p>}
+        {conditions.includes("hidden") && <p className="roller-hint">You are Hidden: you cannot be directly targeted until revealed.</p>}
         <label className="cs-inc-field">Attack total <input inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>
         {res && (
           <>

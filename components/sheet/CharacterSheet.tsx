@@ -509,6 +509,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
       <IncomingCard
         ch={ch}
+        conditions={activeConditions}
         features={sheet.abilities.map((a) => a.name)}
         evasion={evasion}
         thresholds={thresholds}
