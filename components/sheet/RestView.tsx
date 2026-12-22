@@ -49,13 +49,17 @@ const SLOT_FIELD = { hp: "hp_used", ar: "ar_used", wp: "wp_used" } as const;
  * all of them on a full rest), and the features that come back with that kind of rest are restored. What was done is written into
  * the Hero's notes, so a long project keeps its history.
  */
-export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onTaken, onDone }: {
+export function RestView({ kind, sheet, ch, patch, play, notes, warning, lost, onNotes, onTaken, onDone }: {
   kind: "short" | "full";
   sheet: Sheet;
   ch: Character;
   patch: (id: string, change: Partial<Character>) => void;
   play: Play;
   notes: string;
+  /** Something to read before taking it, such as having taken this rest already */
+  warning?: string | null;
+  /** The table's rest was interrupted and gives nothing */
+  lost?: boolean;
   onNotes: (text: string) => void;
   /** Called once the rest has actually been taken, not when the player backs out */
   onTaken?: () => void;
@@ -134,7 +138,11 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onTaken
           : "You find shelter, relax for a few hours and sleep. Pick two moves, and no more. If the rest is interrupted, you gain a short rest instead."}
       </p>
 
-      {result ? (
+      {warning && !result && <p className="note" role="alert">{warning}</p>}
+
+      {lost && !result ? (
+        <p className="note" role="alert">The rest was interrupted: it gives nothing.</p>
+      ) : result ? (
         <div className="cs-rest-result" role="status">
           <h3>Rest taken</h3>
           <ul>{result.lines.map((l, i) => <li key={i}>{l}</li>)}</ul>

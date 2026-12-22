@@ -12,13 +12,13 @@ import type { RuleCondition } from "@/lib/rules/conditions";
 import type { Sheet } from "@/lib/hero/sheet";
 import { TRAIT_NAMES, type ProficiencyStep, type Weapon } from "@/lib/hero/types";
 import { despairPool, MAX_SLOTS, type Character } from "@/lib/types";
-import { ActionTabs } from "./ActionTabs";
+import { ActionTabs, type Act } from "./ActionTabs";
 import { Breakdown } from "./Breakdown";
 import { ConditionsTile } from "./ConditionsTile";
 import { Panel, Plain, Rollable, sign } from "./parts";
 import { stateLabel, withStates } from "@/lib/hero/effectsApply";
 import { rollBonuses, type RollAsk } from "./StatsTab";
-import { conditionCountdown, conditionDisadvantage, conditionReminders, penaltyFactor, speedFactor, focusWarning } from "@/lib/hero/conditionEffects";
+import { TIMED_PREFIX, timedSteps, conditionCountdown, conditionDisadvantage, conditionReminders, penaltyFactor, speedFactor, focusWarning } from "@/lib/hero/conditionEffects";
 import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
@@ -36,7 +36,7 @@ import { IncomingCard } from "./IncomingCard";
 import { furyRiders } from "@/lib/hero/furyDamage";
 import { ammoKey, isAmmoKey, isLuckyShot } from "@/lib/hero/ammo";
 import { FOCUS_KEY, MAX_COUNTDOWN, countdownKey, countdownLabel, countdownsOf, gmHoldsFocus, tickCountdowns } from "@/lib/hero/focus";
-import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
+import { costOf, furyBlocked, furyDamage, furyEndedBy, furyEndsOnHp, payWillpower } from "@/lib/hero/playRules";
 import { TS_DIFFICULTY, TS_PROGRESS, TS_TARGET, progressFor, toolEffect } from "@/lib/hero/targetScore";
 import { useSheetSave } from "./useSheetSave";
 
@@ -89,12 +89,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     }
   };
   const takeDamage = (severity: (typeof DAMAGE_SEVERITIES)[number]["key"]) => {
-    const r = applyDamage(ch.hp_used, ch.hp_max, severity);
-    if (r.marked === 0) return setDamageMsg(ch.hp_max === 0 ? "No hit point slots are unlocked." : "No hit points left to mark.");
+    // A Dying Hero marks Willpower, not Hit Points
+    const [used, max, word] = dying ? [ch.wp_used, ch.wp_max, "Willpower slot"] : [ch.hp_used, ch.hp_max, "hit point"];
+    const r = applyDamage(used, max, severity);
+    if (r.marked === 0) return setDamageMsg(max === 0 ? `No ${word}s are unlocked.` : `No ${word}s left to mark.`);
     buzz(true);
     setFlash((n) => n + 1);
-    patch(ch.id, { hp_used: r.used });
-    setDamageMsg(`${r.marked} hit ${r.marked === 1 ? "point" : "points"} marked; ${r.remaining} remaining.`);
+    patch(ch.id, dying ? { wp_used: r.used } : { hp_used: r.used });
+    setDamageMsg(`${r.marked} ${word}${r.marked === 1 ? "" : "s"} marked${dying ? " (you are Dying)" : ""}; ${r.remaining} remaining.`);
   };
 
   const inFury = !!play.used["state:fury"];
@@ -108,37 +110,29 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
   // Timed conditions run on a Countdown (6): it starts when the condition is added, and the condition goes when the Countdown ends
   const conditionName = (id: string) => conditions.find((x) => x.id === id)?.name ?? id;
+  // Conditions are changed from the latest list, so an Undo pressed later keeps whatever has happened since
+  const putConditions = (next: string[]) => { latest.current.conds = next; setActiveConditions(next); save({ conditions: next }); };
+  const addConditions = (ids: string[]) => putConditions([...latest.current.conds, ...ids.filter((c) => !latest.current.conds.includes(c))]);
+  const dropConditions = (ids: string[]) => putConditions(latest.current.conds.filter((c) => !ids.includes(c)));
+  /** Ends this Hero's own Countdown of that name, leaving another Hero's alone */
+  const endOwnCountdown = async (label: string) => {
+    if (!sh) { await play.set(countdownKey(label), 0); return; }
+    for (const c of sh.countdowns.filter((x) => x.by === ch.id && x.label.toLowerCase() === label.toLowerCase())) await group.send({ type: "countdown.end", id: c.id });
+  };
   const changeConditions = async (ids: string[]) => {
-    const added = ids.filter((c) => !activeConditions.includes(c));
-    const gone = activeConditions.filter((c) => !ids.includes(c));
-    setActiveConditions(ids);
-    save({ conditions: ids });
+    const added = ids.filter((c) => !latest.current.conds.includes(c));
+    const gone = latest.current.conds.filter((c) => !ids.includes(c));
+    putConditions(ids);
     // Gaining Dying or Unconscious ends Fury, unless Deathless Fury or Juggernaut's Resolve carries it on
-    if (inFury && added.some((c) => c === "dying" || c === "unconscious") && !deathless && !juggernaut) {
-      await play.set("state:fury", 0);
-      feed.post("Fury ended: you fell Dying or Unconscious", () => { void play.set("state:fury", 1); });
-    }
+    const fell = inFury ? furyEndedBy(added, { deathless, juggernaut, wpUsed: ch.wp_used, wpMax: ch.wp_max }) : null;
+    if (fell) await endFury(`Fury ended: you fell ${fell === "dying" ? "Dying" : "Unconscious"}`);
     for (const id of added) {
       const n = conditionCountdown(id);
       if (!n) continue;
       const stop = await beginCountdown(conditionName(id), n);
-      if (stop) feed.post(`${conditionName(id)}: Countdown (${n}) started`, async () => { await stop(); setActiveConditions(activeConditions); save({ conditions: activeConditions }); });
+      if (stop) feed.post(`${conditionName(id)}: Countdown (${n}) started`, async () => { dropConditions([id]); await stop(); });
     }
-    for (const id of gone) {
-      if (!conditionCountdown(id)) continue;
-      const label = conditionName(id);
-      if (sh) { const c = sh.countdowns.find((x) => x.label === label); if (c) await group.send({ type: "countdown.end", id: c.id }); }
-      else await play.set(countdownKey(label), 0);
-    }
-  };
-  /** A Countdown named after a timed condition has run out: the condition ends */
-  const conditionRanOut = (label: string) => {
-    const id = conditions.find((x) => conditionCountdown(x.id) && x.name.toLowerCase() === label.toLowerCase())?.id;
-    if (!id || !latest.current.conds.includes(id)) return;
-    const next = latest.current.conds.filter((c) => c !== id);
-    setActiveConditions(next);
-    save({ conditions: next });
-    feed.post(`${label} ended with its Countdown`, () => { setActiveConditions([...next, id]); save({ conditions: [...next, id] }); });
+    for (const id of gone) if (conditionCountdown(id)) await endOwnCountdown(conditionName(id));
   };
   /** Starts a Countdown for an ability and hands back the way to take it off again, with no feed line of its own */
   const lastCountdownId = useRef("");
@@ -178,12 +172,11 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   };
 
   /** Using an ability: pays its Willpower (doubled when Dying), spends the use, runs the extra step, posts a line the player can undo */
-  const act = async (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; countdown?: { label: string; value: number }; roll?: { skill: string; label: string; note: string[] } }): Promise<boolean> => {
+  const act = async (o: Parameters<Act>[0]): Promise<boolean> => {
     const pay = payWillpower(ch.wp_used, ch.wp_max, o.cost, dying);
-    const prevWp = ch.wp_used;
     if (o.useKey && !(await play.set(o.useKey, (o.used ?? 0) + 1))) return false;
     if (o.also && !(await o.also())) { if (o.useKey) await play.set(o.useKey, o.used ?? 0); return false; }
-    if (pay.paid > 0) patch(ch.id, { wp_used: pay.used });
+    if (pay.paid > 0) markSlots({ wp: pay.paid });
     if (o.roll) {
       const sk = sheet.skills.find((x) => x.skill === o.roll!.skill);
       if (sk) askRoll({ kind: "skill", label: o.roll.label, modifier: sk.modifier, ...rollBonuses(sheet.rollMods.skills[sk.skill], active), note: o.roll.note });
@@ -196,11 +189,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       o.useKey && o.max ? `${(o.used ?? 0) + 1} of ${o.max} uses spent` : "",
       o.extra ?? "",
     ].filter(Boolean);
+    // An Undo takes back what this press did and nothing that has happened since
     feed.post(`${o.name}: ${bits.join(", ") || "used"}`, async () => {
-      if (pay.paid > 0) patch(ch.id, { wp_used: prevWp });
-      if (o.useKey) await play.set(o.useKey, o.used ?? 0);
+      const may = o.canUndo ? await o.canUndo() : true;
+      if (may === "keep") { feed.post("Couldn’t reach the table, so nothing was undone"); return false; }
+      if (!may) { feed.post(`${o.name}: already accepted, so it can’t be undone`); return; }
+      if (pay.paid > 0) markSlots({ wp: -pay.paid });
+      if (o.useKey) await play.set(o.useKey, Math.max(0, play.get(o.useKey) - 1));
       await stopCountdown?.();
-      o.undoAlso?.();
+      await o.undoAlso?.();
     });
     return true;
   };
@@ -219,18 +216,26 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const [sustain, setSustain] = useState(false);
   const [cdLabel, setCdLabel] = useState("");
   const [cdValue, setCdValue] = useState("4");
-  const latest = useRef({ used: play.used, inFury, gmFocus, conds: activeConditions });
-  latest.current = { used: play.used, inFury, gmFocus, conds: activeConditions };
+  const latest = useRef({ used: play.used, inFury, gmFocus, conds: activeConditions, hp: ch.hp_used, wp: ch.wp_used, ar: ch.ar_used });
+  latest.current = { used: play.used, inFury, gmFocus, conds: activeConditions, hp: ch.hp_used, wp: ch.wp_used, ar: ch.ar_used };
+  /** Marks (or, with a minus, clears) slots on top of whatever is marked now */
+  const markSlots = (by: { hp?: number; wp?: number; ar?: number }) => {
+    const change: Partial<Character> = {};
+    for (const [t, max] of [["hp", ch.hp_max], ["wp", ch.wp_max], ["ar", ch.ar_max]] as const) {
+      if (by[t]) change[`${t}_used`] = latest.current[t] = Math.max(0, Math.min(max, latest.current[t] + by[t]));
+    }
+    if (Object.keys(change).length) patch(ch.id, change);
+  };
   const holderLine = (toGM: boolean) => (toGM ? "the GM holds the Focus" : "the Heroes hold the Focus");
+  const moveFocus = async (toGM: boolean) => (sh ? (await group.send({ type: "focus", holder: toGM ? "gm" : "heroes" })) !== null : play.set(FOCUS_KEY, toGM ? 1 : 0));
   const setFocus = async (toGM: boolean, why: string) => {
-    const ok = sh ? (await group.send({ type: "focus", holder: toGM ? "gm" : "heroes" })) !== null : await play.set(FOCUS_KEY, toGM ? 1 : 0);
-    if (!ok) return;
-    feed.post(`${why}: ${holderLine(toGM)}`, async () => { if (sh) await group.send({ type: "focus", holder: toGM ? "heroes" : "gm" }); else await play.set(FOCUS_KEY, toGM ? 0 : 1); });
+    if (!(await moveFocus(toGM))) return;
+    feed.post(`${why}: ${holderLine(toGM)}`, async () => { await moveFocus(!toGM); });
   };
   // Taking the Focus back ends last Focus's stance, so the Hero picks again
   const stanceReset = useRef<() => void>(() => undefined);
   // Losing the Focus in Fury without an attack asks to sustain it; getting the Focus back starts a fresh count
-  const ready = !shared?.key || sh !== null;
+  const ready = !shared?.key || sh !== null || group.refused;
   const prevGm = useRef<boolean | null>(null);
   useEffect(() => {
     if (!ready) return;
@@ -244,6 +249,21 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       if (!readOnly && activeConditions.includes("ignited")) askRoll({ kind: "die", label: "Ignited: 1d6 Fire damage", modifier: 0, dice: { d6: 1 }, note: ["You took the Focus while Ignited. Mark the damage as a hit", "Mark off a Willpower to douse yourself and end the condition"] });
     }
   }, [gmFocus, ready, inFury, readOnly]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A timed condition ends with the Hero's own Countdown: run down by anyone's roll, or ended by hand
+  const ownCountdowns = (sh ? sh.countdowns.filter((c) => c.by === ch.id) : countdownsOf(play.used)).map((c) => c.label);
+  const marking = useRef(new Set<string>()); // each mark is tried once, so a failed save can't loop
+  useEffect(() => {
+    if (!ready || readOnly || play.saving) return;
+    const steps = timedSteps(activeConditions, play.used, ownCountdowns, conditionName);
+    for (const id of marking.current) if (!activeConditions.includes(id)) marking.current.delete(id);
+    for (const id of steps.unmark) void play.set(`${TIMED_PREFIX}${id}`, 0);
+    for (const id of steps.mark) if (!marking.current.has(id)) { marking.current.add(id); void play.set(`${TIMED_PREFIX}${id}`, 1); }
+    for (const id of steps.end) {
+      void play.set(`${TIMED_PREFIX}${id}`, 0);
+      dropConditions([id]);
+      feed.post(`${conditionName(id)} ended with its Countdown`, () => addConditions([id]));
+    }
+  }, [ready, readOnly, play.saving, JSON.stringify([activeConditions, ownCountdowns])]); // eslint-disable-line react-hooks/exhaustive-deps
   stanceReset.current = () => {
     if (readOnly || stanceStates.length === 0) return;
     for (const x of stanceStates) if (play.used[`state:${x}`]) void play.set(`state:${x}`, 0);
@@ -343,14 +363,22 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   // Offers from allies: accepting changes this sheet and tells the table
   const [offerPick, setOfferPick] = useState("");
   const acceptOffer = async (o: { id: string; kind: "hp" | "wp" | "condition"; amount: number; source: string; fromName: string }) => {
-    const before = { hp: ch.hp_used, wp: ch.wp_used, conds: activeConditions };
-    if (o.kind === "hp") patch(ch.id, { hp_used: Math.max(0, ch.hp_used - o.amount) });
-    else if (o.kind === "wp") patch(ch.id, { wp_used: Math.max(0, ch.wp_used - o.amount) });
-    else if (offerPick) { const next = activeConditions.filter((c) => c !== offerPick); setActiveConditions(next); save({ conditions: next }); }
+    const pick = offerPick;
+    // The table is told first: an offer its sender has taken back gives nothing
+    if ((await group.send({ type: "offer.resolve", id: o.id, accepted: true })) === null) return feed.post(`${o.source} from ${o.fromName}: withdrawn, or the table could not be reached. Nothing changed`);
     setOfferPick("");
-    const ok = await group.send({ type: "offer.resolve", id: o.id, accepted: true });
-    feed.post(`${o.source} from ${o.fromName}: accepted`, () => { patch(ch.id, { hp_used: before.hp, wp_used: before.wp }); setActiveConditions(before.conds); save({ conditions: before.conds }); });
-    void ok;
+    const line = `${o.source} from ${o.fromName}: accepted`;
+    if (o.kind === "condition") {
+      if (!pick) return;
+      dropConditions([pick]);
+      if (conditionCountdown(pick)) void endOwnCountdown(conditionName(pick));
+      feed.post(line, () => addConditions([pick]));
+    } else {
+      const t = o.kind;
+      const cleared = Math.min(o.amount, latest.current[t]);
+      markSlots({ [t]: -cleared });
+      feed.post(line, () => markSlots({ [t]: cleared }));
+    }
   };
   // Resourceful: once per full rest, after failing a Dyad roll, reroll both dice and use the new result
   const resourcefulAbility = sheet.abilities.find((a) => a.name.trim().toLowerCase() === "resourceful");
@@ -358,7 +386,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const resourcefulUsed = resourcefulAbility ? play.used[resourcefulKey] ?? 0 : 0;
   const resourcefulLeft = resourcefulAbility ? (resourcefulAbility.uses ?? 1) - resourcefulUsed : 0;
   const resourceful = resourcefulAbility && !readOnly && resourcefulLeft > 0
-    ? { name: "Resourceful", left: resourcefulLeft, use: async () => { const ok = await play.set(resourcefulKey, resourcefulUsed + 1); if (ok) feed.post(`Resourceful: rerolled both dice, ${resourcefulLeft - 1} left`, async () => { await play.set(resourcefulKey, resourcefulUsed); }); return ok; } }
+    ? { name: "Resourceful", left: resourcefulLeft, use: async () => { const ok = await play.set(resourcefulKey, resourcefulUsed + 1); if (ok) feed.post(`Resourceful: rerolled both dice, ${resourcefulLeft - 1} left`, async () => { await play.set(resourcefulKey, Math.max(0, play.get(resourcefulKey) - 1)); }); return ok; } }
     : null;
   // Every roll the Hero settles: an attack counts for Fury, a failure passes the Focus, and each Countdown ticks down
   // Target Score work: set the Target and Difficulty, each roll adds progress by the rules table
@@ -384,14 +412,14 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const settleTargetScore = (out: { kind: string | null; total: number }) => {
     if (!out.kind || !tsGoal) return;
     const r = progressFor(out.kind, out.total, tsGoal);
-    const before = latest.current.used[TS_PROGRESS] ?? 0;
+    const before = play.get(TS_PROGRESS);
     const next = Math.min(tsGoal, before + r.added);
     void play.set(TS_PROGRESS, next);
     const done = next >= tsGoal && before < tsGoal;
     // Security spike: completing the ritual gives control of the system until the Hero lets go or the GM spends 3 Despair to end it
     const takes = done && sheet.abilities.some((a) => a.name.trim().toLowerCase() === "security spike");
     if (takes) { if (sh) void group.send({ type: "control.set", heroId: ch.id, heroName: ch.name }); else void play.set("state:controls-system", 1); }
-    feed.post(`Target Score: ${r.note}. ${next} of ${tsGoal}${next >= tsGoal ? ". Complete" : ""}${takes ? ". You now control the system. The GM can spend 3 Despair to end it early" : ""}`, async () => { await play.set(TS_PROGRESS, before); if (takes) { if (sh) await group.send({ type: "control.end", heroId: ch.id }); else await play.set("state:controls-system", 0); } });
+    feed.post(`Target Score: ${r.note}. ${next} of ${tsGoal}${next >= tsGoal ? ". Complete" : ""}${takes ? ". You now control the system. The GM can spend 3 Despair to end it early" : ""}`, async () => { await play.set(TS_PROGRESS, Math.max(0, play.get(TS_PROGRESS) - (next - before))); if (takes) { if (sh) await group.send({ type: "control.end", heroId: ch.id }); else await play.set("state:controls-system", 0); } });
   };
   const onSettled = async (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
@@ -400,18 +428,18 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     if (about.kind === "attack" || about.kind === "casting") attacked.current = true;
     if (about.ref && isAmmoKey(about.ref) && sh?.ammo !== false) {
       const o = out as unknown as { balance: number; despair: number };
-      const before = latest.current.used[about.ref] ?? 0;
+      const before = play.get(about.ref);
       if (isLuckyShot(o.balance, o.despair)) feed.post(`${about.label}: Lucky shot, no shot marked`);
-      else { void play.set(about.ref, before + 1); feed.post(`${about.label}: 1 shot marked`, async () => { await play.set(about.ref!, before); }); }
+      else { void play.set(about.ref, before + 1); feed.post(`${about.label}: 1 shot marked`, async () => { await play.set(about.ref!, Math.max(0, play.get(about.ref!) - 1)); }); }
     }
     if (sh) {
       const notes = await group.send({ type: "roll", failed: out.effects.focusToGM });
-      for (const n of notes ?? []) { feed.post(n); const m = /^(.+) ended$/.exec(n); if (m) conditionRanOut(m[1]); }
+      for (const n of notes ?? []) feed.post(n);
       return;
     }
     const { next, ended, ticked } = tickCountdowns(latest.current.used);
     for (const k of ticked) void play.set(k, next[k]);
-    for (const k of ended) { feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); }); conditionRanOut(countdownLabel(k)); }
+    for (const k of ended) { feed.post(`${countdownLabel(k)} ended`, async () => { await play.set(k, 1); }); }
     if (out.effects.focusToGM && !latest.current.gmFocus) void setFocus(true, "Roll failed");
   };
   // A rest the table voted for, or the GM called
@@ -419,6 +447,20 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const restOpen: "short" | "full" | null = rest?.status === "started" ? rest.kind : rest?.status === "interrupted" && rest.gives === "short" ? "short" : null;
   const voter = !!sh && !group.gm && !readOnly;
   const voted = rest?.votes ? Object.keys(rest.votes).length : 0;
+  const tookRest = !!rest && rest.status !== "voting" && rest.done.includes(group.me);
+  const [restLost, setRestLost] = useState(false);
+  /** A rest the table is running, or the GM's own, opens; otherwise a Hero at the table proposes it */
+  const openRest = (kind: "short" | "full") => {
+    setRestLost(false);
+    if (!sh || group.gm || restOpen === kind) setView(kind);
+    else void group.send({ type: "rest.propose", kind }).then((n) => n?.forEach((x) => feed.post(x)));
+  };
+  // Interrupted while the player is still choosing: a full rest becomes a short one, a short rest gives nothing
+  useEffect(() => {
+    if (!rest || rest.status !== "interrupted" || view !== rest.kind || tookRest) return;
+    if (rest.gives === "short") { setView("short"); feed.post("The full rest was interrupted: it counts as a short rest"); }
+    else setRestLost(true);
+  }, [rest?.kind, rest?.status]); // eslint-disable-line react-hooks/exhaustive-deps
   // Watched interrupts: when the last Hit Point or Willpower slot is marked, ask before using an ability that steps in
   type Offer = Interrupt & { key: string; left: number };
   const [offered, setOffered] = useState<Offer[]>([]);
@@ -434,14 +476,12 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   }, [ch.hp_used, ch.wp_used]); // eslint-disable-line react-hooks/exhaustive-deps
   const useInterrupt = async (o: Offer) => {
     setOffered((x) => x.filter((y) => y.name !== o.name));
-    const field = o.track === "hp" ? "hp_used" : "wp_used";
-    const max = o.track === "hp" ? ch.hp_max : ch.wp_max;
-    const prev = o.track === "hp" ? ch.hp_used : ch.wp_used;
+    const t = o.track;
     const spentKey = `ability:${o.key}`;
-    const spent = play.used[spentKey] ?? 0;
-    if (!(await play.set(spentKey, spent + 1))) return;
-    patch(ch.id, { [field]: afterInterrupt(max, o) });
-    feed.post(`${o.name}: ${o.ask}${o.note ? ` ${o.note}` : ""} ${o.left - 1} left`, async () => { patch(ch.id, { [field]: prev }); await play.set(spentKey, spent); });
+    if (!(await play.set(spentKey, play.get(spentKey) + 1))) return;
+    const by = afterInterrupt(t === "hp" ? ch.hp_max : ch.wp_max, o) - latest.current[t];
+    markSlots({ [t]: by });
+    feed.post(`${o.name}: ${o.ask}${o.note ? ` ${o.note}` : ""} ${o.left - 1} left`, async () => { markSlots({ [t]: -by }); await play.set(spentKey, Math.max(0, play.get(spentKey) - 1)); });
   };
   // Deathless Fury: Fury does not end on the last Hit Point slot, and you do not fall Dying until it ends
   const warCry = sheet.abilities.some((a) => a.name === "War cry" && /enter Fury/i.test(a.text));
@@ -449,20 +489,17 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const deathless = sheet.abilities.some((a) => a.name === "Deathless Fury");
   const juggernaut = sheet.abilities.some((a) => a.name.replace(/[’']/g, "'") === "Juggernaut's Resolve");
   const endFury = async (why: string) => {
-    const atZero = furyEndsOnHp({ hpUsed: ch.hp_used, hpMax: ch.hp_max });
-    const falls = deathless && atZero && !activeConditions.includes("dying");
+    const { conds, hp, wp } = latest.current;
+    const atZero = furyEndsOnHp({ hpUsed: hp, hpMax: ch.hp_max });
+    const falls = deathless && atZero && !conds.includes("dying");
     // Juggernaut's Resolve: if Fury ends while on 0 Willpower, the Hero falls Unconscious
-    const out = juggernaut && ch.wp_max > 0 && ch.wp_used >= ch.wp_max && !activeConditions.includes("unconscious");
+    const out = juggernaut && ch.wp_max > 0 && wp >= ch.wp_max && !conds.includes("unconscious");
     await play.set("state:fury", 0);
     const added = [...(falls ? ["dying"] : []), ...(out ? ["unconscious"] : [])];
-    if (added.length) {
-      const next = [...activeConditions, ...added];
-      setActiveConditions(next);
-      save({ conditions: next });
-    }
+    if (added.length) addConditions(added);
     feed.post(`${why}${falls ? ". Deathless Fury is over: you are now Dying" : ""}${out ? ". Juggernaut's Resolve is over: you fall Unconscious" : ""}`, () => {
       void play.set("state:fury", 1);
-      if (added.length) { const back = activeConditions.filter((c) => !added.includes(c)); setActiveConditions(back); save({ conditions: back }); }
+      if (added.length) dropConditions(added);
     });
   };
   const lastHp = useRef(ch.hp_used);
@@ -495,7 +532,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     const ok = await play.set(`state:${x}`, 1);
     if (!ok) return;
     const prev = activeStance;
-    if (switching) await act({ name: `Switched to ${stateLabel(x)}`, cost: 1 });
+    if (switching) await act({ name: `Switched to ${stateLabel(x)}`, cost: 1, undoAlso: async () => { await play.set(`state:${x}`, 0); if (prev) await play.set(`state:${prev}`, 1); } });
     else feed.post(`${stateLabel(x)} chosen`, async () => { await play.set(`state:${x}`, 0); if (prev) await play.set(`state:${prev}`, 1); });
   };
   const gains = inFury ? sheet.abilities.map((a) => stateGains(a.text)).find((g) => g?.state.toLowerCase() === "fury")?.items : undefined;
@@ -532,8 +569,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         <p className="cs-focus-line" role="status">
           <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}{sh ? " (shared with the table)" : ""}
           {!readOnly && <button type="button" className="link-action" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>}
-          {!readOnly && gmFocus && <button type="button" className="link-action" title="Mark 3 Willpower to take the Focus from the GM" onClick={() => void act({ name: "Interrupted the GM", cost: 3, also: async () => { await setFocus(false, "Focus taken by interrupting"); return true; } })}>Interrupt the GM (3 Willpower)</button>}
-          {!readOnly && activeConditions.includes("ignited") && <button type="button" className="link-action" title="Mark 1 Willpower to submerge or douse yourself" onClick={() => void act({ name: "Doused the flames", cost: 1, also: async () => { const next = activeConditions.filter((c) => c !== "ignited"); setActiveConditions(next); save({ conditions: next }); return true; }, undoAlso: () => { setActiveConditions(activeConditions); save({ conditions: activeConditions }); } })}>Douse the flames (1 Willpower)</button>}
+          {!readOnly && gmFocus && <button type="button" className="link-action" title="Mark 3 Willpower to take the Focus from the GM" onClick={() => void act({ name: "Interrupted the GM", cost: 3, also: () => moveFocus(false), undoAlso: () => moveFocus(true), extra: holderLine(false) })}>Interrupt the GM (3 Willpower)</button>}
+          {!readOnly && activeConditions.includes("ignited") && <button type="button" className="link-action" title="Mark 1 Willpower to submerge or douse yourself" onClick={() => void act({ name: "Doused the flames", cost: 1, also: async () => { dropConditions(["ignited"]); return true; }, undoAlso: () => addConditions(["ignited"]) })}>Douse the flames (1 Willpower)</button>}
           {gmFocus && focusWarning(activeConditions) && <span className="cs-tile-note"> {focusWarning(activeConditions)}. Check with the GM before you take it.</span>}
         </p>
         {cds.length > 0 && (
@@ -621,7 +658,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         dying={dying}
         sent={sh?.incoming && sh.incoming.heroId === ch.id ? sh.incoming : null}
         patch={patch}
-        onApplied={(line, undo, severity) => { feed.post(line, undo); endAssessOnDamage(severity); }}
+        onApplied={(line, took, severity) => { feed.post(line, () => markSlots({ wp: -took.wp, hp: -took.hp, ar: -took.ar })); endAssessOnDamage(severity); }}
         onClearSent={() => void group.send({ type: "incoming.clear" })}
         readOnly={readOnly}
       />
@@ -649,8 +686,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
               )}
             </>
           )}
-          {rest.status === "started" && <p><strong>A {rest.kind} rest has started.</strong> {rest.done.length > 0 && <>{rest.done.length} of {group.electorate} have taken it. </>}{!readOnly && <button type="button" className="link-action" onClick={() => setView(rest.kind)}>Take the {rest.kind} rest</button>}</p>}
-          {rest.status === "interrupted" && <p><strong>The {rest.kind} rest was interrupted.</strong> {rest.gives === "short" ? "It counts as a short rest." : "It gives nothing."} {restOpen && !readOnly && <button type="button" className="link-action" onClick={() => setView("short")}>Take the short rest</button>}</p>}
+          {rest.status === "started" && <p><strong>A {rest.kind} rest has started.</strong> {rest.done.length > 0 && <>{rest.done.length} of {group.electorate} have taken it. </>}{tookRest ? "You have taken it." : !readOnly && <button type="button" className="link-action" onClick={() => openRest(rest.kind)}>Take the {rest.kind} rest</button>}</p>}
+          {rest.status === "interrupted" && <p><strong>The {rest.kind} rest was interrupted.</strong> {rest.gives === "short" ? "It counts as a short rest." : "It gives nothing."} {restOpen && !readOnly && (tookRest ? "You have taken it." : <button type="button" className="link-action" onClick={() => openRest("short")}>Take the short rest</button>)}</p>}
         </section>
       )}
 
@@ -712,6 +749,9 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
       {view === "short" || view === "full" ? (
         <RestView
+          key={view}
+          warning={tookRest && restOpen === view ? "You have already taken this rest. Taking it again clears more slots, so check with your GM first." : null}
+          lost={restLost}
           kind={view}
           sheet={sheet}
           ch={ch}
@@ -719,8 +759,17 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           play={play}
           notes={notes}
           onNotes={(text) => { setNotes(text); save({ notes: text }); }}
-          onTaken={() => { if (activeConditions.includes("weakened")) { const next = activeConditions.filter((c) => c !== "weakened"); setActiveConditions(next); save({ conditions: next }); feed.post("Weakened ended with the rest"); } }}
-          onDone={() => { setView("sheet"); setOverview(true); if (sh?.rest?.status === "started" || sh?.rest?.status === "interrupted") void group.send({ type: "rest.done" }); }}
+          onTaken={() => {
+            // A rest is far longer than any Countdown, so timed conditions are over
+            const over = latest.current.conds.filter((c) => c === "weakened" || conditionCountdown(c));
+            if (over.length) {
+              dropConditions(over);
+              for (const id of over) if (conditionCountdown(id)) void endOwnCountdown(conditionName(id));
+              feed.post(`${over.map(conditionName).join(" and ")} ended with the rest`, () => addConditions(over));
+            }
+            if (restOpen === view) void group.send({ type: "rest.done" });
+          }}
+          onDone={() => { setRestLost(false); setView("sheet"); setOverview(true); }}
         />
       ) : view === "breakdown" ? (
         <>
@@ -732,7 +781,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           <ConditionNotice ch={ch} />
 
           <SectionHeader active={section} onNext={() => setSection(nextSection(section))} onOverview={() => setOverview(true)} />
-          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} onRest={(k) => { setOverview(false); setView(k); }} readOnly={readOnly} />
+          <SectionOverview onOpen={(k) => { setSection(k); setOverview(false); }} onBreakdown={() => { setOverview(false); setView("breakdown"); }} onRest={(k) => { setOverview(false); openRest(k); }} readOnly={readOnly} />
 
           <div className="cs-layout">
             <div className="cs-left">
@@ -883,7 +932,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                   <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => { buzz(n > ch.hp_used); if (n > ch.hp_used) setFlash((f) => f + 1); patch(ch.id, { hp_used: n }); }} />
                   <div className="cs-damage">
                     {DAMAGE_SEVERITIES.map((d) => (
-                      <button key={d.key} type="button" className="cs-hit" aria-label={`${d.label} damage, threshold ${thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
+                      <button key={d.key} type="button" className="cs-hit" aria-label={`${d.label} damage, threshold ${thresholds[d.key]}. Mark ${d.cost} ${dying ? "Willpower" : "hit point"} ${dying ? (d.cost === 1 ? "slot" : "slots") : ""}${dying ? "" : d.cost === 1 ? "" : "s"}.`} onClick={() => takeDamage(d.key)}>
                         <span>{d.label}</span>
                         <b>{thresholds[d.key]}</b>
                       </button>
@@ -901,7 +950,18 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                 sheet={{ ...sheet, notes }}
                 play={play}
                 act={act}
-                ally={sh ? { roster: group.roster.filter((r) => r.id !== ch.id), send: async (to, kind, amount, source) => (await group.send({ type: "offer.send", offer: { id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `o${Date.now()}`, from: ch.id, fromName: ch.name, to: to.id, toName: to.name, kind, amount, source } })) !== null } : undefined}
+                ally={sh ? { roster: group.roster.filter((r) => r.id !== ch.id), send: async (to, kind, amount, source) => {
+                  const id = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `o${Date.now()}`;
+                  return (await group.send({ type: "offer.send", offer: { id, from: ch.id, fromName: ch.name, to: to.id, toName: to.name, kind, amount, source } })) !== null ? id : null;
+                }, withdraw: async (ids) => {
+                  let taken = false;
+                  for (const id of ids) {
+                    const notes = await group.send({ type: "offer.withdraw", id });
+                    if (notes === null) return "keep";
+                    taken ||= notes.includes("accepted");
+                  }
+                  return !taken;
+                } } : undefined}
                 area={{ inFury, gmFocus, shared: !!sh, modifier: areaModifier, cast: castArea }}
                 furyHeld={furyHeld}
                 furyDmg={furyDmg}
@@ -911,8 +971,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
             </div>
           </div>
           <p className="cs-more-links">
-            {!readOnly && <button type="button" className="link-action" onClick={() => { if (!sh || group.gm || restOpen === "short") setView("short"); else void group.send({ type: "rest.propose", kind: "short" }).then((n) => n && n.forEach((x) => feed.post(x))); }}>{sh && !group.gm && restOpen !== "short" ? "Propose a short rest" : "Short rest"}</button>}
-            {!readOnly && <button type="button" className="link-action" onClick={() => { if (!sh || group.gm || restOpen === "full") setView("full"); else void group.send({ type: "rest.propose", kind: "full" }).then((n) => n && n.forEach((x) => feed.post(x))); }}>{sh && !group.gm && restOpen !== "full" ? "Propose a full rest" : "Full rest"}</button>}
+            {!readOnly && <button type="button" className="link-action" onClick={() => openRest("short")}>{sh && !group.gm && restOpen !== "short" ? "Propose a short rest" : "Short rest"}</button>}
+            {!readOnly && <button type="button" className="link-action" onClick={() => openRest("full")}>{sh && !group.gm && restOpen !== "full" ? "Propose a full rest" : "Full rest"}</button>}
             <button type="button" className="link-action" onClick={() => setView("breakdown")}>Breakdown</button>
           </p>
           <section className="cs-imagery" data-sec="imagery" aria-labelledby="cs-imagery-h">

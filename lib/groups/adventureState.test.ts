@@ -71,6 +71,15 @@ describe("shared adventure state", () => {
     expect(s.area?.hits).toEqual([true, false, false]);
     expect(go(s, { type: "area.clear" }).state.area).toBeNull();
   });
+  it("lets the sender take back an offer nobody has accepted", () => {
+    const offer = { id: "o", from: "a", fromName: "Ana", to: "b", toName: "Bo", kind: "hp" as const, amount: 1, source: "Patch Up" };
+    const sent = go(emptyState(), { type: "offer.send", offer }).state;
+    const back = go(sent, { type: "offer.withdraw", id: "o" });
+    expect(back.state.offers).toEqual([]);
+    expect(back.notes).toEqual([]);
+    const taken = go(sent, { type: "offer.resolve", id: "o", accepted: true }).state;
+    expect(go(taken, { type: "offer.withdraw", id: "o" }).notes).toEqual(["accepted"]);
+  });
   it("passes an offer from one Hero to another until they accept or decline", () => {
     const offer = { id: "o", from: "a", fromName: "Ana", to: "b", toName: "Bo", kind: "hp" as const, amount: 1, source: "Patch Up" };
     let s = go(emptyState(), { type: "offer.send", offer }).state;

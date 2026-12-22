@@ -33,10 +33,10 @@ export const powerFor = (name: string) => AREA_POWERS.find((p) => p.name.toLower
 
 /** Adversary Difficulty is flat by tier: 12 plus the tier's proficiency bonus */
 export const DIFFICULTIES = [
-  { value: 14, label: "Difficulty 14 (Tier 1)" },
-  { value: 16, label: "Difficulty 16 (Tier 2)" },
-  { value: 18, label: "Difficulty 18 (Tier 3)" },
-  { value: 20, label: "Difficulty 20 (Mythical)" },
+  { value: 14, label: "Difficulty 14 (Tier 0)" },
+  { value: 16, label: "Difficulty 16 (Tier 1)" },
+  { value: 18, label: "Difficulty 18 (Tier 2)" },
+  { value: 20, label: "Difficulty 20 (Tier 3)" },
 ] as const;
 
 /** Which targets one roll beat. A major critical success beats them all; a major critical failure beats none. */

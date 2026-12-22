@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { costOf, furyBlocked, furyDamage, furyEndsOnHp, payWillpower } from "./playRules";
+import { costOf, furyBlocked, furyDamage, furyEndedBy, furyEndsOnHp, payWillpower } from "./playRules";
 
 describe("play rules", () => {
   it("reads up-front costs only", () => {
@@ -25,5 +25,23 @@ describe("play rules", () => {
     expect(furyEndsOnHp({ hpUsed: 7, hpMax: 7 })).toBe(true);
     expect(furyEndsOnHp({ hpUsed: 6, hpMax: 7 })).toBe(false);
     expect(furyEndsOnHp({ hpUsed: 0, hpMax: 0 })).toBe(false);
+  });
+});
+
+describe("what ends Fury", () => {
+  const none = { deathless: false, juggernaut: false, wpUsed: 0, wpMax: 7 };
+  it("Dying or Unconscious, with neither feature", () => {
+    expect(furyEndedBy(["dying"], none)).toBe("dying");
+    expect(furyEndedBy(["unconscious"], none)).toBe("unconscious");
+    expect(furyEndedBy(["prone"], none)).toBeNull();
+  });
+  it("Deathless Fury carries Dying only", () => {
+    expect(furyEndedBy(["dying"], { ...none, deathless: true })).toBeNull();
+    expect(furyEndedBy(["unconscious"], { ...none, deathless: true })).toBe("unconscious");
+  });
+  it("Juggernaut's Resolve carries Unconscious only, on 0 Willpower", () => {
+    expect(furyEndedBy(["unconscious"], { ...none, juggernaut: true, wpUsed: 7 })).toBeNull();
+    expect(furyEndedBy(["unconscious"], { ...none, juggernaut: true, wpUsed: 3 })).toBe("unconscious");
+    expect(furyEndedBy(["dying"], { ...none, juggernaut: true, wpUsed: 7 })).toBe("dying");
   });
 });

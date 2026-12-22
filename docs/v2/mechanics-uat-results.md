@@ -1,6 +1,6 @@
 # Mechanics branch: UAT results
 
-Tested `mechanics` at 86d35d4 on 22 December 2026. **Not ready to merge.** Undo does nothing, and saves overwrite each other.
+Tested `mechanics` at 86d35d4 on 22 December 2026. The blockers and majors (1 to 10) are now fixed on this branch: see [Fixes](#fixes). The findings below describe 86d35d4.
 
 ## How it was tested
 
@@ -52,6 +52,32 @@ After confirming finding 1, undo was patched locally so the behaviour behind it 
 - Changes with no feed line: a Countdown ending on someone else's roll, an offer being answered (nothing on the sender's sheet), the GM ending your system control, a rest ending Fury.
 - Any group member can clear another Hero's incoming attack or end a Countdown through the API.
 - On `main` too: the armour "+" button returns 403 for account Heroes.
+
+## Fixes
+
+Type check and 380 unit tests pass. Scenarios were re-run in the same browser setup.
+
+| # | Fix |
+|---|---|
+| 1 | Undo reads the line from a ref, and a second press does nothing. |
+| 2 | One save queue per Hero in the browser, and account Heroes are rewritten with the row locked. |
+| 3 | A timed condition follows the Hero's own Countdown, whoever rolled it down or ended it. |
+| 4 | A Dying Hero marks Willpower from incoming damage and from the damage buttons. Armour still works. |
+| 5 | Deathless Fury carries Dying only; Juggernaut's Resolve carries Unconscious only, on 0 Willpower. |
+| 6 | Undo takes back only what that press did. Stance and Focus are restored too. |
+| 7 | Backing out is not taking a rest. A taken rest can't be taken again from the banner, and the footer warns. An interruption reaches the open rest page. The phone overview now respects the vote. |
+| 8 | Undo withdraws an unanswered offer. Once accepted, it says it can't be undone. |
+| 9 | Labels read Tier 0 to Tier 3. |
+| 10 | Adrenaline surge has no Use button of its own. |
+
+Judgement calls to check:
+
+- A taken rest ends timed conditions (Weakened, Immobilised), since a rest outlasts any Countdown.
+- A player who has already taken the table's rest can still open it from the footer, with a warning rather than a block.
+- Accepted offers cannot be undone by the sender, so the cost stays paid.
+- A timed condition added before this change, with no Countdown running, stays until removed by hand.
+
+The minor findings and the rule readings are unchanged.
 
 ## Checklist status
 

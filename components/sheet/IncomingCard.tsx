@@ -24,7 +24,8 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
   /** Numbers the GM sent to this Hero, which fill the card */
   sent: { id: string; attack: number; damage: number | null } | null;
   patch: (id: string, change: Partial<Character>) => void;
-  onApplied: (line: string, undo: () => void, severity?: string) => void;
+  /** `marked` is how many slots each track took, so an Undo can give exactly those back */
+  onApplied: (line: string, marked: { wp: number; hp: number; ar: number }, severity?: string) => void;
   onClearSent: () => void;
   readOnly: boolean;
 }) {
@@ -62,17 +63,18 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
   const reset = () => { setAttack(""); setDamage(""); setPicked([]); setResist(false); setReduction("0"); setArmour(0); setDmgPicked([]); setRolls({}); };
   const apply = () => {
     if (!res) return;
-    const before = { wp: ch.wp_used, hp: ch.hp_used, ar: ch.ar_used };
     const pay = payWillpower(ch.wp_used, ch.wp_max, res.willpower + (res.hits && out ? dChosen.reduce((n, m) => n + m.cost, 0) : 0), dying);
-    const hp = out ? Math.min(ch.hp_max, ch.hp_used + out.slots) : ch.hp_used;
-    const ar = ch.ar_used + (out ? armourSpent : 0);
-    patch(ch.id, { wp_used: pay.used, hp_used: hp, ar_used: ar });
+    // A Dying Hero marks Willpower, not Hit Points; armour still works
+    const track = dying ? { used: pay.used, max: ch.wp_max } : { used: ch.hp_used, max: ch.hp_max };
+    const taken = out ? Math.max(0, Math.min(out.slots, track.max - track.used)) : 0;
+    const marked = { wp: pay.paid + (dying ? taken : 0), hp: dying ? 0 : taken, ar: out ? armourSpent : 0 };
+    patch(ch.id, { wp_used: ch.wp_used + marked.wp, hp_used: ch.hp_used + marked.hp, ar_used: ch.ar_used + marked.ar });
     const bits = [
       chosen.length || (out && dChosen.length) ? `${[...chosen, ...(out ? dChosen : [])].map((m) => m.label).join(" and ")} (marked ${pay.paid} Willpower)` : "",
-      res.hits ? (out ? markLine(out.slots, out.severity).replace(/^Mark/, "marked") + (out.slots > 0 && hp - before.hp < out.slots ? ", the last slot reached" : "") : "hit") : "the attack missed",
-      out && armourSpent ? `${armourSpent} Armour ${armourSpent === 1 ? "slot" : "slots"} spent` : "",
+      res.hits ? (out ? markLine(out.slots, out.severity, dying).replace(/^Mark/, "marked") + (taken < out.slots ? ", the last slot reached" : "") : "hit") : "the attack missed",
+      marked.ar ? `${marked.ar} Armour ${marked.ar === 1 ? "slot" : "slots"} spent` : "",
     ].filter(Boolean);
-    onApplied(`Incoming ${atk} against Evasion ${res.evasion}: ${bits.join("; ")}`, () => patch(ch.id, { wp_used: before.wp, hp_used: before.hp, ar_used: before.ar }), out?.severity);
+    onApplied(`Incoming ${atk} against Evasion ${res.evasion}: ${bits.join("; ")}`, marked, out?.severity);
     if (sent) onClearSent();
     reset();
   };
@@ -110,7 +112,7 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
                 )}
                 <p className="cs-inc-armour">Armour slots to spend (each takes 1 off, applied last): <button type="button" className="cs-step" aria-label="One fewer armour slot spent" disabled={armourSpent <= 0} onClick={() => setArmour(armourSpent - 1)}>−</button> <strong>{armourSpent}</strong> <button type="button" className="cs-step" aria-label="One more armour slot spent" disabled={armourSpent >= armourLeft} onClick={() => setArmour(armourSpent + 1)}>+</button> ({armourLeft} left)</p>
                 {out && (
-                  <p role="status"><strong>{markLine(out.slots, out.severity)}.</strong> {out.severity !== "none" ? `${out.final} damage reaches ${severityWord(out.severity)}.` : ""} {resist || Number(reduction) || armourSpent ? `Worked out: ${dmg}${resist ? `, halved to ${out.afterResist}` : ""}${Number(reduction) ? `, minus ${Number(reduction)} to ${out.afterReduction}` : ""}${armourSpent ? `, minus ${armourSpent} for armour to ${out.final}` : ""}.` : ""}</p>
+                  <p role="status"><strong>{markLine(out.slots, out.severity, dying)}.</strong> {out.severity !== "none" ? `${out.final} damage reaches ${severityWord(out.severity)}.` : ""} {resist || Number(reduction) || armourSpent ? `Worked out: ${dmg}${resist ? `, halved to ${out.afterResist}` : ""}${Number(reduction) ? `, minus ${Number(reduction)} to ${out.afterReduction}` : ""}${armourSpent ? `, minus ${armourSpent} for armour to ${out.final}` : ""}.` : ""}</p>
                 )}
               </>
             )}

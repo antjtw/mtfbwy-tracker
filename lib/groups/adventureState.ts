@@ -86,11 +86,13 @@ export interface AdventureState {
   incoming: IncomingAttack | null;
   area: AreaCast | null;
   offers: AllyOffer[];
+  /** Offers already accepted, newest last, so the sender can't take the cost back afterwards */
+  accepted: string[];
   assess: AssessState | null;
   controls: SystemControl[];
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [], assess: null, controls: [] });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [], accepted: [], assess: null, controls: [] });
 export const MAX_COUNTDOWNS = 12;
 export const MAX_CD_VALUE = 20;
 
@@ -121,7 +123,9 @@ export type Action =
   | { type: "control.end"; heroId: string; byGm?: boolean }
   | { type: "assess.spend"; heroId: string }
   | { type: "offer.send"; offer: AllyOffer }
-  | { type: "offer.resolve"; id: string; accepted: boolean };
+  | { type: "offer.resolve"; id: string; accepted: boolean }
+  /** The sender takes an unanswered offer back */
+  | { type: "offer.withdraw"; id: string };
 
 /** Who is acting and what the table looks like right now */
 export interface Ctx {
@@ -145,6 +149,7 @@ export function normalise(raw: unknown): AdventureState {
     assess: r.assess && typeof r.assess === "object" && typeof (r.assess as AssessState).heroId === "string" ? (r.assess as AssessState) : null,
     controls: Array.isArray(r.controls) ? r.controls.filter((c) => c && typeof c.heroId === "string") : [],
     offers: Array.isArray(r.offers) ? r.offers.filter((o) => o && typeof o.id === "string") : [],
+    accepted: Array.isArray(r.accepted) ? r.accepted.filter((x) => typeof x === "string") : [],
     area: r.area && typeof r.area === "object" && typeof (r.area as AreaCast).heroId === "string" ? (r.area as AreaCast) : null,
   };
 }
@@ -318,9 +323,14 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       const found = s.offers.find((o) => o.id === a.id);
       if (!found) return { ok: false, error: "no_offer" };
       s.offers = s.offers.filter((o) => o.id !== a.id);
+      if (a.accepted) s.accepted = [...s.accepted, a.id].slice(-30);
       notes.push(`${found.toName} ${a.accepted ? "accepted" : "declined"} ${found.source} from ${found.fromName}`);
       break;
     }
+    case "offer.withdraw":
+      if (s.accepted.includes(a.id)) notes.push("accepted");
+      else s.offers = s.offers.filter((o) => o.id !== a.id);
+      break;
     default:
       return { ok: false, error: "invalid" };
   }
