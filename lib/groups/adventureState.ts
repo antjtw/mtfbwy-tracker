@@ -74,6 +74,9 @@ export interface AssessState {
   spent: string[];
 }
 
+/** A Hero who holds control of a system after a Security spike ritual. The GM can spend 3 Despair to end it. */
+export interface SystemControl { heroId: string; heroName: string }
+
 export interface AdventureState {
   focus: { holder: Holder };
   countdowns: SharedCountdown[];
@@ -84,9 +87,10 @@ export interface AdventureState {
   area: AreaCast | null;
   offers: AllyOffer[];
   assess: AssessState | null;
+  controls: SystemControl[];
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [], assess: null });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [], assess: null, controls: [] });
 export const MAX_COUNTDOWNS = 12;
 export const MAX_CD_VALUE = 20;
 
@@ -113,6 +117,8 @@ export type Action =
   | { type: "area.clear" }
   | { type: "assess.set"; assess: Omit<AssessState, "spent"> }
   | { type: "assess.clear" }
+  | { type: "control.set"; heroId: string; heroName: string }
+  | { type: "control.end"; heroId: string; byGm?: boolean }
   | { type: "assess.spend"; heroId: string }
   | { type: "offer.send"; offer: AllyOffer }
   | { type: "offer.resolve"; id: string; accepted: boolean };
@@ -137,6 +143,7 @@ export function normalise(raw: unknown): AdventureState {
     ammo: r.ammo !== false,
     incoming: r.incoming && typeof r.incoming === "object" && typeof r.incoming.heroId === "string" ? r.incoming : null,
     assess: r.assess && typeof r.assess === "object" && typeof (r.assess as AssessState).heroId === "string" ? (r.assess as AssessState) : null,
+    controls: Array.isArray(r.controls) ? r.controls.filter((c) => c && typeof c.heroId === "string") : [],
     offers: Array.isArray(r.offers) ? r.offers.filter((o) => o && typeof o.id === "string") : [],
     area: r.area && typeof r.area === "object" && typeof (r.area as AreaCast).heroId === "string" ? (r.area as AreaCast) : null,
   };
@@ -194,6 +201,20 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       // Only one Assess stance at a time at the table per Vanguard: assessing again replaces it
       s.assess = { heroId: x.heroId, heroName: String(x.heroName).slice(0, 40), stance: x.stance, subject: String(x.subject ?? "").slice(0, 60), bonus: x.bonus, cdId: String(x.cdId), spent: [] };
       notes.push(`${s.assess.heroName} assessed: ${x.stance}${s.assess.subject ? ` (${s.assess.subject})` : ""}`);
+      break;
+    }
+    case "control.set":
+      if (!a.heroId || typeof a.heroName !== "string") return { ok: false, error: "invalid" };
+      if (!s.controls.some((c) => c.heroId === a.heroId)) s.controls.push({ heroId: a.heroId, heroName: a.heroName.slice(0, 40) });
+      if (s.controls.length > 12) s.controls = s.controls.slice(-12);
+      break;
+    case "control.end": {
+      const had = s.controls.find((c) => c.heroId === a.heroId);
+      if (!had) break;
+      s.controls = s.controls.filter((c) => c.heroId !== a.heroId);
+      // Only the GM ends it early, and that costs them 3 Despair, which the table tracks outside the app
+      if (ctx.gm) notes.push(`The GM ended ${had.heroName}'s control of the system (3 Despair)`);
+      else notes.push(`${had.heroName} let go of the system`);
       break;
     }
     case "assess.clear":

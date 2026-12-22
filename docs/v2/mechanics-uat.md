@@ -87,7 +87,7 @@ Tick each one off. "Shared" means it needs a table.
 - Sabotage charges, Heavy ordnance, Combat Stims, Field Snares: Prepare sets the count (proficiency bonus, or INT modifier with a minimum of 1). Use spends one. A full rest clears the rest.
 - Sabotage Blind starts its Countdown (4).
 - Target Score tracker: set Target and Difficulty, work on it with a tool choice (none is -12, proficient +1d6, expertise +2d6) and optionally a casting modifier. Progress follows the rules table.
-- Security spike: finishing the Target Score gives "Controls the system" with a Let go button.
+- Security spike: finishing the Target Score gives "Controls the system" with a Let go button. At a table it is shared: the GM's panel lists it with "End their control (3 Despair)" and the Hero's banner disappears. The GM's Despair itself is tracked outside the app.
 
 ### Inventory
 - Over capacity asks before marking Willpower, remembers what was paid or waved through, and asks again only when the load rises further.
@@ -105,7 +105,6 @@ Not yet confirmed:
 ## Known gaps
 
 - Droid Saviour (needs to know which allies are droids).
-- The GM's "End their control (3 Despair)" button for Security spike.
 - Delay it and Ask the GM (Assess) mark Willpower and post a feed line, but nothing reaches the GM.
 - Hidden Difficulties for area powers are hidden in the UI only; the shared state is visible to members through the API.
 - Difficult terrain, multi-target Frenzy Fury, Form mastery's effects-index entry, companion sheet tags.

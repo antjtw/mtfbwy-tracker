@@ -36,6 +36,13 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
           ))}
         </ul>
       )}
+      {state.controls.length > 0 && (
+        <ul className="cs-countdowns" aria-label="Systems under a Hero's control">
+          {state.controls.map((c) => (
+            <li key={c.heroId}><span>{c.heroName} controls a system</span> <button type="button" className="link-action" onClick={() => void send({ type: "control.end", heroId: c.heroId })}>End their control (3 Despair)</button></li>
+          ))}
+        </ul>
+      )}
       <p role="status">
         <strong>Rest:</strong>{" "}
         {!rest && "none"}

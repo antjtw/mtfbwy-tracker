@@ -105,4 +105,15 @@ describe("shared adventure state", () => {
     expect(end.state.assess).toBeNull();
     expect(end.notes.join(" ")).toMatch(/Assess stance ended/);
   });
+  it("tracks who controls a system, which the GM can end", () => {
+    let s = go(emptyState(), { type: "control.set", heroId: "h1", heroName: "Kaja" }).state;
+    s = go(s, { type: "control.set", heroId: "h1", heroName: "Kaja" }).state;
+    expect(s.controls).toHaveLength(1);
+    const ended = go(s, { type: "control.end", heroId: "h1" }, gm);
+    expect(ended.state.controls).toEqual([]);
+    expect(ended.notes[0]).toMatch(/3 Despair/);
+    const letGo = go(go(emptyState(), { type: "control.set", heroId: "h2", heroName: "Vex" }).state, { type: "control.end", heroId: "h2" });
+    expect(letGo.notes[0]).toMatch(/let go/);
+    expect(normalise({}).controls).toEqual([]);
+  });
 });

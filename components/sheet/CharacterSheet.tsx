@@ -390,8 +390,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     const done = next >= tsGoal && before < tsGoal;
     // Security spike: completing the ritual gives control of the system until the Hero lets go or the GM spends 3 Despair to end it
     const takes = done && sheet.abilities.some((a) => a.name.trim().toLowerCase() === "security spike");
-    if (takes) void play.set("state:controls-system", 1);
-    feed.post(`Target Score: ${r.note}. ${next} of ${tsGoal}${next >= tsGoal ? ". Complete" : ""}${takes ? ". You now control the system. The GM can spend 3 Despair to end it early" : ""}`, async () => { await play.set(TS_PROGRESS, before); if (takes) await play.set("state:controls-system", 0); });
+    if (takes) { if (sh) void group.send({ type: "control.set", heroId: ch.id, heroName: ch.name }); else void play.set("state:controls-system", 1); }
+    feed.post(`Target Score: ${r.note}. ${next} of ${tsGoal}${next >= tsGoal ? ". Complete" : ""}${takes ? ". You now control the system. The GM can spend 3 Despair to end it early" : ""}`, async () => { await play.set(TS_PROGRESS, before); if (takes) { if (sh) await group.send({ type: "control.end", heroId: ch.id }); else await play.set("state:controls-system", 0); } });
   };
   const onSettled = async (out: { effects: { focusToGM: boolean } }, about: { kind: string; label: string; ref?: string }) => {
     if (readOnly) return;
@@ -552,10 +552,10 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
             <button type="submit" className="link-action">Start</button>
           </form>
         )}
-        {!!play.used["state:controls-system"] && (
+        {(sh ? sh.controls.some((c) => c.heroId === ch.id) : !!play.used["state:controls-system"]) && (
           <div className="cs-assess" role="status">
             <p><strong>Controls the system.</strong> You have temporary control of the system you spiked. The GM can spend 3 Despair to end it early.
-              {!readOnly && <> <button type="button" className="link-action" onClick={() => { void play.set("state:controls-system", 0); feed.post("Control of the system ended", () => { void play.set("state:controls-system", 1); }); }}>Let go</button></>}</p>
+              {!readOnly && <> <button type="button" className="link-action" onClick={() => { if (sh) { void group.send({ type: "control.end", heroId: ch.id }); feed.post("Control of the system ended", () => { void group.send({ type: "control.set", heroId: ch.id, heroName: ch.name }); }); } else { void play.set("state:controls-system", 0); feed.post("Control of the system ended", () => { void play.set("state:controls-system", 1); }); } }}>Let go</button></>}</p>
           </div>
         )}
         {assessRes && !readOnly && !gmFocus && (
