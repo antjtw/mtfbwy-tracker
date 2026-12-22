@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conditionDisadvantage, conditionReminders, focusWarning, penaltyFactor, speedFactor } from "./conditionEffects";
+import { conditionDisadvantage, conditionReminders, focusWarning, penaltyFactor, speedFactor, timedSteps } from "./conditionEffects";
 
 describe("condition effects", () => {
   it("Weakened and Dying put Disadvantage on action rolls", () => {
@@ -34,5 +34,18 @@ describe("timed conditions", () => {
     expect(conditionCountdown("weakened")).toBe(6);
     expect(conditionCountdown("immobilised")).toBe(6);
     expect(conditionCountdown("prone")).toBeNull();
+  });
+});
+
+describe("timed conditions and their Countdowns", () => {
+  const name = (id: string) => ({ weakened: "Weakened", immobilised: "Immobilised" })[id] ?? id;
+  it("marks one once its Countdown is there", () => {
+    expect(timedSteps(["weakened", "prone"], {}, ["Weakened"], name)).toEqual({ mark: ["weakened"], end: [], unmark: [] });
+  });
+  it("ends a marked one when its own Countdown has gone, and leaves an unmarked one", () => {
+    expect(timedSteps(["weakened", "immobilised"], { "timed:weakened": 1 }, [], name)).toEqual({ mark: [], end: ["weakened"], unmark: [] });
+  });
+  it("forgets the mark on a condition that was taken off", () => {
+    expect(timedSteps([], { "timed:weakened": 1 }, ["Weakened"], name).unmark).toEqual(["weakened"]);
   });
 });

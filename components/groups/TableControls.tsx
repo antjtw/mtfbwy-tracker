@@ -92,8 +92,14 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
         <label>Attack <input inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>
         <label>Damage <input inputMode="numeric" value={damage} onChange={(e) => setDamage(e.target.value.replace(/[^0-9]/g, ""))} /></label>
         <button type="submit" className="link-action">Send</button>
-        {state.incoming && <span>Waiting on {heroes.find((h) => h.id === state.incoming!.heroId)?.name ?? "a Hero"} <button type="button" className="link-action" onClick={() => void send({ type: "incoming.clear" })}>Withdraw</button></span>}
       </form>
+      {state.incoming.length > 0 && (
+        <ul className="cs-countdowns" aria-label="Attacks waiting">
+          {state.incoming.map((i) => (
+            <li key={i.id}><span>Waiting on {who(i.heroId)}: attack {i.attack}{i.damage === null ? "" : `, damage ${i.damage}`}</span> <button type="button" className="link-action" onClick={() => void send({ type: "incoming.clear", id: i.id })}>Withdraw</button></li>
+          ))}
+        </ul>
+      )}
       <label className="switch">
         <input type="checkbox" role="switch" checked={state.ammo} onChange={(e) => void send({ type: "ammo", on: e.target.checked })} />
         <span>Track ammunition</span>

@@ -48,6 +48,17 @@ describe("owner-scoped Hero store", () => {
     expect((await ownedHeroStore(A, run).character("u-1"))?.hp_used).toBe(0); // untouched
   });
 
+  it("changes a Hero from what is stored now, for its owner only", async () => {
+    const { run } = await setup();
+    const mine = ownedHeroStore(A, run);
+    await mine.createHero(hero("Zed"), character("u-1", "Zed"));
+    await mine.changeHero("u-1", (h) => ({ hero: { ...h, play: { used: { "cd:a": 1 } } } }));
+    await mine.changeHero("u-1", (h) => ({ hero: { ...h, play: { used: { ...h.play?.used, "cd:b": 2 } } } }));
+    expect((await mine.hero("u-1"))?.play?.used).toEqual({ "cd:a": 1, "cd:b": 2 });
+    expect(await mine.changeHero("u-1", () => ({ error: "invalid" }))).toEqual({ error: "invalid" });
+    expect(await ownedHeroStore(B, run).changeHero("u-1", (h) => ({ hero: h }))).toBeNull();
+  });
+
   it("updates slot usage and saves an edited Hero with its name", async () => {
     const { run } = await setup();
     const mine = ownedHeroStore(A, run);

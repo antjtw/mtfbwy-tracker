@@ -43,3 +43,20 @@ export function focusWarning(active: readonly string[]): string | null {
 /** Conditions that last a Countdown (6) unless something ends them sooner */
 const TIMED: Record<string, number> = { weakened: 6, immobilised: 6 };
 export const conditionCountdown = (id: string): number | null => TIMED[id] ?? null;
+
+export const TIMED_PREFIX = "timed:";
+
+/**
+ * A timed condition ends with the Hero's own Countdown, whoever's roll ran it down and however it was ended. A condition is marked
+ * once its Countdown is seen; a marked condition with no Countdown left is over. `countdowns` are the labels of this Hero's own.
+ */
+export function timedSteps(active: readonly string[], used: Record<string, number>, countdowns: readonly string[], name: (id: string) => string) {
+  const has = (id: string) => countdowns.some((l) => l.toLowerCase() === name(id).toLowerCase());
+  const marked = (id: string) => !!used[`${TIMED_PREFIX}${id}`];
+  const timed = active.filter((id) => conditionCountdown(id));
+  return {
+    mark: timed.filter((id) => !marked(id) && has(id)),
+    end: timed.filter((id) => marked(id) && !has(id)),
+    unmark: Object.keys(used).filter((k) => k.startsWith(TIMED_PREFIX)).map((k) => k.slice(TIMED_PREFIX.length)).filter((id) => !active.includes(id)),
+  };
+}

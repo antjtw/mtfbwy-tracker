@@ -87,8 +87,9 @@ const WORD: Record<Severity, string> = { none: "No damage got through", minor: "
 export const severityWord = (s: Severity) => WORD[s];
 
 /** The last line of the card: "Mark 2 Hit Point slots (Major)" */
-export function markLine(slots: number, severity: Severity): string {
+export function markLine(slots: number, severity: Severity, dying = false): string {
+  const track = dying ? "Willpower" : "Hit Point";
   if (severity === "death") return "Twice the Massive threshold: the Hero is killed outright";
-  if (slots === 0) return "Mark no Hit Point slots: the damage is below the Minor threshold";
-  return `Mark ${slots} Hit Point ${slots === 1 ? "slot" : "slots"} (${WORD[severity]})`;
+  if (slots === 0) return `Mark no ${track} slots: the damage is below the Minor threshold`;
+  return `Mark ${slots} ${track} ${slots === 1 ? "slot" : "slots"} (${WORD[severity]})${dying ? ", on Willpower because you are Dying" : ""}`;
 }

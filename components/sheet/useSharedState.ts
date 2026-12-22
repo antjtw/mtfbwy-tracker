@@ -14,13 +14,20 @@ export function useSharedState(adventureId: string | undefined, intervalMs = 300
   const [electorate, setElectorate] = useState(1);
   const [roster, setRoster] = useState<{ id: string; name: string }[]>([]);
   const busy = useRef(0);
+  const sent = useRef(0); // counts changes, so a poll that started before one is thrown away
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  /** The table turned this account away: the sheet keeps its own count instead */
+  const [refused, setRefused] = useState(false);
 
   const load = useCallback(async () => {
     if (!adventureId || busy.current > 0) return;
+    const at = sent.current;
     try {
       const res = await fetch(`/api/adventures/${adventureId}/state`, { cache: "no-store" });
+      if (res.status === 401 || res.status === 403) setRefused(true);
       if (!res.ok) return;
       const data = (await res.json()) as { state: AdventureState; gm: boolean; me: string; electorate: number; roster: { id: string; name: string }[] };
+      if (at !== sent.current) return;
       setState(data.state);
       setGm(data.gm);
       setMe(data.me);
@@ -38,23 +45,28 @@ export function useSharedState(adventureId: string | undefined, intervalMs = 300
     return () => clearInterval(t);
   }, [adventureId, intervalMs, load]);
 
-  /** Sends one change. Resolves with the lines for what happened automatically, or null when it was refused. */
-  const send = useCallback(async (action: Action): Promise<string[] | null> => {
-    if (!adventureId) return null;
+  /** Sends one change, in order. Resolves with the lines for what happened automatically, or null when it was refused. */
+  const send = useCallback((action: Action): Promise<string[] | null> => {
+    if (!adventureId) return Promise.resolve(null);
     busy.current++;
-    try {
-      const res = await fetch(`/api/adventures/${adventureId}/state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) });
-      if (!res.ok) return null;
-      const data = (await res.json()) as { state: AdventureState; notes: string[] };
-      setState(data.state);
-      return data.notes;
-    } catch {
-      return null;
-    } finally {
-      busy.current--;
-    }
+    sent.current++;
+    const run = queue.current.then(async () => {
+      try {
+        const res = await fetch(`/api/adventures/${adventureId}/state`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(action) });
+        if (!res.ok) return null;
+        const data = (await res.json()) as { state: AdventureState; notes: string[] };
+        setState(data.state);
+        return data.notes;
+      } catch {
+        return null;
+      } finally {
+        busy.current--;
+      }
+    });
+    queue.current = run;
+    return run;
   }, [adventureId]);
 
-  return { state, gm, me, electorate, roster, send, reload: load };
+  return { state, gm, me, electorate, roster, refused, send, reload: load };
 }
 export type Shared = ReturnType<typeof useSharedState>;

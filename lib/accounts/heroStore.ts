@@ -44,6 +44,23 @@ export function ownedHeroStore(owner: string, run: Run = withDatabase) {
       );
       if (!rows.length) throw new Error("Hero not found");
     },
+    /** Reads and rewrites a Hero with its row locked, so two saves at once can't overwrite each other */
+    async changeHero<T extends { hero: Hero; characterPatch?: Partial<Character> } | { error: string }>(id: string, change: (hero: Hero) => T): Promise<T | null> {
+      return run(async (x) => {
+        await x.run("begin");
+        const rows = await x.all("select hero from v2.heroes where id = $1 and owner_id = $2 and archived_at is null for update", [id, owner]);
+        const current = rows[0]?.hero as Hero | undefined;
+        const next = current ? change(current) : null;
+        if (next && "hero" in next) {
+          await x.all(
+            "update v2.heroes set hero = $3::jsonb, tracker = tracker || $4::jsonb, name = $5, updated_at = now() where id = $1 and owner_id = $2",
+            [id, owner, json(next.hero), json(next.characterPatch ?? {}), next.hero.identity.name.trim() || "Unnamed Hero"],
+          );
+        }
+        await x.run("commit");
+        return next;
+      });
+    },
     async createHero(hero: Hero, character: Character): Promise<void> {
       await run((x) =>
         x.all("insert into v2.heroes (id, owner_id, name, hero, tracker) values ($1, $2, $3, $4::jsonb, $5::jsonb)", [character.id, owner, character.name, json(hero), json(character)]),

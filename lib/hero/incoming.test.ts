@@ -53,3 +53,10 @@ describe("damage trigger moves", () => {
     expect(damageMoves((n) => have.has(n)).map((m) => m.id)).toEqual(["standfirm", "slip"]);
   });
 });
+
+describe("a Dying Hero's damage", () => {
+  it("is marked on Willpower", () => {
+    expect(markLine(2, "major", true)).toBe("Mark 2 Willpower slots (Major), on Willpower because you are Dying");
+    expect(markLine(2, "major")).toBe("Mark 2 Hit Point slots (Major)");
+  });
+});

@@ -21,7 +21,7 @@ import { costOf } from "@/lib/hero/playRules";
 import { DIFFICULTIES, powerFor, type AreaPower } from "@/lib/hero/areaPowers";
 
 /** What the sheet does when an ability is used: pay, spend, post a line. Built by the character sheet. */
-export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => void; extra?: string; /** A Countdown the ability starts, named after it */ countdown?: { label: string; value: number }; /** A skill roll the ability calls for, opened once it is used */ roll?: { skill: string; label: string; note: string[] } }) => Promise<boolean>;
+export type Act = (o: { name: string; cost: number; useKey?: string; used?: number; max?: number; also?: () => Promise<boolean>; undoAlso?: () => unknown; /** Asked before an Undo; false stops it, leaving the cost paid */ canUndo?: () => Promise<boolean | "keep">; extra?: string; /** A Countdown the ability starts, named after it */ countdown?: { label: string; value: number }; /** A skill roll the ability calls for, opened once it is used */ roll?: { skill: string; label: string; note: string[] } }) => Promise<boolean>;
 
 const OVER_KEY = "over:paid";
 const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
@@ -55,8 +55,10 @@ function UseRow({ name, max, used, per, onUse, label = "Use", cost = 0, reason =
 /** What the sheet gives an ability that offers something to an ally: who is at the table and how to send it */
 export interface AllyProps {
   roster: { id: string; name: string }[];
-  /** Offers the effect to that ally; resolves false when the table could not be reached */
-  send: (to: { id: string; name: string }, kind: "hp" | "wp" | "condition", amount: number, source: string) => Promise<boolean>;
+  /** Offers the effect to that ally; resolves with the offer's id, or null when the table could not be reached */
+  send: (to: { id: string; name: string }, kind: "hp" | "wp" | "condition", amount: number, source: string) => Promise<string | null>;
+  /** Takes offers back. True when none had been accepted; false when one had; "keep" when the table could not be reached */
+  withdraw: (ids: string[]) => Promise<boolean | "keep">;
 }
 
 /** Abilities that offer a clearing effect to an ally: pay, spend a use, and send the choice to their sheet to accept */
@@ -66,7 +68,7 @@ const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "wp" | "conditi
 };
 
 /** A prepared resource: Prepare is a downtime move that sets the count, Use spends one, and what is left expires at the next full rest */
-function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind: ChargeKind; left: number; count: number; act: Act; play: Play }) {
+function ChargeRow({ name, kind, left, count, cost, act, play }: { name: string; kind: ChargeKind; left: number; count: number; /** Willpower marked on using one */ cost: number; act: Act; play: Play }) {
   const [pick, setPick] = useState(kind.options?.[0]?.label ?? "");
   const key = chargeKey(name);
   const word = (n: number) => kind.noun[n === 1 ? 0 : 1];
@@ -79,8 +81,8 @@ function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind:
         <label>Effect <select value={pick} onChange={(e) => setPick(e.target.value)}>{kind.options.map((o) => <option key={o.label} value={o.label}>{o.label}</option>)}</select></label>
       )}
       <p>
-        <button type="button" className="link-action" onClick={() => void act({ name: `Prepared ${count} ${word(count)} (${name})`, cost: 0, also: () => play.set(key, count), undoAlso: () => { void play.set(key, left); }, extra: left > 0 ? `replacing the ${left} left` : "" })}>Prepare {count} {word(count)}</button>
-        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost: 0, also: () => play.set(key, left - 1), undoAlso: () => { void play.set(key, left); }, ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one</button></>}
+        <button type="button" className="link-action" onClick={() => void act({ name: `Prepared ${count} ${word(count)} (${name})`, cost: 0, also: () => play.set(key, count), undoAlso: () => play.set(key, left), extra: left > 0 ? `replacing the ${left} left` : "" })}>Prepare {count} {word(count)}</button>
+        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost, also: () => play.set(key, left - 1), undoAlso: () => play.set(key, play.get(key) + 1), ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one{cost > 0 ? ` · ${cost} Willpower` : ""}</button></>}
       </p>
     </div>
   );
@@ -101,7 +103,8 @@ function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey
           <p className="ability-count">When you enter Fury, each ally within Near range who can hear you clears 1 Willpower. The offer goes to every ally at the table; they accept on their own sheet if they were in range.</p>
           <button type="button" className="ability-use-btn" disabled={pending || spent} onClick={async () => {
             setPending(true);
-            await act({ name, cost: cfg.cost, useKey, used, max, also: async () => { const sent = await Promise.all(ally.roster.map((r) => ally.send(r, "wp", 1, name))); return sent.some(Boolean); }, extra: `offered to ${ally.roster.map((r) => r.name).join(", ")}` });
+            const ids: string[] = [];
+            await act({ name, cost: cfg.cost, useKey, used, max, also: async () => { const sent = await Promise.all(ally.roster.map((r) => ally.send(r, "wp", 1, name))); ids.push(...sent.filter((x): x is string => !!x)); return ids.length > 0; }, canUndo: () => ally.withdraw(ids), extra: `offered to ${ally.roster.map((r) => r.name).join(", ")}` });
             setPending(false);
           }}>Offer to every ally</button>
           <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
@@ -116,7 +119,8 @@ function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey
           <button type="button" className="ability-use-btn" disabled={pending || spent || !target} onClick={async () => {
             if (!target) return;
             setPending(true);
-            await act({ name, cost: cfg.cost, useKey, used, max, also: () => ally.send(target, kind, kind === "hp" ? amount : 1, name), extra: `offered to ${target.name}` });
+            let id: string | null = null;
+            await act({ name, cost: cfg.cost, useKey, used, max, also: async () => (id = await ally.send(target, kind, kind === "hp" ? amount : 1, name)) !== null, canUndo: () => ally.withdraw(id ? [id] : []), extra: `offered to ${target.name}` });
             setPending(false);
           }}>Offer · {cfg.cost} Willpower</button>
           <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
@@ -215,17 +219,17 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                         name: fury ? "Entered Fury" : a.name, cost, useKey: key, used, max,
                         ...(!fury && a.name.trim().toLowerCase() === "war cry" && !/enter Fury/i.test(a.text) ? { roll: { skill: "Coercion", label: "War cry (Coercion)", note: ["Compare to the Difficulty of each Adversary within Near range", "On a success mark 1 additional Willpower and they are Frightened of you"] } } : {}),
                         ...(!fury && ticking ? { countdown: { label: a.name, value: ticking } } : {}),
-                        ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => { void play.set("state:fury", 0); }, extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
+                        ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => play.set("state:fury", 0), extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
                       });
                       return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={fury ? furyHeld : null} locked={play.readOnly} />;
                     })()}
                     {chargeKind(a.name) && (() => {
                       const k = chargeKind(a.name)!;
                       const m = { proficiency: sheet.proficiencyBonus, INT: sheet.traits.find((t) => t.trait === "INT")?.modifier ?? 0 };
-                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} act={act} play={play} />;
+                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} cost={costOf(a.cost)} act={act} play={play} />;
                     })()}
                     {area && powerFor(a.name) && !play.readOnly && <AreaCastRow power={powerFor(a.name)!} area={area} onCast={(d) => area.cast(a.key, powerFor(a.name)!, d)} />}
-                    {!a.per && !powerFor(a.name) && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
+                    {!a.per && !powerFor(a.name) && a.name.trim().toLowerCase() !== "adrenaline surge" && !chargeKind(a.name) && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
                   </li>
                 ))}
               </ul>
@@ -410,7 +414,7 @@ function Inventory({ characterId, sheet, save, loadout, play, act }: { character
         {!play.readOnly && carry.over > owed && (
           <p className="cs-over-ask" role="alert">
             You are {carry.over} over capacity{paid > 0 ? `, and have paid for ${paid}` : ""}. Mark {carry.over - paid} Willpower?{" "}
-            <button type="button" className="link-action" onClick={() => void act({ name: "Over capacity", cost: carry.over - paid, also: () => play.set(OVER_KEY, carry.over), undoAlso: () => { void play.set(OVER_KEY, paid); }, extra: `carrying ${carry.over} slots over` })}>Mark {carry.over - paid} Willpower</button>{" "}
+            <button type="button" className="link-action" onClick={() => void act({ name: "Over capacity", cost: carry.over - paid, also: () => play.set(OVER_KEY, carry.over), undoAlso: () => play.set(OVER_KEY, Math.max(0, play.get(OVER_KEY) - (carry.over - paid))), extra: `carrying ${carry.over} slots over` })}>Mark {carry.over - paid} Willpower</button>{" "}
             <button type="button" className="link-action" onClick={() => void play.set(OVER_KEY, carry.over)}>Not now</button>
           </p>
         )}

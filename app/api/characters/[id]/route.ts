@@ -21,7 +21,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const { id } = await params;
   const access = await accessFor(id);
   if (!access) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
-  const { role, store } = access;
+  const { role, store, userId } = access;
   const current = await store.character(id);
   if (!current) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
@@ -30,7 +30,8 @@ export async function PATCH(req: Request, { params }: Ctx) {
 
   for (const key of [...USED, ...MAX]) {
     if (!(key in body)) continue;
-    if ((MAX as readonly string[]).includes(key) && role !== "gm") {
+    // Slot totals are the GM's to set, except that an account's owner keeps their own armour
+    if ((MAX as readonly string[]).includes(key) && role !== "gm" && !(userId && key === "ar_max")) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
     const v = body[key];

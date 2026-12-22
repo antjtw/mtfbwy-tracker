@@ -45,3 +45,13 @@ export function furyBlocked(o: { dying: boolean; unconscious: boolean; hpUsed: n
 export function furyEndsOnHp(o: { hpUsed: number; hpMax: number }): boolean {
   return o.hpMax > 0 && o.hpUsed >= o.hpMax;
 }
+
+/**
+ * Gaining Dying or Unconscious ends Fury; the one that ended it comes back, or null when Fury goes on. Deathless Fury carries a Hero
+ * through Dying only, and Juggernaut's Resolve through Unconscious only, while every Willpower slot is marked.
+ */
+export function furyEndedBy(gained: readonly string[], o: { deathless: boolean; juggernaut: boolean; wpUsed: number; wpMax: number }): "dying" | "unconscious" | null {
+  if (gained.includes("dying") && !o.deathless) return "dying";
+  if (gained.includes("unconscious") && !(o.juggernaut && o.wpMax > 0 && o.wpUsed >= o.wpMax)) return "unconscious";
+  return null;
+}
