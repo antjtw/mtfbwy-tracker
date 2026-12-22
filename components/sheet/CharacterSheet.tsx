@@ -365,6 +365,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const [tsTarget, setTsTarget] = useState("");
   const [tsDiff, setTsDiff] = useState("");
   const [tsTool, setTsTool] = useState<"none" | "proficient" | "expertise">("proficient");
+  // A ritual adds a casting modifier (Security spike); a downtime project adds none
+  const [tsCast, setTsCast] = useState("");
   const tsGoal = play.used[TS_TARGET] ?? 0;
   const tsHave = play.used[TS_PROGRESS] ?? 0;
   const startTargetScore = async () => {
@@ -376,7 +378,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   };
   const workTargetScore = () => {
     const fx = toolEffect(tsTool);
-    askRoll({ kind: "skill", label: "Target Score work", modifier: fx.modifier, difficulty: play.used[TS_DIFFICULTY] ?? undefined, ref: "ts", note: [fx.note, `Target ${tsGoal}, ${tsHave} so far`] });
+    const cast = sheet.casting.find((c) => c.kind === tsCast);
+    askRoll({ kind: cast ? "casting" : "skill", label: cast ? `Target Score work (${cast.kind})` : "Target Score work", modifier: fx.modifier + (cast?.modifier ?? 0), difficulty: play.used[TS_DIFFICULTY] ?? undefined, ref: "ts", note: [fx.note, `Target ${tsGoal}, ${tsHave} so far`] });
   };
   const settleTargetScore = (out: { kind: string | null; total: number }) => {
     if (!out.kind || !tsGoal) return;
@@ -590,6 +593,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                   <p>
                     {tsHave < tsGoal && <>
                       <label>Tool <select value={tsTool} onChange={(e) => setTsTool(e.target.value as typeof tsTool)}><option value="proficient">Proficient (+1d6)</option><option value="expertise">Expertise (+2d6)</option><option value="none">None (-12)</option></select></label>{" "}
+                      {sheet.casting.length > 0 && <><label>Add <select value={tsCast} onChange={(e) => setTsCast(e.target.value)}><option value="">No modifier</option>{sheet.casting.map((c) => <option key={c.kind} value={c.kind}>{c.kind} {sign(c.modifier)}</option>)}</select></label>{" "}</>}
                       <button type="button" className="link-action" onClick={workTargetScore}>Work on it</button>{" "}
                     </>}
                     <button type="button" className="link-action" onClick={() => { const g = tsGoal, d = play.used[TS_DIFFICULTY] ?? 0, h = tsHave; void play.set(TS_TARGET, 0); void play.set(TS_DIFFICULTY, 0); void play.set(TS_PROGRESS, 0); feed.post("Target Score cleared", async () => { await play.set(TS_TARGET, g); await play.set(TS_DIFFICULTY, d); await play.set(TS_PROGRESS, h); }); }}>{tsHave >= tsGoal ? "Done" : "Abandon"}</button>
