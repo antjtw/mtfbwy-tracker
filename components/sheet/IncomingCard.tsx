@@ -11,7 +11,7 @@ import type { Character } from "@/lib/types";
  * the player presses Apply, and Apply posts one line to the feed that can be undone. The GM can send the numbers from the table; players can
  * also type what the GM tells them.
  */
-export function IncomingCard({ ch, conditions = [], features, evasion, thresholds, mods, dying, sent, patch, onApplied, onClearSent, readOnly }: {
+export function IncomingCard({ ch, conditions = [], features, evasion, thresholds, mods, dying, sent, waiting = 0, patch, onApplied, onClearSent, readOnly }: {
   ch: Character;
   /** Condition ids on the Hero, which change how attacks against them are made */
   conditions?: string[];
@@ -23,6 +23,8 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
   dying: boolean;
   /** Numbers the GM sent to this Hero, which fill the card */
   sent: { id: string; attack: number; damage: number | null } | null;
+  /** Attacks from the GM queued behind this one */
+  waiting?: number;
   patch: (id: string, change: Partial<Character>) => void;
   /** `marked` is how many slots each track took, so an Undo can give exactly those back */
   onApplied: (line: string, marked: { wp: number; hp: number; ar: number }, severity?: string) => void;
@@ -81,7 +83,7 @@ export function IncomingCard({ ch, conditions = [], features, evasion, threshold
 
   return (
     <details className="cs-incoming" open={!!sent || undefined}>
-      <summary>Incoming attack{sent ? " (sent by the GM)" : ""}</summary>
+      <summary>Incoming attack{sent ? ` (sent by the GM${waiting ? `, ${waiting} more waiting` : ""})` : ""}</summary>
       <div className="cs-incoming-body">
         {conditions.includes("prone") && <p className="roller-hint">You are Prone: melee attacks against you have Advantage and ranged attacks have Disadvantage.</p>}
         {conditions.includes("hidden") && <p className="roller-hint">You are Hidden: you cannot be directly targeted until revealed.</p>}

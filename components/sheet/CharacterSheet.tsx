@@ -92,6 +92,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     // A Dying Hero marks Willpower, not Hit Points
     const [used, max, word] = dying ? [ch.wp_used, ch.wp_max, "Willpower slot"] : [ch.hp_used, ch.hp_max, "hit point"];
     const r = applyDamage(used, max, severity);
+    endAssessOnDamage(severity);
     if (r.marked === 0) return setDamageMsg(max === 0 ? `No ${word}s are unlocked.` : `No ${word}s left to mark.`);
     buzz(true);
     setFlash((n) => n + 1);
@@ -208,12 +209,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   // Focus, Countdowns and rests are shared by the whole table when this Hero is in an adventure; on its own the sheet keeps its own
   const group = useSharedState(readOnly ? undefined : shared?.key);
   const sh = group.state;
+  const attacks = sh?.incoming.filter((i) => i.heroId === ch.id) ?? [];
   const myAssess = sh?.assess && sh.assess.heroId === ch.id ? sh.assess : null;
   const theirAssess = sh?.assess && sh.assess.heroId !== ch.id ? sh.assess : null;
   const gmFocus = sh ? sh.focus.holder === "gm" : gmHoldsFocus(play.used);
-  const cds: { key: string; label: string; value: number }[] = sh ? sh.countdowns.map((c) => ({ key: c.id, label: c.label, value: c.value })) : countdownsOf(play.used);
+  const cds: { key: string; label: string; value: number; theirs?: boolean }[] = sh ? sh.countdowns.map((c) => ({ key: c.id, label: c.label, value: c.value, theirs: c.by !== ch.id && !group.gm })) : countdownsOf(play.used);
   const attacked = useRef(false); // an attack or casting roll was made during this Focus
-  const [sustain, setSustain] = useState(false);
+  // Kept with the Hero, so a reload doesn't lose the question
+  const sustain = !!play.used["state:sustain"];
+  const setSustain = (on: boolean) => { if (!!play.get("state:sustain") !== on) void play.set("state:sustain", on ? 1 : 0); };
   const [cdLabel, setCdLabel] = useState("");
   const [cdValue, setCdValue] = useState("4");
   const latest = useRef({ used: play.used, inFury, gmFocus, conds: activeConditions, hp: ch.hp_used, wp: ch.wp_used, ar: ch.ar_used });
@@ -252,18 +256,39 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   // A timed condition ends with the Hero's own Countdown: run down by anyone's roll, or ended by hand
   const ownCountdowns = (sh ? sh.countdowns.filter((c) => c.by === ch.id) : countdownsOf(play.used)).map((c) => c.label);
   const marking = useRef(new Set<string>()); // each mark is tried once, so a failed save can't loop
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (!ready || readOnly || play.saving) return;
     const steps = timedSteps(activeConditions, play.used, ownCountdowns, conditionName);
     for (const id of marking.current) if (!activeConditions.includes(id)) marking.current.delete(id);
     for (const id of steps.unmark) void play.set(`${TIMED_PREFIX}${id}`, 0);
-    for (const id of steps.mark) if (!marking.current.has(id)) { marking.current.add(id); void play.set(`${TIMED_PREFIX}${id}`, 1); }
+    for (const id of steps.mark) if (!marking.current.has(id)) {
+      marking.current.add(id);
+      // A mark that didn't save is tried again shortly, or the condition would outlast its Countdown
+      void play.set(`${TIMED_PREFIX}${id}`, 1).then((ok) => { if (!ok) setTimeout(() => { marking.current.delete(id); setRetry((n) => n + 1); }, 10000); });
+    }
     for (const id of steps.end) {
       void play.set(`${TIMED_PREFIX}${id}`, 0);
       dropConditions([id]);
       feed.post(`${conditionName(id)} ended with its Countdown`, () => addConditions([id]));
     }
-  }, [ready, readOnly, play.saving, JSON.stringify([activeConditions, ownCountdowns])]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, readOnly, play.saving, retry, JSON.stringify([activeConditions, ownCountdowns])]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!inFury && !readOnly) setSustain(false); }, [inFury]); // eslint-disable-line react-hooks/exhaustive-deps
+  // What others did that changed this sheet or the table: a line each, from the moment the sheet opened
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    if (!sh) return;
+    const from = seen.current;
+    seen.current = sh.seq;
+    if (from === null || readOnly) return;
+    for (const e of sh.log) {
+      if (e.n <= from || e.by === group.me || (e.to && e.to !== ch.id)) continue;
+      const back = e.restore?.by === ch.id ? e.restore : null;
+      // A timed condition's own line says it better, and can be undone
+      if (back && conditions.some((c) => conditionCountdown(c.id) && c.name.toLowerCase() === back.label.toLowerCase())) continue;
+      feed.post(e.text, back ? async () => { await group.send({ type: "countdown.add", ...back }); } : undefined);
+    }
+  }, [sh?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   stanceReset.current = () => {
     if (readOnly || stanceStates.length === 0) return;
     for (const x of stanceStates) if (play.used[`state:${x}`]) void play.set(`state:${x}`, 0);
@@ -472,7 +497,9 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     const found: Offer[] = [];
     if (justRanOut({ used: before.hp, max: ch.hp_max }, { used: ch.hp_used, max: ch.hp_max })) found.push(...offers("hp", sheet.abilities, play.used));
     if (justRanOut({ used: before.wp, max: ch.wp_max }, { used: ch.wp_used, max: ch.wp_max })) found.push(...offers("wp", sheet.abilities, play.used));
-    if (found.length) setOffered((o) => [...o, ...found.filter((f) => !o.some((x) => x.name === f.name))]);
+    // Once a slot on the track is free again, nothing is left for the others to step in on
+    const full = { hp: ch.hp_used >= ch.hp_max, wp: ch.wp_used >= ch.wp_max };
+    setOffered((o) => [...o.filter((x) => full[x.track]), ...found.filter((f) => !o.some((x) => x.name === f.name))]);
   }, [ch.hp_used, ch.wp_used]); // eslint-disable-line react-hooks/exhaustive-deps
   const useInterrupt = async (o: Offer) => {
     setOffered((x) => x.filter((y) => y.name !== o.name));
@@ -577,7 +604,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           <ul className="cs-countdowns" aria-label="Countdowns">
             {cds.map((c) => (
               <li key={c.key}><span>{c.label}</span> <strong>{c.value}</strong>
-                {!readOnly && <button type="button" className="link-action" aria-label={`End ${c.label}`} onClick={() => void endCountdown(c)}>End</button>}
+                {!readOnly && !c.theirs && <button type="button" className="link-action" aria-label={`End ${c.label}`} onClick={() => void endCountdown(c)}>End</button>}
               </li>
             ))}
           </ul>
@@ -656,10 +683,11 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         thresholds={thresholds}
         mods={{ STR: traitMods.STR, FOR: traitMods.FOR }}
         dying={dying}
-        sent={sh?.incoming && sh.incoming.heroId === ch.id ? sh.incoming : null}
+        sent={attacks[0] ?? null}
+        waiting={Math.max(0, attacks.length - 1)}
         patch={patch}
         onApplied={(line, took, severity) => { feed.post(line, () => markSlots({ wp: -took.wp, hp: -took.hp, ar: -took.ar })); endAssessOnDamage(severity); }}
-        onClearSent={() => void group.send({ type: "incoming.clear" })}
+        onClearSent={() => { if (attacks[0]) void group.send({ type: "incoming.clear", id: attacks[0].id }); }}
         readOnly={readOnly}
       />
 
@@ -760,6 +788,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
           notes={notes}
           onNotes={(text) => { setNotes(text); save({ notes: text }); }}
           onTaken={() => {
+            // Read from the render the rest was taken in, before it cleared the state
+            if (inFury) feed.post("Fury ended with the rest", () => play.set("state:fury", 1));
             // A rest is far longer than any Countdown, so timed conditions are over
             const over = latest.current.conds.filter((c) => c === "weakened" || conditionCountdown(c));
             if (over.length) {

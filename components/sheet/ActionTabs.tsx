@@ -68,7 +68,7 @@ const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "wp" | "conditi
 };
 
 /** A prepared resource: Prepare is a downtime move that sets the count, Use spends one, and what is left expires at the next full rest */
-function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind: ChargeKind; left: number; count: number; act: Act; play: Play }) {
+function ChargeRow({ name, kind, left, count, cost, act, play }: { name: string; kind: ChargeKind; left: number; count: number; /** Willpower marked on using one */ cost: number; act: Act; play: Play }) {
   const [pick, setPick] = useState(kind.options?.[0]?.label ?? "");
   const key = chargeKey(name);
   const word = (n: number) => kind.noun[n === 1 ? 0 : 1];
@@ -82,7 +82,7 @@ function ChargeRow({ name, kind, left, count, act, play }: { name: string; kind:
       )}
       <p>
         <button type="button" className="link-action" onClick={() => void act({ name: `Prepared ${count} ${word(count)} (${name})`, cost: 0, also: () => play.set(key, count), undoAlso: () => play.set(key, left), extra: left > 0 ? `replacing the ${left} left` : "" })}>Prepare {count} {word(count)}</button>
-        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost: 0, also: () => play.set(key, left - 1), undoAlso: () => play.set(key, play.get(key) + 1), ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one</button></>}
+        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost, also: () => play.set(key, left - 1), undoAlso: () => play.set(key, play.get(key) + 1), ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one{cost > 0 ? ` · ${cost} Willpower` : ""}</button></>}
       </p>
     </div>
   );
@@ -226,10 +226,10 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                     {chargeKind(a.name) && (() => {
                       const k = chargeKind(a.name)!;
                       const m = { proficiency: sheet.proficiencyBonus, INT: sheet.traits.find((t) => t.trait === "INT")?.modifier ?? 0 };
-                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} act={act} play={play} />;
+                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} cost={costOf(a.cost)} act={act} play={play} />;
                     })()}
                     {area && powerFor(a.name) && !play.readOnly && <AreaCastRow power={powerFor(a.name)!} area={area} onCast={(d) => area.cast(a.key, powerFor(a.name)!, d)} />}
-                    {!a.per && !powerFor(a.name) && a.name.trim().toLowerCase() !== "adrenaline surge" && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
+                    {!a.per && !powerFor(a.name) && a.name.trim().toLowerCase() !== "adrenaline surge" && !chargeKind(a.name) && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
                   </li>
                 ))}
               </ul>

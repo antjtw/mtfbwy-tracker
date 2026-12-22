@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { emptyState, normalise, reduce, restOutcome, type Action, type AdventureState } from "./adventureState";
 
-const player = (user: string, electorate = 4) => ({ user, gm: false, electorate });
-const gm = { user: "gm", gm: true, electorate: 4 };
+const player = (user: string, electorate = 4, heroes = ["h", "h1", "h2", "a", "b", "v"]) => ({ user, gm: false, electorate, heroes });
+const gm = { user: "gm", gm: true, electorate: 4, heroes: [] as string[] };
 const go = (s: AdventureState, a: Action, c = player("p1")) => {
   const r = reduce(s, a, c);
   if (!r.ok) throw new Error(r.error);
@@ -51,11 +51,15 @@ describe("shared adventure state", () => {
     expect(go(s, { type: "rest.interrupt" }, gm).state.rest?.gives).toBe("none");
     expect(go(emptyState(), { type: "ammo", on: false }, gm).state.ammo).toBe(false);
   });
-  it("lets the GM send an attack at a Hero and anyone clear it", () => {
+  it("lets the GM send an attack at a Hero and the Hero clear it", () => {
     expect(reduce(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: 17, damage: 8 }, player("p1")).ok).toBe(false);
     const s = go(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: 17, damage: null }, gm).state;
-    expect(s.incoming).toEqual({ id: "i", heroId: "h", attack: 17, damage: null });
-    expect(go(s, { type: "incoming.clear" }).state.incoming).toBeNull();
+    expect(s.incoming).toEqual([{ id: "i", heroId: "h", attack: 17, damage: null }]);
+    const two = go(s, { type: "incoming.send", id: "j", heroId: "h", attack: 12, damage: 3 }, gm).state;
+    expect(two.incoming.map((i) => i.id)).toEqual(["i", "j"]); // a second attack waits its turn
+    expect(reduce(two, { type: "incoming.clear", id: "i" }, player("p9", 4, ["other"])).ok).toBe(false);
+    expect(go(two, { type: "incoming.clear", id: "i" }).state.incoming.map((i) => i.id)).toEqual(["j"]);
+    expect(normalise({ incoming: { id: "old", heroId: "h", attack: 1, damage: null } }).incoming).toHaveLength(1);
     expect(reduce(emptyState(), { type: "incoming.send", id: "i", heroId: "h", attack: -1, damage: null }, gm).ok).toBe(false);
   });
   it("runs an area cast: the Hero opens it, the GM sets Difficulties, the Hero rolls, the GM can correct the hits", () => {
@@ -70,6 +74,25 @@ describe("shared adventure state", () => {
     s = go(s, { type: "area.override", hits: [true, false, false] }, gm).state;
     expect(s.area?.hits).toEqual([true, false, false]);
     expect(go(s, { type: "area.clear" }).state.area).toBeNull();
+  });
+  it("lets a player end only their own Heroes' Countdowns", () => {
+    const s = go(emptyState(), { type: "countdown.add", id: "c", label: "Wrath", value: 4, by: "h1" }).state;
+    const stranger = player("p9", 4, ["other"]);
+    expect(reduce(s, { type: "countdown.end", id: "c" }, stranger).ok).toBe(false);
+    expect(reduce(s, { type: "countdown.set", id: "c", value: 2 }, stranger).ok).toBe(false);
+    expect(reduce(s, { type: "countdown.add", id: "d", label: "X", value: 2, by: "h1" }, stranger).ok).toBe(false);
+    expect(go(s, { type: "countdown.end", id: "c" }, gm).state.countdowns).toEqual([]);
+  });
+  it("logs what happens by another's hand", () => {
+    let s = go(emptyState(), { type: "countdown.add", id: "c", label: "Wrath", value: 1, by: "h1" }).state;
+    s = go(s, { type: "roll", failed: false }, player("p2")).state;
+    expect(s.log).toEqual([{ n: 1, by: "p2", text: "Wrath ended", restore: { id: "c", label: "Wrath", value: 1, by: "h1" } }]);
+    s = go(s, { type: "offer.send", offer: { id: "o", from: "h1", fromName: "Ana", to: "h2", toName: "Bo", kind: "hp", amount: 1, source: "Patch Up" } }).state;
+    s = go(s, { type: "offer.resolve", id: "o", accepted: false }, player("p2")).state;
+    expect(s.log.at(-1)).toMatchObject({ n: 2, to: "h1", text: "Bo declined your Patch Up" });
+    s = go(s, { type: "control.set", heroId: "h1", heroName: "Ana" }).state;
+    s = go(s, { type: "control.end", heroId: "h1" }, gm).state;
+    expect(s.log.at(-1)).toMatchObject({ n: 3, to: "h1", by: "gm" });
   });
   it("lets the sender take back an offer nobody has accepted", () => {
     const offer = { id: "o", from: "a", fromName: "Ana", to: "b", toName: "Bo", kind: "hp" as const, amount: 1, source: "Patch Up" };

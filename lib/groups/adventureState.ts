@@ -77,23 +77,41 @@ export interface AssessState {
 /** A Hero who holds control of a system after a Security spike ritual. The GM can spend 3 Despair to end it. */
 export interface SystemControl { heroId: string; heroName: string }
 
+/** Something that happened by another person's hand, for the sheets it touches to put in their feed */
+export interface LogEntry {
+  n: number;
+  /** The user who did it: their own sheet already has its line */
+  by: string;
+  text: string;
+  /** Only this Hero's sheet shows it */
+  to?: string;
+  /** A Countdown that ended, so the Hero who started it can put it back */
+  restore?: SharedCountdown;
+}
+
 export interface AdventureState {
   focus: { holder: Holder };
   countdowns: SharedCountdown[];
   rest: RestState | null;
   /** The GM can switch ammunition tracking off for the whole adventure */
   ammo: boolean;
-  incoming: IncomingAttack | null;
+  /** Attacks waiting on Heroes' sheets, oldest first */
+  incoming: IncomingAttack[];
   area: AreaCast | null;
   offers: AllyOffer[];
   /** Offers already accepted, newest last, so the sender can't take the cost back afterwards */
   accepted: string[];
+  log: LogEntry[];
+  /** The number of the newest log entry */
+  seq: number;
   assess: AssessState | null;
   controls: SystemControl[];
 }
 
-export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: null, area: null, offers: [], accepted: [], assess: null, controls: [] });
+export const emptyState = (): AdventureState => ({ focus: { holder: "heroes" }, countdowns: [], rest: null, ammo: true, incoming: [], area: null, offers: [], accepted: [], log: [], seq: 0, assess: null, controls: [] });
 export const MAX_COUNTDOWNS = 12;
+export const MAX_INCOMING = 12;
+const MAX_LOG = 20;
 export const MAX_CD_VALUE = 20;
 
 export type Action =
@@ -111,7 +129,7 @@ export type Action =
   | { type: "rest.clear" }
   | { type: "ammo"; on: boolean }
   | { type: "incoming.send"; id: string; heroId: string; attack: number; damage: number | null }
-  | { type: "incoming.clear" }
+  | { type: "incoming.clear"; id: string }
   | { type: "area.open"; id: string; heroId: string; power: string; range: string; count: number }
   | { type: "area.targets"; difficulties: number[] }
   | { type: "area.result"; total: number; outcome: string; hits: boolean[] }
@@ -133,6 +151,8 @@ export interface Ctx {
   gm: boolean;
   /** Players with a Hero in the adventure: the people who vote on a rest */
   electorate: number;
+  /** The Heroes in the adventure that belong to this user */
+  heroes: string[];
 }
 
 export type Result = { ok: true; state: AdventureState; notes: string[] } | { ok: false; error: string };
@@ -145,10 +165,13 @@ export function normalise(raw: unknown): AdventureState {
     countdowns: Array.isArray(r.countdowns) ? r.countdowns.filter((c) => c && typeof c.id === "string" && Number.isInteger(c.value)) : [],
     rest: r.rest && typeof r.rest === "object" ? (r.rest as RestState) : null,
     ammo: r.ammo !== false,
-    incoming: r.incoming && typeof r.incoming === "object" && typeof r.incoming.heroId === "string" ? r.incoming : null,
+    // Older records held one attack rather than a list
+    incoming: ([] as IncomingAttack[]).concat(r.incoming ?? []).filter((i) => i && typeof i.heroId === "string"),
     assess: r.assess && typeof r.assess === "object" && typeof (r.assess as AssessState).heroId === "string" ? (r.assess as AssessState) : null,
     controls: Array.isArray(r.controls) ? r.controls.filter((c) => c && typeof c.heroId === "string") : [],
     offers: Array.isArray(r.offers) ? r.offers.filter((o) => o && typeof o.id === "string") : [],
+    log: Array.isArray(r.log) ? r.log.filter((e) => e && Number.isInteger(e.n) && typeof e.text === "string") : [],
+    seq: Number.isInteger(r.seq) ? (r.seq as number) : 0,
     accepted: Array.isArray(r.accepted) ? r.accepted.filter((x) => typeof x === "string") : [],
     area: r.area && typeof r.area === "object" && typeof (r.area as AreaCast).heroId === "string" ? (r.area as AreaCast) : null,
   };
@@ -167,6 +190,9 @@ export function restOutcome(votes: Record<string, boolean>, electorate: number):
 export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
   const s: AdventureState = JSON.parse(JSON.stringify(prev));
   const notes: string[] = [];
+  const tell = (text: string, more: Pick<LogEntry, "to" | "restore"> = {}) => { s.log = [...s.log, { n: ++s.seq, by: ctx.user, text, ...more }].slice(-MAX_LOG); };
+  // A player changes only what belongs to their own Heroes; the GM may change anyone's
+  const mayTouch = (heroId: string) => ctx.gm || ctx.heroes.includes(heroId);
   switch (a.type) {
     case "focus":
       s.focus.holder = a.holder;
@@ -177,7 +203,8 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
         const value = c.value - 1;
         if (value <= 0) {
           notes.push(`${c.label} ended`);
-          if (s.assess && s.assess.cdId === c.id) { s.assess = null; notes.push("The Assess stance ended with its Countdown"); }
+          tell(`${c.label} ended`, { restore: { ...c, value: 1 } });
+          if (s.assess && s.assess.cdId === c.id) { s.assess = null; notes.push("The Assess stance ended with its Countdown"); tell("The Assess stance ended with its Countdown"); }
           return [];
         }
         return [{ ...c, value }];
@@ -185,6 +212,7 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       if (a.failed && s.focus.holder !== "gm") {
         s.focus.holder = "gm";
         notes.push("The Focus passes to the GM");
+        tell("The Focus passes to the GM");
       }
       break;
     }
@@ -193,13 +221,18 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       if (!label || !Number.isInteger(a.value) || a.value < 1 || a.value > MAX_CD_VALUE) return { ok: false, error: "invalid" };
       if (s.countdowns.length >= MAX_COUNTDOWNS) return { ok: false, error: "too_many" };
       if (s.countdowns.some((c) => c.id === a.id)) return { ok: false, error: "duplicate" };
+      if (!mayTouch(a.by)) return { ok: false, error: "forbidden" };
       s.countdowns.push({ id: a.id, label, value: a.value, by: a.by });
       break;
     }
-    case "countdown.end":
+    case "countdown.end": {
+      const ending = s.countdowns.find((c) => c.id === a.id);
+      if (ending && !mayTouch(ending.by)) return { ok: false, error: "forbidden" };
+      if (ending && ctx.gm) tell(`The GM ended the ${ending.label} Countdown`, { restore: ending });
       s.countdowns = s.countdowns.filter((c) => c.id !== a.id);
       if (s.assess && s.assess.cdId === a.id) s.assess = null;
       break;
+    }
     case "assess.set": {
       const x = a.assess;
       if (!x || !x.heroId || !["target", "threat", "weakness"].includes(x.stance) || !Number.isInteger(x.bonus) || x.bonus < -5 || x.bonus > 10) return { ok: false, error: "invalid" };
@@ -218,7 +251,7 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       if (!had) break;
       s.controls = s.controls.filter((c) => c.heroId !== a.heroId);
       // Only the GM ends it early, and that costs them 3 Despair, which the table tracks outside the app
-      if (ctx.gm) notes.push(`The GM ended ${had.heroName}'s control of the system (3 Despair)`);
+      if (ctx.gm) { notes.push(`The GM ended ${had.heroName}'s control of the system (3 Despair)`); tell("The GM ended your control of the system (3 Despair)", { to: a.heroId }); }
       else notes.push(`${had.heroName} let go of the system`);
       break;
     }
@@ -230,6 +263,7 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       break;
     case "countdown.set": {
       if (!Number.isInteger(a.value) || a.value < 1 || a.value > MAX_CD_VALUE) return { ok: false, error: "invalid" };
+      if (s.countdowns.some((c) => c.id === a.id && !mayTouch(c.by))) return { ok: false, error: "forbidden" };
       s.countdowns = s.countdowns.map((c) => (c.id === a.id ? { ...c, value: a.value } : c));
       break;
     }
@@ -279,12 +313,16 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       if (!ctx.gm) return { ok: false, error: "gm_only" };
       const bad = (n: unknown) => !Number.isInteger(n) || (n as number) < 0 || (n as number) > 99;
       if (!a.heroId || bad(a.attack) || (a.damage !== null && bad(a.damage))) return { ok: false, error: "invalid" };
-      s.incoming = { id: a.id, heroId: a.heroId, attack: a.attack, damage: a.damage };
+      if (s.incoming.length >= MAX_INCOMING) return { ok: false, error: "too_many" };
+      s.incoming.push({ id: a.id, heroId: a.heroId, attack: a.attack, damage: a.damage });
       break;
     }
-    case "incoming.clear":
-      s.incoming = null;
+    case "incoming.clear": {
+      const found = s.incoming.find((i) => i.id === a.id);
+      if (found && !mayTouch(found.heroId)) return { ok: false, error: "forbidden" };
+      s.incoming = s.incoming.filter((i) => i.id !== a.id);
       break;
+    }
     case "area.open": {
       if (!a.heroId || !a.power || !Number.isInteger(a.count) || a.count < 1 || a.count > 8) return { ok: false, error: "invalid" };
       s.area = { id: a.id, heroId: a.heroId, power: a.power.slice(0, 40), range: a.range.slice(0, 12), count: a.count, difficulties: null, total: null, outcome: null, hits: null };
@@ -325,6 +363,7 @@ export function reduce(prev: AdventureState, a: Action, ctx: Ctx): Result {
       s.offers = s.offers.filter((o) => o.id !== a.id);
       if (a.accepted) s.accepted = [...s.accepted, a.id].slice(-30);
       notes.push(`${found.toName} ${a.accepted ? "accepted" : "declined"} ${found.source} from ${found.fromName}`);
+      tell(`${found.toName} ${a.accepted ? "accepted" : "declined"} your ${found.source}`, { to: found.from });
       break;
     }
     case "offer.withdraw":

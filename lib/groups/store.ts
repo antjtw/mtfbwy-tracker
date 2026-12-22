@@ -517,13 +517,14 @@ export function groupStore(run: Run = withDatabase) {
           const rows = await x.all(
             `select a.state, (a.gm_id = $2::uuid or m.role = 'gm') as gm,
                     (select count(distinct gh.user_id) from v2.adventure_heroes ah join v2.group_heroes gh on gh.hero_id = ah.hero_id and gh.group_id = a.group_id
-                     where ah.adventure_id = a.id and ah.active and gh.user_id <> coalesce(a.gm_id, '00000000-0000-0000-0000-000000000000'::uuid)) as electorate
+                     where ah.adventure_id = a.id and ah.active and gh.user_id <> coalesce(a.gm_id, '00000000-0000-0000-0000-000000000000'::uuid)) as electorate,
+                    array(select ah.hero_id from v2.adventure_heroes ah join v2.heroes h on h.id = ah.hero_id where ah.adventure_id = a.id and h.owner_id = $2::uuid) as mine
              from v2.adventures a join v2.group_members m on m.group_id = a.group_id and m.user_id = $2::uuid
              where a.id = $1::uuid for update of a`,
             [adventureId, user],
           );
           if (!rows[0]) { await x.run("rollback"); return "forbidden" as const; }
-          const res = reduceShared(normaliseState(rows[0].state), action, { user, gm: rows[0].gm === true, electorate: Number(rows[0].electorate) || 1 });
+          const res = reduceShared(normaliseState(rows[0].state), action, { user, gm: rows[0].gm === true, electorate: Number(rows[0].electorate) || 1, heroes: (rows[0].mine as string[] | null) ?? [] });
           if (!res.ok) { await x.run("rollback"); return { error: res.error }; }
           await x.all("update v2.adventures set state = $2::jsonb where id = $1::uuid returning id", [adventureId, JSON.stringify(res.state)]);
           await x.run("commit");

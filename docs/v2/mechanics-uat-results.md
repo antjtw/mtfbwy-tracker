@@ -1,6 +1,6 @@
 # Mechanics branch: UAT results
 
-Tested `mechanics` at 86d35d4 on 22 December 2026. The blockers and majors (1 to 10) are now fixed on this branch: see [Fixes](#fixes). The findings below describe 86d35d4.
+Tested `mechanics` at 86d35d4 on 22 December 2026. The blockers, majors and minors are now fixed on this branch: see [Fixes](#fixes). The findings below describe 86d35d4.
 
 ## How it was tested
 
@@ -55,7 +55,7 @@ After confirming finding 1, undo was patched locally so the behaviour behind it 
 
 ## Fixes
 
-Type check and 380 unit tests pass. Scenarios were re-run in the same browser setup.
+Type check and 382 unit tests pass. Scenarios were re-run in the same browser setup.
 
 | # | Fix |
 |---|---|
@@ -77,7 +77,23 @@ Judgement calls to check:
 - Accepted offers cannot be undone by the sender, so the cost stays paid.
 - A timed condition added before this change, with no Countdown running, stays until removed by hand.
 
-The minor findings and the rule readings are unchanged.
+### Minor findings
+
+| Finding | Fix |
+|---|---|
+| One incoming attack at a time | Attacks queue. The card shows how many are waiting, and the GM can withdraw each one. |
+| Massive button left Assess running | The sheet's damage buttons end it under the same rules as the card. |
+| Sabotage detonation cost nothing | Detonate now marks 1 Willpower, as the card says, and the separate Use button is gone. |
+| Tragic Resilience offered after Two hearts | An offer drops away once a slot on that track is free, and returns if that is undone. |
+| Sustain Fury question lost on reload | Kept with the Hero until answered. |
+| Missing feed lines | Lines for a Countdown ending on another's roll, the Focus passing, a GM ending a Countdown or your system control, an offer being answered, and a rest ending Fury. The feed keeps six lines, up from four. |
+| Anyone could clear others' attacks and Countdowns | Only that Hero's player or the GM, in the app and the API. |
+| Armour "+" returned 403 | Account owners can set their own armour slots. The old player Heroes are unchanged: GM only. |
+
+Still open:
+
+- Any group member can still answer or withdraw another Hero's offer through the API.
+- The rule readings below are unchanged.
 
 ## Checklist status
 

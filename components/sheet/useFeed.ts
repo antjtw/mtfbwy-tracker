@@ -13,7 +13,7 @@ export interface FeedLine {
  * The sheet's own feed: every automatic change (Willpower marked, a use spent, a state switched on or off) posts a line here,
  * and the latest few can be undone. Lines live only while the sheet is open.
  */
-export function useFeed(limit = 4) {
+export function useFeed(limit = 6) {
   const [lines, setLines] = useState<FeedLine[]>([]);
   const next = useRef(1);
   const all = useRef<FeedLine[]>([]);
