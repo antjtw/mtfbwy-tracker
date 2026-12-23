@@ -23,8 +23,8 @@ export function garyWoodland(): Hero {
     used: {},
     credits: 0,
     loadout: [
-      { id: "incinerator-rifle", name: "Incinerator Rifle", kind: "Far, FIR", trait: "AGI", proficient: true, damage: "1d10+6", note: "Tier 3, Advanced blaster, Two-handed, Reload 12, Powercell, Disintegrating: if an organic target drops to 0 HP slots, Difficulty 14 Resilience save or be disintegrated" },
       { id: "slot0", name: "Teeth and claws", kind: "Close, PHY", trait: "STR", proficient: true, damage: "1d6" },
+      { id: "incinerator-rifle", name: "Incinerator Rifle", kind: "Far, FIR", trait: "AGI", proficient: true, damage: "1d10+6", note: "Tier 3, Advanced blaster, Two-handed, Reload 12, Powercell, Disintegrating: if an organic target drops to 0 HP slots, Difficulty 14 Resilience save or be disintegrated" },
       { id: "advanced-vibrodagger", name: "Advanced Vibrodagger", kind: "Close, PHY", trait: "AGI", proficient: false, damage: "1d6+6", note: "Tier 3, Dynamic, Light, Thrown, Piercing" },
     ],
     inventory: [
