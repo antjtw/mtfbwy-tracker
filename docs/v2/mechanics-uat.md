@@ -37,6 +37,7 @@ Tick each one off. "Shared" means it needs a table.
 - Losing the Focus in Fury without attacking asks whether to sustain it.
 
 ### Focus and Countdowns
+- While the GM holds the Focus, controls that need your own Focus are disabled with the reason in a tooltip and on screen: ability Use buttons (except trigger moves), Enter Fury, weapon Roll to hit and Reload, skill rolls, casting rolls, area powers, offers to allies, Assess and Target Score work. Saving rolls, damage rolls, trigger moves, incoming attacks, rests and Interrupt the GM stay open. Taking the Focus unlocks everything.
 - Focus passes to the GM on a failed Dyad roll. "I take the Focus" is free. "Interrupt the GM" costs 3 Willpower (6 when Dying).
 - Countdowns tick down on every Hero roll, not the GM's. At zero they end with a feed line.
 - Abilities that name a Countdown in their wording start it when used (Jury-rig starts one at 4). Undo ends it.

@@ -24,6 +24,7 @@ import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
 import { stateGains } from "@/lib/hero/rollModifiers";
 import { RestView } from "./RestView";
+import { ActionLock, FOCUS_LOCK } from "./actionLock";
 import { SectionHeader, SectionOverview, nextSection, useSmallScreen, type SectionKey } from "./SectionCarousel";
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
@@ -567,6 +568,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
   return (
+    <ActionLock.Provider value={gmFocus && !readOnly ? FOCUS_LOCK : null}>
     <div className="cs" data-readonly={readOnly || undefined} data-fury={inFury || undefined} data-active={view === "sheet" && overview ? "overview" : section}>
       <CharacterLockup name={ch.name} portrait={sheet.portrait} build={<CharacterBuild ch={ch} />} editHref={readOnly ? undefined : `/c/${ch.id}/edit`} />
 
@@ -592,84 +594,108 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
         </div>
       )}
 
-      <section className="cs-focus" aria-label="Focus and Countdowns">
-        <p className="cs-focus-line" role="status">
-          <strong>Focus:</strong> {gmFocus ? "the GM" : "the Heroes"}{sh ? " (shared with the table)" : ""}
-          {!readOnly && <button type="button" className="link-action" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>}
-          {!readOnly && gmFocus && <button type="button" className="link-action" title="Mark 3 Willpower to take the Focus from the GM" onClick={() => void act({ name: "Interrupted the GM", cost: 3, also: () => moveFocus(false), undoAlso: () => moveFocus(true), extra: holderLine(false) })}>Interrupt the GM (3 Willpower)</button>}
-          {!readOnly && activeConditions.includes("ignited") && <button type="button" className="link-action" title="Mark 1 Willpower to submerge or douse yourself" onClick={() => void act({ name: "Doused the flames", cost: 1, also: async () => { dropConditions(["ignited"]); return true; }, undoAlso: () => addConditions(["ignited"]) })}>Douse the flames (1 Willpower)</button>}
-          {gmFocus && focusWarning(activeConditions) && <span className="cs-tile-note"> {focusWarning(activeConditions)}. Check with the GM before you take it.</span>}
-        </p>
-        {cds.length > 0 && (
-          <ul className="cs-countdowns" aria-label="Countdowns">
-            {cds.map((c) => (
-              <li key={c.key}><span>{c.label}</span> <strong>{c.value}</strong>
-                {!readOnly && !c.theirs && <button type="button" className="link-action" aria-label={`End ${c.label}`} onClick={() => void endCountdown(c)}>End</button>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {!readOnly && (
-          <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); void startCountdown(); }}>
-            <label>Countdown <input value={cdLabel} onChange={(e) => setCdLabel(e.target.value)} placeholder="Wrath" maxLength={30} /></label>
-            <label>Rolls <input type="number" min={1} max={MAX_COUNTDOWN} value={cdValue} onChange={(e) => setCdValue(e.target.value)} /></label>
-            <button type="submit" className="link-action">Start</button>
-          </form>
-        )}
+      <section className="cs-table" aria-label="Focus and Countdowns">
+        <div className="cs-table-focus" role="status" data-holder={gmFocus ? "gm" : "heroes"}>
+          <span className="cs-focus-pill"><span className="cs-focus-dot" aria-hidden="true" />Focus: {gmFocus ? "the GM" : "the Heroes"}</span>
+          {sh && <span className="cs-table-note">Shared with the table</span>}
+          {!readOnly && (
+            <span className="cs-table-actions">
+              <button type="button" className="cs-act" onClick={() => void setFocus(!gmFocus, gmFocus ? "Focus returned" : "Focus passed")}>{gmFocus ? "I take the Focus" : "Pass the Focus"}</button>
+              {gmFocus && <button type="button" className="cs-act" title="Mark 3 Willpower to take the Focus from the GM" onClick={() => void act({ name: "Interrupted the GM", cost: 3, also: () => moveFocus(false), undoAlso: () => moveFocus(true), extra: holderLine(false) })}>Interrupt the GM · 3 Willpower</button>}
+              {activeConditions.includes("ignited") && <button type="button" className="cs-act" title="Mark 1 Willpower to submerge or douse yourself" onClick={() => void act({ name: "Doused the flames", cost: 1, also: async () => { dropConditions(["ignited"]); return true; }, undoAlso: () => addConditions(["ignited"]) })}>Douse the flames · 1 Willpower</button>}
+            </span>
+          )}
+        </div>
+        {gmFocus && !readOnly && <p className="cs-table-note cs-table-hint">The GM has the Focus. You can use trigger moves (1 Willpower each) and make saving rolls. Everything else waits until you take the Focus.</p>}
+        {gmFocus && focusWarning(activeConditions) && <p className="cs-table-note cs-table-hint">{focusWarning(activeConditions)}. Check with the GM before you take it.</p>}
+
+        <div className="cs-block">
+          <h3 className="cs-block-title">Countdowns</h3>
+          {cds.length > 0 ? (
+            <ul className="cs-countdowns" aria-label="Countdowns">
+              {cds.map((c) => (
+                <li key={c.key} className="cs-chip"><span className="cs-chip-label">{c.label}</span><strong className="cs-chip-value">{c.value}</strong>
+                  {!readOnly && !c.theirs && <button type="button" className="cs-chip-end" aria-label={`End ${c.label}`} onClick={() => void endCountdown(c)}>End</button>}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="cs-table-note">None running. A Countdown loses 1 for every Hero roll and ends at 0.</p>}
+          {!readOnly && (
+            <form className="cs-form" onSubmit={(e) => { e.preventDefault(); void startCountdown(); }}>
+              <label className="cs-fld cs-fld-grow"><span>Name</span><input className="cs-input" value={cdLabel} onChange={(e) => setCdLabel(e.target.value)} placeholder="What is running down" maxLength={30} /></label>
+              <label className="cs-fld cs-fld-num"><span>Hero rolls</span><input className="cs-input" type="number" inputMode="numeric" min={1} max={MAX_COUNTDOWN} value={cdValue} onChange={(e) => setCdValue(e.target.value)} /></label>
+              <button type="submit" className="cs-act primary" disabled={!cdLabel.trim()}>Start Countdown</button>
+            </form>
+          )}
+        </div>
+
         {(sh ? sh.controls.some((c) => c.heroId === ch.id) : !!play.used["state:controls-system"]) && (
-          <div className="cs-assess" role="status">
-            <p><strong>Controls the system.</strong> You have temporary control of the system you spiked. The GM can spend 3 Despair to end it early.
-              {!readOnly && <> <button type="button" className="link-action" onClick={() => { if (sh) { void group.send({ type: "control.end", heroId: ch.id }); feed.post("Control of the system ended", () => { void group.send({ type: "control.set", heroId: ch.id, heroName: ch.name }); }); } else { void play.set("state:controls-system", 0); feed.post("Control of the system ended", () => { void play.set("state:controls-system", 1); }); } }}>Let go</button></>}</p>
+          <div className="cs-block cs-callout" role="status">
+            <h3 className="cs-block-title">Controls the system</h3>
+            <p>You have temporary control of the system you spiked. The GM can spend 3 Despair to end it early.</p>
+            {!readOnly && <p className="cs-table-actions"><button type="button" className="cs-act" onClick={() => { if (sh) { void group.send({ type: "control.end", heroId: ch.id }); feed.post("Control of the system ended", () => { void group.send({ type: "control.set", heroId: ch.id, heroName: ch.name }); }); } else { void play.set("state:controls-system", 0); feed.post("Control of the system ended", () => { void play.set("state:controls-system", 1); }); } }}>Let go</button></p>}
           </div>
         )}
-        {assessRes && !readOnly && !gmFocus && (
-          <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); void assessNow(); }}>
-            <label>Assess <select value={assessStance} onChange={(e) => setAssessStance(e.target.value as typeof assessStance)}><option value="target">Target</option><option value="threat">Threat</option><option value="weakness">Weakness</option></select></label>
-            <label>{assessStance === "target" ? "Priority Target" : assessStance === "threat" ? "Threat" : "Opening"} <input value={assessSubject} onChange={(e) => setAssessSubject(e.target.value)} maxLength={60} placeholder={assessStance === "target" ? "The sniper" : assessStance === "threat" ? "The reactor" : "A gap in the armour"} /></label>
-            <button type="submit" className="link-action" disabled={(play.used[assessRes.key] ?? 0) >= assessRes.count}>Assess (1 Willpower, {Math.max(0, assessRes.count - (play.used[assessRes.key] ?? 0))} left)</button>
-          </form>
+
+        {assessRes && !readOnly && (
+          <div className="cs-block">
+            <h3 className="cs-block-title">Assess</h3>
+            <form className="cs-form" onSubmit={(e) => { e.preventDefault(); void assessNow(); }}>
+              <label className="cs-fld"><span>Stance</span><select className="cs-select" value={assessStance} disabled={gmFocus} onChange={(e) => setAssessStance(e.target.value as typeof assessStance)}><option value="target">Target</option><option value="threat">Threat</option><option value="weakness">Weakness</option></select></label>
+              <label className="cs-fld cs-fld-grow"><span>{assessStance === "target" ? "Priority Target" : assessStance === "threat" ? "Threat" : "Opening"}</span><input className="cs-input" value={assessSubject} disabled={gmFocus} onChange={(e) => setAssessSubject(e.target.value)} maxLength={60} placeholder={assessStance === "target" ? "The sniper" : assessStance === "threat" ? "The reactor" : "A gap in the armour"} /></label>
+              <button type="submit" className="cs-act primary" title={gmFocus ? FOCUS_LOCK : undefined} disabled={gmFocus || (play.used[assessRes.key] ?? 0) >= assessRes.count}>Assess · 1 Willpower</button>
+            </form>
+            <p className="cs-table-note">{Math.max(0, assessRes.count - (play.used[assessRes.key] ?? 0))} uses left. {gmFocus ? "You can only Assess when you take the Focus." : ""}</p>
+          </div>
         )}
         {myAssess && (
-          <div className="cs-assess" role="status">
-            <p><strong>Assess: {myAssess.stance}{myAssess.subject ? ` (${myAssess.subject})` : ""}.</strong> Holds for its Countdown, or until you Assess again. {myAssess.stance === "target" ? `Each ally adds +${myAssess.bonus} damage to their first hit on the Priority Target, which cannot use Hidden against your allies.` : myAssess.stance === "threat" ? "Allies have Advantage on saves against it and need no Perception roll to notice it." : "The next ally to exploit the opening you described has Advantage. If it succeeds with Balance, they clear 1 Willpower."}</p>
+          <div className="cs-block cs-callout" role="status">
+            <h3 className="cs-block-title">Assess: {myAssess.stance}{myAssess.subject ? ` (${myAssess.subject})` : ""}</h3>
+            <p>Holds for its Countdown, or until you Assess again. {myAssess.stance === "target" ? `Each ally adds +${myAssess.bonus} damage to their first hit on the Priority Target, which cannot use Hidden against your allies.` : myAssess.stance === "threat" ? "Allies have Advantage on saves against it and need no Perception roll to notice it." : "The next ally to exploit the opening you described has Advantage. If it succeeds with Balance, they clear 1 Willpower."}</p>
             {!readOnly && (
-              <p>
-                {myAssess.stance === "threat" && <button type="button" className="link-action" onClick={() => void act({ name: "Delay the threat", cost: 2, extra: "it loses its next action and the Focus passes to an ally of your choice. Tell the GM" })}>Delay it (2 Willpower)</button>}{" "}
-                {myAssess.stance === "weakness" && <button type="button" className="link-action" onClick={() => void act({ name: "Asked the GM about the opening", cost: 1, extra: "ask: its most significant vulnerability, what would make it stop or hesitate, or what it is hiding" })}>Ask the GM (1 Willpower)</button>}{" "}
-                <button type="button" className="link-action" onClick={() => void endAssess()}>End the stance</button>
+              <p className="cs-table-actions">
+                {myAssess.stance === "threat" && <button type="button" className="cs-act" onClick={() => void act({ name: "Delay the threat", cost: 2, extra: "it loses its next action and the Focus passes to an ally of your choice. Tell the GM" })}>Delay it · 2 Willpower</button>}
+                {myAssess.stance === "weakness" && <button type="button" className="cs-act" onClick={() => void act({ name: "Asked the GM about the opening", cost: 1, extra: "ask: its most significant vulnerability, what would make it stop or hesitate, or what it is hiding" })}>Ask the GM · 1 Willpower</button>}
+                <button type="button" className="cs-act quiet" onClick={() => void endAssess()}>End the stance</button>
               </p>
             )}
           </div>
         )}
         {theirAssess && (
-          <div className="cs-assess" role="status">
-            <p><strong>{theirAssess.heroName} has Assessed: {theirAssess.stance}{theirAssess.subject ? ` (${theirAssess.subject})` : ""}.</strong> {theirAssess.stance === "target" ? (theirAssess.spent.includes(ch.id) ? "You have used the Priority Target bonus." : `Priority target: +${theirAssess.bonus} damage on your first hit.`) : theirAssess.stance === "threat" ? "You have Advantage on saves against it and need no Perception roll to notice it." : "The next ally to exploit the opening has Advantage."}
-              {!readOnly && theirAssess.stance === "target" && !theirAssess.spent.includes(ch.id) && <> <button type="button" className="link-action" onClick={() => void group.send({ type: "assess.spend", heroId: ch.id })}>I used it</button></>}</p>
+          <div className="cs-block cs-callout" role="status">
+            <h3 className="cs-block-title">{theirAssess.heroName} has Assessed: {theirAssess.stance}{theirAssess.subject ? ` (${theirAssess.subject})` : ""}</h3>
+            <p>{theirAssess.stance === "target" ? (theirAssess.spent.includes(ch.id) ? "You have used the Priority Target bonus." : `Priority target: +${theirAssess.bonus} damage on your first hit.`) : theirAssess.stance === "threat" ? "You have Advantage on saves against it and need no Perception roll to notice it." : "The next ally to exploit the opening has Advantage."}</p>
+            {!readOnly && theirAssess.stance === "target" && !theirAssess.spent.includes(ch.id) && <p className="cs-table-actions"><button type="button" className="cs-act" onClick={() => void group.send({ type: "assess.spend", heroId: ch.id })}>I used it</button></p>}
           </div>
         )}
+
         {(tsGoal > 0 || !readOnly) && (
-          <div className="cs-targetscore">
+          <div className="cs-block">
+            <h3 className="cs-block-title">Target Score</h3>
             {tsGoal > 0 ? (
               <>
-                <p role="status"><strong>Target Score {tsGoal} / {play.used[TS_DIFFICULTY] ?? 0}:</strong> {tsHave} of {tsGoal}{tsHave >= tsGoal ? ". Complete" : ""}</p>
-                <progress max={tsGoal} value={tsHave} aria-label="Progress towards the Target" />
+                <p role="status" className="cs-ts-line"><strong>{tsHave} of {tsGoal}</strong> <span className="cs-table-note">Difficulty {play.used[TS_DIFFICULTY] ?? 0}{tsHave >= tsGoal ? ". Complete" : ""}</span></p>
+                <progress className="cs-progress" max={tsGoal} value={tsHave} aria-label="Progress towards the Target" />
                 {!readOnly && (
-                  <p>
+                  <div className="cs-form">
                     {tsHave < tsGoal && <>
-                      <label>Tool <select value={tsTool} onChange={(e) => setTsTool(e.target.value as typeof tsTool)}><option value="proficient">Proficient (+1d6)</option><option value="expertise">Expertise (+2d6)</option><option value="none">None (-12)</option></select></label>{" "}
-                      {sheet.casting.length > 0 && <><label>Add <select value={tsCast} onChange={(e) => setTsCast(e.target.value)}><option value="">No modifier</option>{sheet.casting.map((c) => <option key={c.kind} value={c.kind}>{c.kind} {sign(c.modifier)}</option>)}</select></label>{" "}</>}
-                      <button type="button" className="link-action" onClick={workTargetScore}>Work on it</button>{" "}
+                      <label className="cs-fld"><span>Tool</span><select className="cs-select" value={tsTool} onChange={(e) => setTsTool(e.target.value as typeof tsTool)}><option value="proficient">Proficient (+1d6)</option><option value="expertise">Expertise (+2d6)</option><option value="none">None (-12)</option></select></label>
+                      {sheet.casting.length > 0 && <label className="cs-fld"><span>Add</span><select className="cs-select" value={tsCast} onChange={(e) => setTsCast(e.target.value)}><option value="">No modifier</option>{sheet.casting.map((c) => <option key={c.kind} value={c.kind}>{c.kind} {sign(c.modifier)}</option>)}</select></label>}
+                      <button type="button" className="cs-act primary" disabled={gmFocus} title={gmFocus ? FOCUS_LOCK : undefined} onClick={workTargetScore}>Work on it</button>
                     </>}
-                    <button type="button" className="link-action" onClick={() => { const g = tsGoal, d = play.used[TS_DIFFICULTY] ?? 0, h = tsHave; void play.set(TS_TARGET, 0); void play.set(TS_DIFFICULTY, 0); void play.set(TS_PROGRESS, 0); feed.post("Target Score cleared", async () => { await play.set(TS_TARGET, g); await play.set(TS_DIFFICULTY, d); await play.set(TS_PROGRESS, h); }); }}>{tsHave >= tsGoal ? "Done" : "Abandon"}</button>
-                  </p>
+                    <button type="button" className="cs-act quiet" onClick={() => { const g = tsGoal, d = play.used[TS_DIFFICULTY] ?? 0, h = tsHave; void play.set(TS_TARGET, 0); void play.set(TS_DIFFICULTY, 0); void play.set(TS_PROGRESS, 0); feed.post("Target Score cleared", async () => { await play.set(TS_TARGET, g); await play.set(TS_DIFFICULTY, d); await play.set(TS_PROGRESS, h); }); }}>{tsHave >= tsGoal ? "Done" : "Abandon"}</button>
+                  </div>
                 )}
               </>
             ) : (
-              <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); void startTargetScore(); }}>
-                <label>Target Score, Target <input type="number" min={1} max={999} value={tsTarget} onChange={(e) => setTsTarget(e.target.value)} placeholder="48" /></label>
-                <label>Difficulty <input type="number" min={1} max={999} value={tsDiff} onChange={(e) => setTsDiff(e.target.value)} placeholder="12" /></label>
-                <button type="submit" className="link-action">Start</button>
-              </form>
+              <>
+                <p className="cs-table-note">Long work you build up over several rolls: a repair, a slice, a ritual. Your GM gives you the Target and the Difficulty.</p>
+                <form className="cs-form" onSubmit={(e) => { e.preventDefault(); void startTargetScore(); }}>
+                  <label className="cs-fld cs-fld-num"><span>Target</span><input className="cs-input" type="number" inputMode="numeric" min={1} max={999} value={tsTarget} onChange={(e) => setTsTarget(e.target.value)} placeholder="48" /></label>
+                  <label className="cs-fld cs-fld-num"><span>Difficulty</span><input className="cs-input" type="number" inputMode="numeric" min={1} max={999} value={tsDiff} onChange={(e) => setTsDiff(e.target.value)} placeholder="12" /></label>
+                  <button type="submit" className="cs-act primary" disabled={!tsTarget || !tsDiff}>Start Target Score</button>
+                </form>
+              </>
             )}
           </div>
         )}
@@ -858,7 +884,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
                           <span>{c.kind} modifier</span>
-                          <Rollable target value={sign(c.modifier)} label={`Roll ${c.kind}, ${sign(c.modifier)}`} onRoll={() => askRoll({ kind: "casting", label: c.kind, modifier: c.modifier })} />
+                          <Rollable action target value={sign(c.modifier)} label={`Roll ${c.kind}, ${sign(c.modifier)}`} onRoll={() => askRoll({ kind: "casting", label: c.kind, modifier: c.modifier })} />
                         </li>
                       ))}
                     </ul>
@@ -1017,5 +1043,6 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       <RollerDrawer penaltyFactor={penaltyFactor(activeConditions)} reroll={resourceful} onSettled={onSettled} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
+    </ActionLock.Provider>
   );
 }

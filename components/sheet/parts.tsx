@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useActionLock } from "./actionLock";
 
 export const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
@@ -32,9 +33,11 @@ export function Panel({ title, id, children, className = "" }: { title: string; 
  * A number the player can roll shows as a button with a border and a die in the corner; a number that is only a
  * value is plain. Pressing it opens the roller with this check ready.
  */
-export function Rollable({ value, label, onRoll, tone, target }: { value: string; label: string; onRoll: () => void; tone?: "damage"; /** A 48 × 44 px target with a 48 × 32 px face, as on the skills list */ target?: boolean }) {
+export function Rollable({ value, label, onRoll, tone, target, action }: { /** Needs the Hero's own Focus: off while the GM holds it */ action?: boolean; value: string; label: string; onRoll: () => void; tone?: "damage"; /** A 48 × 44 px target with a 48 × 32 px face, as on the skills list */ target?: boolean }) {
+  const lock = useActionLock();
+  const locked = action ? lock : null;
   return (
-    <button type="button" className={`cs-roll ${tone ?? ""} ${target ? "cs-roll-target" : ""}`} onClick={onRoll} aria-label={label}>
+    <button type="button" className={`cs-roll ${tone ?? ""} ${target ? "cs-roll-target" : ""}`} onClick={onRoll} aria-label={locked ? `${label}. ${locked}` : label} disabled={!!locked} title={locked ?? undefined}>
       {target ? <span className="cs-roll-face">{value}</span> : value}
     </button>
   );

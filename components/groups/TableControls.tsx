@@ -23,23 +23,25 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
   return (
     <section className="group-block table-controls" aria-labelledby="table-h">
       <h2 id="table-h">At the table</h2>
-      <p role="status">
-        <strong>Focus:</strong> {state.focus.holder === "gm" ? "the GM" : "the Heroes"}{" "}
-        <button type="button" className="link-action" onClick={() => void send({ type: "focus", holder: state.focus.holder === "gm" ? "heroes" : "gm" })}>
-          {state.focus.holder === "gm" ? "Hand it to the Heroes" : "Take the Focus"}
-        </button>
-      </p>
+      <div className="cs-table-focus" role="status" data-holder={state.focus.holder}>
+        <span className="cs-focus-pill"><span className="cs-focus-dot" aria-hidden="true" />Focus: {state.focus.holder === "gm" ? "the GM" : "the Heroes"}</span>
+        <span className="cs-table-actions">
+          <button type="button" className="cs-act" onClick={() => void send({ type: "focus", holder: state.focus.holder === "gm" ? "heroes" : "gm" })}>
+            {state.focus.holder === "gm" ? "Hand it to the Heroes" : "Take the Focus"}
+          </button>
+        </span>
+      </div>
       {state.countdowns.length > 0 && (
         <ul className="cs-countdowns" aria-label="Countdowns">
           {state.countdowns.map((c) => (
-            <li key={c.id}><span>{c.label}</span> <strong>{c.value}</strong> <button type="button" className="link-action" onClick={() => void send({ type: "countdown.end", id: c.id })} aria-label={`End ${c.label}`}>End</button></li>
+            <li key={c.id} className="cs-chip"><span className="cs-chip-label">{c.label}</span><strong className="cs-chip-value">{c.value}</strong><button type="button" className="cs-chip-end" onClick={() => void send({ type: "countdown.end", id: c.id })} aria-label={`End ${c.label}`}>End</button></li>
           ))}
         </ul>
       )}
       {state.controls.length > 0 && (
         <ul className="cs-countdowns" aria-label="Systems under a Hero's control">
           {state.controls.map((c) => (
-            <li key={c.heroId}><span>{c.heroName} controls a system</span> <button type="button" className="link-action" onClick={() => void send({ type: "control.end", heroId: c.heroId })}>End their control (3 Despair)</button></li>
+            <li key={c.heroId} className="cs-chip"><span className="cs-chip-label">{c.heroName} controls a system</span><button type="button" className="cs-chip-end" onClick={() => void send({ type: "control.end", heroId: c.heroId })}>End their control · 3 Despair</button></li>
           ))}
         </ul>
       )}
@@ -53,12 +55,12 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
       <p className="table-actions">
         {!rest && (
           <>
-            <button type="button" className="link-action" onClick={() => void send({ type: "rest.start", kind: "short" })}>Start a short rest</button>
-            <button type="button" className="link-action" onClick={() => void send({ type: "rest.start", kind: "full" })}>Start a full rest</button>
+            <button type="button" className="cs-act" onClick={() => void send({ type: "rest.start", kind: "short" })}>Start a short rest</button>
+            <button type="button" className="cs-act" onClick={() => void send({ type: "rest.start", kind: "full" })}>Start a full rest</button>
           </>
         )}
-        {rest?.status === "started" && <button type="button" className="link-action" onClick={() => void send({ type: "rest.interrupt" })}>Interrupt the rest</button>}
-        {rest && <button type="button" className="link-action" onClick={() => void send({ type: "rest.clear" })}>{rest.status === "voting" ? "Call off" : "Close the rest"}</button>}
+        {rest?.status === "started" && <button type="button" className="cs-act" onClick={() => void send({ type: "rest.interrupt" })}>Interrupt the rest</button>}
+        {rest && <button type="button" className="cs-act" onClick={() => void send({ type: "rest.clear" })}>{rest.status === "voting" ? "Call off" : "Close the rest"}</button>}
       </p>
       {area && (
         <div className="table-area" role="status">
@@ -67,10 +69,10 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
             <form onSubmit={(e) => { e.preventDefault(); void send({ type: "area.targets", difficulties: Array.from({ length: area.count }, (_, i) => tier(i)) }); }}>
               <ul className="cs-area-targets">
                 {Array.from({ length: area.count }, (_, i) => (
-                  <li key={i}><label>Adversary {i + 1} <select value={tier(i)} onChange={(e) => setTiers((t) => Array.from({ length: area.count }, (_, j) => (j === i ? Number(e.target.value) : t[j] ?? 14)))}>{DIFFICULTIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label></li>
+                  <li key={i}><label className="cs-fld"><span>Adversary {i + 1}</span><select className="cs-select" value={tier(i)} onChange={(e) => setTiers((t) => Array.from({ length: area.count }, (_, j) => (j === i ? Number(e.target.value) : t[j] ?? 14)))}>{DIFFICULTIES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label></li>
                 ))}
               </ul>
-              <button type="submit" className="link-action">Set the targets</button>
+              <button type="submit" className="cs-act primary">Set the targets</button>
             </form>
           )}
           {area.difficulties && !area.hits && <p>Targets set ({area.difficulties.join(", ")}). Waiting for the roll.</p>}
@@ -84,19 +86,19 @@ export function TableControls({ adventureId, heroes }: { adventureId: string; he
               </ul>
             </>
           )}
-          <button type="button" className="link-action" onClick={() => { setTiers([]); void send({ type: "area.clear" }); }}>Clear</button>
+          <button type="button" className="cs-act" onClick={() => { setTiers([]); void send({ type: "area.clear" }); }}>Clear</button>
         </div>
       )}
-      <form className="cs-countdown-add" onSubmit={(e) => { e.preventDefault(); const a = parseInt(attack, 10); const d = damage.trim() === "" ? null : parseInt(damage, 10); const hero = target || heroes[0]?.id; if (!hero || !Number.isInteger(a)) return; void send({ type: "incoming.send", id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `i${Date.now()}`, heroId: hero, attack: a, damage: Number.isInteger(d) ? d : null }).then(() => { setAttack(""); setDamage(""); }); }}>
-        <label>Send an attack at <select value={target || heroes[0]?.id || ""} onChange={(e) => setTarget(e.target.value)}>{heroes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
-        <label>Attack <input inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>
-        <label>Damage <input inputMode="numeric" value={damage} onChange={(e) => setDamage(e.target.value.replace(/[^0-9]/g, ""))} /></label>
-        <button type="submit" className="link-action">Send</button>
+      <form className="cs-form" onSubmit={(e) => { e.preventDefault(); const a = parseInt(attack, 10); const d = damage.trim() === "" ? null : parseInt(damage, 10); const hero = target || heroes[0]?.id; if (!hero || !Number.isInteger(a)) return; void send({ type: "incoming.send", id: typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `i${Date.now()}`, heroId: hero, attack: a, damage: Number.isInteger(d) ? d : null }).then(() => { setAttack(""); setDamage(""); }); }}>
+        <label className="cs-fld cs-fld-grow"><span>Send an attack at</span><select className="cs-select" value={target || heroes[0]?.id || ""} onChange={(e) => setTarget(e.target.value)}>{heroes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</select></label>
+        <label className="cs-fld cs-fld-num"><span>Attack</span><input className="cs-input" inputMode="numeric" value={attack} onChange={(e) => setAttack(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+        <label className="cs-fld cs-fld-num"><span>Damage</span><input className="cs-input" inputMode="numeric" value={damage} onChange={(e) => setDamage(e.target.value.replace(/[^0-9]/g, ""))} /></label>
+        <button type="submit" className="cs-act primary" disabled={!attack}>Send attack</button>
       </form>
       {state.incoming.length > 0 && (
         <ul className="cs-countdowns" aria-label="Attacks waiting">
           {state.incoming.map((i) => (
-            <li key={i.id}><span>Waiting on {who(i.heroId)}: attack {i.attack}{i.damage === null ? "" : `, damage ${i.damage}`}</span> <button type="button" className="link-action" onClick={() => void send({ type: "incoming.clear", id: i.id })}>Withdraw</button></li>
+            <li key={i.id} className="cs-chip"><span className="cs-chip-label">Waiting on {who(i.heroId)}: attack {i.attack}{i.damage === null ? "" : `, damage ${i.damage}`}</span><button type="button" className="cs-chip-end" onClick={() => void send({ type: "incoming.clear", id: i.id })}>Withdraw</button></li>
           ))}
         </ul>
       )}

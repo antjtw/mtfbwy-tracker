@@ -1619,15 +1619,55 @@ html.item-sheet-open { overflow: hidden; }
 .cs-feed li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs) var(--pad-sm); padding: var(--pad-2xs) var(--pad-sm); border: 1px solid var(--border-subtle, rgba(255,255,255,.2)); border-radius: 12px; font-size: 16px; line-height: 24px; }
 .cs-feed li > span { flex: 1 1 240px; }
 
-/* Focus and Countdowns */
-.cs-focus { margin-top: var(--pad-sm); display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs) var(--pad-md); font-size: 16px; line-height: 24px; }
-.cs-focus p { margin: 0; display: flex; gap: var(--pad-xs); align-items: center; }
-.cs-countdowns { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--pad-xs); }
-.cs-countdowns li { display: inline-flex; gap: var(--pad-2xs); align-items: center; padding: 0 var(--pad-xs); border: 1px solid currentColor; border-radius: 999px; }
-.cs-countdown-add { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-xs); }
-.cs-countdown-add label { display: inline-flex; gap: var(--pad-2xs); align-items: center; }
-.cs-countdown-add input { min-height: 36px; width: 9ch; }
-.cs-countdown-add input[type="number"] { width: 5ch; }
+/* The table panel: the Focus, Countdowns, Assess and the Target Score. One look for every control in it. */
+.cs-table { margin-top: var(--pad-sm); display: grid; gap: var(--pad-sm); padding: var(--pad-sm); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy-subdued); border-radius: 12px; font-size: 16px; line-height: 24px; }
+.cs-table p { margin: 0; }
+.cs-table-focus { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-xs) var(--pad-sm); }
+.cs-focus-pill { display: inline-flex; align-items: center; gap: var(--pad-2xs); min-height: 36px; padding: 0 var(--pad-sm); border: 1px solid var(--outline-gold-subdued); border-radius: 999px; color: var(--text-default); font-weight: 500; }
+.cs-focus-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-gold); }
+.cs-table-focus[data-holder="gm"] .cs-focus-pill { border-color: var(--outline-navy); }
+.cs-table-focus[data-holder="gm"] .cs-focus-dot { background: var(--text-subdued); }
+.cs-table-note { color: var(--text-subdued); margin: 0; }
+.cs-table-actions { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-xs); margin: 0; }
+.cs-block { display: grid; gap: var(--pad-xs); padding-top: var(--pad-sm); border-top: 1px solid var(--outline-navy-subdued); }
+.cs-block-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-subdued); }
+.cs-callout { background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; padding: var(--pad-xs) var(--pad-sm); }
+.cs-ts-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--pad-2xs) var(--pad-xs); }
+
+/* Forms: a label above its field, fields wrap on a phone */
+.cs-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--pad-xs); }
+.cs-fld { display: grid; gap: var(--pad-3xs); min-width: 0; }
+.cs-fld > span { font-size: 14px; line-height: 20px; color: var(--text-subdued); }
+.cs-fld-grow { flex: 1 1 180px; }
+.cs-fld-num { width: 104px; }
+.cs-input, .cs-select, .cs-inc-field input, .cs-inc-roll, .cs-charges select, .cs-offer select, .cs-area-targets select { min-height: 44px; box-sizing: border-box; background-color: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 16px; line-height: 24px; padding: 0 var(--pad-xs); }
+.cs-input, .cs-select { width: 100%; }
+.cs-input::placeholder { color: var(--text-disabled); }
+.cs-select, .cs-charges select, .cs-offer select, .cs-area-targets select { appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e1dfb8' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.cs-input:disabled, .cs-select:disabled { opacity: 0.5; }
+input[type="number"].cs-input { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"].cs-input::-webkit-outer-spin-button, input[type="number"].cs-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Buttons: a small pill, the main action filled a little */
+.cs-act { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--pad-sm); font: inherit; font-size: 16px; line-height: 24px; color: var(--text-gold); background: transparent; border: 1px solid var(--outline-gold-subdued); border-radius: 999px; cursor: pointer; text-align: center; }
+.cs-act:hover { background: rgba(225, 223, 184, 0.08); }
+.cs-act:active { background: rgba(225, 223, 184, 0.16); }
+.cs-act.primary { border-color: var(--outline-gold); background: rgba(225, 223, 184, 0.1); }
+.cs-act.quiet { color: var(--text-subdued); border-color: var(--outline-navy); }
+.cs-act:disabled { opacity: 0.45; cursor: default; background: transparent; }
+
+/* Countdowns and other running things, as chips */
+.cs-countdowns { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-xs); }
+.cs-chip { display: inline-flex; align-items: center; gap: var(--pad-xs); min-height: 40px; padding: 0 var(--pad-3xs) 0 var(--pad-sm); border: 1px solid var(--outline-navy); border-radius: 999px; background: var(--page-bg); }
+.cs-chip-value { min-width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--surface-gold-darker); color: var(--text-gold); font-size: 16px; }
+.cs-chip-end { min-height: 32px; padding: 0 var(--pad-xs); font: inherit; font-size: 14px; color: var(--text-subdued); background: none; border: 0; border-radius: 999px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cs-chip-end:hover { color: var(--text-default); }
+.cs-chip:not(:has(.cs-chip-end)) { padding-right: var(--pad-sm); }
+
+.cs-progress { display: block; width: 100%; height: 10px; appearance: none; border: 0; border-radius: 999px; overflow: hidden; background: var(--page-bg); }
+.cs-progress::-webkit-progress-bar { background: var(--page-bg); border: 1px solid var(--outline-navy-subdued); border-radius: 999px; }
+.cs-progress::-webkit-progress-value { background: var(--text-gold); border-radius: 999px; }
+.cs-progress::-moz-progress-bar { background: var(--text-gold); border-radius: 999px; }
 
 /* Ammunition: one small box per shot, smaller than a slot */
 .cs-ammo { display: flex; flex-wrap: wrap; gap: var(--pad-3xs); margin: var(--pad-2xs) 0; }
@@ -1659,7 +1699,4 @@ html.item-sheet-open { overflow: hidden; }
 
 .cs-charges label { display: inline-flex; gap: 0.4rem; align-items: center; }
 
-.cs-targetscore { margin-top: 0.75rem; }
-.cs-targetscore progress { width: 100%; max-width: 24rem; display: block; }
 
-.cs-assess { margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-left: 3px solid currentColor; }

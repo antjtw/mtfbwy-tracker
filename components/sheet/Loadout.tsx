@@ -7,6 +7,7 @@ import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
 import type { RollAsk } from "./StatsTab";
 import { sign } from "./parts";
 import { ammoKey, reloadOf } from "@/lib/hero/ammo";
+import { useActionLock } from "./actionLock";
 import { addDice, furyApplies, isMelee } from "@/lib/hero/furyDamage";
 
 /**
@@ -16,6 +17,8 @@ import { addDice, furyApplies, isMelee } from "@/lib/hero/furyDamage";
  */
 export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, ammo, onReload, fury, attackBonus = 0 }: { /** Added to every attack roll: a stance that gives +2 attack */ attackBonus?: number; /** Fury damage while the Hero is in Fury, and the riders they hold */ fury?: { damage: number; riders: string[]; bonuses?: { source: string; dice: string; scope?: string }[] }; bare?: boolean; /** Shots marked, by `ammo:<weapon id>` */ ammo?: Record<string, number>; /** Reload manoeuvre: clears the marked shots on this weapon */ onReload?: (weaponId: string, name: string, marked: number) => void; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
   const [editing, setEditing] = useState<number | null>(null);
+  // An attack is an action: off while the GM has the Focus
+  const lock = useActionLock();
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
 
@@ -53,9 +56,9 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, a
             {!card.empty && (
               <div className="cs-lo-actions">
                 {empty ? (
-                  <button type="button" className="cs-lo-btn" onClick={() => onReload?.(w.id, name, marked)} disabled={!onReload}>Reload (manoeuvre)</button>
+                  <button type="button" className="cs-lo-btn" onClick={() => onReload?.(w.id, name, marked)} disabled={!onReload || !!lock} title={lock ?? undefined}>Reload (manoeuvre)</button>
                 ) : (
-                  <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}`} onClick={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk, ...(shots > 0 ? { ref: ammoKey(w.id) } : {}) })}>Roll to hit</button>
+                  <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}${lock ? `. ${lock}` : ""}`} disabled={!!lock} title={lock ?? undefined} onClick={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk, ...(shots > 0 ? { ref: ammoKey(w.id) } : {}) })}>Roll to hit</button>
                 )}
                 {shots > 0 && !empty && marked > 0 && onReload && <button type="button" className="cs-lo-btn ghost" onClick={() => onReload(w.id, name, marked)}>Reload</button>}
                 {dmg && (

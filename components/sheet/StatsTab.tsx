@@ -3,6 +3,7 @@
 import { type Sheet, type SheetResource } from "@/lib/hero/sheet";
 import { TRAIT_NAMES, type ProficiencyStep } from "@/lib/hero/types";
 import type { Play } from "./usePlay";
+import { useActionLock } from "./actionLock";
 import type { RollRequest } from "@/components/roller/RollerDrawer";
 import { RestButtons, UseBoxes } from "./AbilitiesTab";
 
@@ -81,14 +82,17 @@ function Stat({ label, value, note, onRoll }: { label: string; value: string | n
 }
 
 export function StatsTab({ sheet, play, characterId, onRoll }: { sheet: Sheet; play: Play; characterId: string; onRoll?: (ask: RollAsk) => void }) {
+  const lock = useActionLock();
   const spendable = sheet.resources.filter((r) => r.spendable);
   const dice = sheet.resources.filter((r) => !r.spendable);
   /** A row that opens the roller with this check's modifier filled in */
   const rollRow = (kind: "skill" | "saving", label: string, modifier: number, mods: Mods | undefined, children: React.ReactNode) => {
     if (!onRoll) return children;
+    // A skill check is an action; a saving roll is something that happens to you, so it stays open
+    const locked = kind === "skill" ? lock : null;
     const notes = [mods?.advantage.length ? `advantage may apply from ${mods.advantage.join(", ")}` : "", mods?.disadvantage.length ? `disadvantage may apply from ${mods.disadvantage.join(", ")}` : ""].filter(Boolean).join("; ");
     return (
-      <button type="button" className="roll-btn" aria-label={`Roll ${label}${kind === "saving" ? " saving roll" : ""}, ${sign(modifier)}${notes ? `; ${notes}` : ""}`} onClick={() => onRoll({ kind, label, modifier, ...rollBonuses(mods) })}>
+      <button type="button" className="roll-btn" aria-label={`Roll ${label}${kind === "saving" ? " saving roll" : ""}, ${sign(modifier)}${notes ? `; ${notes}` : ""}`} disabled={!!locked} title={locked ?? undefined} onClick={() => onRoll({ kind, label, modifier, ...rollBonuses(mods) })}>
         {children}
       </button>
     );

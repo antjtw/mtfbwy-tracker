@@ -11,6 +11,7 @@ import { MAX_ITEMS } from "@/lib/hero/playData";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
 import { Loadout } from "./Loadout";
+import { isTriggerMove, useActionLock } from "./actionLock";
 import { ItemSheet, type ItemSheetAction } from "./ItemSheet";
 import { armourNote, carriedEntries, entryDescription, entryTags, equipArmour, equipWeapon, removeFromSlot, unequipArmour, unequipWeapon, weaponNote, type ItemEntry } from "@/lib/hero/inventoryItems";
 import type { RollAsk } from "./StatsTab";
@@ -68,7 +69,7 @@ const ALLY_OFFERS: Record<string, { cost: number; kinds: ("hp" | "wp" | "conditi
 };
 
 /** A prepared resource: Prepare is a downtime move that sets the count, Use spends one, and what is left expires at the next full rest */
-function ChargeRow({ name, kind, left, count, cost, act, play }: { name: string; kind: ChargeKind; left: number; count: number; /** Willpower marked on using one */ cost: number; act: Act; play: Play }) {
+function ChargeRow({ name, kind, left, count, cost, act, play, lock = null }: { /** Why using one is off right now */ lock?: string | null; name: string; kind: ChargeKind; left: number; count: number; /** Willpower marked on using one */ cost: number; act: Act; play: Play }) {
   const [pick, setPick] = useState(kind.options?.[0]?.label ?? "");
   const key = chargeKey(name);
   const word = (n: number) => kind.noun[n === 1 ? 0 : 1];
@@ -82,13 +83,14 @@ function ChargeRow({ name, kind, left, count, cost, act, play }: { name: string;
       )}
       <p>
         <button type="button" className="link-action" onClick={() => void act({ name: `Prepared ${count} ${word(count)} (${name})`, cost: 0, also: () => play.set(key, count), undoAlso: () => play.set(key, left), extra: left > 0 ? `replacing the ${left} left` : "" })}>Prepare {count} {word(count)}</button>
-        {left > 0 && <> <button type="button" className="link-action" onClick={() => void act({ name: `${kind.use} (${name})`, cost, also: () => play.set(key, left - 1), undoAlso: () => play.set(key, play.get(key) + 1), ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one{cost > 0 ? ` · ${cost} Willpower` : ""}</button></>}
+        {left > 0 && <> <button type="button" className="link-action" disabled={!!lock} title={lock ?? undefined} onClick={() => void act({ name: `${kind.use} (${name})`, cost, also: () => play.set(key, left - 1), undoAlso: () => play.set(key, play.get(key) + 1), ...(opt?.countdown ? { countdown: { label: `${name}: ${opt.label}`, value: opt.countdown } } : {}), extra: `${left - 1} ${word(left - 1)} left${opt ? `. ${opt.label}: ${opt.text}` : ""}` })}>{kind.use} one{cost > 0 ? ` · ${cost} Willpower` : ""}</button></>}
       </p>
+      {lock && left > 0 && <p className="ability-count" role="status">Unavailable: {lock}</p>}
     </div>
   );
 }
 
-function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey }: { name: string; cfg: (typeof ALLY_OFFERS)[string]; held: string[]; ally: AllyProps; used: number; max: number; per: keyof typeof PER_LABEL; uses: Play["used"]; act: Act; useKey: string }) {
+function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey, lock = null }: { /** Why this is off right now */ lock?: string | null; name: string; cfg: (typeof ALLY_OFFERS)[string]; held: string[]; ally: AllyProps; used: number; max: number; per: keyof typeof PER_LABEL; uses: Play["used"]; act: Act; useKey: string }) {
   void uses;
   const [to, setTo] = useState("");
   const [kind, setKind] = useState<"hp" | "wp" | "condition">(cfg.kinds[0]);
@@ -101,13 +103,13 @@ function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey
       {ally.roster.length === 0 ? <p className="ability-count">No allies at the table to offer this to.</p> : cfg.everyone ? (
         <>
           <p className="ability-count">When you enter Fury, each ally within Near range who can hear you clears 1 Willpower. The offer goes to every ally at the table; they accept on their own sheet if they were in range.</p>
-          <button type="button" className="ability-use-btn" disabled={pending || spent} onClick={async () => {
+          <button type="button" className="ability-use-btn" disabled={pending || spent || !!lock} title={lock ?? undefined} onClick={async () => {
             setPending(true);
             const ids: string[] = [];
             await act({ name, cost: cfg.cost, useKey, used, max, also: async () => { const sent = await Promise.all(ally.roster.map((r) => ally.send(r, "wp", 1, name))); ids.push(...sent.filter((x): x is string => !!x)); return ids.length > 0; }, canUndo: () => ally.withdraw(ids), extra: `offered to ${ally.roster.map((r) => r.name).join(", ")}` });
             setPending(false);
           }}>Offer to every ally</button>
-          <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
+          <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}{lock ? `. Unavailable: ${lock}` : ""}</p>
         </>
       ) : (
         <>
@@ -116,14 +118,14 @@ function AllyOfferRow({ name, cfg, held, ally, used, max, per, uses, act, useKey
             <legend>Effect</legend>
             {cfg.kinds.map((k) => <label key={k}><input type="radio" name={`offer-${useKey}`} checked={kind === k} onChange={() => setKind(k)} /> {k === "hp" ? `Clear ${amount} Hit Point ${amount === 1 ? "slot" : "slots"}` : "Clear a condition"}</label>)}
           </fieldset>
-          <button type="button" className="ability-use-btn" disabled={pending || spent || !target} onClick={async () => {
+          <button type="button" className="ability-use-btn" disabled={pending || spent || !target || !!lock} title={lock ?? undefined} onClick={async () => {
             if (!target) return;
             setPending(true);
             let id: string | null = null;
             await act({ name, cost: cfg.cost, useKey, used, max, also: async () => (id = await ally.send(target, kind, kind === "hp" ? amount : 1, name)) !== null, canUndo: () => ally.withdraw(id ? [id] : []), extra: `offered to ${target.name}` });
             setPending(false);
           }}>Offer · {cfg.cost} Willpower</button>
-          <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
+          <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}{lock ? `. Unavailable: ${lock}` : ""}</p>
         </>
       )}
     </div>
@@ -141,7 +143,7 @@ export interface AreaProps {
 }
 
 /** An area power: say how many adversaries are in range and their Difficulty, and the one roll is compared with each */
-function AreaCastRow({ power, area, onCast }: { power: AreaPower; area: AreaProps; onCast: (difficulties: number[]) => Promise<void> }) {
+function AreaCastRow({ power, area, onCast, lock = null }: { /** Why casting is off right now */ lock?: string | null; power: AreaPower; area: AreaProps; onCast: (difficulties: number[]) => Promise<void> }) {
   const [targets, setTargets] = useState<number[]>([14]);
   const [pending, setPending] = useState(false);
   const mod = area.modifier(power);
@@ -160,25 +162,26 @@ function AreaCastRow({ power, area, onCast }: { power: AreaPower; area: AreaProp
       <p>
         {targets.length < 8 && <button type="button" className="link-action" onClick={() => setTargets((t) => [...t, t[t.length - 1] ?? 14])}>Add an adversary</button>}
       </p>
-      {power.focus && area.gmFocus && <p className="ability-count" role="status">The GM holds the Focus. This needs you to hold it.</p>}
-      <button type="button" className="ability-use-btn" disabled={!!reason || pending} onClick={async () => { setPending(true); await onCast(targets); setPending(false); }}>{area.shared ? `Ask the GM: ${power.name}` : `${power.name}${power.cost > 0 ? ` · ${power.cost} Willpower` : ""} · ${power.range} range`}</button>
-      {reason && <p className="ability-count" role="status">Unavailable: {reason}</p>}
+      <button type="button" className="ability-use-btn" disabled={!!reason || pending || !!lock} title={lock ?? undefined} onClick={async () => { setPending(true); await onCast(targets); setPending(false); }}>{area.shared ? `Ask the GM: ${power.name}` : `${power.name}${power.cost > 0 ? ` · ${power.cost} Willpower` : ""} · ${power.range} range`}</button>
+      {(reason ?? lock) && <p className="ability-count" role="status">Unavailable: {reason ?? lock}</p>}
     </div>
   );
 }
 
 /** An ability with a Willpower cost and no limit on uses: one press marks the cost */
-function CostRow({ name, cost, onUse }: { name: string; cost: number; onUse: () => Promise<boolean> }) {
+function CostRow({ name, cost, onUse, lock = null }: { lock?: string | null; name: string; cost: number; onUse: () => Promise<boolean> }) {
   const [pending, setPending] = useState(false);
   return (
     <div className="ability-uses">
-      <button type="button" className="ability-use-btn" disabled={pending} aria-label={`Use: ${name}`} onClick={async () => { setPending(true); await onUse(); setPending(false); }}>Use · {cost} Willpower</button>
+      <button type="button" className="ability-use-btn" disabled={pending || !!lock} title={lock ?? undefined} aria-label={`Use: ${name}`} onClick={async () => { setPending(true); await onUse(); setPending(false); }}>Use · {cost} Willpower</button>
+      {lock && <p className="ability-count" role="status">Unavailable: {lock}</p>}
     </div>
   );
 }
 
 /** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
 function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout, carousel }: { sheet: Sheet; play: Play; act: Act; area?: AreaProps; ally?: AllyProps; furyHeld: string | null; furyDmg: number; loadout: LoadoutProps; carousel?: boolean }) {
+  const lock = useActionLock();
   const hasCasting = sheet.casting.length > 0;
   const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
   return (
@@ -197,13 +200,16 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
               )}
               {mine.length === 0 && chips.length === 0 && <p className="muted">Nothing here yet.</p>}
               <ul className="ability-list">
-                {mine.map((a) => (
+                {mine.map((a) => {
+                  // Only trigger moves stay open while the GM holds the Focus
+                  const gate = isTriggerMove(a.text) ? null : lock;
+                  return (
                   <li key={a.key} className="ability">
                     <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
                     <h3>{a.name}</h3>
                     <div className="ability-text"><RichText text={a.text} /></div>
                     {a.per && ally && ALLY_OFFERS[a.name.trim().toLowerCase()] && !play.readOnly ? (
-                      <AllyOfferRow name={a.name} cfg={ALLY_OFFERS[a.name.trim().toLowerCase()]} held={sheet.abilities.map((x) => x.name)} ally={ally} used={play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0} max={a.uses ?? 1} per={a.per} uses={play.used} act={act} useKey={a.resourceKey ?? `ability:${a.key}`} />
+                      <AllyOfferRow name={a.name} cfg={ALLY_OFFERS[a.name.trim().toLowerCase()]} held={sheet.abilities.map((x) => x.name)} ally={ally} used={play.used[a.resourceKey ?? `ability:${a.key}`] ?? 0} max={a.uses ?? 1} per={a.per} uses={play.used} act={act} useKey={a.resourceKey ?? `ability:${a.key}`} lock={gate} />
                     ) : a.per && (() => {
                       const key = a.resourceKey ?? `ability:${a.key}`;
                       const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
@@ -221,17 +227,18 @@ function TakingAction({ sheet, play, act, area, ally, furyHeld, furyDmg, loadout
                         ...(!fury && ticking ? { countdown: { label: a.name, value: ticking } } : {}),
                         ...(fury ? { also: () => play.set("state:fury", 1), undoAlso: () => play.set("state:fury", 0), extra: `+${furyDmg} Fury damage${surge ? ", Speed +3m (Adrenaline surge)" : ""}` } : {}),
                       });
-                      return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={fury ? furyHeld : null} locked={play.readOnly} />;
+                      return <UseRow name={a.name} max={max} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} cost={cost} hold={fury && (!!play.used["state:fury"] || !!furyHeld)} reason={(fury ? furyHeld : null) ?? gate} locked={play.readOnly || !!gate} />;
                     })()}
                     {chargeKind(a.name) && (() => {
                       const k = chargeKind(a.name)!;
                       const m = { proficiency: sheet.proficiencyBonus, INT: sheet.traits.find((t) => t.trait === "INT")?.modifier ?? 0 };
-                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} cost={costOf(a.cost)} act={act} play={play} />;
+                      return <ChargeRow name={a.name} kind={k} left={play.used[chargeKey(a.name)] ?? 0} count={k.count(m)} cost={costOf(a.cost)} act={act} play={play} lock={gate} />;
                     })()}
-                    {area && powerFor(a.name) && !play.readOnly && <AreaCastRow power={powerFor(a.name)!} area={area} onCast={(d) => area.cast(a.key, powerFor(a.name)!, d)} />}
-                    {!a.per && !powerFor(a.name) && a.name.trim().toLowerCase() !== "adrenaline surge" && !chargeKind(a.name) && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
+                    {area && powerFor(a.name) && !play.readOnly && <AreaCastRow power={powerFor(a.name)!} area={area} lock={gate} onCast={(d) => area.cast(a.key, powerFor(a.name)!, d)} />}
+                    {!a.per && !powerFor(a.name) && a.name.trim().toLowerCase() !== "adrenaline surge" && !chargeKind(a.name) && costOf(a.cost) > 0 && !play.readOnly && <CostRow name={a.name} cost={costOf(a.cost)} lock={gate} onUse={() => act({ name: a.name, cost: costOf(a.cost) })} />}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           );

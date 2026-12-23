@@ -58,7 +58,7 @@ export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll
               <div className="cs-skill-main">
                 <SkillTier step={s.step} />
                 <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
-                <Rollable target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={() => onRoll({ kind: "skill", label: s.skill, modifier: s.modifier, ...rollBonuses(mods, active) })} />
+                <Rollable action target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={() => onRoll({ kind: "skill", label: s.skill, modifier: s.modifier, ...rollBonuses(mods, active) })} />
                 <span className="cs-skill-label"><span className="cs-skill-name">{s.skill}</span><span className="sr-only">, {TRAIT_NAMES[s.trait]}, {tier.toLowerCase()}</span></span>
                 {kinds.map((k) => {
                   const of = effects.filter((e) => e.kind === k);
