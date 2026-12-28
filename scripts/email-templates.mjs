@@ -21,7 +21,7 @@ const layout = ({ preheader, title, intro, button, link, notes = [], code, foot 
 @font-face { font-family: 'FF DIN Pan-European Variable'; font-weight: 100 900; src: url('${SITE}/fonts/FFDINVariable.ttf') format('truetype'); }
 body { margin: 0; padding: 0; background: ${C.page}; }
 a { color: ${C.gold}; }
-@media (max-width: 620px) { .wrap { width: 100% !important; } .pad { padding: 28px 22px !important; } .h1 { font-size: 26px !important; line-height: 32px !important; } }
+@media (max-width: 620px) { .wrap { width: 100% !important; } .pad { padding-left: 4px !important; padding-right: 4px !important; } .h1 { font-size: 26px !important; line-height: 32px !important; } }
 </style>
 </head>
 <body style="margin:0;padding:0;background:${C.page};">
@@ -29,27 +29,27 @@ a { color: ${C.gold}; }
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.page};">
 <tr><td align="center" style="padding:32px 12px;">
   <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
-    <tr><td align="left" style="padding:0 4px 20px;">
-      <a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/logo.png" width="129" height="36" alt="MTFBWY" style="display:block;border:0;font:800 20px ${HEAD};color:${C.text};"></a>
+    <tr><td align="center" style="padding:0 4px 32px;">
+      <a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/logo.png" width="129" height="36" alt="MTFBWY" style="display:block;margin:0 auto;border:0;font:800 20px ${HEAD};color:${C.text};"></a>
     </td></tr>
-    <tr><td style="background:${C.card};border:1px solid ${C.navy};border-radius:12px;">
+    <tr><td>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-        <tr><td class="pad" style="padding:36px 40px 12px;">
+        <tr><td class="pad" style="padding:0 8px 12px;">
           <h1 class="h1" style="margin:0 0 16px;font:800 30px/36px ${HEAD};letter-spacing:0.04em;text-transform:uppercase;color:${C.text};">${title}</h1>
           ${intro.map((p) => `<p style="margin:0 0 16px;font:600 17px/26px ${BODY};color:${C.text};">${p}</p>`).join("\n          ")}
         </td></tr>
-        <tr><td class="pad" style="padding:8px 40px 8px;">
+        <tr><td class="pad" style="padding:8px 8px 8px;">
           ${code
             ? `<div style="display:inline-block;padding:14px 24px;background:${C.deep};border:1px solid ${C.navy};border-radius:8px;font:800 32px/40px ${HEAD};letter-spacing:0.3em;color:${C.gold};">${code}</div>`
             : `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="border:1px solid ${C.gold};border-radius:999px;"><a href="${link}" style="display:inline-block;padding:14px 32px;font:700 17px/24px ${BODY};color:${C.gold};text-decoration:none;border-radius:999px;">${button}</a></td></tr></table>`}
         </td></tr>
-        <tr><td class="pad" style="padding:20px 40px 36px;">
+        <tr><td class="pad" style="padding:20px 8px 8px;">
           ${notes.map((p) => `<p style="margin:0 0 12px;font:500 15px/22px ${BODY};color:${C.sub};">${p}</p>`).join("\n          ")}
           ${code ? "" : `<p style="margin:16px 0 0;font:400 13px/20px ${BODY};color:${C.goldMid};">Button not working? Paste this link into your browser:<br><a href="${link}" style="color:${C.goldMid};word-break:break-all;">${link}</a></p>`}
         </td></tr>
       </table>
     </td></tr>
-    <tr><td style="padding:24px 8px 0;">
+    <tr><td class="pad" style="padding:24px 8px 0;border-top:1px solid ${C.line};">
       <p style="margin:0 0 8px;font:400 13px/20px ${BODY};color:${C.sub};">${foot}</p>
       <p style="margin:0;font:400 12px/18px ${BODY};color:${C.goldMid};">MTFBWY is an unofficial, free, fan-made tabletop role-playing game. It is not affiliated with, endorsed by or sponsored by Lucasfilm Ltd. or Disney.</p>
     </td></tr>
