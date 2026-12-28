@@ -1,0 +1,22 @@
+[
+  {
+    "name": "confirm-signup",
+    "subject": "Confirm your email to join MTFBWY"
+  },
+  {
+    "name": "reset-password",
+    "subject": "Reset your MTFBWY password"
+  },
+  {
+    "name": "invite",
+    "subject": "You have been invited to MTFBWY"
+  },
+  {
+    "name": "change-email",
+    "subject": "Confirm your new email for MTFBWY"
+  },
+  {
+    "name": "reauthentication",
+    "subject": "Your MTFBWY confirmation code"
+  }
+]
