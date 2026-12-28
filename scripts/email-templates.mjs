@@ -3,7 +3,7 @@
 // Colours and type come from the Luminous tokens in app/globals.css. Inline styles and tables because email clients ignore the rest.
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const C = { page: "#161b20", card: "#20252a", deep: "#12171c", line: "#2a323d", navy: "#58697f", gold: "#e1dfb8", goldMid: "#a29e89", goldDark: "#584d2f", text: "#f0f0f0", sub: "#a8b5c2" };
+const C = { page: "#161b20", card: "#161b20", deep: "#12171c", line: "#2a323d", navy: "#58697f", gold: "#e1dfb8", goldMid: "#a29e89", goldDark: "#584d2f", text: "#f0f0f0", sub: "#a8b5c2" };
 const HEAD = `'ITC Serif Gothic', 'Arial Black', Impact, sans-serif`;
 const BODY = `'FF DIN Pan-European Variable', 'Segoe UI', Helvetica, Arial, sans-serif`;
 const SITE = "{{ .SiteURL }}";
@@ -17,7 +17,7 @@ const layout = ({ preheader, title, intro, button, link, notes = [], code, foot 
 <meta name="supported-color-schemes" content="dark">
 <title>${title}</title>
 <style>
-@font-face { font-family: 'ITC Serif Gothic'; font-weight: 700; src: url('${SITE}/fonts/ITCSerifGothic-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'ITC Serif Gothic'; font-weight: 800; src: url('${SITE}/fonts/ITCSerifGothic-ExtraBold.ttf') format('truetype'); }
 @font-face { font-family: 'FF DIN Pan-European Variable'; font-weight: 100 900; src: url('${SITE}/fonts/FFDINVariable.ttf') format('truetype'); }
 body { margin: 0; padding: 0; background: ${C.page}; }
 a { color: ${C.gold}; }
@@ -30,21 +30,21 @@ a { color: ${C.gold}; }
 <tr><td align="center" style="padding:32px 12px;">
   <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
     <tr><td align="left" style="padding:0 4px 20px;">
-      <a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/logo.png" width="129" height="36" alt="MTFBWY" style="display:block;border:0;font:700 20px ${HEAD};color:${C.text};"></a>
+      <a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/logo.png" width="129" height="36" alt="MTFBWY" style="display:block;border:0;font:800 20px ${HEAD};color:${C.text};"></a>
     </td></tr>
-    <tr><td style="background:${C.card};border:1px solid ${C.line};border-radius:12px;border-top:3px solid ${C.gold};">
+    <tr><td style="background:${C.card};border:1px solid ${C.navy};border-radius:12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
         <tr><td class="pad" style="padding:36px 40px 12px;">
-          <h1 class="h1" style="margin:0 0 16px;font:700 30px/36px ${HEAD};letter-spacing:0.04em;text-transform:uppercase;color:${C.text};">${title}</h1>
-          ${intro.map((p) => `<p style="margin:0 0 16px;font:400 17px/26px ${BODY};color:${C.text};">${p}</p>`).join("\n          ")}
+          <h1 class="h1" style="margin:0 0 16px;font:800 30px/36px ${HEAD};letter-spacing:0.04em;text-transform:uppercase;color:${C.text};">${title}</h1>
+          ${intro.map((p) => `<p style="margin:0 0 16px;font:600 17px/26px ${BODY};color:${C.text};">${p}</p>`).join("\n          ")}
         </td></tr>
         <tr><td class="pad" style="padding:8px 40px 8px;">
           ${code
-            ? `<div style="display:inline-block;padding:14px 24px;background:${C.deep};border:1px solid ${C.navy};border-radius:8px;font:700 32px/40px ${HEAD};letter-spacing:0.3em;color:${C.gold};">${code}</div>`
-            : `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="${C.goldDark}" style="border:1px solid ${C.gold};border-radius:999px;"><a href="${link}" style="display:inline-block;padding:14px 32px;font:700 17px/24px ${BODY};color:${C.gold};text-decoration:none;border-radius:999px;">${button}</a></td></tr></table>`}
+            ? `<div style="display:inline-block;padding:14px 24px;background:${C.deep};border:1px solid ${C.navy};border-radius:8px;font:800 32px/40px ${HEAD};letter-spacing:0.3em;color:${C.gold};">${code}</div>`
+            : `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" style="border:1px solid ${C.gold};border-radius:999px;"><a href="${link}" style="display:inline-block;padding:14px 32px;font:700 17px/24px ${BODY};color:${C.gold};text-decoration:none;border-radius:999px;">${button}</a></td></tr></table>`}
         </td></tr>
         <tr><td class="pad" style="padding:20px 40px 36px;">
-          ${notes.map((p) => `<p style="margin:0 0 12px;font:400 15px/22px ${BODY};color:${C.sub};">${p}</p>`).join("\n          ")}
+          ${notes.map((p) => `<p style="margin:0 0 12px;font:500 15px/22px ${BODY};color:${C.sub};">${p}</p>`).join("\n          ")}
           ${code ? "" : `<p style="margin:16px 0 0;font:400 13px/20px ${BODY};color:${C.goldMid};">Button not working? Paste this link into your browser:<br><a href="${link}" style="color:${C.goldMid};word-break:break-all;">${link}</a></p>`}
         </td></tr>
       </table>

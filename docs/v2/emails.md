@@ -16,7 +16,7 @@ Magic link is not used by the app, so it has no template.
 
 Set in Supabase: Authentication, Email Templates (paste subject and body for each), and the reset link lifetime to 30 minutes (the reset email says so).
 
-Design: Luminous tokens from `app/globals.css` (navy card on the page colour, gold rule and button, ITC Serif Gothic headings, FF DIN body), tables and inline styles so Outlook and Gmail render it. Webfonts only load in Apple Mail and a few others; elsewhere it falls back to Arial Black and Segoe UI or Helvetica.
+Design: Luminous tokens from `app/globals.css` (Deep Space card and page, navy outline, secondary gold-outline button with no fill, ITC Serif Gothic ExtraBold headings, FF DIN body), tables and inline styles so Outlook and Gmail render it. Webfonts only load in Apple Mail and a few others; elsewhere it falls back to Arial Black and Segoe UI or Helvetica.
 
 Logo: Gmail and Outlook do not show SVG, so the email uses `public/email/logo.png` (the logo at 3x), served from `{{ .SiteURL }}/email/logo.png`. The SVG is `public/logo.svg`.
 
