@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SceneStage } from "@/components/vtt/SceneStage";
 import { RollFeed } from "@/components/vtt/RollFeed";
 import { GmDashboard } from "@/components/vtt/GmDashboard";
+import { GalaxyView } from "@/components/vtt/galaxy/GalaxyView";
 import { PlayTabs } from "@/components/vtt/PlayTabs";
 import { CharacterSheet } from "@/components/sheet/CharacterSheet";
 import { accessFor } from "@/lib/accounts/heroAccess";
@@ -48,12 +49,7 @@ export default async function PlayPage({ params, searchParams }: { params: Promi
         game={<div className="vtt-root"><SceneStage adventureId={aid} /></div>}
         second={gm ? "dashboard" : "hero"}
         hero={gm ? <GmDashboard id={id} aid={aid} view={view} adventure={adventure} group={group} userId={userId} /> : sheet}
-        map={
-          <div className="col dash">
-            <h2 className="dash-h">Galaxy map</h2>
-            <p className="lede">The Galaxy map is coming. When it arrives you will find your place in the galaxy here.</p>
-          </div>
-        }
+        map={<GalaxyView adventureId={aid} />}
         feed={<RollFeed adventureId={aid} defaultOpen />}
       />
     </main>
