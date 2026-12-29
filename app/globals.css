@@ -1472,9 +1472,9 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .social-or::before, .social-or::after { content: ""; flex: 1; border-top: 1px solid var(--outline-navy-subdued); }
 .connected { list-style: none; margin: 0 0 var(--pad-sm); padding: 0; }
 .connected li { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-sm); min-height: 52px; border-bottom: 1px solid var(--outline-navy-subdued); }
-.connected .method { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--pad-sm); text-align: left; }
+.connected .method { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: baseline; gap: 0 var(--pad-sm); text-align: left; }
 .connected .method p { margin: 0; padding: 0; }
-.connected .method-name { flex: 0 0 190px; max-width: 100%; font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.connected .method-name { flex: 0 0 190px; font: 700 16px/24px var(--font-body); color: var(--text-default); }
 .connected .method-detail { flex: 1 1 auto; min-width: 0; color: var(--text-subdued); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 
 /* Inventory rows and the item sheet (Luminous: Inventory item overlay) */
@@ -1614,3 +1614,5 @@ html.item-sheet-open { overflow: hidden; }
 /* Groups hub and new adventure: the heading carries its own 48/32px padding (Heading XL spec) and the lead sits flush under the title */
 .groups-col .page-heading { padding: var(--pad-2xl) 0; margin-bottom: 0; }
 .groups-col .page-heading .lede { margin: 0; }
+
+@media (max-width: 600px) { .connected .method { flex-wrap: wrap; } .connected .method-name { flex-basis: 100%; } }
