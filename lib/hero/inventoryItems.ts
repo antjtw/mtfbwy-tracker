@@ -54,12 +54,14 @@ export interface EntrySources {
   loadout: readonly Weapon[];
   /** The armour worn, with whether the career fixed it */
   armour: { id: string; fixed: boolean } | null;
+  /** The shield carried as well as armour */
+  shield?: { id: string } | null;
   inventory: readonly InventoryItem[];
   weaponProficiencies: readonly string[];
 }
 
 /** Everything the Hero has on them, in the order a person reads it: weapons in hand, armour worn, then what's carried */
-export function carriedEntries({ loadout, armour, inventory, weaponProficiencies }: EntrySources): ItemEntry[] {
+export function carriedEntries({ loadout, armour, shield, inventory, weaponProficiencies }: EntrySources): ItemEntry[] {
   const out: ItemEntry[] = [];
   loadout.forEach((w, slot) => {
     if (slot === 0 || !w.name.trim()) return;
@@ -69,6 +71,10 @@ export function carriedEntries({ loadout, armour, inventory, weaponProficiencies
   if (armour) {
     const a = findArmour("", armour.id);
     if (a) out.push({ key: "worn-armour", origin: "worn", name: a.name, qty: 1, note: armourNote(a), category: "Armour", armour: a, equipped: true, fixed: armour.fixed, description: a.description });
+  }
+  if (shield) {
+    const a = findArmour("", shield.id);
+    if (a) out.push({ key: "worn-shield", origin: "worn", name: a.name, qty: 1, note: armourNote(a), category: "Armour", armour: a, equipped: true, fixed: false, description: a.description });
   }
   for (const it of inventory) {
     const w = findWeapon(it.name, it.itemId);
@@ -147,18 +153,24 @@ export function removeFromSlot(e: ItemEntry, loadout: readonly Weapon[]): Weapon
   return Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w));
 }
 
-/** Wearing carried armour: it leaves the pack, and anything chosen and worn before goes into it. Career-fixed armour just stops counting. */
-export function equipArmour(e: ItemEntry, worn: { id: string; fixed: boolean } | null, inventory: readonly InventoryItem[]): Change<{ armourId: string; inventory: InventoryItem[] }> {
+/**
+ * Wearing carried armour or a shield: it leaves the pack, and whatever was worn in that place before goes into it. Armour and a shield are
+ * worn together, so each has its own place. Career-fixed armour just stops counting. The result names only the place that changed.
+ */
+export function equipArmour(e: ItemEntry, worn: { id: string; fixed: boolean } | null, inventory: readonly InventoryItem[], wornShield: { id: string } | null = null): Change<{ armourId?: string; shieldId?: string; inventory: InventoryItem[] }> {
   if (!e.armour || e.origin !== "inventory" || !e.invId) return { ok: false, reason: "This can't be worn." };
   let rest = e.qty > 1 ? inventory.map((x) => (x.id === e.invId ? { ...x, qty: x.qty - 1 } : x)) : inventory.filter((x) => x.id !== e.invId);
-  const before = worn && !worn.fixed ? ARMOUR.find((a) => a.id === worn.id) : undefined;
+  const isShield = !!e.armour.shield;
+  const beforeId = isShield ? wornShield?.id : worn && !worn.fixed ? worn.id : undefined;
+  const before = beforeId ? ARMOUR.find((a) => a.id === beforeId) : undefined;
   if (before) rest = [...rest, { id: newId(), qty: 1, name: before.name, note: armourNote(before), itemId: before.id }];
-  return { ok: true, armourId: e.armour.id, inventory: rest };
+  return isShield ? { ok: true, shieldId: e.armour.id, inventory: rest } : { ok: true, armourId: e.armour.id, inventory: rest };
 }
 
-/** Taking chosen armour off: it goes into the pack. Career-fixed armour can't be taken off. */
-export function unequipArmour(e: ItemEntry, inventory: readonly InventoryItem[]): Change<{ armourId: string; inventory: InventoryItem[] }> {
+/** Taking chosen armour or a shield off: it goes into the pack. Career-fixed armour can't be taken off. */
+export function unequipArmour(e: ItemEntry, inventory: readonly InventoryItem[]): Change<{ armourId?: string; shieldId?: string; inventory: InventoryItem[] }> {
   if (e.origin !== "worn" || !e.armour) return { ok: false, reason: "This can't be taken off." };
   if (e.fixed) return { ok: false, reason: "This comes with your career, so it can't be taken off." };
-  return { ok: true, armourId: "", inventory: [...inventory, { id: newId(), qty: 1, name: e.armour.name, note: armourNote(e.armour), itemId: e.armour.id }] };
+  const next = [...inventory, { id: newId(), qty: 1, name: e.armour.name, note: armourNote(e.armour), itemId: e.armour.id }];
+  return e.armour.shield ? { ok: true, shieldId: "", inventory: next } : { ok: true, armourId: "", inventory: next };
 }

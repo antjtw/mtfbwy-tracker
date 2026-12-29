@@ -8,7 +8,7 @@ import { abilityKind, type AbilityKind } from "./abilityKind";
 import { computeHero, TIER0_KEY } from "./engine";
 import { rollModifiers, type RollModMap } from "./rollModifiers";
 import { weaponById } from "./data/itemSource";
-import { careerGear, equippedArmour, type CareerGear } from "./equipment";
+import { careerGear, chosenGear, equippedArmour, equippedShield, type CareerGear } from "./equipment";
 import { isProficient } from "./proficiency";
 import { LOADOUT_SLOTS, parseDamage } from "./playData";
 import type { Card, Hero, InventoryItem, LedgerRow, ProficiencyStep, Trait, Weapon } from "./types";
@@ -87,6 +87,8 @@ export interface Sheet {
   gear: CareerGear;
   /** The armour worn (chosen, or fixed by the career), with what it does */
   armour: { id: string; name: string; protection: number; evasion: number; /** Comes with the career, so it can't be taken off */ fixed: boolean } | null;
+  /** A shield carried as well as armour. Its armour score adds to the armour slots. */
+  shield: { id: string; name: string; protection: number; evasion: number } | null;
   credits: number;
   notes: string;
   /** Ids of the conditions the Hero has right now */
@@ -343,7 +345,11 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     gear: carriedGear(hero),
     armour: (() => {
       const a = equippedArmour(hero);
-      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion, fixed: !hero.equipment?.armourId } : null;
+      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion, fixed: !chosenGear(hero.equipment).armour } : null;
+    })(),
+    shield: (() => {
+      const a = equippedShield(hero);
+      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion } : null;
     })(),
     credits: hero.play?.credits ?? 0,
     notes: hero.play?.notes ?? "",

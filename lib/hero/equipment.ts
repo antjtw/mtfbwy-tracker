@@ -17,11 +17,34 @@ export const FIXED_ARMOUR: Record<string, string> = {
   "force-scholar": "scholars-robes",
 };
 
-/** The armour a Hero wears: the one picked on the equipment page, else the career's fixed armour */
+/**
+ * What a Hero has chosen to wear, with shields kept apart from armour. A Hero saved before shields had their own place may have a
+ * shield in armourId: that counts as their shield, not their armour.
+ */
+export function chosenGear(eq: Hero["equipment"]): { armour?: ArmourItem; shield?: ArmourItem } {
+  const a = eq?.armourId ? armourById(eq.armourId) : undefined;
+  const s = eq?.shieldId ? armourById(eq.shieldId) : undefined;
+  return {
+    armour: a && !a.shield ? a : undefined,
+    shield: s?.shield ? s : a?.shield ? a : undefined,
+  };
+}
+
+/** The armour a Hero wears: the one picked on the equipment page, else the career's fixed armour. Never a shield. */
 export function equippedArmour(hero: Pick<Hero, "equipment" | "career">): ArmourItem | undefined {
-  const picked = hero.equipment?.armourId;
-  const id = picked ?? FIXED_ARMOUR[hero.career.id];
+  const picked = chosenGear(hero.equipment).armour;
+  if (picked) return picked;
+  const id = FIXED_ARMOUR[hero.career.id];
   return id ? armourById(id) : undefined;
+}
+
+/** The shield a Hero carries, if any */
+export const equippedShield = (hero: Pick<Hero, "equipment">): ArmourItem | undefined => chosenGear(hero.equipment).shield;
+
+/** Armour slots from what was chosen: the armour's score plus the shield's. Career-fixed armour has no score of its own to add. */
+export function armourSlots(eq: Hero["equipment"]): number {
+  const { armour, shield } = chosenGear(eq);
+  return (armour?.protection ?? 0) + (shield?.protection ?? 0);
 }
 
 export function sanitizeEquipment(raw: unknown): Hero["equipment"] | null {
@@ -29,7 +52,7 @@ export function sanitizeEquipment(raw: unknown): Hero["equipment"] | null {
   if (typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   const out: NonNullable<Hero["equipment"]> = {};
-  for (const k of ["weaponId", "armourId"] as const) {
+  for (const k of ["weaponId", "armourId", "shieldId"] as const) {
     const v = r[k];
     if (v === undefined || v === null || v === "") continue;
     if (typeof v !== "string" || v.length > 80) return null;
@@ -74,11 +97,13 @@ export function equipmentProblem(careerId: string, tier: 0 | 1 | 2 | 3, eq: NonN
     if (!w) return "That weapon isn’t on the item list";
     if (!choices.weapons.some((x) => x.id === w.id)) return `${w.name} isn’t open to this career at ${tierLabel(tier)}`;
   }
-  if (eq.armourId) {
-    const a = armourById(eq.armourId);
+  for (const id of [eq.armourId, eq.shieldId]) {
+    if (!id) continue;
+    const a = armourById(id);
     if (!a) return "That armour isn’t on the item list";
     if (!choices.armour.some((x) => x.id === a.id)) return `${a.name} isn’t open to this career at ${tierLabel(tier)}`;
   }
+  if (eq.shieldId && !armourById(eq.shieldId)?.shield) return "That isn’t a shield";
   return null;
 }
 
@@ -88,6 +113,7 @@ export function fitEquipment(careerId: string, tier: 0 | 1 | 2 | 3, eq: Hero["eq
   const out: NonNullable<Hero["equipment"]> = {};
   if (eq.weaponId && !equipmentProblem(careerId, tier, { weaponId: eq.weaponId })) out.weaponId = eq.weaponId;
   if (eq.armourId && !equipmentProblem(careerId, tier, { armourId: eq.armourId })) out.armourId = eq.armourId;
+  if (eq.shieldId && !equipmentProblem(careerId, tier, { shieldId: eq.shieldId })) out.shieldId = eq.shieldId;
   return out;
 }
 

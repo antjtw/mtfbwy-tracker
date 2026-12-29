@@ -7,7 +7,7 @@ import { sanitizeConditions, sanitizeCredits, sanitizeInventory, sanitizeLoadout
 
 export const dynamic = "force-dynamic";
 
-/** Saves what a player keeps on the sheet: { loadout?, inventory?, credits?, notes?, conditions?, armourId? }. Only the parts sent change. armourId is the armour worn ("" for none). */
+/** Saves what a player keeps on the sheet: { loadout?, inventory?, credits?, notes?, conditions?, armourId?, shieldId? }. Only the parts sent change. armourId is the armour worn and shieldId the shield carried ("" for none). */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await accessFor(id);
@@ -49,13 +49,26 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
   let equipment = hero.equipment;
   let characterPatch: ReturnType<typeof armourPatch>;
-  if ("armourId" in body) {
-    const v = body.armourId;
-    if (v !== "" && !(typeof v === "string" && armourById(v))) return NextResponse.json({ error: "invalid_armour" }, { status: 400 });
+  if ("armourId" in body || "shieldId" in body) {
     const next = { ...(hero.equipment ?? {}) };
-    if (v === "") delete next.armourId;
-    else next.armourId = v as string;
-    characterPatch = armourPatch(hero.equipment, next);
+    // armourId takes armour only and shieldId takes shields only. An old Hero's shield saved as armour is the shield.
+    if ("armourId" in body) {
+      const v = body.armourId;
+      if (v !== "" && !(typeof v === "string" && armourById(v) && !armourById(v)!.shield)) return NextResponse.json({ error: "invalid_armour" }, { status: 400 });
+      delete next.armourId;
+      if (v !== "") next.armourId = v as string;
+      // A shield that was stored as armour moves to its own place so the two can be worn together
+      const old = hero.equipment?.armourId ? armourById(hero.equipment.armourId) : undefined;
+      if (old?.shield && !next.shieldId && !("shieldId" in body)) next.shieldId = old.id;
+    }
+    if ("shieldId" in body) {
+      const v = body.shieldId;
+      if (v !== "" && !(typeof v === "string" && armourById(v)?.shield)) return NextResponse.json({ error: "invalid_shield" }, { status: 400 });
+      delete next.shieldId;
+      if (v !== "") next.shieldId = v as string;
+    }
+    const used = Number((await access.store.character(id))?.ar_used ?? 0);
+    characterPatch = armourPatch(hero.equipment, next, used);
     equipment = next;
     changed = true;
   }

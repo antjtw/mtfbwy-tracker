@@ -195,7 +195,7 @@ export interface Hero {
   /** Set on Heroes rebuilt from the tracker's records: their decisions are only partly known */
   imported?: boolean;
   /** The weapon and armour chosen from the item list (ids from content/items). Armour feeds Evasion. */
-  equipment?: { weaponId?: string; armourId?: string };
+  equipment?: { weaponId?: string; armourId?: string; /** A shield, worn as well as armour. Heroes saved before this existed may have one in armourId. */ shieldId?: string };
   /** Play state kept with the Hero: which once-per abilities and uses are spent. Never an input to the rules. */
   play?: {
     used: Record<string, number>;

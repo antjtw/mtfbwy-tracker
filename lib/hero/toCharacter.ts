@@ -1,5 +1,5 @@
 import { speciesOf } from "./halfHuman";
-import { armourById } from "./data/itemSource";
+import { armourSlots } from "./equipment";
 import { PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { ancestryOf } from "./ancestry";
 import { computeHero } from "./engine";
@@ -66,7 +66,7 @@ export function characterFromHero(hero: Hero, playerId: string, takenIds: Readon
     hp_used: 0,
     wp_max: d.slots.willpower,
     wp_used: 0,
-    ar_max: armourById(hero.equipment?.armourId ?? "")?.protection ?? 0,
+    ar_max: armourSlots(hero.equipment),
     ar_used: 0,
   };
 }
