@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import items from "../../content/items/items.json";
 import { toolChoices, toolFromCard, weaponFromCard, weaponGroups } from "./itemPick";
 
 describe("picking a weapon from the item cards", () => {
   it("lists every non-empty group, lowest tier first", () => {
     const groups = weaponGroups();
     expect(groups.map((g) => g.label)).toEqual(["Blasters", "Slugthrowers", "Physical weapons", "Kyber weapons"]);
-    expect(groups.flatMap((g) => g.weapons)).toHaveLength(74);
+    expect(groups.flatMap((g) => g.weapons)).toHaveLength(items.weapons.length);
   });
   it("copies the card's numbers and takes the attack from proficiency", () => {
     const w = weaponFromCard("773-firepuncher-sniper-rifle", 6)!;
