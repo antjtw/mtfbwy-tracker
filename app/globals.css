@@ -99,6 +99,16 @@
   --masthead: 64px;
   --target: 44px; /* minimum pointer target */
 
+  /* Luminous: Radius, and the interaction colours the hero sheet's tabs and tiles use */
+  --radius-2xs: 8px;
+  --radius-xs: 12px;
+  --radius-sm: 16px;
+  --interaction-hover: var(--outline-gold);
+  --interaction-focus: var(--outline-gold);
+  --interaction-hover-subtle: rgba(225, 223, 184, 0.3);
+  --interaction-pressed-subtle: rgba(225, 223, 184, 0.16);
+  --text-on-gold: var(--surface-navy-lighter);
+
   --h-xl: 48px; --h-xl-lh: 56px;
   --h-lg: 36px; --h-lg-lh: 40px;
   --h-md: 24px; --h-md-lh: 32px;
