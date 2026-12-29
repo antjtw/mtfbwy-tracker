@@ -1589,7 +1589,7 @@ html.item-sheet-open { overflow: hidden; }
   .cs[data-large="inventory"] [data-sec="inventory"] { display: block; }
 }
 @media (min-width: 769px) and (max-width: 1024px) {
-  .cs-layout { display: flex; flex-direction: column; }
+  .cs-layout { display: flex; flex-direction: column; align-items: stretch; }
   .cs-right { display: contents; }
   .cs-status { order: 1; }
   .cs-left { order: 2; width: 100%; }
@@ -1598,7 +1598,7 @@ html.item-sheet-open { overflow: hidden; }
 
 /* Small screens: vitals, tab bar, the open tab, each 16px apart */
 @media (max-width: 768px) {
-  .cs-layout { display: flex; flex-direction: column; gap: var(--pad-sm); margin-top: var(--pad-sm); }
+  .cs-layout { display: flex; flex-direction: column; align-items: stretch; gap: var(--pad-sm); margin-top: var(--pad-sm); }
   .cs-right, .cs-left, .cs-status, .cs-vitals { display: contents; }
   .cs-status > :not(.cs-conditions-tile) { display: none; }
   .cs-conditions-tile { order: 1; }

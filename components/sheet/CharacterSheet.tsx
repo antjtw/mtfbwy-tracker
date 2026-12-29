@@ -28,7 +28,7 @@ import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
 import { stateGains } from "@/lib/hero/rollModifiers";
 import { RestView } from "./RestView";
-import { useSmallScreen } from "./SectionCarousel";
+import { useSmallScreen } from "./useSmallScreen";
 import { UseBoxes } from "./AbilitiesTab";
 import { usePlay } from "./usePlay";
 import { useSheetSave } from "./useSheetSave";

@@ -196,18 +196,6 @@ export function StatsTab({ sheet, play, characterId, onRoll }: { sheet: Sheet; p
         </ul>
       </section>
 
-      <section className="track" aria-labelledby="stats-passives">
-        <h2 id="stats-passives">Passive skills</h2>
-        <ul className="prof-list">
-          {sheet.passives.map((p) => (
-            <li key={p.name}>
-              <span className="prof-trait" aria-hidden="true">{p.trait}</span>
-              <span className="prof-name">{p.name}<span className="sr-only">, passive</span></span>
-              <b className="mod-chip">{p.value}</b>
-            </li>
-          ))}
-        </ul>
-      </section>
       {play.error && <p className="err-text" role="alert">{play.error}</p>}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
+import { BASIC_ACTIONS, KIND_LABEL, type AbilityKind } from "@/lib/hero/abilityKind";
 import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
 import { carrying } from "@/lib/hero/carrying";
 import { MAX_ITEMS } from "@/lib/hero/playData";

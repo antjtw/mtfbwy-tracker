@@ -142,7 +142,7 @@ export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loa
       <h2 className="sr-only">Loadout</h2>
       <Loadout bare {...loadout} changeSlot={(i) => setSlot(i === 1 ? "primary" : "secondary")}>
         <WornCard label="Armour" entry={armourEntry} empty="No armour" change={() => setSlot("armour")} note={armourEntry?.fixed ? "Comes with your career, so it can’t be taken off." : undefined} />
-        <WornCard label="Shield" entry={shieldEntry} empty="No shield" change={() => setSlot("shield")} note={shieldEntry && twoHanded ? "A shield needs a free hand, and the weapon you hold needs two." : shieldEntry ? "A shield needs a free hand." : undefined} />
+        <WornCard label="Shield" entry={shieldEntry} empty="No shield" change={() => setSlot("shield")} note={shieldEntry && twoHanded ? "Your shield needs a free hand, and the weapon you carry needs both." : undefined} />
       </Loadout>
       {slot && <ChangeSheet title={titles[slot]} options={options(slot)} current={current(slot)} onPick={pick} onClose={close} inventoryHint={hints[slot]} onInventory={() => { close(); tab("inventory"); }} pending={pending} error={error} />}
     </div>

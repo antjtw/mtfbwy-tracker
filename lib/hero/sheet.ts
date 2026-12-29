@@ -59,7 +59,6 @@ export interface Sheet {
   traits: { trait: Trait; modifier: number }[];
   saves: { trait: Trait; modifier: number; proficient: boolean }[];
   skills: { skill: string; trait: Trait; modifier: number; step: ProficiencyStep; sources: string[] }[];
-  passives: { name: string; trait: Trait; value: number }[];
   proficiencyBonus: number;
   evasion: number;
   /** Metres, and the same distance in 1.5m grid squares */
@@ -296,11 +295,6 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     traits: TRAITS.map((trait) => ({ trait, modifier: mod(trait) })),
     saves: d.saves,
     skills: SKILLS.map(({ name }) => d.skills.find((s) => s.skill === name)!).map((s) => ({ skill: s.skill, trait: s.trait, modifier: s.modifier, step: s.step, sources: s.sources })),
-    passives: [
-      { name: "Insight", trait: "PRE", value: 12 + (d.skills.find((s) => s.skill === "Insight")?.modifier ?? 0) },
-      { name: "Force", trait: "FOR", value: 12 + mod("FOR") },
-      { name: "Perception", trait: "PRE", value: 12 + (d.skills.find((s) => s.skill === "Perception")?.modifier ?? 0) },
-    ],
     proficiencyBonus: d.proficiencyBonus,
     evasion: d.evasion + sum(always("evasion")),
     speed,

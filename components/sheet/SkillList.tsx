@@ -5,6 +5,9 @@ import { SkillTier, TIER_LABEL } from "./SkillTier";
 import type { RollAsk } from "./StatsTab";
 import { rollBonuses } from "./StatsTab";
 
+/** The design writes skill names in sentence case ("Animal handling"); the data keeps its capitals */
+const sentence = (n: string) => n.charAt(0) + n.slice(1).toLowerCase();
+
 /** The order the design lists the skills in */
 const SKILL_ORDER = ["Athletics", "Astrogation", "Animal Handling", "Coercion", "Coordination", "Deception", "History", "Insight", "Investigation", "Medicine", "Negotiation", "Perception", "Piloting", "Religion", "Skulduggery", "Stealth", "Survival", "Technology"];
 export const skillsInOrder = <T extends { skill: string }>(skills: readonly T[]) =>
@@ -59,7 +62,7 @@ export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll
                 <SkillTier step={s.step} />
                 <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
                 <Rollable target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={() => onRoll({ kind: "skill", label: s.skill, modifier: s.modifier, ...rollBonuses(mods, active) })} />
-                <span className="cs-skill-label"><span className="cs-skill-name">{s.skill}</span><span className="sr-only">, {TRAIT_NAMES[s.trait]}, {tier.toLowerCase()}</span></span>
+                <span className="cs-skill-label"><span className="cs-skill-name">{sentence(s.skill)}</span><span className="sr-only">, {TRAIT_NAMES[s.trait]}, {tier.toLowerCase()}</span></span>
                 {kinds.map((k) => {
                   const of = effects.filter((e) => e.kind === k);
                   const word = k === "advantage" ? "Advantage" : "Disadvantage";

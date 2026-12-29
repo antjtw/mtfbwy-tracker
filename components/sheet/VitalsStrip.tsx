@@ -69,7 +69,7 @@ export function VitalsStrip({ ch, mark, setArmourMax, thresholds, onDamage, dama
           </div>
           {current.key === "hp" && (
             <>
-              <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => mark("hp", n)} />
+              <SlotGrid onlyMax label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => mark("hp", n)} />
               <h3 className="cs-vt-sub">Damage thresholds</h3>
               <div className="cs-damage cs-vt-damage">
                 {DAMAGE_SEVERITIES.map((d) => (
@@ -96,7 +96,7 @@ export function VitalsStrip({ ch, mark, setArmourMax, thresholds, onDamage, dama
           )}
           {current.key === "wp" && (
             <>
-              <SlotGrid penalties label="Willpower slots" max={ch.wp_max} used={ch.wp_used} onChange={(n) => mark("wp", n)} />
+              <SlotGrid onlyMax penalties label="Willpower slots" max={ch.wp_max} used={ch.wp_used} onChange={(n) => mark("wp", n)} />
               <WillpowerPenalty used={ch.wp_used} />
             </>
           )}
