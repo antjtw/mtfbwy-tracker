@@ -305,7 +305,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                       {/* Casting is not a roll: each power that needs one has its own button, which adds this */}
                       {sheet.casting.map((c) => (
                         <li key={c.kind}>
-                          <span>{c.kind} casting modifier</span>
+                          <span>{c.kind} modifier</span>
                           <Plain value={sign(c.modifier)} />
                         </li>
                       ))}
