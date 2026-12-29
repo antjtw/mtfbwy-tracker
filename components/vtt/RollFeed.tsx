@@ -12,8 +12,8 @@ interface Entry {
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 /** The floating roll feed: one running thread of rolls, marked slots and Despair for everyone in the adventure. Kept in step by polling. */
-export function RollFeed({ adventureId }: { adventureId: string }) {
-  const [open, setOpen] = useState(true);
+export function RollFeed({ adventureId, defaultOpen = true }: { adventureId: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [offline, setOffline] = useState(false);
   const last = useRef<number | null>(null);
