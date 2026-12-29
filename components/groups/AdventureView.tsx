@@ -87,13 +87,6 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
               <span className="group-launch-sub">VTT <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 13 13 7M8 7h5v5" /></svg></span>
               <span className="sr-only">(opens in a new tab)</span>
             </a>
-            {isGm && (
-              <a className="group-launch" href={`/adventure-groups/${group.id}/adventures/${adventure.id}/dashboard`} target="_blank" rel="noopener noreferrer">
-                <span>Games Master dashboard</span>
-                <span className="group-launch-sub">Run the game <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 13 13 7M8 7h5v5" /></svg></span>
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            )}
             {isOwner && (
               <section aria-labelledby="edit-h" className="group-block">
                 <h2 id="edit-h" className="group-h">Edit group</h2>

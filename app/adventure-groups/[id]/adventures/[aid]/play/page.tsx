@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SceneStage } from "@/components/vtt/SceneStage";
 import { RollFeed } from "@/components/vtt/RollFeed";
+import { GmDashboard } from "@/components/vtt/GmDashboard";
 import { PlayTabs } from "@/components/vtt/PlayTabs";
 import { CharacterSheet } from "@/components/sheet/CharacterSheet";
 import { accessFor } from "@/lib/accounts/heroAccess";
@@ -12,8 +13,9 @@ import { getStore } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Game" };
 
-export default async function PlayPage({ params }: { params: Promise<{ id: string; aid: string }> }) {
+export default async function PlayPage({ params, searchParams }: { params: Promise<{ id: string; aid: string }>; searchParams: Promise<{ view?: string }> }) {
   const { id, aid } = await params;
+  const { view } = await searchParams;
   const { adventure, group, userId } = await loadAdventure(id, aid, `/adventure-groups/${id}/adventures/${aid}/play`);
   // The viewer's own Hero in this adventure (the first active one). A Games Master with no Hero here has no sheet tab content.
   const resting = new Set(adventure.inactiveHeroIds);
@@ -38,12 +40,14 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
       }
     }
   }
+  const gm = adventure.viewerRole === "gm";
   return (
     <main id="main" className="vtt-main">
       <h1 className="sr-only">{adventure.title}: game</h1>
       <PlayTabs
         game={<div className="vtt-root"><SceneStage adventureId={aid} /></div>}
-        hero={sheet}
+        second={gm ? "dashboard" : "hero"}
+        hero={gm ? <GmDashboard id={id} aid={aid} view={view} adventure={adventure} group={group} userId={userId} /> : sheet}
         map={
           <div className="col dash">
             <h2 className="dash-h">Galaxy map</h2>

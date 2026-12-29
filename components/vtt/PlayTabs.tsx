@@ -2,24 +2,24 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-const TABS = [
-  { key: "game", label: "Game" },
-  { key: "hero", label: "Hero sheet" },
-  { key: "map", label: "Galaxy map" },
-] as const;
-type Key = (typeof TABS)[number]["key"];
+type Key = "game" | "hero" | "dashboard" | "map";
 
 /**
  * The player's game screen: the table, their own Hero sheet and the Galaxy map as three tabs. All three stay mounted, so the scene keeps
  * updating and a sheet keeps its place while another tab is open. The open tab lives in the address (?tab=) so a refresh returns to it.
  */
-export function PlayTabs({ game, hero, map, feed }: { game: ReactNode; hero: ReactNode; map: ReactNode; feed: ReactNode }) {
+export function PlayTabs({ game, hero, map, feed, second = "hero" }: { game: ReactNode; hero: ReactNode; map: ReactNode; feed: ReactNode; second?: "hero" | "dashboard" }) {
+  const TABS: { key: Key; label: string }[] = [
+    { key: "game", label: "Game" },
+    second === "dashboard" ? { key: "dashboard", label: "GM dashboard" } : { key: "hero", label: "Hero sheet" },
+    { key: "map", label: "Galaxy map" },
+  ];
   const [tab, setTab] = useState<Key>("game");
 
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "hero" || t === "map") setTab(t);
-  }, []);
+    if (t === second || t === "map") setTab(t);
+  }, [second]);
 
   const choose = (k: Key) => {
     setTab(k);
@@ -41,10 +41,10 @@ export function PlayTabs({ game, hero, map, feed }: { game: ReactNode; hero: Rea
         </div>
       </div>
       <div id="play-panel-game" role="tabpanel" aria-labelledby="play-tab-game" hidden={tab !== "game"} className="vtt-play-game">{game}</div>
-      <div id="play-panel-hero" role="tabpanel" aria-labelledby="play-tab-hero" hidden={tab !== "hero"} className="vtt-play-hero">{hero}</div>
+      <div id={`play-panel-${second}`} role="tabpanel" aria-labelledby={`play-tab-${second}`} hidden={tab !== second} className="vtt-play-hero">{hero}</div>
       <div id="play-panel-map" role="tabpanel" aria-labelledby="play-tab-map" hidden={tab !== "map"} className="vtt-play-map">{map}</div>
       {/* One roll feed for the whole screen: rolls made on the sheet land here too */}
-      <div className="vtt-play-feed" hidden={tab === "map"}>{feed}</div>
+      <div className="vtt-play-feed" hidden={tab === "map" || tab === "dashboard"}>{feed}</div>
     </div>
   );
 }

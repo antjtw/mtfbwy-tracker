@@ -111,6 +111,7 @@ function describe(kind: string, d: Record<string, unknown>): string | null {
     const list = Array.isArray(d.conditions) ? listConditions(d.conditions as string[]) : "";
     return list ? `${d.name} is now ${list}` : `${d.name} is no longer affected`;
   }
+  if (kind === "nav") return typeof d.text === "string" ? d.text : null;
   if (kind === "scene") return d.name ? `Games Master opened the scene: ${d.name}` : "Games Master cleared the scene";
   if (kind === "despair") return d.source === "start" ? `Despair starts at ${d.value}` : `Games Master set Despair to ${d.value}`;
   return null;
