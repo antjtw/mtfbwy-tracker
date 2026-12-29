@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { accountsConfigured } from "@/lib/accounts/clients";
+import { avatarFor } from "@/lib/accounts/db";
 import { getAccount } from "@/lib/accounts/session";
 import { GAME_NAME, IS_DEFAULT_NAME } from "@/lib/brand";
 import { MobileMenu, type NavItem } from "./MobileMenu";
@@ -16,6 +17,7 @@ export async function SiteHeader() {
   const configured = accountsConfigured();
   const account = configured ? await getAccount() : null;
   const username = account ? (account.profile?.username ?? account.email) : undefined;
+  const avatar = account ? await avatarFor(account.userId) : null;
   const items = account?.isAdmin ? [...ITEMS, { href: "/admin/users", label: "Admin" }] : ITEMS;
   return (
     <>
@@ -42,7 +44,7 @@ export async function SiteHeader() {
               {account ? (
                 <Link href="/account" className="who">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/avatar-placeholder.svg" alt="" width={24} height={24} />
+                  <img src={avatar ?? "/avatar-placeholder.svg"} alt="" width={24} height={24} />
                   <span>{username}</span>
                 </Link>
               ) : (
