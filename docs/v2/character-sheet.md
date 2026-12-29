@@ -47,3 +47,15 @@ A number you can roll is a bordered button; a number that is only a value is pla
 - Mobile overview: the four-part control opens a vertical list of full-width tiles (Stats and bonuses to Imagery) with Breakdown set apart. Breakdown is a destination reached from there, with a way back; on large screens it is a link beside Level up. The Sheet / Breakdown tab strip and the standalone Level up link are gone; Level up now sits under Edit this Hero.
 - Despair sits under the lockup with no card, on both sizes.
 - Imagery: the app has no Hero images yet, so the section shows an empty state. It is hidden on large screens until there is a gallery.
+
+## Six tabs (29 December 2026)
+
+The small-screen carousel, its header and the overview are gone. The sheet has six tabs, in one list in `components/sheet/heroTabs.ts`: Foundations, Skills, Passives, Moves, Loadout, Inventory.
+
+- **Phones (768px and under):** Hero name and picture, Despair and Conditions, Vitals, the icon tab bar, the open tab, then links to Short rest, Full rest, Breakdown, Background and notes and Imagery. 16px between blocks. Hit Points, Armour and Willpower are one row of tiles pinned to the top while scrolling; pressing one opens its slots (only one at a time). Evasion and Speed are read-only tiles under them.
+- **Large screens (769px and up):** Foundations (trait scores, saving rolls, bonuses, proficiencies and languages) and Skills stay open in the left half. The right half has the vitals tiles, then four text tabs (Passives, Moves, Loadout, Inventory), opening on Moves. Between 769 and 1024px the page is one column: vitals, left half, tabs.
+- Every tab's content is drawn once. `data-active` (the open tab) and `data-large` (the tab the right half shows) on `.cs` choose what the stylesheet shows. Only the vitals and the tab bar have two versions, one hidden by CSS on each size.
+- **Moves** has four headed sections (Manoeuvres, Moves, Trigger moves, Rituals), empty ones left out. **Passives** is one list with the source above each name. Passive senses are gone, from the sheet and from `buildSheet`.
+- **Loadout** has five cards: Unarmed attack (names the ability that improves it), Primary weapon, Secondary weapon, Armour, Shield. Each of the last four has a Change link that opens a bottom sheet of the matching things the Hero carries, plus Nothing equipped. A swap is one save and the old item goes back to the pack. Career armour can't be taken off.
+- **Shields** are worn as well as armour. `hero.equipment.shieldId` sits beside `armourId`; `armourId` takes armour only. A shield an older Hero saved as armour is read as their shield. A shield adds its armour score to the armour slots, taking it off removes them, marked slots are kept and never exceed the slots there are (`armourPatch` in `lib/hero/applyEquipment.ts`). The shield card reminds the player when a two-handed weapon is equipped, and does not block it.
+- Skill, saving and trait rolls roll as soon as they are pressed (`RollRequest.now`). A roll with a "when this applies" reminder opens the roller ready instead. The casting modifier is a plain value; the path die is always a button.

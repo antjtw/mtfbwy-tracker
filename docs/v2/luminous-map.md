@@ -17,7 +17,9 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 | Form control (`136:4222`), Form label (`136:2811`), Text input, Slot | 9 | `.field`, `.field input`, `.field.error`, `.field .err`; builders in `components/builder/fields.tsx` | to check |
 | Checkbox, Toggle (`146:205`, `146:463`) | 2 each | `.switch` (toggle). No checkbox class found | to check |
 | Helper text (`22:2775`) | none | `.note` | to check |
-| Tabs: Tab bar (`250:1573`), Individual tab (`250:1008`) | 3 | `.tab-bar`, `.tab-item` | to check |
+| Tabs: Tab bar (`250:1573`), Individual tab (`250:1008`) | 3 | Hero sheet, small screens: `HeroTabBar` (`variant="icons"`) in `components/sheet/HeroTabBar.tsx`, `.cs-tabbar-icons`, `.cs-tab`, `.cs-tab-glyph` (icons are `public/sheet-icons/tab-*.svg`, coloured by CSS mask). Hero sheet, large screens and everywhere else: `.tab-bar`, `.tab-item`. The icon bar is its own class because its selected state is a darker fill with a gold icon, not solid gold | checked 29 Dec: built from the design; keyboard and sizes tested |
+| Vitals (`2103:238`) | 4 states | `components/sheet/VitalsStrip.tsx`, `.cs-vt*` (phone only; large screens keep the always-open `.cs-tile` tiles). Pressable tiles darker with an outline, read-only tiles (Evasion, Speed) lighter with none | checked 29 Dec: Evasion and Speed tiles are not drawn, built from the same padding and type |
+| Tab panels: Foundations, Skills, Passives, Moves, Loadout, Inventory (`250:1893` to `250:1888`) | 6 | `CharacterSheet.tsx` (`cs-found`, `cs-skills-tab`, `cs-panel`), `PassivesPanel` and `MovesPanel` in `ActionTabs.tsx`, `LoadoutTab.tsx`, `Inventory` in `ActionTabs.tsx` | checked 29 Dec |
 | Notification (`155:5`) | 2 | `.notice` family | to check |
 | Advantage or disadvantage (`2069:1962`) | 4 | `RollStatus` in `components/sheet/SkillList.tsx` | checked (hexagon, green A and red D) |
 | Skill roll item (`2069:1906`) | optional advantage and contextual note | `.cs-skill`, `.cs-skill-main` in `SkillList.tsx`. Row 52 px, parts 12 px apart (tier, trait, modifier, name, status) | checked 21 Dec: spacing fixed |
@@ -25,7 +27,7 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 | Skill roll - Modifier button (`2069:1109`) | 4 | `Rollable target` in `components/sheet/parts.tsx`: `.cs-roll-target` 48 x 44 target, `.cs-roll-face` 48 x 32 face. Static readout: `Plain`, `.cs-static-face` (lighter surface, no outline) | checked 21 Dec: was 44 x 28, now 48 x 32 |
 | Modifier (`24:800`) | 2 | same as the modifier button above | checked 21 Dec |
 | Saving roll item (`2071:2651`) | none | `.cs-save` in `CharacterSheet.tsx` (Saving rolls panel). 52 px, 8 px side padding, tier, trait and modifier spread across the width | checked 21 Dec: spacing fixed |
-| Passive skill item (`2071:2605`) | none | `.cs-passive-rows` in `CharacterSheet.tsx`. Trait, read-only value (`12 +` the skill or trait), name, 12 px apart | checked 21 Dec: spacing fixed |
+| Passive skill item (`2071:2605`) | none | none: Passive Perception, Insight and Force were dropped from the game, so the panel and `sheet.passives` are gone | removed 29 Dec |
 | Bonus (`2071:2777`) | 2 (static, dice) | `.cs-bonus-rows` in `CharacterSheet.tsx`: static value via `Plain`, dice roll via `Rollable target` | checked 21 Dec: spacing fixed |
 | Contextual note (`2076:24`) | none | `.cs-skill-context` (8 / 12 px padding, lighter surface, 8 px radius, bold lead-in) | checked 21 Dec: matches |
 | Species icon (`36:1506`) | image set | `SPECIES_IMAGE` in `lib/hero/data/pickInfo.ts` | to check |
