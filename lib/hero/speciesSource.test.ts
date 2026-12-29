@@ -5,12 +5,14 @@ import { sourceAlias, sourceFor, SOURCE_SPECIES } from "./data/speciesSource";
 import { SPECIES_BLURBS } from "./data/blurbs";
 import { SPECIES_FEATURES } from "./data/features";
 
-const CODES: Record<string, string> = { strength: "STR", agility: "AGI", resilience: "RES", intelligence: "INT", presence: "PRE", force: "FOR" };
+const CODES: Record<string, string> = { strength: "STR", agility: "AGI", resilience: "RES", intelligence: "INT", intellect: "INT", presence: "PRE", force: "FOR" };
 /** "Strength (STR) +1" or "Presence +1" */
-const TRAIT = /(Strength|Agility|Resilience|Intelligence|Presence|Force)(?:\s*\([A-Z]{3}\))?\s*\+(\d)/gi;
+const TRAIT = /(Strength|Agility|Resilience|Intelligence|Intellect|Presence|Force)(?:\s*\([A-Z]{3}\))?\s*\+(\d)/gi;
 
 describe("species in the builder match the rulebook text", () => {
   const covered = SPECIES.filter((s) => sourceFor(s.id));
+  // Half-human takes its numbers and languages from the other half (see halfHuman.test.ts), so the fixed-value checks skip it
+  const fixed = covered.filter((s) => s.id !== "half-human");
 
   it("covers every species", () => {
     expect(SPECIES.filter((s) => !sourceFor(s.id)).map((s) => s.name)).toEqual([]);
@@ -22,7 +24,7 @@ describe("species in the builder match the rulebook text", () => {
   });
 
   it("agrees on damage threshold", () => {
-    for (const sp of covered) expect({ name: sp.name, threshold: String(sp.threshold) }).toEqual({ name: sp.name, threshold: sourceFor(sp.id)!.facts["Species Damage Threshold"] });
+    for (const sp of fixed) expect({ name: sp.name, threshold: String(sp.threshold) }).toEqual({ name: sp.name, threshold: sourceFor(sp.id)!.facts["Species Damage Threshold"] });
   });
 
   it("agrees on fixed trait increases", () => {
@@ -73,7 +75,7 @@ describe("species in the builder match the rulebook text", () => {
   it("lists the starting languages the rulebook names", () => {
     const flat = (t: string) => t.toLowerCase().replace(/[’']/g, "'");
     const diffs: string[] = [];
-    for (const sp of covered) {
+    for (const sp of fixed) {
       const text = flat(sourceFor(sp.id)!.languages);
       const mine = SPECIES_LANGUAGES[sp.name];
       if (!text) continue;

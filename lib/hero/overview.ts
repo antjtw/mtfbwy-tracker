@@ -1,3 +1,4 @@
+import { speciesFeaturesOf, speciesOf } from "./halfHuman";
 import { CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { SPECIES_FEATURES, ORIGIN_FEATURES, CAREER_FEATURES } from "./data/features";
 import { ancestryOf } from "./ancestry";
@@ -67,7 +68,7 @@ function equipmentRow(hero: Hero): Task {
 
 /** What each task shows, worked out from the draft Hero. A chosen row reads like the Figma: the choice, its stats, then a link to change it. */
 export function tasksFor(hero: Hero): Task[] {
-  const sp = SPECIES_BY_ID[hero.species.id];
+  const sp = speciesOf(hero.species);
   const anc = ancestryOf(hero);
   const sub = anc.source;
   const origin = ORIGIN_BY_ID[hero.origin.id];
@@ -96,7 +97,7 @@ export function tasksFor(hero: Hero): Task[] {
       sp
         ? {
             title: sub ? `${sp.name} (${anc.name})` : sp.name,
-            summary: unique([...grantTags([...sp.grants, ...(sub?.grants ?? [])], true), `Damage ${sp.threshold}`, ...(SPECIES_FEATURES[sp.id] ?? []).map((f) => f.name)]).join(", "),
+            summary: unique([...grantTags([...sp.grants, ...(sub?.grants ?? [])], true), `Damage ${sp.threshold}`, ...speciesFeaturesOf(hero.species).map((f) => f.name)]).join(", "),
           }
         : null,
     ),

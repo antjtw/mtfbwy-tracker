@@ -1,3 +1,4 @@
+import { speciesOf } from "./halfHuman";
 import { armourById } from "./data/itemSource";
 import { PATH_BY_ID, SPECIES_BY_ID } from "./data";
 import { ancestryOf } from "./ancestry";
@@ -11,7 +12,7 @@ const slug = (n: string) => n.toLowerCase().replace(/[’']/g, "").replace(/[^a-
 
 function buildOf(hero: Hero) {
   const d = computeHero(hero);
-  const species = SPECIES_BY_ID[hero.species.id];
+  const species = speciesOf(hero.species);
   const anc = ancestryOf(hero);
   const sub = anc.primary;
   const paths: PathBuild[] = d.paths.map((p) => {

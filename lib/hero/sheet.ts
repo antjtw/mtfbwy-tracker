@@ -1,3 +1,4 @@
+import { halfLanguages, isHalfHuman, otherHalfOf, speciesOf, speciesFeaturesOf } from "./halfHuman";
 import { effectRows, type EffectRow } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
@@ -138,8 +139,8 @@ const uniq = (xs: string[]) => [...new Set(xs.map((x) => x.trim()).filter(Boolea
 
 /** What the Hero speaks and understands: their species' languages, then any chosen in the builder */
 export function languagesOf(hero: Hero): { speaks: string[]; understands: string[] } {
-  const sp = SPECIES_BY_ID[hero.species.id];
-  const base = (sp && SPECIES_LANGUAGES[sp.name]) || { speaks: [] as string[], understands: [] as string[] };
+  const sp = speciesOf(hero.species);
+  const base = isHalfHuman(hero.species) ? halfLanguages(hero.species) : (sp && SPECIES_LANGUAGES[sp.name]) || { speaks: [] as string[], understands: [] as string[] };
   const chosen = Object.entries(hero.choices)
     .filter(([k]) => LANGUAGE_ANSWER.test(k))
     .flatMap(([, v]) => (Array.isArray(v) ? v : [v]))
@@ -188,7 +189,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 
 export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
   const d = computeHero(hero);
-  const base = SPEED[hero.species.id] ?? { metres: 9, note: "Far to Close" };
+  const base = SPEED[otherHalfOf(hero.species)?.id ?? hero.species.id] ?? { metres: 9, note: "Far to Close" };
   const speed = { ...base, squares: Math.round(base.metres / 1.5) };
   const mod = (t: Trait) => d.traits[t];
 
@@ -200,7 +201,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     seen.add(k);
     abilities.push({ key: k, name, source, text, kind: abilityKind(name, text), per: refreshOf(text), uses: refreshOf(text) ? usesOf(text) : undefined });
   };
-  for (const f of SPECIES_FEATURES[hero.species.id] ?? []) add("Species", f.name, f.text);
+  for (const f of speciesFeaturesOf(hero.species)) add("Species", f.name, f.text);
   for (const f of ORIGIN_FEATURES[hero.origin.id] ?? []) add("Origin", f.name, f.text);
   for (const f of CAREER_FEATURES[hero.career.id] ?? []) add("Career", f.name, f.text);
   for (const p of d.paths) {

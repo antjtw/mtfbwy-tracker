@@ -358,3 +358,17 @@ function fromRulebook(hand: Record<string, FeatureText[]>, find: (id: string) =>
 }
 export const ORIGIN_FEATURES: Record<string, FeatureText[]> = fromRulebook(HAND_ORIGIN_FEATURES, originSource);
 export const CAREER_FEATURES: Record<string, FeatureText[]> = fromRulebook(HAND_CAREER_FEATURES, careerSource);
+
+/**
+ * Species features that the Half-human rule leaves out of the other half: any that gives a vision type, and any that comes from
+ * the shape of the body (tails, claws, tusks, extra limbs, natural armour, breathing and climbing adaptations). Everything not
+ * listed stays with the Half-human. Where a feature is open to argument it is left untagged and noted in docs/v2/species-tags.md.
+ */
+export type FeatureTag = "vision" | "body";
+const tags = (tag: FeatureTag, ...keys: string[]): [string, FeatureTag][] => keys.map((k) => [k, tag]);
+export const FEATURE_TAGS: Record<string, FeatureTag> = Object.fromEntries([
+  ...tags("vision", "aqualish:light-sensitive-vision", "rodian:light-sensitive-vision", "togorian:light-sensitive-vision", "twilek:light-sensitive-vision", "twi-lek:light-sensitive-vision", "ikkrukkian:light-sensitive-vision", "evereni:storm-dark-eyes", "lasat:wide-eyes", "trandoshan:infrared-eyes", "mon-calamari:deep-water-eyes", "mustafarian:cave-born-eyes", "tissshar:predators-eyes", "tynnan:trackers-nose", "umbaran:shadow-born-eyes"),
+  ...tags("body", "aqualish:aquatic-movement", "aqualish:finned-hands", "aqualish:tusks", "barabel:scaled-hide", "barabel:prehensile-tail", "barabel:needle-sharp-teeth", "chironian:gallop", "chironian:hind-kick", "chironian:four-legged", "gand:respirator", "gand:exoskeleton", "dashade:claws", "nautolan:amphibious", "pkorian:long-fingers", "togorian:retractable-claws", "evereni:sharpened-teeth-and-nails", "ikkrukkian:skull-bulges", "pooba:furred-skin", "tynnan:cold-water-blubber", "tynnan:freshwater-swimmer", "besalisk:four-arms", "anzellan:tiny-physiology", "anzellan:undersized", "kalleran:skin-breathers", "mustafarian:hardened-hide", "mon-calamari:amphibious", "mon-calamari:deep-water-hide", "tissshar:teeth-and-claws", "trandoshan:flame-resistant-scales"),
+]);
+export const featureSlug = (name: string) => name.toLowerCase().replace(/[’']/g, "").replace(/\s*\(optional\)/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const featureTag = (speciesId: string, name: string): FeatureTag | undefined => FEATURE_TAGS[`${speciesId}:${featureSlug(name)}`];
