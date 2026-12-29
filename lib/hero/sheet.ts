@@ -162,12 +162,12 @@ export function protectionsOf(abilities: readonly { text: string }[]): { immunit
 }
 
 /** An unarmed attack the species gives ("Tusks ... 1d6 PHY damage") sets the unarmed damage; otherwise it is 1 */
-function unarmedDefault(abilities: SheetAbility[]): string {
+function unarmedDefault(abilities: SheetAbility[]): { damage: string; from?: string } {
   for (const a of abilities) {
     const m = a.text.match(/unarmed attack[^.]*?(\d+d\d+)/i);
-    if (m && parseDamage(m[1])) return m[1];
+    if (m && parseDamage(m[1])) return { damage: m[1], from: a.name };
   }
-  return "1";
+  return { damage: "1" };
 }
 
 /**
@@ -337,7 +337,9 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
         const own = untouched ? unarmedFeature(abilities, resources, d.traits) : null;
         if (own) return { ...(saved ?? { id: "slot0", name: "Unarmed", kind: "Close, PHY", proficient: true }), ...own };
       }
-      return saved ?? { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: i === 0 ? unarmedDefault(abilities) : "" };
+      if (saved) return saved;
+      const standard = i === 0 ? unarmedDefault(abilities) : null;
+      return { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: standard?.damage ?? "", ...(standard?.from ? { note: standard.from } : {}) };
     }),
     inventory: hero.play?.inventory ?? [],
     speciesId: hero.species.id,

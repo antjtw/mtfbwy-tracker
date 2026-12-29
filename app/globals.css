@@ -1067,13 +1067,8 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .ability-text > * + * { margin-top: var(--para-sm); }
 .ability-text ul, .ability-text ol { margin: 0; padding-left: var(--pad-md); }
 
-/* Sheet layout: traits, skills and the lists in the left half; status and the tabs in the right half */
-.cs-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); align-items: start; }
-.cs-left { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
-.cs-left-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); align-items: start; }
+/* Sheet layout: see "Hero sheet: six tabs" at the end of the sheet rules */
 .cs-col { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
-.cs-right { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
-.cs-right .cs-tabs { margin-top: 0; }
 .cs-status { display: flex; flex-direction: column; gap: var(--pad-lg); padding: var(--pad-md); border: 1px solid var(--outline-navy-subdued); border-radius: 12px; }
 .cs-loadout-bare .cs-loadout { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 /* Loadout cards (Abilities, Moves): divider-separated rows on the panel's own surface; 16 above and below, the parent owns the gutters */
@@ -1099,12 +1094,8 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-condition-list { display: flex; flex-direction: column; gap: var(--pad-2xs); }
 .cs-condition-list .rules-body { padding: var(--pad-2xs) 0; }
 
-@media (max-width: 1024px) {
-  .cs-layout { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 768px) {
   .cs .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .cs-left-cols { grid-template-columns: minmax(0, 1fr); }
   .cs-traits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -1305,40 +1296,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 
 @media (max-width: 768px) {
   .cs-lockup { gap: var(--pad-xs); }
-  .cs-skills { max-width: 360px; }
   .cs-skill-name { overflow: visible; text-overflow: clip; white-space: normal; } /* no truncation on small screens */
-}
-
-/* Small-screen hero sheet: one of six sections at a time, stepped through by the header's arrow. Large screens never see the header. */
-.cs-carousel-head { display: none; }
-@media (max-width: 768px) {
-  .cs-carousel-head { display: flex; align-items: stretch; height: 48px; margin-top: var(--pad-sm); border-radius: var(--pad-2xs); overflow: hidden; background: var(--surface-navy-lighter); }
-  .cs-carousel-title { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: var(--pad-2xs); padding: var(--pad-2xs) var(--pad-3xs) var(--pad-2xs) var(--pad-xs); }
-  .cs-carousel-title img { flex: none; }
-  .cs-carousel-title h2 { margin: 0; text-transform: none; letter-spacing: normal; font: 400 16px/24px var(--font-body); color: var(--text-default); overflow-wrap: anywhere; }
-  .cs-carousel-overview { flex: none; display: flex; align-items: center; justify-content: center; width: 48px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text-subdued); cursor: pointer; }
-  .cs-carousel-overview:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: -4px; }
-  /* The arrow: pale gold at rest with a dark glyph. Hover (only where a pointer can hover) and press stay gold; nothing turns white. */
-  .cs-carousel-next { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 0; background: var(--text-gold); color: var(--surface-navy-lighter); cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
-  .cs-next-glyph { width: 24px; height: 24px; background: currentColor; -webkit-mask: url("/sheet-icons/next.svg") center / contain no-repeat; mask: url("/sheet-icons/next.svg") center / contain no-repeat; }
-  .cs-carousel-next:active { background: var(--text-gold); color: var(--surface-navy-lighter); box-shadow: inset 0 0 0 2px var(--outline-gold-subdued); }
-  .cs-carousel-next:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; z-index: 1; } /* outside the control, so it neither moves nor resizes */
-
-  /* Only the open section shows */
-  .cs[data-active="stats"] [data-sec]:not([data-sec="stats"]),
-  .cs[data-active="slots"] [data-sec]:not([data-sec="slots"]),
-  .cs[data-active="skills"] [data-sec]:not([data-sec="skills"]),
-  .cs[data-active="abilities"] [data-sec]:not([data-sec="abilities"]),
-  .cs[data-active="inventory"] [data-sec]:not([data-sec="inventory"]),
-  .cs[data-active="notes"] [data-sec]:not([data-sec="notes"]) { display: none; }
-  .cs-layout { margin-top: var(--pad-md); gap: 0; }
-  .cs-left, .cs-right { gap: var(--pad-md); }
-  .cs-skills { max-width: none; }
-}
-
-@media (max-width: 768px) and (hover: hover) {
-  .cs-carousel-next:hover { background: var(--surface-gold-darker); color: var(--text-gold); }
-  .cs-carousel-next:hover:active { box-shadow: inset 0 0 0 2px var(--outline-gold); }
 }
 
 /* Despair stands on its own under the lockup, with no card around it */
@@ -1349,8 +1307,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-lockup-breakdown { background: none; border: 0; cursor: pointer; font-family: inherit; }
 .cs-back { margin: var(--pad-sm) 0; }
 
-/* Imagery has no content on large screens yet, and the dashboard only exists on small ones */
-.cs-imagery, .cs-overview { display: none; }
 
 /* Abilities: a flat list, five tabs, no horizontal scroll */
 .cs-abilities .ability-list { gap: 0; margin-top: var(--pad-md); }
@@ -1370,20 +1326,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-abilities, .cs-details { min-width: 0; max-width: 100%; }
 @media (max-width: 768px) {
   .cs-subtabs { width: 100%; }
-  .cs-overview { display: block; }
-  .cs-overview h2 { margin: var(--pad-md) 0 0; font: 850 24px/32px var(--font-heading); text-transform: none; letter-spacing: normal; color: var(--text-default); }
-  .cs-overview-sub { margin: 0 0 var(--pad-sm); font: 700 16px/24px var(--font-body); color: var(--text-subdued); }
-  .cs-overview ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); }
-  .cs-overview-tile { display: flex; align-items: center; gap: var(--pad-xs); width: 100%; min-height: 52px; padding: var(--pad-2xs) var(--pad-xs); background: var(--surface-navy-lighter); color: var(--text-default); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; font: 700 16px/24px var(--font-body); text-align: left; cursor: pointer; }
-  .cs-overview-tile span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
-  .cs-overview-tile svg:last-child { flex: none; color: var(--text-subdued); }
-  .cs-overview-tile:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
-  .cs-overview-breakdown { margin-top: var(--pad-md); }
-  .cs-imagery { display: block; }
-  .cs-lockup-breakdown { display: none; }
-  .cs[data-active="overview"] [data-sec], .cs[data-active="overview"] .cs-carousel-head { display: none; }
-  .cs:not([data-active="overview"]) .cs-overview { display: none; }
-  .cs[data-active="imagery"] [data-sec]:not([data-sec="imagery"]) { display: none; }
 }
 .tab-bar[hidden] { display: none; }
 @media (max-width: 360px) { .cs-subtabs .tab-item { font-size: 15px; padding-inline: 2px; } }
@@ -1409,17 +1351,12 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-rest-result h3 { margin: 0; font-size: 19px; line-height: 28px; }
 .cs-rest-result ul { margin: 0; padding-left: var(--pad-md); }
 .cs-rest-result p { margin: 0; }
-@media (max-width: 768px) {
-  .cs-overview-rests { margin-top: var(--pad-md) !important; }
-  .cs-overview .cs-overview-breakdown { margin-top: var(--pad-lg); }
-}
 
 /* Hero sheet as designed: compact Despair chip, two-up saving rolls, passive senses with the value beside the name */
 .cs-despair-solo { justify-content: flex-end; }
 .cs-despair-solo .despair-chip { flex: none; width: 96px; min-width: 96px; max-width: none; }
 @media (min-width: 769px) { .cs-despair-solo { width: calc(50% - var(--pad-lg) / 2); margin-left: auto; } }
 .cs-more-links { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-md); margin: var(--pad-lg) 0 0; }
-@media (max-width: 768px) { .cs-more-links { display: none; } }
 .cs-save-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pad-xs); }
 .cs-save { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: var(--pad-3xs) var(--pad-2xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
 .cs-save .roll-marks { flex: none; }
@@ -1626,3 +1563,102 @@ html.item-sheet-open { overflow: hidden; }
 .groups-col .page-heading .lede { margin: 0; }
 
 @media (max-width: 600px) { .connected .method { flex-wrap: wrap; } .connected .method-name { flex-basis: 100%; } }
+
+/* ===== Hero sheet: six tabs =====
+ * Each tab's content is drawn once. data-active (the open tab) and data-large (the tab the right half shows) choose what is seen, so
+ * widening the window never rebuilds anything. Large: Foundations and Skills stay open on the left, the other four are tabs on the right.
+ * Small: all six are icon tabs under the vitals. Between 769 and 1024px the page is one column: vitals, the left half, then the tabs. */
+.cs [data-sec] { display: none; }
+.cs-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); align-items: start; }
+.cs-left { grid-column: 1; grid-row: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--pad-lg); align-items: start; min-width: 0; }
+.cs-right { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
+.cs-found { display: contents; }
+.cs-found .cs-traits { grid-column: 1 / -1; }
+.cs-found-col { grid-column: 1; }
+.cs-skills-tab { grid-column: 2; min-width: 0; }
+.cs-panel { min-width: 0; }
+.cs-vitals, .cs-tabbar-icons { display: none; }
+.cs-tabbar-text { align-self: flex-start; }
+
+@media (min-width: 769px) {
+  .cs .cs-left [data-sec] { display: block; }
+  .cs .cs-left .cs-found { display: contents; }
+  .cs[data-large="passives"] [data-sec="passives"],
+  .cs[data-large="moves"] [data-sec="moves"],
+  .cs[data-large="loadout"] [data-sec="loadout"],
+  .cs[data-large="inventory"] [data-sec="inventory"] { display: block; }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .cs-layout { display: flex; flex-direction: column; }
+  .cs-right { display: contents; }
+  .cs-status { order: 1; }
+  .cs-left { order: 2; width: 100%; }
+  .cs-tabbar-text, .cs-panel { order: 3; }
+}
+
+/* Small screens: vitals, tab bar, the open tab, each 16px apart */
+@media (max-width: 768px) {
+  .cs-layout { display: flex; flex-direction: column; gap: var(--pad-sm); margin-top: var(--pad-sm); }
+  .cs-right, .cs-left, .cs-status, .cs-vitals { display: contents; }
+  .cs-status > :not(.cs-conditions-tile) { display: none; }
+  .cs-conditions-tile { order: 1; }
+  .cs-vt-pin, .cs-vt-panel, .cs-vt-row-static, .cs-vitals > .cs-states { order: 2; }
+  .cs-tabbar-icons { display: flex; order: 3; }
+  .cs-tabbar-text { display: none; }
+  .cs-panel, .cs-found, .cs-skills-tab { order: 4; }
+  .cs-found { display: flex; flex-direction: column; gap: var(--pad-sm); }
+  .cs[data-active="foundations"] [data-sec="foundations"],
+  .cs[data-active="skills"] [data-sec="skills"],
+  .cs[data-active="passives"] [data-sec="passives"],
+  .cs[data-active="moves"] [data-sec="moves"],
+  .cs[data-active="loadout"] [data-sec="loadout"],
+  .cs[data-active="inventory"] [data-sec="inventory"] { display: block; }
+  .cs[data-active="foundations"] .cs-found { display: flex; }
+  /* Headings are drawn once on large screens; on a phone the tab says where you are, so they are kept for screen readers only */
+  .cs-found .cs-heading, .cs-skills-tab .cs-heading { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .cs-more-links { margin-top: var(--pad-sm); }
+  .cs-skills { max-width: none; }
+}
+
+/* Tab bar (Luminous: Tab bar): 48px strip, 4px padding and gaps, six equal 40px tabs. A tab is the whole 48px, so the target is over 44px. */
+.cs-tabbar-icons { gap: 4px; height: 48px; padding: 4px; background: var(--surface-navy-lighter); border-radius: var(--radius-sm); }
+.cs-tab { position: relative; flex: 1 1 0; min-width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; padding: 8px; border: 0; border-radius: var(--radius-xs); background: var(--surface-navy-lighter); cursor: pointer; }
+.cs-tab::before { content: ""; position: absolute; inset: -4px 0; }
+.cs-tab[aria-selected="true"] { background: var(--surface-navy-darker); }
+.cs-tab-glyph { display: block; width: 24px; height: 24px; background: var(--outline-navy); -webkit-mask: var(--glyph) center / contain no-repeat; mask: var(--glyph) center / contain no-repeat; } /* the unselected colour is the one drawn: 2.75:1, kept on purpose */
+.cs-tab[aria-selected="true"] .cs-tab-glyph { background: var(--outline-gold); }
+.cs-tab:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; z-index: 1; }
+@media (hover: hover) { .cs-tab:hover:not([aria-selected="true"]) { background: var(--interaction-pressed-subtle); } }
+
+/* Vitals (Luminous: Vitals): pressable tiles are darker with an outline, read-only tiles lighter with none */
+.cs-vitals { flex-direction: column; gap: var(--pad-sm); }
+.cs-vt-pin { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--column-margin)); padding: var(--pad-2xs) var(--column-margin); background: var(--page-bg); }
+.cs-vt-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad-2xs); }
+.cs-vt-row-static { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cs-vt { display: flex; flex-direction: column; gap: var(--pad-3xs); width: 100%; min-height: 76px; padding: var(--pad-2xs) var(--pad-xs); text-align: left; color: var(--text-default); background: var(--surface-navy-darker); border: 1px solid var(--outline-gold-subdued); border-radius: var(--radius-2xs); font: inherit; cursor: pointer; }
+.cs-vt[aria-expanded="true"] { background: var(--surface-navy-lighter); border-color: var(--outline-gold); }
+.cs-vt:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
+@media (hover: hover) { .cs-vt:hover { border-color: var(--interaction-hover); } }
+.cs-vt-static { background: var(--surface-navy-lighter); border: 0; cursor: default; }
+.cs-vt-title { font: 400 12px/16px var(--font-body); color: var(--text-subdued); }
+.cs-vt-value { font: 700 16px/24px var(--font-body); color: var(--text-default); }
+.cs-vt-bars { display: flex; gap: 2px; margin-top: auto; }
+.cs-vt-bars i { flex: 1 1 0; min-width: 0; height: 4px; border-radius: 2px; border: 1px solid var(--outline-gold-subdued); }
+.cs-vt-bars i.used { background: var(--outline-gold); border-color: var(--outline-gold); }
+.cs-vt-bars i.locked { border-color: var(--outline-navy-subdued); }
+.cs-vt-panel { padding: var(--pad-sm); background: var(--surface-navy-lighter); border-radius: var(--radius-sm); }
+.cs-vt-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pad-sm); margin-bottom: var(--pad-xs); }
+.cs-vt-panel-head h2 { margin: 0; font: 850 16px/24px var(--font-heading); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-default); }
+.cs-vt-panel-head p { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-gold); }
+.cs-vt-panel .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--pad-2xs); margin-top: 0; }
+.cs-vt-panel .slot { width: 100%; height: 44px; margin: 0; }
+.cs-vt-panel .cs-stepper { margin-top: var(--pad-xs); }
+.cs-vt-sub { margin: var(--pad-sm) 0 var(--pad-2xs); font: 400 16px/24px var(--font-body); color: var(--text-default); text-transform: none; letter-spacing: 0; }
+.cs-vt-damage .cs-hit { min-height: 64px; justify-content: center; }
+.cs-vitals > .cs-states { margin-top: calc(-1 * var(--pad-2xs)); }
+
+/* Foundations: saving rolls fill down the columns (STR, AGI, RES, then FOR, INT, PRE) */
+.cs-save-grid { grid-auto-flow: column; grid-template-rows: repeat(3, auto); }
+.cs-move-section + .cs-move-section { margin-top: var(--pad-lg); }
+.cs-lo-label { display: flex; align-items: baseline; gap: var(--pad-sm); }
+.cs-change-list { margin: var(--pad-sm) 0 0; }

@@ -141,11 +141,34 @@ export function equipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory:
 
 /** Puts an equipped catalogue weapon back among the things carried */
 export function unequipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
-  if (e.origin !== "loadout" || !e.slot || !e.weapon) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it from Moves, or remove it." };
+  if (e.origin !== "loadout" || !e.slot || !e.weapon) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it by hand, or remove it." };
   const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w));
   const same = inventory.find((x) => x.itemId === e.weapon!.id);
   const back = same ? inventory.map((x) => (x === same ? { ...x, qty: x.qty + 1 } : x)) : [...inventory, { id: newId(), qty: 1, name: e.weapon.name, note: weaponNote(e.weapon), itemId: e.weapon.id }];
   return { ok: true, loadout: next, inventory: back };
+}
+
+/**
+ * Puts a carried weapon into a chosen slot (1 primary, 2 secondary), or empties the slot (item null), in one change: whatever was
+ * there goes back among the things carried and the new one leaves the pack, so nothing is lost or copied. A weapon the player wrote
+ * has nothing to return it to, so a slot holding one is left alone and the player is told why.
+ */
+export function swapWeapon(slot: 1 | 2, item: ItemEntry | null, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
+  const now = loadout[slot];
+  const oldCard = now?.name.trim() ? findWeapon(now.name, now.id) : undefined;
+  if (now?.name.trim() && !oldCard) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it by hand, or remove it." };
+  if (item && (!item.weapon || item.origin !== "inventory" || !item.invId)) return { ok: false, reason: "This can't be equipped." };
+  let inv = [...inventory];
+  if (item) inv = item.qty > 1 ? inv.map((x) => (x.id === item.invId ? { ...x, qty: x.qty - 1 } : x)) : inv.filter((x) => x.id !== item.invId);
+  if (oldCard && oldCard.id !== item?.weapon?.id) {
+    const same = inv.find((x) => x.itemId === oldCard.id);
+    inv = same ? inv.map((x) => (x === same ? { ...x, qty: x.qty + 1 } : x)) : [...inv, { id: newId(), qty: 1, name: oldCard.name, note: weaponNote(oldCard), itemId: oldCard.id }];
+  } else if (oldCard && item?.weapon && oldCard.id === item.weapon.id) {
+    // The same weapon again: nothing moves
+    return { ok: true, loadout: Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)), inventory: [...inventory] };
+  }
+  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? (item ? weaponToLoadout(item.weapon!, weaponProficiencies) : blank(i)) : w));
+  return { ok: true, loadout: next, inventory: inv };
 }
 
 /** Empties a weapon slot without keeping the weapon */

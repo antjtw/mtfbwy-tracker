@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { armourPatch } from "./applyEquipment";
 import { choiceKey, emptyHero, pathKey } from "./engine";
 import { armourSlots, chosenGear, equippedArmour, equippedShield, sanitizeEquipment } from "./equipment";
-import { carriedEntries, equipArmour, unequipArmour } from "./inventoryItems";
+import { carriedEntries, equipArmour, swapWeapon, unequipArmour } from "./inventoryItems";
 import { buildSheet } from "./sheet";
 import { characterFromHero } from "./toCharacter";
 import type { InventoryItem } from "./types";
@@ -93,5 +93,30 @@ describe("a shield worn as well as armour", () => {
     const a = unequipArmour(worn[0], []);
     expect(a).toMatchObject({ ok: true, armourId: "" });
     expect(a.ok && a.inventory.map((i) => i.itemId)).toEqual(["combat-suit"]);
+  });
+});
+
+describe("changing a weapon from the loadout", () => {
+  const unarmed = { id: "slot0", name: "Unarmed", kind: "Close, PHY", trait: "STR" as const, proficient: true, damage: "1" };
+  const empty = (i: number) => ({ id: `slot${i}`, name: "", kind: "", trait: "STR" as const, proficient: true, damage: "" });
+  it("swaps in one change: the old weapon goes back to the pack, the new one leaves it, nothing is copied", () => {
+    const inv = [blank("a", "Lightsaber", "lightsaber"), blank("b", "Vibrodagger", "vibrodagger")];
+    const first = swapWeapon(1, carriedEntries(base({ inventory: inv })).find((e) => e.invId === "a")!, [unarmed, empty(1), empty(2)], inv, []);
+    expect(first.ok && first.loadout[1].id).toBe("lightsaber");
+    expect(first.ok && first.inventory.map((i) => i.itemId)).toEqual(["vibrodagger"]);
+    if (!first.ok) return;
+    const back = swapWeapon(1, carriedEntries(base({ inventory: first.inventory })).find((e) => e.invId === "b")!, first.loadout, first.inventory, []);
+    expect(back.ok && back.loadout[1].id).toBe("vibrodagger");
+    expect(back.ok && back.inventory.map((i) => i.itemId)).toEqual(["lightsaber"]);
+  });
+  it("Nothing equipped puts the weapon back and empties the slot", () => {
+    const lo = [unarmed, { ...empty(1), id: "lightsaber", name: "Lightsaber" }, empty(2)];
+    const r = swapWeapon(1, null, lo, [], []);
+    expect(r.ok && r.loadout[1].name).toBe("");
+    expect(r.ok && r.inventory).toHaveLength(1);
+  });
+  it("won't swap out a weapon the player wrote, which has nothing to return it to", () => {
+    const lo = [unarmed, { ...empty(1), id: "x", name: "My own blade" }, empty(2)];
+    expect(swapWeapon(1, null, lo, [], [])).toMatchObject({ ok: false });
   });
 });

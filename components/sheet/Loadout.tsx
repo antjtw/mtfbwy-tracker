@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { loadoutCard } from "@/lib/hero/loadoutCard";
 import { attackModifier, parseDamage } from "@/lib/hero/playData";
 import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
@@ -12,7 +12,7 @@ import { sign } from "./parts";
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, changeSlot, children }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void; /** Opens the list of carried weapons for a slot. The unarmed attack can't be swapped, so it has no Change link. */ changeSlot?: (slot: number) => void; /** More cards after the weapons (armour and shield) */ children?: ReactNode }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
@@ -20,7 +20,9 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }:
   return (
     <ul className="cs-lo" aria-label="Load out">
       {weapons.map((w, i) => {
-        const card = loadoutCard(w, i);
+        // The unarmed attack names the ability that improves it (kept in the weapon's note), rather than listing it as a tag
+        const card = loadoutCard(i === 0 ? { ...w, note: undefined } : w, i);
+        if (i === 0 && w.note) card.description = `Improved by ${w.note}.`;
         const atk = attackModifier(w, traits, proficiencyBonus);
         const dmg = parseDamage(w.damage);
         const name = card.name || card.slot;
@@ -28,7 +30,10 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }:
         return (
           <li key={w.id} className="cs-lo-card">
             <div className="cs-lo-head">
-              <p className="cs-lo-slot">{card.slot}</p>
+              <div className="cs-lo-label">
+                <p className="cs-lo-slot">{card.slot}</p>
+                {changeSlot && i > 0 && <button type="button" className="link-action cs-lo-edit" onClick={() => changeSlot(i)}>Change<span className="sr-only"> {card.slot}</span></button>}
+              </div>
               <button type="button" className="link-action cs-lo-edit" aria-expanded={editing === i} onClick={() => setEditing(editing === i ? null : i)}>
                 {editing === i ? "Done" : "Edit"}<span className="sr-only"> {card.slot}</span>
               </button>
@@ -52,6 +57,7 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll }:
           </li>
         );
       })}
+      {children}
     </ul>
   );
 }

@@ -33,6 +33,8 @@ export interface RollRequest {
   /** Effects tied to a situation. They are shown as a reminder but never added: the player adds the die only when the condition is met. */
   maybe?: { kind: "advantage" | "disadvantage"; source: string; text: string }[];
   /** A dice-only roll (a class die such as the Mystic Die): these dice are thrown straight away, with no Dyad */
+  /** Roll as soon as the roller opens, with no second press. Not set when a reminder needs the player to look first. */
+  now?: boolean;
   dice?: Partial<Record<"d4" | "d6" | "d8" | "d10" | "d12" | "d20", number>>;
 }
 
@@ -190,6 +192,10 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     }
     setExtras(noExtras());
     setNoDyad(false);
+    if (request.now) {
+      autoRoll.current = { extras: noExtras(), noDyad: false };
+      return;
+    }
     focusRoll.current = true;
   }, [request]);
 
