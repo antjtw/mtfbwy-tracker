@@ -1,5 +1,6 @@
 "use client";
 
+import { IconButton } from "@/components/ui/IconButton";
 import { useId, useState } from "react";
 
 /** A labelled field with optional hint and error, as in the Figma form controls */
@@ -162,9 +163,7 @@ export function Notice({ tone = "error", title, children, onClose }: { tone?: "o
         {children}
       </div>
       {onClose && (
-        <button type="button" aria-label="Dismiss" onClick={onClose}>
-          ×
-        </button>
+        <IconButton icon="cross" label="Dismiss" onClick={onClose} />
       )}
     </div>
   );

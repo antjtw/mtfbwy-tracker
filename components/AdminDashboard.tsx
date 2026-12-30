@@ -6,26 +6,11 @@ import { PageHeading } from "./PageHeading";
 import { SlotGrid } from "./SlotGrid";
 import { SyncBadge, usePolledCharacters } from "./usePolledCharacters";
 import { CURRENT_ADVENTURES, MAX_SLOTS, TRACKS, type Character, type Player } from "@/lib/types";
+import { Icon } from "@/components/ui/Icon";
 
 const OTHER = "Other";
 const NEXU = "Nexu Crew";
 const NEXU_SIDE = "Nexu Crew (side)";
-
-function MinusIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 12h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 12h12M12 6v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export function AdminDashboard({
   initial,
@@ -103,7 +88,7 @@ export function AdminDashboard({
                         disabled={max <= 0}
                         onClick={() => set(max - 1)}
                       >
-                        <MinusIcon />
+                        <Icon name="minus" />
                       </button>
                       <output aria-live="polite" aria-label={`${max} ${t.label.toLowerCase()} unlocked`}>{max}</output>
                       <button
@@ -111,7 +96,7 @@ export function AdminDashboard({
                         disabled={max >= MAX_SLOTS}
                         onClick={() => set(max + 1)}
                       >
-                        <PlusIcon />
+                        <Icon name="plus" />
                       </button>
                     </div>
                   </div>

@@ -38,7 +38,7 @@ export function ClaimForm({ open }: { open: { id: string; name: string }[] }) {
       {notice && <Notice title="Couldn’t claim that player" onClose={() => setNotice(null)}>{notice}</Notice>}
       <div className={`field ${errors.player ? "error" : ""}`}>
         <label htmlFor="claim-player">Who are you?</label>
-        <select id="claim-player" value={playerId} onChange={(e) => setPlayerId(e.target.value)} aria-invalid={errors.player ? true : undefined}>
+        <select id="claim-player" value={playerId} onChange={(e) => setPlayerId(e.target.value)} aria-invalid={errors.player ? true : undefined} aria-describedby={errors.player ? "claim-player-err" : undefined}>
           <option value="">Choose your name</option>
           {open.map((p) => (
             <option key={p.id} value={p.id}>
@@ -46,7 +46,7 @@ export function ClaimForm({ open }: { open: { id: string; name: string }[] }) {
             </option>
           ))}
         </select>
-        {errors.player && <div className="err">{errors.player}</div>}
+        {errors.player && <div className="err" id="claim-player-err">{errors.player}</div>}
       </div>
       <Field label="Your old passcode" hint="The code you used before accounts. You only need it once, to claim your Heroes." name="code" type="password" value={code} onChange={setCode} error={errors.code} autoComplete="off" />
       <div className="actions">

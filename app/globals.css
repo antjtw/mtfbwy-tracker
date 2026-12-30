@@ -195,20 +195,37 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .list .meta { grid-column: 1; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 
 /* Badges */
-.tag { font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 8px; background: var(--surface-navy-lighter); color: var(--text-gold); white-space: nowrap; grid-column: 2; grid-row: 1; align-self: center; }
+.tag { font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0; padding: 4px 8px; background: var(--surface-navy-lighter); color: var(--text-gold); white-space: nowrap; grid-column: 2; grid-row: 1; align-self: center; }
 .tags { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .tags .tag { grid-column: auto; grid-row: auto; }
 .tag.gold { background: var(--surface-gold-darker); color: var(--text-gold); }
+.tag.value { text-transform: none; }
 
 /* Primary button: content-width pill, 19/28 bold, 44px tall */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); font: inherit; font-size: 19px; line-height: 28px; font-weight: 400; color: var(--text-gold); background: transparent; border: 1px solid var(--outline-gold); border-radius: 999px; padding: 7px 24px; cursor: pointer; text-decoration: none; }
-/* Luminous Button: Regular 19/28 gold text on a gold outline; hover fills gold with Surface/Navy/Lighter text. The 44px height is our pointer-target minimum (the design is 40px). */
+/* Icon button (Luminous 2136:4466): 44px to press, 24px icon, a 32px circle on hover and press, the focus ring 2px outside that circle */
+.icon-button { position: relative; flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; background: transparent; border: 0; color: var(--text-gold); cursor: pointer; }
+.icon-button::before { content: ""; position: absolute; width: 32px; height: 32px; border-radius: 50%; }
+.icon-button > svg { position: relative; }
+@media (hover: hover) { .icon-button:not(:disabled):hover::before { background: var(--interaction-hover-subtle); } }
+.icon-button:not(:disabled):active::before { background: var(--interaction-pressed-subtle); }
+.icon-button:focus-visible { outline: none; }
+.icon-button:focus-visible::before { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
+.icon-button:disabled { color: var(--outline-disabled-subdued); cursor: default; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); font: inherit; font-size: 19px; line-height: 28px; font-weight: 700; color: var(--text-gold); background: transparent; border: 1px solid var(--interaction-default); border-radius: 999px; padding: 7px 24px; cursor: pointer; text-decoration: none; }
+/* Luminous Button: Bold 19/28 gold text on a 1px --interaction-default outline; hover fills gold with Surface/Navy/Lighter text; pressed fills --interaction-pressed with --text-on-gold. The 44px height is our pointer-target minimum (the design is 40px). */
 @media (hover: hover) { .btn:not(.quiet):not(.danger):not(.ghost-danger):not(.ghost):not(:disabled):hover { background: var(--text-gold); color: var(--surface-navy-lighter); } }
-.btn:active { background: rgba(225, 223, 184, 0.16); }
+.btn:active:not(:disabled):not(.quiet):not(.danger):not(.ghost-danger):not(.ghost) { background: var(--interaction-pressed); border-color: var(--interaction-pressed); color: var(--text-on-gold); }
+.btn.ghost:active:not(:disabled) { background: var(--interaction-pressed-subtle); color: var(--text-gold); }
+.btn.quiet:active, .btn.danger:active, .btn.ghost-danger:active { background: rgba(225, 223, 184, 0.16); }
 /* Luminous Button / Ghost: no outline; hover fills with Text/Gold at 30% */
 .btn.ghost { border-color: transparent; }
 @media (hover: hover) { .btn.ghost:not(:disabled):hover { background: rgba(225, 223, 184, 0.3); color: var(--text-gold); } }
-.btn:disabled { opacity: 0.5; cursor: default; }
+.btn:disabled, .btn.danger:disabled, .btn.quiet:disabled { color: var(--text-disabled); border-color: var(--outline-disabled); background: transparent; cursor: default; }
+.btn.ghost:disabled, .btn.ghost-danger:disabled { color: var(--text-disabled); border-color: transparent; background: transparent; }
+/* Loading: a 20px spinner arc, then the words. Same height, keeps focus, set aria-disabled="true" and ignore presses in code. One turn a second, also with reduced motion. */
+.btn.loading { gap: var(--pad-xs); cursor: default; }
+.btn.loading::before { content: ""; flex: none; width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin 1s linear infinite; }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
 
 /* Form */
 .stack > * + * { margin-top: var(--pad-sm); }
@@ -216,11 +233,11 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .field label { display: block; font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin-bottom: var(--pad-xs); }
 .field label:has(+ .hint) { margin-bottom: var(--pad-3xs); }
 .field .optional { font-weight: 500; color: var(--text-subdued); margin-left: var(--pad-2xs); }
-.field input:not([type=checkbox]):not([type=radio]) { width: 100%; max-width: var(--input-max); min-height: var(--target); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-3xs); color: var(--input-value); font: inherit; font-size: 19px; line-height: 20px; padding: 0 var(--pad-xs); }
+.field input:not([type=checkbox]):not([type=radio]) { width: 100%; max-width: var(--input-max); min-height: var(--target); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); color: var(--input-value); font: inherit; font-size: 19px; line-height: 20px; padding: 0 var(--pad-xs); }
 .field.error, .field.success-on { border-left: 4px solid var(--outline-error); padding-left: var(--pad-sm); }
 .field.success-on { border-left-color: var(--outline-success); }
 .field.success-on input:not([type=checkbox]):not([type=radio]), .field.success-on select, .field.success-on textarea { border-color: var(--outline-success); }
-.field.success-on input:not([type=checkbox]):not([type=radio]), .field.success-on textarea { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e1dfb8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") no-repeat right 12px center / 24px 24px var(--surface-navy-darker); padding-right: 48px; }
+.field.success-on input:not([type=checkbox]):not([type=radio]), .field.success-on textarea { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M3.03574 11.1959C3.47979 6.2455 7.85292 2.59211 12.8033 3.03574C17.7538 3.47965 21.4081 7.85283 20.9645 12.8033C20.5205 17.754 16.1466 21.4084 11.1959 20.9644C6.24533 20.5204 2.59182 16.1465 3.03574 11.1959ZM17.5045 7.69101C17.1374 7.32626 16.5584 7.30445 16.1666 7.62558L16.0904 7.69492L9.63926 14.1812L7.90879 12.441L7.83359 12.3717C7.44182 12.0502 6.86193 12.0713 6.49473 12.4361C6.12762 12.8013 6.10309 13.3814 6.42246 13.775L6.49082 13.8512L8.93125 16.3053C9.11888 16.4939 9.37418 16.6001 9.64024 16.6002C9.9063 16.6002 10.1615 16.4939 10.3492 16.3053L17.5094 9.10507C17.8985 8.71343 17.896 8.08035 17.5045 7.69101Z' fill='%23e1dfb8'/%3E%3C/svg%3E") no-repeat right 12px center / 24px 24px var(--surface-navy-darker); padding-right: 48px; }
 .field .err, .field .ok-msg { font-size: 16px; line-height: 24px; margin-top: var(--pad-2xs); }
 .field .err { color: var(--text-error); }
 .field .ok-msg { color: var(--text-success); }
@@ -238,7 +255,7 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .banner { display: flex; gap: var(--pad-sm); justify-content: space-between; align-items: flex-start; background: var(--danger-bg); border: 1px solid var(--outline-error); border-radius: 8px; color: var(--text-error); padding: var(--pad-xs) var(--pad-sm); font-size: 16px; line-height: 24px; margin-bottom: var(--pad-2xl); }
 .banner strong { display: block; color: var(--text-default); }
 .banner a { color: var(--text-error); }
-.banner button { flex: none; width: var(--target); height: var(--target); margin: -10px -12px -10px 0; background: none; border: 0; border-radius: 4px; color: var(--text-error); font-size: 24px; line-height: 1; cursor: pointer; }
+.banner .icon-button { flex: none; margin: -10px -12px -10px 0; color: var(--text-error); }
 
 /* Stat groups and slots: 64x36 boxes, each with a 4px tap margin above and below (64x44 target).
    12px across, 4px between rows of targets = 12px visible both ways. 7 per row at 530 wide, 5 at 393. */
@@ -441,7 +458,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .error-summary ul { margin: var(--pad-3xs) 0 0; padding-left: 20px; }
 /* These are only focused by the page itself, so a screen reader starts in the right place; they aren't controls, so they show no focus ring */
 .error-summary:focus, h1[tabindex="-1"]:focus { outline: none; }
-.field select, .field textarea { width: 100%; max-width: var(--input-max); background-color: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-3xs); color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
+.field select, .field textarea { width: 100%; max-width: var(--input-max); background-color: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
 .field select { min-height: var(--target); }
 .field textarea { max-width: none; min-height: 88px; padding: var(--pad-2xs) var(--pad-xs); line-height: 28px; resize: vertical; }
 /* Back and Continue stay in view at the bottom of the screen, so a long list (the species, say) doesn't have to be scrolled to the end first */
@@ -452,7 +469,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .trait-row { display: grid; grid-template-columns: 1fr 128px 56px; grid-template-areas: "label select total" "bonus bonus bonus"; gap: var(--pad-3xs) var(--pad-sm); align-items: center; padding: var(--pad-xs); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; }
 .trait-row label { grid-area: label; font-size: 19px; line-height: 28px; }
 .trait-row .abbr { color: var(--text-subdued); font-size: 14px; }
-.trait-row select { grid-area: select; width: 128px; min-height: var(--target); background-color: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
+.trait-row select { grid-area: select; width: 128px; min-height: var(--target); background-color: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
 .trait-bonus { grid-area: bonus; font-size: 14px; line-height: 20px; color: var(--text-subdued); }
 .trait-total { grid-area: total; text-align: right; font: 700 24px/32px var(--font-body); color: var(--text-gold); }
 .ledger { margin-top: var(--pad-2xl); border: 1px solid var(--outline-navy); border-radius: 8px; padding: var(--pad-xs) var(--pad-md); background: var(--surface-navy-lighter); }
@@ -682,9 +699,9 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .label-like { font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin: 0 0 var(--pad-3xs); }
 .field label.check, .check { display: flex; width: fit-content; margin-bottom: 0; font-weight: 400; align-items: flex-start; gap: var(--pad-sm); min-height: var(--target); padding: var(--pad-3xs) var(--pad-3xs); font-size: 19px; line-height: 28px; cursor: pointer; }
 .check + .check { margin-top: var(--pad-2xs); }
-.field .check input, .check input { appearance: none; flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; margin: 0; border: 1px solid var(--outline-navy); border-radius: var(--radius-3xs); background: var(--surface-navy-darker); cursor: pointer; position: relative; }
+.field .check input, .check input { appearance: none; flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; margin: 0; border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); background: var(--surface-navy-darker); cursor: pointer; position: relative; }
 .field .check input:focus-visible, .check input:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
-.field .check input:checked, .check input:checked { background: var(--text-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='14' viewBox='0 0 17 14' fill='none' stroke='%2312171c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7.5l4.5 4.5L15 2'/%3E%3C/svg%3E") no-repeat center / 17px 14px; border-color: var(--outline-gold); }
+.field .check input:checked, .check input:checked { background: var(--text-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M16.1668 7.62558C16.5586 7.30443 17.1376 7.32617 17.5047 7.69101C17.8962 8.08035 17.8987 8.71343 17.5096 9.10507L10.3494 16.3053C10.1617 16.4939 9.90654 16.6002 9.64043 16.6002C9.37431 16.6002 9.11912 16.4939 8.93144 16.3053L6.49101 13.8512L6.42265 13.775C6.10317 13.3813 6.12769 12.8013 6.49492 12.4361C6.86215 12.0712 7.44201 12.0501 7.83379 12.3717L7.90898 12.441L9.63945 14.1812L16.0906 7.69492L16.1668 7.62558Z' fill='%2312171c'/%3E%3C/svg%3E") no-repeat center / 36px 36px; border-color: var(--outline-gold); }
 
 /* Radio boxes: one question, each option in its own box. Native radios sit invisibly over the box so arrows, focus and screen readers work. */
 .radio-boxes { border: 0; padding: 0; min-width: 0; }
@@ -697,12 +714,12 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .radio-box .rb-label { display: block; font-size: 19px; line-height: 28px; color: var(--text-default); }
 .radio-box .rb-help { display: block; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .radio-box::after { content: ""; position: absolute; top: var(--pad-xs); right: var(--pad-xs); width: 24px; height: 24px; margin-top: 2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2358697f' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='8.25'/%3E%3C/svg%3E") no-repeat center / 24px 24px; pointer-events: none; }
-.radio-box:has(input:checked)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e1dfb8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+.radio-box:has(input:checked)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M3.03574 11.1959C3.47979 6.2455 7.85292 2.59211 12.8033 3.03574C17.7538 3.47965 21.4081 7.85283 20.9645 12.8033C20.5205 17.754 16.1466 21.4084 11.1959 20.9644C6.24533 20.5204 2.59182 16.1465 3.03574 11.1959ZM17.5045 7.69101C17.1374 7.32626 16.5584 7.30445 16.1666 7.62558L16.0904 7.69492L9.63926 14.1812L7.90879 12.441L7.83359 12.3717C7.44182 12.0502 6.86193 12.0713 6.49473 12.4361C6.12762 12.8013 6.10309 13.3814 6.42246 13.775L6.49082 13.8512L8.93125 16.3053C9.11888 16.4939 9.37418 16.6001 9.64024 16.6002C9.9063 16.6002 10.1615 16.4939 10.3492 16.3053L17.5094 9.10507C17.8985 8.71343 17.896 8.08035 17.5045 7.69101Z' fill='%23e1dfb8'/%3E%3C/svg%3E"); }
 @media (hover: hover) {
   .radio-box:not(:has(input:checked)):hover { border-color: var(--outline-gold-subdued); }
   .radio-box:not(:has(input:checked)):hover::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a29e89' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='8.25'/%3E%3C/svg%3E"); }
 }
-.radio-box:has(input:checked) { box-shadow: inset 0 0 0 2px var(--interaction-selected); border-color: var(--interaction-selected); }
+.radio-box:has(input:checked) { box-shadow: inset 0 0 0 1px var(--interaction-selected); border-color: var(--interaction-selected); }
 .radio-box:has(input:focus-visible) { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 .banner.ok { background: var(--surface-navy-darker); border-color: var(--outline-gold); color: var(--text-default); }
 .banner.ok a, .banner.ok button { color: var(--text-gold); }
@@ -962,7 +979,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
   appearance: none; -webkit-appearance: none;
   width: 100%; min-height: var(--target);
   background: var(--page-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='%23a29e89' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='M13 13l4 4'/%3E%3C/svg%3E") no-repeat 12px center;
-  border: 1px solid var(--outline-navy); border-radius: 4px;
+  border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs);
   color: var(--input-value); font: inherit; font-size: 19px; line-height: 20px;
   padding: 0 var(--pad-xs) 0 40px;
 }
@@ -1003,7 +1020,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .list li > .link-action { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .invite { display: flex; flex-direction: column; gap: var(--pad-2xs); margin-top: var(--pad-xs); }
 .invite-row { display: flex; gap: var(--pad-xs); align-items: stretch; flex-wrap: wrap; }
-.invite-row input { flex: 1; min-width: 240px; min-height: var(--target); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 16px; padding: 0 var(--pad-xs); }
+.invite-row input { flex: 1; min-width: 240px; min-height: var(--target); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); color: var(--input-value); font: inherit; font-size: 16px; padding: 0 var(--pad-xs); }
 .hero-picker { margin-top: var(--pad-xs); }
 
 /* Admin: switches in a tidy list, with space before the button that saves them */
@@ -1504,10 +1521,8 @@ html.item-sheet-open { overflow: hidden; }
 .item-tag { background: var(--surface-navy-darker); }
 .item-tag.equipped { background: var(--surface-gold-darker); }
 .item-desc { margin: 0; padding: 0 var(--pad-3xs) 24px; color: var(--text-subdued); font: 400 16px/24px var(--font-body); }
-.item-close { position: absolute; top: 24px; right: 20px; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: var(--text-gold); cursor: pointer; }
-.item-close:hover { background: rgba(225, 223, 184, 0.08); }
-.item-close:active { background: rgba(225, 223, 184, 0.16); }
-.item-close:focus-visible, .item-btn:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
+.item-close { position: absolute; top: 24px; right: 20px; }
+.item-btn:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
 .item-actions { display: flex; flex-wrap: wrap; gap: var(--pad-2xs); padding: var(--pad-3xs) var(--pad-3xs) var(--pad-xs); }
 .item-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 8px 24px; border: 1px solid var(--outline-gold); border-radius: 20px; background: transparent; color: var(--text-gold); font: 700 19px/28px var(--font-body); cursor: pointer; }
 .item-btn::after { content: ""; position: absolute; inset: -2px 0; }

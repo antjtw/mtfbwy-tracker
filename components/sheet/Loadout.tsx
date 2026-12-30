@@ -126,8 +126,9 @@ function WeaponForm({ w, slot, onChange }: { w: Weapon; slot: string; onChange: 
             if (!bad) onChange({ ...w, damage: damage.trim() });
           }}
           aria-invalid={bad ? true : undefined}
+          aria-describedby={bad ? `${w.id}-dmg-err` : undefined}
         />
-        {bad && <div className="err">Use dice like 1d6, with an optional bonus, for example 1d6+1</div>}
+        {bad && <div className="err" id={`${w.id}-dmg-err`}>Use dice like 1d6, with an optional bonus, for example 1d6+1</div>}
       </div>
       <p className="hint">{slot}</p>
     </div>

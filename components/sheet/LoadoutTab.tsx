@@ -1,5 +1,6 @@
 "use client";
 
+import { IconButton } from "@/components/ui/IconButton";
 import { useEffect, useId, useRef, useState } from "react";
 import { weaponById } from "@/lib/hero/data/itemSource";
 import { carriedEntries, entryDescription, entryTags, equipArmour, swapWeapon, unequipArmour, type ItemEntry } from "@/lib/hero/inventoryItems";
@@ -51,9 +52,7 @@ function ChangeSheet({ title, options, current, onPick, onClose, inventoryHint, 
   return (
     <dialog ref={ref} className="item-sheet" aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); if (!pending) onClose(); }} onClick={(e) => { if (e.target === e.currentTarget && !pending) onClose(); }}>
       <div className="item-sheet-in">
-        <button type="button" className="item-close" aria-label="Close" onClick={onClose} disabled={pending}>
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-        </button>
+        <IconButton icon="cross" label="Close" className="item-close" onClick={onClose} disabled={pending} />
         <div className="item-head"><h2 id={titleId} className="item-title">{title}</h2></div>
         {options.length === 0 && (
           <>

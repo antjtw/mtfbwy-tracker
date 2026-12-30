@@ -1,5 +1,6 @@
 "use client";
 
+import { IconButton } from "@/components/ui/IconButton";
 import { useRef } from "react";
 import type { RuleCondition } from "@/lib/rules/conditions";
 import { Conditions } from "./Conditions";
@@ -19,7 +20,7 @@ export function ConditionsTile({ all, active, immunities, resistances, onChange 
         <div className="cs-overlay-body">
           <div className="cs-overlay-head">
             <h2 id="cs-overlay-h">Conditions</h2>
-            <button type="button" className="roller-close" onClick={() => dialog.current?.close()} aria-label="Close conditions">×</button>
+            <IconButton icon="cross" label="Close conditions" onClick={() => dialog.current?.close()} />
           </div>
           <Conditions all={all} active={active} onChange={onChange} />
         </div>

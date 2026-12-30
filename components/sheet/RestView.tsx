@@ -143,7 +143,7 @@ export function RestView({ kind, sheet, ch, patch, play, notes, onNotes, onDone 
           ))}
           {usesProject && (
             <div className="field">
-              <label htmlFor="rest-project">Project (optional)</label>
+              <label htmlFor="rest-project">Project <span className="optional">(Optional)</span></label>
               <input id="rest-project" value={project} maxLength={120} onChange={(e) => setProject(e.target.value)} autoComplete="off" />
             </div>
           )}

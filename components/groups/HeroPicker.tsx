@@ -40,11 +40,11 @@ export function HeroPicker({ mode, heroes, groupId, adventureId, code, current }
     <form onSubmit={submit} className="stack hero-picker" noValidate>
       <div className={`field ${error ? "error" : ""}`}>
         <label htmlFor={id}>{mode === "join" ? "Which Hero are you bringing?" : "Which Hero?"}</label>
-        <select id={id} value={heroId} onChange={(e) => setHeroId(e.target.value)}>
+        <select id={id} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-err` : undefined} value={heroId} onChange={(e) => setHeroId(e.target.value)}>
           {mode === "join" && <option value="">None yet, I’ll add one later</option>}
           {heroes.map((h) => <option key={h.id} value={h.id}>{h.name}{h.description ? `, ${h.description}` : ""}</option>)}
         </select>
-        {error && <div className="err" role="alert">{error}</div>}
+        {error && <div className="err" id={`${id}-err`} role="alert">{error}</div>}
       </div>
       <div className="actions">
         <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : mode === "join" ? "Join this group" : adventureId ? "Add to this adventure" : "Add to this group"}</button>

@@ -60,7 +60,7 @@ export function HalfHumanPicker({ value, onChange }: { value: Hero["species"]; o
             </p>
             <div className="field-row">
               <label className="field">
-                <span>Feature your GM removes (optional)</span>
+                <span>Feature your GM removes <span className="optional">(Optional)</span></span>
                 <select value={value.removedFeature ?? ""} onChange={(e) => onChange({ ...value, removedFeature: e.target.value || undefined, ...(e.target.value ? {} : { removedNote: undefined }) }, false)}>
                   <option value="">None</option>
                   {removable.map((f) => <option key={featureSlug(f.name)} value={featureSlug(f.name)}>{f.name.trim()}</option>)}

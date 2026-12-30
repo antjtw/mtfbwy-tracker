@@ -10,7 +10,7 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 
 | Figma component (node) | Variants | Code twin | Status |
 |---|---|---|---|
-| Button (`141:3144`: Default, Ghost; each Default and Hover) | 2 styles x 2 states | `.btn` (Default) and `.btn.ghost` (Ghost) in `globals.css`: Regular 19/28, pill, gold hover fill; ghost has no outline and a 30% gold hover. Height is 44px, not the design's 40px, to keep a 44px pointer target. `.btn.quiet`, `.btn.danger`, `.btn.ghost-danger` have no Figma design | checked 21 Dec: weight, radius and hover fixed |
+| Button (`141:3144`: Default, Ghost; each Default and Hover) | 2 styles x 2 states | `.btn` (Default) and `.btn.ghost` (Ghost) in `globals.css`: Bold 19/28, pill, gold hover fill, pressed fill, disabled and loading (`.loading`) states; ghost has no outline and a 30% gold hover. Height is 44px, not the design's 40px, to keep a 44px pointer target. `.btn.quiet`, `.btn.danger`, `.btn.ghost-danger` have no Figma design | checked 21 Dec: weight, radius and hover fixed |
 | Button group (`142:2957`) | none | `.actions` | to check |
 | Card (`2016:503`) | none | `.pick-row` and the species card in `components/builder/PickLists.tsx` | to check |
 | Status tag (`220:30`) | 3 | `.tag`, `.tag.gold` | to check (only 2 styles in code) |

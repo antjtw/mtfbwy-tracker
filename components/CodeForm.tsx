@@ -1,5 +1,6 @@
 "use client";
 
+import { IconButton } from "@/components/ui/IconButton";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeading } from "@/components/PageHeading";
@@ -54,7 +55,7 @@ export function CodeForm() {
                 "Couldn’t reach the server. Check your connection and try again."
               )}
             </div>
-            <button type="button" aria-label="Dismiss" onClick={() => setError(null)}>×</button>
+            <IconButton icon="cross" label="Dismiss" onClick={() => setError(null)} />
           </div>
         )}
         <PageHeading title="Enter code">

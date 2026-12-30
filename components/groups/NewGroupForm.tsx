@@ -43,12 +43,12 @@ export function NewGroupForm({ group }: { /** Present when editing an existing g
       )}
       <Field label="Title" name="title" value={title} onChange={setTitle} error={errors.title} autoFocus={!group} />
       <div className={`field ${errors.blurb ? "error" : ""}`}>
-        <label htmlFor={blurbId}>Description (optional)</label>
+        <label htmlFor={blurbId}>Description <span className="optional">(Optional)</span></label>
         <p className="hint">A line or two to tell your players what this group is about</p>
-        <textarea id={blurbId} name="blurb" rows={4} maxLength={BLURB_MAX + 100} value={blurb} onChange={(e) => setBlurb(e.target.value)} />
-        {errors.blurb && <div className="err">{errors.blurb}</div>}
+        <textarea id={blurbId} aria-invalid={errors.blurb ? true : undefined} aria-describedby={errors.blurb ? `${blurbId}-err` : undefined} name="blurb" rows={4} maxLength={BLURB_MAX + 100} value={blurb} onChange={(e) => setBlurb(e.target.value)} />
+        {errors.blurb && <div className="err" id={`${blurbId}-err`}>{errors.blurb}</div>}
       </div>
-      <Field label="Virtual tabletop link (optional)" hint="Where your game runs, for example your Roll20 or Foundry link. Your players get a Launch game button" name="vttUrl" type="url" inputMode="text" value={vttUrl} onChange={setVttUrl} error={errors.vttUrl} autoComplete="off" />
+      <Field label="Virtual tabletop link" optional hint="Where your game runs, for example your Roll20 or Foundry link. Your players get a Launch game button" name="vttUrl" type="url" inputMode="text" value={vttUrl} onChange={setVttUrl} error={errors.vttUrl} autoComplete="off" />
       <div className="actions">
         <button className="btn" type="submit" disabled={busy}>{busy ? (group ? "Saving…" : "Creating…") : group ? "Save changes" : "Create group"}</button>
       </div>

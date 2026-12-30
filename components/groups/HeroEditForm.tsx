@@ -60,7 +60,7 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
       <form onSubmit={save} className="stack" noValidate>
         <div className="hero-switches">
           <label className="switch">
-            <input type="checkbox" role="switch" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            <input type="checkbox" role="switch" aria-describedby={error ? "hero-edit-err" : undefined} checked={active} onChange={(e) => setActive(e.target.checked)} />
             <span>
               <strong>Active</strong>
               <span className="hint block">Active heroes are in play. Switch off when {heroName} sits a session out; you can bring them back any time.</span>
@@ -68,7 +68,7 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
           </label>
           {owner && (
             <label className="switch">
-              <input type="checkbox" role="switch" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+              <input type="checkbox" role="switch" aria-describedby={error ? "hero-edit-err" : undefined} checked={visible} onChange={(e) => setVisible(e.target.checked)} />
               <span>
                 <strong>Character sheet visible to players</strong>
                 <span className="hint block">Other players can open the sheet and read it. Your Games Master can always read it. Nobody else can change it. Your species, origin, path and career are never listed on the group page.</span>
@@ -76,7 +76,7 @@ export function HeroEditForm({ groupId, groupTitle, heroId, heroName, owner, act
             </label>
           )}
         </div>
-        {error && <div className="err" role="alert">{error}</div>}
+        {error && <div className="err" id="hero-edit-err" role="alert">{error}</div>}
         <div className="actions hero-actions">
           <button className="btn" type="submit" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
           <button className="btn quiet" type="button" onClick={() => router.push(back)}>{fromAdventure ? "Back to the adventure" : "Back to the group"}</button>

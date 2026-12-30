@@ -47,9 +47,9 @@ export function NewAdventureForm({ groupId }: { groupId: string }) {
       <Field label="Adventure title" name="title" value={title} onChange={setTitle} error={errors.title} autoFocus />
       <Field label="Year" hint="The canon year it begins, for example 19 BBY or 3 ABY" name="year" value={year} onChange={setYear} error={errors.year ?? errors.era} autoComplete="off" />
       <div className={`field ${errors.blurb ? "error" : ""}`}>
-        <label htmlFor={blurbId}>Description (optional)</label>
-        <textarea id={blurbId} name="blurb" rows={4} maxLength={BLURB_MAX + 100} value={blurb} onChange={(e) => setBlurb(e.target.value)} />
-        {errors.blurb && <div className="err">{errors.blurb}</div>}
+        <label htmlFor={blurbId}>Description <span className="optional">(Optional)</span></label>
+        <textarea id={blurbId} aria-invalid={errors.blurb ? true : undefined} aria-describedby={errors.blurb ? `${blurbId}-err` : undefined} name="blurb" rows={4} maxLength={BLURB_MAX + 100} value={blurb} onChange={(e) => setBlurb(e.target.value)} />
+        {errors.blurb && <div className="err" id={`${blurbId}-err`}>{errors.blurb}</div>}
       </div>
       <div className="field">
         <label htmlFor={activeId} className="switch">
