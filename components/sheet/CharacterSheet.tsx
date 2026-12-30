@@ -73,7 +73,6 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const spendable = sheet.resources.filter((r) => r.spendable && !linked.has(r.key));
   const dice = sheet.resources.filter((r) => !r.spendable);
   const fury = sheet.resources.find((r) => r.name === "Fury");
-  const pathDice = sheet.resources.filter((r) => !r.spendable).map((r) => ({ key: r.key, name: r.name, count: r.count }));
 
   // Defiant (humans and half-humans): offered in the roll dialogue on action rolls, and marked on the same use count the Passives list shows
   const defiantAb = sheet.abilities.find((a) => a.key === "species:defiant");
@@ -374,7 +373,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathDice={pathDice} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );

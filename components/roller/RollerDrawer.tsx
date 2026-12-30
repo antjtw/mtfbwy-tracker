@@ -4,6 +4,10 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { applyWillpower, criticalDamage, damageText, effectsOf, RESULT_HELP, resolveWithExtras, settle, type CritKind, type RollOutcome, type SettledRoll, willpowerPenalty } from "@/lib/dyad";
 import { critFailureRow } from "@/lib/critFailureTable";
 import { RadioBoxes } from "@/components/account/parts";
+import { Icon } from "@/components/ui/Icon";
+import { IconButton } from "@/components/ui/IconButton";
+import { costSentence, markPathCost, pathCostOwed, pathDiceRows, type PathDieRow, type PathDieSheet, type PathRoll } from "@/lib/hero/pathDice";
+import { TRAITS, TRAIT_NAMES } from "@/lib/hero/types";
 import type { DiceStage, DieSpec } from "./diceStage";
 import { CreamDie, D20Flat, DieFlat, IconStepper } from "./rollerParts";
 
@@ -43,16 +47,12 @@ export interface RollRequest {
   disadvantage?: string[];
   /** Effects tied to a situation. They are shown as a reminder but never added: the player adds the die only when the condition is met. */
   maybe?: { kind: "advantage" | "disadvantage" | "note"; source: string; text: string }[];
+  /** A damage roll from a melee weapon, for the path die features that need one */
+  melee?: boolean;
   /** A dice-only roll (a path die): configured with the damage layout */
   dice?: Partial<Record<DieKeyN, number>>;
   /** What the weapon deals. An attack that succeeds goes on to roll it; "damage" rolls it straight away. A weapon whose damage can't be read has none. */
   damage?: DamageRequest;
-}
-
-export interface PathDie {
-  key: string;
-  name: string;
-  count: number;
 }
 
 /** Defiant (humans and half-humans): the roller offers it on a failed-looking action roll */
@@ -77,8 +77,14 @@ interface Props {
   addDespair: (body: { characterId: string; rollId: string; delta: number } & Record<string, unknown>) => Promise<{ value: number; clamped: boolean; applied: boolean } | null>;
   /** Reading someone else's sheet: every button still leads to the next panel, but nothing is marked */
   readOnly?: boolean;
-  /** The Hero's path dice (Sentinel die 3d4) that can be added to a roll */
-  pathDice?: PathDie[];
+  /** The Hero's path dice and the features that let them add one at a cost */
+  pathSheet?: PathDieSheet;
+  /** Dying doubles a path die's Willpower cost */
+  dying?: boolean;
+  /** The Hero's saved uses, so a once-per-rest feature already spent has no row */
+  spent?: Record<string, number>;
+  /** Marks a once-per-rest use on the ability (Targeted navigator). Resolves false if it couldn't be saved. */
+  markUse?: (abilityKey: string) => Promise<boolean>;
   defiant?: DefiantOffer | null;
 }
 
@@ -120,7 +126,7 @@ interface TotalResult {
 
 const FREE_RIGHT = 400; // the dice settle clear of the result: 360px wide, 20px from the edge, and some air
 
-export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair, readOnly = false, pathDice = [], defiant = null }: Props) {
+export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair, readOnly = false, pathSheet, dying = false, spent, markUse, defiant = null }: Props) {
   const [open, setOpen] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [panel, setPanel] = useState<Panel>("configure");
@@ -147,6 +153,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const [message, setMessage] = useState("");
   const [log, setLog] = useState<string[]>([]);
   const [working, setWorking] = useState(false);
+  const [loadingDice, setLoadingDice] = useState(false);
 
   const stage = useRef<DiceStage | null>(null);
   const stageFailed = useRef(false);
@@ -167,6 +174,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const rollId = useRef("");
   const input = useRef<{ balance: number; despair: number; modifier: number; advantage: number[]; disadvantage: number[] } | null>(null);
   const defiantUsedHere = useRef(false);
+  const committed = useRef<{ rows: PathDieRow[]; on: Record<string, boolean> }>({ rows: [], on: {} });
+  const usesDone = useRef<Set<string>>(new Set());
+  const costDone = useRef(false);
   const preset = useRef({ adv: 0, dis: 0 });
   const panelRef = useRef<Panel>("configure");
   panelRef.current = panel;
@@ -209,6 +219,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     setTotal(null);
     setD20(null);
     appliedRef.current = false;
+    costDone.current = false;
+    usesDone.current = new Set();
+    committed.current = { rows: [], on: {} };
     defiantUsedHere.current = false;
     waiting.current = false;
     input.current = null;
@@ -313,7 +326,14 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     }
   }
   useEffect(() => {
-    if (open && panel === "configure" && !reducedMotion()) void ensureStage();
+    if (!open || (panel !== "configure" && panel !== "damage") || reducedMotion() || stage.current || stageFailed.current) return;
+    let live = true;
+    setLoadingDice(true);
+    void ensureStage().finally(() => live && setLoadingDice(false));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, panel]);
 
   /**
@@ -351,9 +371,33 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     fadeTimer.current = setTimeout(() => stage.current?.fade(), 2600);
   };
 
-  const pathChosen = pathDice.filter((p) => pathOn[p.key]);
-  const pathSpecs = pathChosen.flatMap((p) => Array.from({ length: p.count }, () => D4.spec as DieSpec));
-  const pathTotalCount = pathChosen.reduce((n, p) => n + p.count, 0);
+  // Which path die rows to offer on this panel, from the Hero's own features (lib/hero/pathDice.ts). Reading someone else's sheet shows the rows without costs.
+  const pathRoll: PathRoll | null = !req
+    ? null
+    : panel === "damage" || req.kind === "damage"
+      ? { kind: "damage", melee: !!req.melee }
+      : req.kind === "die"
+        ? { kind: "die" }
+        : req.kind === "saving"
+          ? { kind: "saving", trait: TRAITS.find((t) => TRAIT_NAMES[t] === req.label) }
+          : { kind: req.label === "" ? "plain" : req.kind };
+  const pathRows: PathDieRow[] =
+    pathSheet && pathRoll && !(mode === "dyad" && panel === "configure" && noDyad)
+      ? pathDiceRows(pathSheet, pathRoll, { wpUsed, wpMax, dying, spent }).map((r) => (readOnly ? { ...r, cost: 0, help: r.feature, disabled: false } : r))
+      : [];
+  const pathChosen = pathRows.filter((r) => pathOn[r.id]);
+  const pathSpecs = pathChosen.flatMap((r) => Array.from({ length: r.count }, () => D4.spec as DieSpec));
+  const pathTotalCount = pathChosen.reduce((n, r) => n + r.count, 0);
+  /** Switching a row on: on damage only one may be on (one path die for each hit); on a Dyad roll one for each die */
+  const switchPath = (row: PathDieRow, on: boolean) =>
+    setPathOn((s) => {
+      const damageRoll = pathRoll?.kind === "damage";
+      const next = { ...s };
+      if (on) for (const o of pathRows) if (damageRoll || o.die === row.die) delete next[o.id];
+      if (on) next[row.id] = true;
+      else delete next[row.id];
+      return next;
+    });
 
   /** The weapon's dice as numbers by sides */
   const weaponDice = (): Record<number, number> => {
@@ -372,7 +416,10 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
 
   /** The Roll button on a configure or damage panel */
   async function doRoll() {
-    if (busy.current || rolling || locked() || !req) return;
+    if (busy.current || rolling || loadingDice || locked() || !req) return;
+    committed.current = { rows: pathRows, on: { ...pathOn } };
+    usesDone.current = new Set();
+    costDone.current = false;
     const extrasChosen = EXTRAS.flatMap((o) => Array.from({ length: extras[o.key] }, () => o));
     const isDamagePanel = panel === "damage" || mode !== "dyad";
     const dyad = !isDamagePanel && !noDyad;
@@ -382,7 +429,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       // Weapon dice (doubled on a minor critical, none on a major), path dice, added dice
       const weapon = isDamagePanel && crit ? Object.entries(crit.dice).flatMap(([s, c]) => Array.from({ length: c }, () => bySides(Number(s)))) : [];
       const specs = [...weapon.map((o) => o.spec as DieSpec), ...pathSpecs, ...extrasChosen.map((o) => o.spec as DieSpec)];
-      const sides = [...weapon.map((o) => o.sides), ...pathChosen.flatMap((p) => Array(p.count).fill(4)), ...extrasChosen.map((o) => o.sides)];
+      const sides = [...weapon.map((o) => o.sides), ...pathChosen.flatMap((r) => Array(r.count).fill(4)), ...extrasChosen.map((o) => o.sides)];
       const values = specs.length ? await throwThese(specs, sides) : [];
       const w = values.slice(0, weapon.length);
       const path = values.slice(weapon.length, weapon.length + pathTotalCount);
@@ -433,7 +480,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       ...pathSpecs,
       ...extrasChosen.map((o) => o.spec as DieSpec),
     ];
-    const sides = [12, 12, ...Array(nAdv + nDis).fill(6), ...pathChosen.flatMap((p) => Array(p.count).fill(4)), ...extrasChosen.map((o) => o.sides)];
+    const sides = [12, 12, ...Array(nAdv + nDis).fill(6), ...pathChosen.flatMap((r) => Array(r.count).fill(4)), ...extrasChosen.map((o) => o.sides)];
     const values = await throwThese(specs, sides);
     const advV = values.slice(2, 2 + nAdv);
     const disV = values.slice(2 + nAdv, 2 + nAdv + nDis);
@@ -458,8 +505,22 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     go("result");
   }
 
-  /** Marks Willpower and Despair once. Despair first: if it can't be saved nothing is marked and the player can press again. */
-  async function applyRoll(out: SettledRoll, extrasNote = ""): Promise<boolean> {
+  /** The path die rows that were switched on when the roll was made */
+  const chosenRows = () => committed.current.rows.filter((r) => committed.current.on[r.id]);
+
+  /** Marks the once-per-rest use of a feature (Targeted navigator). False if it couldn't be saved. */
+  async function markFeatureUses(): Promise<boolean> {
+    if (readOnly || !markUse) return true;
+    for (const r of chosenRows()) {
+      if (!r.abilityKey || usesDone.current.has(r.abilityKey)) continue;
+      if (!(await markUse(r.abilityKey))) return false;
+      usesDone.current.add(r.abilityKey);
+    }
+    return true;
+  }
+
+  /** Marks Despair, then the path die's uses, then Willpower once as a single number: the result's own change and the path die cost together. */
+  async function applyRoll(out: SettledRoll): Promise<boolean> {
     if (appliedRef.current) return true;
     const notes: string[] = [];
     const mod = out.modifier + penalty;
@@ -469,7 +530,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       waiting.current = false;
       return true;
     }
-    const w = applyWillpower(wp.current.used, wp.current.max, out);
+    const owed = pathCostOwed(committed.current.rows, committed.current.on, out.success);
+    const w = applyWillpower(wp.current.used, wp.current.max, out, wp.current.max > 0 ? owed : 0);
     const wpDelta = w.marked - wp.current.used;
     let despairNote = "";
     if (out.effects.gmDespair > 0) {
@@ -481,7 +543,11 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       if (res.clamped) despairNote = res.applied ? "The Despair pool is at its highest (12), so not all of it was added." : "";
       else despairNote = `Despair pool +${out.effects.gmDespair}.`;
     }
-    if (out.effects.willpower.op !== "none") {
+    if (!(await markFeatureUses())) {
+      setApplyError("Couldn’t mark that feature as used. Nothing else was marked. Check your connection and press again.");
+      return false;
+    }
+    if (out.effects.willpower.op !== "none" || owed > 0) {
       if (wp.current.max === 0) notes.push("No Willpower slots are unlocked, so nothing changed.");
       else if (!w.changed) notes.push(out.effects.willpower.op === "clear" ? "No Willpower slots were marked, so there was nothing to clear." : "Every Willpower slot was already marked.");
       else {
@@ -489,14 +555,36 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
         notes.push("Willpower updated.");
       }
     }
+    const paid = costSentence(chosenRows(), committed.current.on, out.success);
     if (despairNote) notes.push(despairNote);
     if (w.exhausted && w.changed) notes.push("Every Willpower slot is marked.");
     appliedRef.current = true;
     waiting.current = false;
     setApplyError("");
     setApplied(notes);
-    setLog((l) => [`${req?.label ? `${req.label}: ` : ""}${dice} = ${out.total} · ${out.label}${notes.length ? ` (${notes.join(" ")})` : ""}${extrasNote ? `; ${extrasNote}` : ""}`, ...l].slice(0, 6));
+    setLog((l) => [`${req?.label ? `${req.label}: ` : ""}${dice} = ${out.total} · ${out.label}${paid ? ` ${paid}` : ""}${notes.length ? ` (${notes.join(" ")})` : ""}`, ...l].slice(0, 6));
     return true;
+  }
+
+  /** Done on a damage total: marks the path die's cost and use, once, then closes */
+  async function doneTotal() {
+    if (working || locked()) return;
+    if (!readOnly && !costDone.current && mode !== "die") {
+      const owed = pathCostOwed(committed.current.rows, committed.current.on, true);
+      setWorking(true);
+      try {
+        if (!(await markFeatureUses())) {
+          setApplyError("Couldn’t mark that feature as used. Nothing was marked. Check your connection and press again.");
+          return;
+        }
+        if (owed > 0 && wp.current.max > 0) setWillpower(markPathCost(wp.current.used, wp.current.max, owed).used);
+        costDone.current = true;
+        setApplyError("");
+      } finally {
+        setWorking(false);
+      }
+    }
+    finishRoll();
   }
 
   const hasDamage = !!req?.damage;
@@ -639,33 +727,14 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     );
   };
 
-  const adjustments = (damageLayout: boolean) => (
-    <>
-      {(!damageLayout || pathDice.length > 0) && (
-        <section className="rl-section" aria-labelledby={`${titleId}-adj`}>
-          <h3 id={`${titleId}-adj`}>Add adjustments</h3>
-          {!damageLayout && (
-            <>
-              <IconStepper label="Advantage (+d6)" value={advCount} onChange={setAdvCount} disabled={rolling} />
-              <IconStepper label="Disadvantage (−d6)" value={disCount} onChange={setDisCount} disabled={rolling} />
-            </>
-          )}
-          {pathDice.map((p) => (
-            <label key={p.key} className="switch rl-switch rl-row">
-              <span className="rl-row-label">Add {sentence(p.name)} ({p.count}d4)</span>
-              <input type="checkbox" role="switch" checked={!!pathOn[p.key]} disabled={rolling} onChange={(e) => setPathOn((s) => ({ ...s, [p.key]: e.target.checked }))} />
-            </label>
-          ))}
-          {!damageLayout && (
-            <div className="rl-notes">
-              {req?.advantage?.length ? <p className="rl-hint">Advantage applied, from {req.advantage.join(", ")}. Set it to 0 to roll without it.</p> : null}
-              {req?.disadvantage?.length ? <p className="rl-hint">Disadvantage applied, from {req.disadvantage.join(", ")}. Set it to 0 to roll without it.</p> : null}
-              {advCount > 0 && disCount > 0 && <p className="rl-hint">Advantage and Disadvantage cancel each other out, one die for one. {advCount === disCount ? "This roll has neither." : `This roll has ${Math.abs(advCount - disCount)} ${advCount > disCount ? "Advantage" : "Disadvantage"} ${Math.abs(advCount - disCount) === 1 ? "die" : "dice"}.`}</p>}
-            </div>
-          )}
-        </section>
-      )}
-    </>
+  const toggleRow = (id: string, label: string, checked: boolean, onChange: (on: boolean) => void, opts: { help?: string; disabled?: boolean } = {}) => (
+    <label key={id} className="rl-row rl-toggle switch">
+      <span className="rl-row-text">
+        <span>{label}</span>
+        {opts.help ? <span id={`${titleId}-${id}-h`} className="rl-row-help">{opts.help}</span> : null}
+      </span>
+      <input type="checkbox" role="switch" checked={checked} disabled={opts.disabled || rolling} aria-describedby={opts.help ? `${titleId}-${id}-h` : undefined} onChange={(e) => onChange(e.target.checked)} />
+    </label>
   );
 
   const reminders = (kind: "advantage" | "disadvantage") =>
@@ -675,77 +744,110 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       </ConditionNote>
     ));
 
+  const adjustments = (damageLayout: boolean) =>
+    (!damageLayout || pathRows.length > 0) && (
+      <section className="rl-section" aria-labelledby={`${titleId}-adj`}>
+        <h3 id={`${titleId}-adj`}>Add adjustments</h3>
+        <div className="rl-group">
+          {!damageLayout && (
+            <>
+              <IconStepper label="Advantage" shown="Advantage (+d6)" value={advCount} onChange={setAdvCount} disabled={rolling} />
+              {reminders("advantage")}
+              <IconStepper label="Disadvantage" shown="Disadvantage (−d6)" value={disCount} onChange={setDisCount} disabled={rolling} />
+              {reminders("disadvantage")}
+            </>
+          )}
+          {pathRows.map((r) => toggleRow(r.id, r.label, !!pathOn[r.id], (on) => switchPath(r, on), { help: r.help, disabled: r.disabled }))}
+        </div>
+        {!damageLayout && (req?.advantage?.length || req?.disadvantage?.length || (advCount > 0 && disCount > 0)) ? (
+          <div className="rl-notes">
+            {req?.advantage?.length ? <p className="rl-hint">Advantage applied, from {req.advantage.join(", ")}. Set it to 0 to roll without it.</p> : null}
+            {req?.disadvantage?.length ? <p className="rl-hint">Disadvantage applied, from {req.disadvantage.join(", ")}. Set it to 0 to roll without it.</p> : null}
+            {advCount > 0 && disCount > 0 && <p className="rl-hint">Advantage and Disadvantage cancel each other out, one die for one. {advCount === disCount ? "This roll has neither." : `This roll has ${Math.abs(advCount - disCount)} ${advCount > disCount ? "Advantage" : "Disadvantage"} ${Math.abs(advCount - disCount) === 1 ? "die" : "dice"}.`}</p>}
+          </div>
+        ) : null}
+      </section>
+    );
+
   const customise = (damageLayout: boolean) => (
     <section className="rl-section" aria-labelledby={`${titleId}-cus`}>
       <h3 id={`${titleId}-cus`}>Customise roll</h3>
-      <button type="button" className="rl-more" aria-expanded={moreOpen} aria-controls={`${titleId}-more`} onClick={() => setMoreOpen((v) => !v)}>
-        Add more dice
-        <span className="rl-chevron" aria-hidden="true" />
-      </button>
-      {moreOpen && (
-        <div id={`${titleId}-more`} className="rl-more-body">
-          {EXTRAS.map((o) => (
-            <IconStepper key={o.key} label={o.key} value={extras[o.key]} disabled={rolling} onChange={(n) => setExtras((s) => ({ ...s, [o.key]: n }))} max={MAX_EACH} />
-          ))}
-          <div className="field rl-row rl-control">
-            <label htmlFor={`${titleId}-mod`}>Additional modifier</label>
-            <input id={`${titleId}-mod`} type="number" inputMode="numeric" step={1} value={extraMod} disabled={rolling} onChange={(e) => setExtraMod(e.target.value)} />
+      <div className="rl-group">
+        <button type="button" className="rl-more" aria-expanded={moreOpen} aria-controls={`${titleId}-more`} onClick={() => setMoreOpen((v) => !v)}>
+          <span>Add more dice</span>
+          <span className="icon-button-face" aria-hidden="true"><Icon name={moreOpen ? "chevron-up" : "chevron-down"} /></span>
+        </button>
+        {moreOpen && (
+          <div id={`${titleId}-more`} className="rl-more-body">
+            {EXTRAS.map((o) => (
+              <IconStepper key={o.key} compact label={o.key} value={extras[o.key]} disabled={rolling} onChange={(n) => setExtras((x) => ({ ...x, [o.key]: n }))} max={MAX_EACH} />
+            ))}
+            <div className="field">
+              <label htmlFor={`${titleId}-mod`}>Additional modifier</label>
+              <input id={`${titleId}-mod`} type="number" inputMode="numeric" step={1} value={extraMod} disabled={rolling} onChange={(e) => setExtraMod(e.target.value)} />
+            </div>
           </div>
-          {!damageLayout && <p className="rl-hint">Added dice are thrown with this roll and added up on their own. They aren’t added to the Dyad total.</p>}
-        </div>
-      )}
-      {!damageLayout && (
-        <label className="switch rl-switch rl-row">
-          <span className="rl-row-label">Remove Dyad Dice</span>
-          <input type="checkbox" role="switch" checked={noDyad} disabled={rolling} onChange={(e) => setNoDyad(e.target.checked)} />
-        </label>
-      )}
+        )}
+        {!damageLayout && toggleRow("nodyad", "Remove Dyad Dice", noDyad, setNoDyad)}
+      </div>
     </section>
   );
 
   const buttons = (children: React.ReactNode) => <div className="rl-buttons">{children}</div>;
 
+  const valueRow = (label: string, value: string) => (
+    <div key={label} className="rl-row rl-value">
+      <span className="rl-row-label">{label}</span>
+      <span className="tag gold value">{value}</span>
+    </div>
+  );
+
   const configureBody = () => {
     const damageLayout = mode !== "dyad" || panel === "damage";
+    const rollWord = rolling || loadingDice ? "Rolling…" : majorFixed ? "Continue" : "Roll";
     return (
       <>
-        {damageLayout ? (
-          <>
-            <div className="rl-values">
-              {mode === "die" ? (
-                <div className="rl-row rl-value"><span className="rl-row-label">{sentence(req?.label ?? "Die")}</span><span className="tag gold">{Object.entries(req?.dice ?? {}).map(([k, c]) => `${c}${k}`).join("+")}</span></div>
+        <section className="rl-section">
+          <div className="rl-group">
+            {damageLayout ? (
+              mode === "die" ? (
+                valueRow(sentence(req?.label ?? "Die"), Object.entries(req?.dice ?? {}).map(([k, c]) => `${c}${k}`).join("+"))
               ) : (
                 <>
-                  <div className="rl-row rl-value"><span className="rl-row-label">{req?.damage?.weapon ?? "Weapon"}</span><span className="tag gold">{damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 })}</span></div>
-                  {(req?.damage?.bonuses ?? []).filter((b) => b.amount).map((b) => <div key={b.name} className="rl-row rl-value"><span className="rl-row-label">{b.name}</span><span className="tag gold">{signed(b.amount)}</span></div>)}
+                  {valueRow(req?.damage?.weapon ?? "Weapon", damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 }))}
+                  {(req?.damage?.bonuses ?? []).filter((b) => b.amount).map((b) => valueRow(b.name, signed(b.amount)))}
                 </>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="rl-values">
-              {!noDyad && req?.label ? <div className="rl-row rl-value"><span className="rl-row-label">{modLabel}</span><span className="tag gold">{signed(baseMod)}</span></div> : null}
-              {!noDyad && req?.proficiency && req.proficiency.amount > 0 ? <div className="rl-row rl-value"><span className="rl-row-label">{req.proficiency.name}</span><span className="tag gold">{signed(req.proficiency.amount)}</span></div> : null}
-              {!noDyad && <div className="rl-row rl-value"><span className="rl-row-label">Willpower adjustment</span><span className="tag gold">{wpAdjust ? `−${wpAdjust}` : "None"}</span></div>}
-            </div>
-            {!noDyad && wpAdjust > 0 && <p className="rl-hint">{wpUsed} Willpower slots are marked, so every Dyad roll takes off 2 for each past the sixth.</p>}
-            {!noDyad && reminders("advantage")}
-            {!noDyad && reminders("disadvantage")}
-          </>
-        )}
+              )
+            ) : (
+              <>
+                {!noDyad && req?.label ? valueRow(modLabel, signed(baseMod)) : null}
+                {!noDyad && req?.proficiency && req.proficiency.amount > 0 ? valueRow(req.proficiency.name, signed(req.proficiency.amount)) : null}
+                {!noDyad && valueRow("Willpower adjustment", wpAdjust ? `−${wpAdjust}` : "None")}
+              </>
+            )}
+          </div>
+          {!damageLayout && !noDyad && wpAdjust > 0 && <p className="rl-hint rl-after">{wpUsed} Willpower slots are marked, so every Dyad roll takes off 2 for each past the sixth.</p>}
+        </section>
         {!(damageLayout ? false : noDyad) && adjustments(damageLayout)}
         {customise(damageLayout)}
         {buttons(
           <>
-            <button ref={rollBtnRef} type="button" className="btn" disabled={rolling || nothingToRoll || damageNothing} onClick={() => doRoll()} onKeyDown={(e) => { if (e.repeat) e.preventDefault(); }}>
-              {rolling ? "Rolling…" : majorFixed ? "Continue" : "Roll"}
+            <button
+              ref={rollBtnRef}
+              type="button"
+              className={`btn${rolling || loadingDice ? " loading" : ""}`}
+              aria-disabled={rolling || loadingDice || nothingToRoll || damageNothing ? true : undefined}
+              disabled={nothingToRoll || damageNothing}
+              onClick={() => doRoll()}
+              onKeyDown={(e) => { if (e.repeat) e.preventDefault(); }}
+            >
+              {rollWord}
             </button>
-            <button type="button" className="btn ghost" onClick={finishRoll}>{panel === "damage" && afterAttack ? "Skip damage" : "Cancel roll"}</button>
+            <button type="button" className="btn ghost" disabled={rolling} onClick={finishRoll}>{panel === "damage" && afterAttack ? "Skip damage" : "Cancel roll"}</button>
           </>,
         )}
-        {log.length > 0 && (
-          <section aria-label="Recent rolls" className="rl-section">
+        {log.length > 0 && panel === "configure" && (
+          <section aria-label="Recent rolls" className="rl-section rl-recent">
             <h3>Recent rolls</h3>
             <ul className="rl-log">{log.map((l, i) => <li key={`${l}-${i}`}>{l}</li>)}</ul>
           </section>
@@ -764,21 +866,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       { value: "succeeded" as const, label: "This roll succeeded", help: RESULT_HELP[tone === "balance" ? "success_with_balance" : "success_with_despair"] },
       { value: "failed" as const, label: "This roll failed", help: RESULT_HELP[tone === "balance" ? "failure_with_balance" : "failure_with_despair"] },
     ];
-    void total;
+    const paid = readOnly ? "" : costSentence(chosenRows(), committed.current.on, matching ? !!roll.success : answer === null ? null : answer === "succeeded");
     return (
       <>
-        {readOnly && <p className="rl-hint">You are reading this sheet, so nothing will be marked.</p>}
-        {showDefiant && (
-          <section className="rl-defiant">
-            <label className="switch rl-switch rl-row">
-              <span className="rl-row-label">Defiant</span>
-              <input type="checkbox" role="switch" checked={defiantD4 !== null} disabled={defiantD4 !== null || working} onChange={() => void useDefiant()} aria-describedby={`${titleId}-def`} />
-            </label>
-            <p id={`${titleId}-def`} className="rl-hint">{defiant!.text}</p>
-            {defiantD4 !== null && <p className="rl-hint">Defiant is used: you rolled a d4 and got {defiantD4}.</p>}
-            {defiantError && <p className="err" role="alert">{defiantError}</p>}
-          </section>
-        )}
         <p className="sr-only">{sumWords()}</p>
         <div className="rl-dicerow" aria-hidden="true">
           <DieFlat kind="balance" value={roll.balance} />
@@ -791,29 +881,37 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
           {defiantD4 !== null ? <span className="rl-bonus"><span className="rl-plus">+</span><CreamDie value={defiantD4} label="Defiant die" /></span> : null}
           {extraDice.map((d, i) => <span key={`e${i}`} className="rl-bonus"><span className="rl-plus">+</span><CreamDie value={d.value} label={d.key} /></span>)}
         </div>
+        {showDefiant && (
+          <section className="rl-defiant">
+            {toggleRow("defiant", "Defiant", defiantD4 !== null, () => void useDefiant(), { help: defiant!.text, disabled: defiantD4 !== null || working })}
+            {defiantError && <p className="err" role="alert">{defiantError}</p>}
+          </section>
+        )}
         <div className={`rl-box ${matching && roll.kind === "major_critical_failure" ? "despair" : tone}`} role="status">
           <p className="rl-box-title">{resultTitle()}</p>
           <p>{matching ? (roll.kind === "major_critical_failure" ? "Both Dyad Dice show 1. You fail, and you roll on the Critical failure table." : `Both Dyad Dice show ${roll.balance}. ${roll.kind === "major_critical_success" ? "You succeed, and clear all your Willpower." : "You succeed, and clear 3 Willpower."}`) : `Your ${tone === "balance" ? "Balance" : "Despair"} die is higher than your ${tone === "balance" ? "Despair" : "Balance"} die.`}</p>
           <p className="sr-only">Total {total}</p>
         </div>
         {!matching && (
-          <RadioBoxes
-            label="Did this roll succeed or fail?"
-            name={`${titleId}-answer`}
-            value={answer}
-            onChange={(v) => { setAnswer(v); setAnswerError(""); }}
-            options={options}
-            error={answerError || null}
-            invalidRef={firstRadio}
-          />
+          <div className="rl-question">
+            <RadioBoxes
+              label="Did this roll succeed or fail?"
+              name={`${titleId}-answer`}
+              value={answer}
+              onChange={(v) => { setAnswer(v); setAnswerError(""); }}
+              options={options}
+              error={answerError || null}
+              invalidRef={firstRadio}
+            />
+          </div>
         )}
-        {matching && !roll.pending && roll.effects.gmDespair > 0 && null}
+        {paid ? <p className="rl-hint rl-paid">{paid}</p> : null}
         {critBlock()}
         {applyError && <p className="err" role="alert">{applyError}</p>}
         {buttons(
           <>
-            <button type="button" className="btn" disabled={working} onClick={() => void mainResult()}>{working ? "Working…" : mainLabel}</button>
-            <button type="button" className="btn ghost" onClick={disregard}>Disregard roll</button>
+            <button type="button" className={`btn${working ? " loading" : ""}`} aria-disabled={working || undefined} onClick={() => void mainResult()}>{working ? "Working…" : mainLabel}</button>
+            <button type="button" className="btn ghost" disabled={working} onClick={disregard}>Disregard roll</button>
           </>,
         )}
       </>
@@ -829,13 +927,15 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
             {total.dice.map((d, i) => <span key={i} className="rl-bonus">{i > 0 && <span className="rl-plus">+</span>}<CreamDie value={d.value} label={d.label} /></span>)}
             {total.plain.map((p, i) => <span key={`p${i}`} className="rl-plus">{total.dice.length || i > 0 ? signed(p.amount) : p.amount}</span>)}
           </div>
-          <div className={kind === "damage" ? "rl-box dmg" : "rl-box dmg"} role="status">
+          <div className="rl-box dmg" role="status">
             <p className="rl-box-title">{kind === "damage" ? total.title : String(total.total)}</p>
             {total.text ? <p>{total.text}</p> : null}
           </div>
+          {!readOnly && mode !== "die" && costSentence(chosenRows(), committed.current.on, true) ? <p className="rl-hint rl-paid">{costSentence(chosenRows(), committed.current.on, true)}</p> : null}
         </>
       )}
-      {buttons(<button type="button" className="btn" onClick={finishRoll}>Done</button>)}
+      {applyError && <p className="err" role="alert">{applyError}</p>}
+      {buttons(<button type="button" className={`btn${working ? " loading" : ""}`} aria-disabled={working || undefined} onClick={() => void doneTotal()}>{working ? "Working…" : "Done"}</button>)}
     </>
   );
 
@@ -900,7 +1000,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
 
       <aside
         id="roller-drawer"
-        className={`roller ${open ? "open" : ""}`}
+        className={`roller${open ? " open" : ""}${panel === "configure" || panel === "damage" ? "" : " rl-result"}`}
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
@@ -908,13 +1008,12 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
         inert={!open}
       >
         <div className="roller-scroll" ref={bodyRef}>
+          <IconButton icon="cross" label="Close dice roller" className="rl-close" onClick={dismiss} />
           <header className="rl-head">
             <p className="rl-aurebesh" aria-hidden="true">{title}</p>
-            <div className="rl-head-row">
-              <h2 id={titleId} ref={titleRef} tabIndex={-1}>{title}</h2>
-              <button type="button" className="rl-icon rl-close" onClick={dismiss} aria-label="Close dice roller">×</button>
-            </div>
+            <h2 id={titleId} ref={titleRef} tabIndex={-1}>{title}</h2>
             {introFor() && <p className="rl-intro">{introFor()}</p>}
+            {readOnly && panel !== "configure" && panel !== "damage" && panel !== "outcome" ? <p className="rl-hint rl-readonly">You are reading this sheet, so nothing will be marked.</p> : null}
           </header>
           <div className="rl-body">
             {panel === "configure" && configureBody()}

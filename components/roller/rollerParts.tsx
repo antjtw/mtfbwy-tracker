@@ -1,5 +1,7 @@
 "use client";
 
+import { IconButton } from "@/components/ui/IconButton";
+
 /*
  * Small pieces of the roll dialogue: the flat dice drawings (Figma "Dice illustrations"), the cream Die, and the plus and minus
  * Icon buttons. The colours all come from the --die-* properties.
@@ -39,15 +41,18 @@ export function CreamDie({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** Minus and plus: 44 x 44px Icon buttons with a Bold number between them */
-export function IconStepper({ label, value, onChange, disabled, max = 8 }: { label: string; value: number; onChange: (n: number) => void; disabled?: boolean; max?: number }) {
+/**
+ * A row with minus and plus: label, minus, a 24px number, plus, with no gaps. 0 to `max`; the button at each limit is disabled.
+ * `compact` is the 44px dice row inside Add more dice.
+ */
+export function IconStepper({ label, shown, value, onChange, disabled, max = 8, compact = false }: { label: string; /** The words on the row, when they differ from the accessible name */ shown?: string; value: number; onChange: (n: number) => void; disabled?: boolean; max?: number; compact?: boolean }) {
   return (
-    <div className="rl-row rl-control" role="group" aria-label={label}>
-      <span className="rl-row-label" aria-hidden="true">{label}</span>
+    <div className={compact ? "rl-dice-row" : "rl-row rl-control"} role="group" aria-label={label}>
+      <span className="rl-row-label" aria-hidden="true">{shown ?? label}</span>
       <span className="rl-stepper">
-        <button type="button" className="rl-icon" aria-label={`One fewer: ${label}`} disabled={disabled || value <= 0} onClick={() => onChange(value - 1)}>−</button>
+        <IconButton icon="minus" label={`One fewer: ${label}`} disabled={disabled || value <= 0} onClick={() => onChange(value - 1)} />
         <output className="rl-stepper-value" aria-live="polite">{value}</output>
-        <button type="button" className="rl-icon" aria-label={`One more: ${label}`} disabled={disabled || value >= max} onClick={() => onChange(value + 1)}>+</button>
+        <IconButton icon="plus" label={`One more: ${label}`} disabled={disabled || value >= max} onClick={() => onChange(value + 1)} />
       </span>
     </div>
   );

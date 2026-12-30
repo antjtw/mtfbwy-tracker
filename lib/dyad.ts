@@ -136,11 +136,11 @@ export function settle(outcome: RollOutcome, succeeded: boolean): SettledRoll {
 }
 
 /** Applies an outcome's Willpower change to a count of marked slots, clamped to 0..max */
-export function applyWillpower(marked: number, max: number, outcome: SettledRoll): { marked: number; exhausted: boolean; changed: boolean } {
+export function applyWillpower(marked: number, max: number, outcome: SettledRoll, extraMark = 0): { marked: number; exhausted: boolean; changed: boolean } {
   const w = outcome.effects.willpower;
-  let next = marked;
-  if (w.op === "clear") next = w.amount === "all" ? 0 : Math.max(0, marked - w.amount);
-  if (w.op === "mark") next = Math.min(max, marked + (w.amount as number));
+  // One final number: the result's own change and any path die cost together. Clear 1 and mark 1 is no change; "clear all" ends at none marked.
+  const own = w.op === "clear" ? (w.amount === "all" ? null : -w.amount) : w.op === "mark" ? (w.amount as number) : 0;
+  const next = own === null ? 0 : Math.max(0, Math.min(max, marked + own + extraMark));
   return { marked: next, exhausted: max > 0 && next >= max, changed: next !== marked };
 }
 

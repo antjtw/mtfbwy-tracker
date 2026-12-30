@@ -223,7 +223,7 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .btn:disabled, .btn.danger:disabled, .btn.quiet:disabled { color: var(--text-disabled); border-color: var(--outline-disabled); background: transparent; cursor: default; }
 .btn.ghost:disabled, .btn.ghost-danger:disabled { color: var(--text-disabled); border-color: transparent; background: transparent; }
 /* Loading: a 20px spinner arc, then the words. Same height, keeps focus, set aria-disabled="true" and ignore presses in code. One turn a second, also with reduced motion. */
-.btn.loading { gap: var(--pad-xs); cursor: default; }
+.btn.loading { gap: var(--pad-2xs); cursor: default; }
 .btn.loading::before { content: ""; flex: none; width: 20px; height: 20px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: btn-spin 1s linear infinite; }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
 
@@ -595,70 +595,89 @@ select option { background: var(--surface-navy-darker); color: var(--input-value
 .roller-trigger:active { filter: brightness(0.85); }
 .roller-trigger:focus-visible { outline: 3px solid var(--text-standard-subdued, #a8b5c2); outline-offset: 3px; }
 .roller-badge { position: absolute; top: 4px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--text-error); border: 2px solid var(--page-bg); }
-/* Roll dialogue (Figma "Roll dialogues"). Large: floats 360px wide, 20px from the page on three sides. Small: a drawer from the bottom. */
-.roller { position: fixed; z-index: 95; background: var(--surface-navy-lighter); color: var(--text-default); display: flex; flex-direction: column; overflow: hidden; transition: transform 250ms ease; }
-.roller-scroll { overflow-y: auto; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: var(--pad-xl); padding-bottom: 0; overscroll-behavior: contain; }
+/* Roll dialogue (Luminous 2137:4753). Large: floats 360px wide, 20px from the page on three sides. Small: a drawer up from the bottom edge. A soft shadow lifts it off the page; no outline, no dark layer. */
+.roller { position: fixed; z-index: 95; background: var(--surface-navy-lighter); color: var(--text-default); box-shadow: var(--shadow-floating); display: flex; flex-direction: column; transition: transform 250ms ease, visibility 0s linear 250ms; visibility: hidden; }
+.roller.open { visibility: visible; transition: transform 250ms ease, visibility 0s; }
+.roller-scroll { position: relative; overflow-y: auto; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; padding: var(--pad-xl) var(--pad-xl) 0; overscroll-behavior: contain; border-radius: inherit; }
 @media (min-width: 769px) {
   .roller { top: 20px; right: 20px; bottom: 20px; width: 360px; border-radius: var(--radius-lg); transform: translateX(calc(100% + 20px)); }
   .roller.open { transform: none; }
 }
 @media (max-width: 768px) {
-  .roller { left: 0; right: 0; bottom: 0; max-height: 88vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding-bottom: env(safe-area-inset-bottom); transform: translateY(100%); }
+  .roller { left: 0; right: 0; bottom: 0; max-height: 88vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding-bottom: env(safe-area-inset-bottom); transform: translateY(calc(100% + 64px)); }
   .roller.open { transform: none; }
 }
-@media (prefers-reduced-motion: reduce) { .roller, .dice-canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .roller, .roller.open, .dice-canvas { transition: none; } }
 .roller-trigger[hidden] { display: none; }
-.rl-head { display: flex; flex-direction: column; gap: var(--pad-3xs); }
-.rl-aurebesh { margin: 0; font-family: var(--font-caption); font-size: 12px; line-height: 20px; color: var(--text-subdued); }
-.rl-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--pad-sm); }
-.rl-head h2 { margin: 0; font: 700 24px/32px var(--font-body); text-transform: none; }
+/* Header: Aurebesh line 16px + 4px, title 32px + 8px, introduction, then 20px. The close button takes no room. */
+.rl-close { position: absolute; top: 16px; right: 16px; }
+.rl-head { margin-bottom: var(--pad-md); }
+.rl-aurebesh { margin: 0 0 var(--pad-3xs); font-family: var(--font-caption); font-size: 12px; line-height: 16px; height: 16px; white-space: nowrap; overflow: clip; overflow-clip-margin: 6px; color: var(--text-subdued); }
+.rl-head h2 { margin: 0 0 var(--pad-2xs); padding-right: 36px; font: 700 24px/32px var(--font-body); text-transform: none; }
 .rl-head h2:focus { outline: none; }
 .rl-intro { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
-.rl-body { display: flex; flex-direction: column; gap: var(--pad-sm); padding-top: var(--pad-sm); flex: 1 0 auto; }
-.rl-icon { display: inline-grid; place-items: center; flex: none; width: var(--target); height: var(--target); background: transparent; border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); color: var(--text-gold); font: 700 24px/1 var(--font-body); cursor: pointer; }
-@media (hover: hover) { .rl-icon:not(:disabled):hover { background: var(--interaction-hover-subtle); } }
-.rl-icon:active:not(:disabled) { background: var(--interaction-pressed-subtle); }
-.rl-icon:focus-visible, .rl-more:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
-.rl-icon:disabled { opacity: 0.4; cursor: default; }
-.rl-close { margin: calc(var(--pad-3xs) * -1) calc(var(--pad-3xs) * -1) 0 0; border-color: transparent; font-size: 28px; }
-.rl-values, .rl-section { display: flex; flex-direction: column; }
-.rl-section > h3 { margin: 0; padding: var(--pad-2xs) 0; font: 700 16px/24px var(--font-body); }
-.rl-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-sm); border-bottom: 1px solid var(--outline-navy); font-size: 16px; line-height: 24px; }
-.rl-value { min-height: 48px; }
-.rl-control { min-height: 52px; }
+.rl-body { display: flex; flex-direction: column; flex: 0 0 auto; }
+.rl-section { margin: 0 0 var(--pad-lg); }
+.rl-section > h3 { margin: 0 0 var(--pad-xs); font: 700 16px/24px var(--font-body); }
+/* Rows: no padding at the sides, 1px --outline-navy above the first row of a group and under every row */
+.rl-group { border-top: 1px solid var(--outline-navy); }
+.rl-row { box-sizing: border-box; display: flex; align-items: center; gap: var(--pad-sm); width: 100%; border-bottom: 1px solid var(--outline-navy); font-size: 16px; line-height: 24px; color: var(--text-default); }
+.rl-value { height: 48px; padding: 12px 0 11px; justify-content: space-between; }
+.rl-control { height: 52px; padding: 4px 0 3px; }
+.rl-toggle { min-height: 52px; padding: 8px 0 7px; cursor: pointer; justify-content: space-between; }
+.rl-toggle.has-help { height: auto; }
 .rl-row-label { flex: 1; min-width: 0; }
-.rl-stepper { display: inline-flex; align-items: center; gap: var(--pad-2xs); }
-.rl-stepper-value { min-width: 24px; text-align: center; font: 700 19px/28px var(--font-body); }
-.rl-switch { cursor: pointer; flex-direction: row; width: 100%; padding: 0; }
-.rl-switch input { order: 2; }
-.rl-row.field label { margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; }
-.rl-row.field input { width: 96px; min-height: var(--target); text-align: right; }
-.rl-more { display: flex; align-items: center; justify-content: space-between; min-height: var(--target); padding: 0; background: transparent; border: 0; border-bottom: 1px solid var(--outline-navy); color: var(--text-gold); font: 400 16px/24px var(--font-body); cursor: pointer; text-align: left; }
-.rl-chevron { width: 10px; height: 5px; border: solid var(--text-gold); border-width: 2px 2px 0 0; transform: rotate(135deg) translate(-1px, 1px); }
-.rl-more[aria-expanded="true"] .rl-chevron { transform: rotate(-45deg); }
-.rl-more-body { display: flex; flex-direction: column; }
-.rl-hint { margin: 0; font-size: 14px; line-height: 20px; color: var(--text-subdued); }
-.rl-notes { display: flex; flex-direction: column; gap: var(--pad-2xs); padding-top: var(--pad-2xs); }
-.rl-cond { margin: 0; }
-.rl-buttons { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); margin: auto calc(var(--pad-xl) * -1) 0; padding: var(--pad-sm) var(--pad-xl) var(--pad-xl); background: var(--surface-navy-lighter); }
+.rl-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rl-row-help { font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+.rl-toggle input { flex: none; margin: 0; }
+.rl-stepper { display: inline-flex; align-items: center; flex: none; }
+.rl-stepper-value { width: 24px; text-align: center; font: 700 16px/24px var(--font-body); font-variant-numeric: tabular-nums; }
+.rl-more { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; padding: 4px 0 3px; background: transparent; border: 0; border-bottom: 1px solid var(--outline-navy); color: var(--text-default); font: 400 16px/24px var(--font-body); text-align: left; cursor: pointer; }
+.rl-more .icon-button-face { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--text-gold); }
+.rl-more .icon-button-face::before { content: ""; position: absolute; width: 32px; height: 32px; border-radius: 50%; }
+@media (hover: hover) { .rl-more:hover .icon-button-face::before { background: var(--interaction-hover-subtle); } }
+.rl-more:active .icon-button-face::before { background: var(--interaction-pressed-subtle); }
+.rl-more:focus-visible { outline: none; }
+.rl-more:focus-visible .icon-button-face::before { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
+.rl-more-body { margin: 0 0 var(--pad-3xs); padding-left: var(--pad-xs); }
+.rl-dice-row { box-sizing: border-box; height: 44px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--outline-navy-subdued); font-size: 16px; line-height: 24px; }
+.rl-dice-row .rl-stepper { margin-right: 0; }
+.rl-more-body .field { margin: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: var(--pad-sm); border-bottom: 1px solid var(--outline-navy-subdued); }
+.rl-more-body .field label { margin: 0; font-size: 16px; line-height: 24px; font-weight: 400; }
+.rl-more-body .field input { width: 96px; min-height: var(--target); text-align: right; }
+.rl-hint { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+.rl-notes { display: flex; flex-direction: column; gap: var(--pad-3xs); padding-top: var(--pad-xs); }
+.rl-cond { margin: var(--pad-xs) 0; }
+.rl-buttons { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); margin: calc(var(--pad-xl) - var(--pad-lg)) calc(var(--pad-xl) * -1) 0; padding: 0 var(--pad-xl) var(--pad-xl); background: var(--surface-navy-lighter); }
 .rl-buttons .btn { width: 100%; }
-@media (max-width: 768px) { .rl-buttons { padding-bottom: var(--pad-xl); } }
 @media (max-height: 480px) { .rl-buttons { position: static; } }
 .rl-log { margin: 0; padding-left: 20px; font-size: 14px; line-height: 20px; color: var(--text-subdued); }
-.rl-dicerow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs); }
+/* Results use the same parts: 12px under the introduction, the dice row 12 above and 24 below */
+.rl-result .rl-head { margin-bottom: var(--pad-xs); }
+.rl-result .rl-buttons { margin-top: 12px; }
+.rl-after { margin-top: var(--pad-2xs); }
+.rl-readonly { margin-top: var(--pad-2xs); }
+.rl-paid { margin: calc(var(--pad-sm) * -1) 0 var(--pad-lg); }
+.rl-recent { margin-top: var(--pad-lg); }
+.rl-dicerow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-3xs); margin: var(--pad-xs) 0 var(--pad-lg); }
 .rl-die-flat { display: block; flex: none; }
-.rl-bonus { display: inline-flex; align-items: center; gap: var(--pad-2xs); }
+.rl-bonus { display: inline-flex; align-items: center; gap: var(--pad-3xs); }
 .rl-plus { font: 700 19px/28px var(--font-body); color: var(--text-default); }
-.rl-cream { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-2xs); background: var(--die-bonus-surface); border: 2px solid var(--die-bonus-outline); color: var(--die-bonus-number); font: 700 24px/32px var(--font-body); }
-.rl-box { padding: var(--pad-xs) var(--pad-sm); border: 1px solid; border-radius: var(--radius-xs); }
+.rl-cream { display: inline-grid; place-items: center; width: 34px; height: 34px; box-sizing: border-box; border-radius: var(--radius-2xs); background: var(--die-bonus-surface); border: 2px solid var(--die-bonus-outline); color: var(--die-bonus-number); font: 700 24px/32px var(--font-body); }
+.rl-box { margin: 0 0 var(--pad-lg); padding: var(--pad-xs) var(--pad-sm); border: 1px solid; border-radius: var(--radius-xs); }
 .rl-box p { margin: 0; font-size: 16px; line-height: 24px; }
-.rl-box-title { font: 700 19px/28px var(--font-body) !important; }
+.rl-box .rl-box-title { font: 700 19px/28px var(--font-body); }
 .rl-box.balance { background: var(--balance-surface); border-color: var(--balance-border); color: var(--balance-text); }
 .rl-box.despair { background: var(--despair-surface); border-color: var(--despair-outline); color: var(--despair-label); }
 .rl-box.dmg { background: var(--surface-navy-darker); border-color: var(--outline-navy); color: var(--text-default); }
+.rl-crit { margin: 0 0 var(--pad-lg); }
 .rl-crit h3 { margin: 0; font: 700 16px/24px var(--font-body); }
 .rl-crit p { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
-.rl-defiant { display: flex; flex-direction: column; gap: var(--pad-2xs); }
+.rl-defiant { margin: 0 0 var(--pad-sm); }
+.rl-defiant .rl-toggle { border-top: 1px solid var(--outline-navy); }
+.rl-defiant .rl-toggle { gap: var(--pad-2xs); }
+.rl-question { margin: 0 0 var(--pad-lg); }
+.rl-box:has(+ .rl-question) { margin-bottom: var(--pad-sm); }
 .radio-boxes .radio-box { max-width: none; }
 /* A skill, saving roll or trait that opens the roller */
 .roll-btn { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--pad-sm); width: 100%; min-height: 52px; padding: var(--pad-2xs) var(--pad-xs); cursor: pointer; color: inherit; font: inherit; border-radius: 4px; }

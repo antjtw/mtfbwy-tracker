@@ -36,6 +36,8 @@ export interface PathDieRow {
   abilityKey?: string;
   /** The die's own resource key */
   die: string;
+  /** How many d4 it adds */
+  count: number;
 }
 
 export interface PathDieSheet {
@@ -74,7 +76,7 @@ export function pathDiceRows(sheet: PathDieSheet, roll: PathRoll, state: { wpUse
     const pathId = die.key.replace(/^res:/, "");
     const feats = sheet.pathFeatures.filter((f) => f.pathId === pathId && covers(f, roll) && !(f.once && f.abilityKey && (state.spent?.[`ability:${f.abilityKey}`] ?? 0) > 0));
     if (!feats.length) {
-      rows.push({ id: `${die.key}:plain`, label, cost: 0, costWhen: "use", disabled: false, die: die.key });
+      rows.push({ id: `${die.key}:plain`, label, cost: 0, costWhen: "use", disabled: false, die: die.key, count: die.count });
       continue;
     }
     for (const f of feats) {
@@ -90,6 +92,7 @@ export function pathDiceRows(sheet: PathDieSheet, roll: PathRoll, state: { wpUse
         costWhen: f.costWhen,
         disabled: short,
         die: die.key,
+        count: die.count,
         ...(f.once && f.abilityKey ? { abilityKey: f.abilityKey } : {}),
       });
     }
