@@ -156,7 +156,10 @@ export interface Weapon {
   /** Range and type, as the player writes it: "Close, PHY" */
   kind: string;
   trait: Trait;
+  /** True from level 2 up. Kept as well as `level`, because other code still reads it. */
   proficient: boolean;
+  /** 0 untrained, 1 trained, 2 proficient, 3 expertise. Weapons saved before levels existed have none: proficient counts as 2, not proficient as 0. */
+  level?: 0 | 1 | 2 | 3;
   damage: string;
   /** Properties and rules text, e.g. "Reload 6, Powercell" */
   note?: string;

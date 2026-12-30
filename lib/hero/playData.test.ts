@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { attackModifier, parseDamage, sanitizeCredits, sanitizeInventory, sanitizeLoadout } from "./playData";
+import { attackModifier, parseDamage, sanitizeCredits, sanitizeInventory, sanitizeLoadout, sanitizeWeapon } from "./playData";
+import { weaponLevelName } from "./weaponLevel";
 import type { Trait } from "./types";
 
 describe("weapon damage", () => {
@@ -38,5 +39,25 @@ describe("inventory item ids", () => {
     const out = sanitizeInventory([{ id: "a", name: "Lightsaber", qty: 1, note: "", itemId: "lightsaber" }, { id: "b", name: "Thing", qty: 1, note: "", itemId: "<script>" }]);
     expect(out?.[0].itemId).toBe("lightsaber");
     expect(out?.[1].itemId).toBeUndefined();
+  });
+});
+
+describe("weapon levels", () => {
+  const traits = { STR: 2, AGI: 3, RES: 0, FOR: 0, INT: 0, PRE: 0 } as never;
+  const w = (extra: object) => ({ id: "1", name: "", kind: "", trait: "AGI" as const, proficient: false, damage: "", ...extra });
+  it("adds nothing, half (rounded down), all, or double the proficiency bonus", () => {
+    expect([0, 1, 2, 3].map((level) => attackModifier(w({ level }) as never, traits, 3))).toEqual([3, 4, 6, 9]);
+  });
+  it("names the four levels", () => {
+    expect([0, 1, 2, 3].map(weaponLevelName)).toEqual([null, "Trained", "Proficient", "Expertise"]);
+  });
+  it("rolls a weapon saved without a level exactly as before", () => {
+    expect(attackModifier(w({ proficient: true }) as never, traits, 3)).toBe(6);
+    expect(attackModifier(w({ proficient: false }) as never, traits, 3)).toBe(3);
+  });
+  it("keeps a saved level and proficient with it, and rejects one outside 0 to 3", () => {
+    expect(sanitizeWeapon({ trait: "AGI", level: 1, proficient: true, damage: "1d6" })).toMatchObject({ level: 1, proficient: false });
+    expect(sanitizeWeapon({ trait: "AGI", level: 3 })).toMatchObject({ level: 3, proficient: true });
+    for (const bad of [4, -1, 1.5, "2", null]) expect(sanitizeWeapon({ trait: "AGI", level: bad })).toBeNull();
   });
 });

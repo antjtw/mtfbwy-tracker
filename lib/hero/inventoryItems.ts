@@ -1,4 +1,5 @@
 import { ARMOUR, TOOLS, WEAPONS, tierLabel, type ArmourItem, type ToolItem, type WeaponItem } from "./data/itemSource";
+import { weaponLevel, weaponLevelName } from "./weaponLevel";
 import { weaponToLoadout } from "./equipment";
 import { isProficient } from "./proficiency";
 import type { InventoryItem, Weapon } from "./types";
@@ -32,6 +33,8 @@ export interface ItemEntry {
   /** Worn armour that comes with the career: it can't be taken off */
   fixed?: boolean;
   proficient?: boolean;
+  /** The weapon's level (0 to 3): the Inventory tags it with that name */
+  level?: number;
   /** Extra facts to show as tags, e.g. the storage a starter pack adds */
   extra?: string[];
   description?: string;
@@ -66,7 +69,7 @@ export function carriedEntries({ loadout, armour, shield, inventory, weaponProfi
   loadout.forEach((w, slot) => {
     if (slot === 0 || !w.name.trim()) return;
     const card = findWeapon(w.name, w.id);
-    out.push({ key: `slot-${slot}`, origin: "loadout", name: w.name, qty: 1, note: w.kind, category: "Weapon", weapon: card, slot, equipped: true, proficient: w.proficient, description: card?.description });
+    out.push({ key: `slot-${slot}`, origin: "loadout", name: w.name, qty: 1, note: w.kind, category: "Weapon", weapon: card, slot, equipped: true, proficient: w.proficient, level: weaponLevel(w), description: card?.description });
   });
   if (armour) {
     const a = findArmour("", armour.id);
@@ -92,7 +95,7 @@ export function carriedEntries({ loadout, armour, shield, inventory, weaponProfi
       armour: a,
       tool: t,
       ...(w || a ? { equipped: false } : {}),
-      ...(w ? { proficient: isProficient(w, weaponProficiencies) } : {}),
+      ...(w ? { proficient: isProficient(w, weaponProficiencies), level: isProficient(w, weaponProficiencies) ? 2 : 0 } : {}),
       description: w?.description ?? a?.description ?? t?.description,
     });
   }
@@ -103,7 +106,8 @@ export function carriedEntries({ loadout, armour, shield, inventory, weaponProfi
 export function entryTags(e: ItemEntry): string[] {
   const tags: string[] = [e.category];
   if (e.equipped !== undefined) tags.push(e.equipped ? "Equipped" : "Not equipped");
-  if (e.proficient) tags.push("Proficient");
+  const levelName = e.level !== undefined ? weaponLevelName(e.level) : e.proficient ? "Proficient" : null;
+  if (levelName) tags.push(levelName);
   if (e.weapon) {
     const w = e.weapon;
     tags.push(tierLabel(w.tier), `${w.damage} ${w.damageType}`, w.distance, w.trait, w.burden, ...w.properties);

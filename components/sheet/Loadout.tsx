@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { loadoutCard } from "@/lib/hero/loadoutCard";
 import { attackModifier, parseDamage } from "@/lib/hero/playData";
+import { weaponLevel } from "@/lib/hero/weaponLevel";
+import { TIER_LABEL } from "./SkillTier";
 import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
 import type { RollAsk } from "./StatsTab";
 import { sign } from "./parts";
@@ -81,10 +83,13 @@ function WeaponForm({ w, slot, onChange }: { w: Weapon; slot: string; onChange: 
           {TRAITS.map((t) => <option key={t} value={t}>{TRAIT_NAMES[t]} ({t})</option>)}
         </select>
       </div>
-      <label className="switch">
-        <input type="checkbox" role="switch" checked={w.proficient} onChange={(e) => onChange({ ...w, proficient: e.target.checked })} />
-        <span>Proficient (adds your proficiency bonus)</span>
-      </label>
+      <div className="field">
+        <label htmlFor={`${w.id}-level`}>Proficiency</label>
+        <p className="hint" id={`${w.id}-level-hint`}>Adds to your roll to hit, not to damage.</p>
+        <select id={`${w.id}-level`} aria-describedby={`${w.id}-level-hint`} value={weaponLevel(w)} onChange={(e) => { const level = Number(e.target.value) as 0 | 1 | 2 | 3; onChange({ ...w, level, proficient: level >= 2 }); }}>
+          {TIER_LABEL.slice(0, 4).map((l, i) => <option key={l} value={i}>{l}</option>)}
+        </select>
+      </div>
       <div className={`field ${bad ? "error" : ""}`}>
         <label htmlFor={`${w.id}-dmg`}>Damage</label>
         <p className="hint">Dice and a flat bonus, for example 1d6+1 or 2d6. A plain number is flat damage.</p>

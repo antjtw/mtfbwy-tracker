@@ -1,4 +1,5 @@
 import { halfLanguages, isHalfHuman, otherHalfOf, speciesOf, speciesFeaturesOf } from "./halfHuman";
+import { weaponLevel } from "./weaponLevel";
 import { effectRows, noteRows, type EffectRow } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
@@ -334,7 +335,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       const saved = hero.play?.loadout?.[i];
       const card = saved ? weaponById(saved.id) : undefined;
       // A weapon from the item list becomes proficient when the Hero gains the proficiency; a player's own tick is kept
-      if (saved && card && !saved.proficient && isProficient(card, d.weaponProficiencies)) return { ...saved, proficient: true };
+      if (saved && card && weaponLevel(saved) < 2 && isProficient(card, d.weaponProficiencies)) return { ...saved, proficient: true, level: 2 };
       if (i === 0) {
         // Features that change the unarmed attack (Shon-Ju, Living Weapon) apply while the player hasn't edited it
         const untouched = !saved || (saved.id === "slot0" && saved.name === "Unarmed" && saved.trait === "STR" && ["", "1"].includes(saved.damage));
