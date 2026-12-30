@@ -9,6 +9,8 @@ import { IconButton } from "@/components/ui/IconButton";
 import { costSentence, markPathCost, pathCostOwed, pathDiceRows, type PathDieRow, type PathDieSheet, type PathRoll } from "@/lib/hero/pathDice";
 import { TRAITS, TRAIT_NAMES } from "@/lib/hero/types";
 import type { DiceStage, DieSpec } from "./diceStage";
+import { sendLocalFeedEvent } from "@/lib/feedEvent";
+import { wordsFor, type Change, type Fact } from "@/lib/feedWords";
 import { CreamDie, D20Flat, DieFlat, IconStepper } from "./rollerParts";
 
 /*
@@ -86,6 +88,8 @@ interface Props {
   /** Marks a once-per-rest use on the ability (Targeted navigator). Resolves false if it couldn't be saved. */
   markUse?: (abilityKey: string) => Promise<boolean>;
   defiant?: DefiantOffer | null;
+  /** The Hero is in a current adventure: its rolls are told to the feed. Left out, nothing is sent. */
+  feed?: { adventureId: string; name: string; avatar: string | null };
 }
 
 const sign = (n: number) => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
@@ -127,7 +131,7 @@ interface TotalResult {
 const DAMAGE_INTRO = "Roll your weapon’s damage. Add anything else that applies before you roll.";
 const FREE_RIGHT = 400; // the dice settle clear of the result: 360px wide, 20px from the edge, and some air
 
-export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair, readOnly = false, pathSheet, dying = false, spent, markUse, defiant = null }: Props) {
+export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair, readOnly = false, pathSheet, dying = false, spent, markUse, defiant = null, feed }: Props) {
   const [open, setOpen] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [panel, setPanel] = useState<Panel>("configure");
@@ -173,6 +177,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const lockUntil = useRef(0);
   const appliedRef = useRef(false);
   const rollId = useRef("");
+  const feedStep = useRef({ key: "", n: 0 });
+  const changeRef = useRef<Change>({});
   const input = useRef<{ balance: number; despair: number; modifier: number; advantage: number[]; disadvantage: number[] } | null>(null);
   const defiantUsedHere = useRef(false);
   const committed = useRef<{ rows: PathDieRow[]; on: Record<string, boolean> }>({ rows: [], on: {} });
@@ -293,6 +299,14 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     } else finishRoll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rolling]);
+
+  // The feed sits above the floating dice button until the dialogue (or the dice) take its place
+  useEffect(() => {
+    document.documentElement.dataset.roller = open || rolling ? "open" : "";
+    return () => {
+      delete document.documentElement.dataset.roller;
+    };
+  }, [open, rolling]);
 
   // Focus: Roll on a configure panel (a held key is ignored), the title on every other panel
   useEffect(() => {
@@ -416,6 +430,27 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const crit = dmgSpec ? criticalDamage(dmgSpec, dmgCrit) : null;
 
   /** The Roll button on a configure or damage panel */
+  /** Tells the feed about this roll: at once here, and to everyone else through the server. Each call for one roll is the next step. */
+  function emit(make: (hero: { name: string; owner: string }) => Fact, key = rollId.current) {
+    if (!feed || readOnly || !key) return;
+    const st = feedStep.current;
+    if (st.key !== key) feedStep.current = { key, n: 0 };
+    const step = ++feedStep.current.n;
+    const fact = make({ name: feed.name, owner: "self" });
+    const w = wordsFor(fact, "self");
+    sendLocalFeedEvent({ key, step, title: w.title, body: w.body, avatar: feed.avatar });
+    void fetch("/api/feed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ characterId, key, step, fact: JSON.parse(JSON.stringify(fact, (k, v) => (k === "owner" ? undefined : v))) }), keepalive: true }).catch(() => undefined);
+  }
+  const whatOf = () => {
+    const r = req;
+    if (!r) return "custom";
+    if (r.kind === "attack") return "attack";
+    if (r.kind === "saving") return `${r.label.replace(/\s*saving( throw)?s?$/i, "")} saving`;
+    return r.label.replace(/\s*modifier$/i, "");
+  };
+  const critOf = (o: RollOutcome) => (o.pending ? undefined : o.kind === "major_critical_failure" ? ("failure" as const) : o.kind === "minor_critical_success" ? ("minor" as const) : o.kind === "major_critical_success" ? ("major" as const) : undefined);
+  const landedFact = (o: RollOutcome, defiantOn = false) => (hero: { name: string; owner: string }): Fact => ({ kind: "roll_landed", hero, what: whatOf(), tone: o.tone, total: o.total, crit: critOf(o), die: o.balance, defiant: defiantOn || undefined });
+
   async function doRoll() {
     if (busy.current || rolling || loadingDice || locked() || !req) return;
     committed.current = { rows: pathRows, on: { ...pathOn } };
@@ -463,6 +498,12 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       fadeLater();
       setOpen(true);
       go(isDamagePanel && mode !== "die" ? "damage-result" : "total");
+      if (isDie) emit((hero) => ({ kind: "path_die", hero, name: req.label.replace(/\s*die$/i, ""), amount: sum }));
+      else if (isDamagePanel) emit((hero) => ({ kind: "damage", hero, amount: sum, weapon: name, crit: dmgCrit === "none" ? undefined : dmgCrit }));
+      else {
+        const counts = extrasChosen.reduce<Record<string, number>>((m, o) => ({ ...m, [o.key]: (m[o.key] ?? 0) + 1 }), {});
+        emit((hero) => ({ kind: "other_dice", hero, dice: Object.entries(counts).map(([k, n]) => `${n}${k}`).join(" + ") || "dice", total: sum }));
+      }
       return;
     }
 
@@ -504,6 +545,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     fadeLater();
     setOpen(true);
     go("result");
+    emit(landedFact(out));
   }
 
   /** The path die rows that were switched on when the roll was made */
@@ -534,6 +576,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     const owed = pathCostOwed(committed.current.rows, committed.current.on, out.success);
     const w = applyWillpower(wp.current.used, wp.current.max, out, wp.current.max > 0 ? owed : 0);
     const wpDelta = w.marked - wp.current.used;
+    changeRef.current = { willpower: wp.current.max === 0 || !w.changed ? undefined : out.effects.willpower.op === "clear" && out.effects.willpower.amount === "all" ? "all" : wpDelta, despair: out.effects.gmDespair || undefined, freeMove: out.effects.gmFreeMove, focusToGM: out.effects.focusToGM };
     let despairNote = "";
     if (out.effects.gmDespair > 0) {
       const res = await addDespair({ characterId, rollId: rollId.current, delta: out.effects.gmDespair, balance: out.balance, despair: out.despair, modifier: mod, penalty, kind: out.kind, wpDelta });
@@ -607,10 +650,12 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     try {
       const ok = await applyRoll(settled);
       if (!ok) return;
+      emit((hero) => ({ kind: "roll_settled", hero, what: whatOf(), tone: settled.tone, total: settled.total, crit: critOf(settled), die: settled.balance, defiant: defiantUsedHere.current || undefined, success: settled.success, change: changeRef.current }));
       if (settled.kind === "major_critical_failure") {
         const v = await throwThese([{ type: "d20", look: "cream" } as DieSpec], [20]);
         setD20(v[0]);
         setLog((l) => [`Critical failure d20: ${v[0]}`, ...l].slice(0, 6));
+        emit((hero) => ({ kind: "crit_outcome", hero, roll: v[0] }), `${rollId.current}:d20`);
         fadeLater();
         setOpen(true);
         go("outcome");
@@ -632,6 +677,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   function disregard() {
     if (busy.current || locked()) return;
     if (defiantUsedHere.current && defiant) defiant.giveBack();
+    if (panel === "result" && roll && !appliedRef.current) emit((hero) => ({ kind: "roll_disregarded", hero, what: whatOf(), tone: roll.tone, total: roll.total, crit: critOf(roll), die: roll.balance, defiant: defiantUsedHere.current || undefined }));
     setMessage("Roll disregarded");
     finishRoll();
   }
@@ -649,7 +695,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     defiantUsedHere.current = true;
     const v = 1 + Math.floor(Math.random() * 4);
     setDefiantD4(v);
-    setRoll(resolveWithExtras(input.current, [...pathVals, v]));
+    const withD4 = resolveWithExtras(input.current, [...pathVals, v]);
+    setRoll(withD4);
+    emit(landedFact(withD4, true));
     setAnswer(null); // the new total may change the answer
     setAnswerError("");
   }

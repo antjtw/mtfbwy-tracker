@@ -40,7 +40,7 @@ export default async function TrackerPage({
               <CharacterSheet
                 initial={theirs.character}
                 despair={despair}
-                pool={pool ? { key: pool.adventureId, label: pool.title } : undefined}
+                pool={pool ? { key: pool.adventureId, label: pool.title, live: pool.current } : undefined}
                 playerName={theirs.ownerName}
                 sheet={buildSheet(theirs.hero, cards)}
                 conditions={ruleConditions()}
@@ -72,7 +72,7 @@ export default async function TrackerPage({
     return (
       <main id="main">
         <div className="col wide cs-page">
-          <CharacterSheet initial={ch} despair={despair} pool={pool ? { key: pool.adventureId, label: pool.title } : undefined} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
+          <CharacterSheet initial={ch} despair={despair} pool={pool ? { key: pool.adventureId, label: pool.title, live: pool.current } : undefined} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
           {back}
         </div>
       </main>

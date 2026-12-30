@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ConditionNotice, CharacterBuild, WillpowerPenalty } from "@/components/Tracker";
 import { DespairChip, usePolledDespair } from "@/components/Despair";
 import { RollerDrawer, type RollRequest } from "@/components/roller/RollerDrawer";
+import { NotificationFeed } from "@/components/sheet/NotificationFeed";
 import { SlotGrid } from "@/components/SlotGrid";
 import { SyncBadge, usePolledCharacters } from "@/components/usePolledCharacters";
 import { DAMAGE_SEVERITIES, applyDamage } from "@/lib/damage";
@@ -46,7 +47,7 @@ const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 const SAVE_ORDER = ["STR", "AGI", "RES", "FOR", "INT", "PRE"] as const;
 
-export function CharacterSheet({ initial, despair, sheet, conditions, readOnly = false, readerNote, pool: shared }: { /** The adventure whose Despair this Hero feeds, when it is in one */ pool?: { key: string; label: string }; initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[]; /** Someone reading another player's sheet: nothing they do here is saved, and the edit and rest links are left out */ readOnly?: boolean; readerNote?: string }) {
+export function CharacterSheet({ initial, despair, sheet, conditions, readOnly = false, readerNote, pool: shared }: { /** The adventure whose Despair this Hero feeds, when it is in one */ pool?: { key: string; label: string; /** The adventure is the Hero's current one: the feed is on */ live?: boolean }; initial: Character; despair: Record<string, number>; playerName: string; sheet: Sheet; conditions: RuleCondition[]; /** Someone reading another player's sheet: nothing they do here is saved, and the edit and rest links are left out */ readOnly?: boolean; readerNote?: string }) {
   const { chars, patch, sync } = usePolledCharacters([initial], `/api/characters/${initial.id}`, 2000, readOnly);
   const ch = chars[0] ?? initial;
   const pool = shared?.key ?? despairPool(ch);
@@ -370,7 +371,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <NotificationFeed adventureId={shared?.live ? shared.key : null} />
+      <RollerDrawer feed={shared?.live && !readOnly ? { adventureId: shared.key, name: ch.name, avatar: sheet.portrait ?? null } : undefined} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );
