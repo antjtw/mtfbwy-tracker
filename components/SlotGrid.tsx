@@ -14,7 +14,7 @@ interface Props {
 }
 
 /** Penalty printed in slot i (0-based): none for the first six, then -2, -4 ... -12. */
-const penaltyFor = (i: number) => (i >= 6 ? `-${(i - 5) * 2}` : null);
+const penaltyFor = (i: number) => (i >= 6 ? `\u2212${(i - 5) * 2}` : null);
 
 /** 12 slots: filled = used, gold outline = available, navy outline = locked (beyond max). */
 export function SlotGrid({ max, used, label, onChange, mini, penalties, onlyMax }: Props) {
