@@ -112,6 +112,12 @@ describe("a Hero changes", () => {
     expect(text(wordsFor({ kind: "fury_ends", hero: vez, why: "rest" }, null))).toBe("It ended with the rest.");
     expect(text(wordsFor({ kind: "fury_ends", hero: vez, why: "chose" }, null))).toBe("They chose to end it.");
   });
+  it("a damage level, and Willpower ticked by hand", () => {
+    expect(they({ kind: "damage_taken", hero: tristan, slots: 3, left: 4, level: "severe" })).toBe("Tristan Topaz took severe damage. They marked 3 Hit Point slots. They have 4 left.");
+    expect(they({ kind: "willpower_marked", hero: tristan, slots: 3, left: 4 })).toBe("Tristan Topaz marked Willpower. They marked 3 Willpower slots. They have 4 left.");
+    expect(they({ kind: "willpower_cleared", hero: tristan, slots: 1 })).toBe("Tristan Topaz cleared Willpower. They cleared 1 Willpower slot.");
+    expect(you({ kind: "willpower_marked", hero: { ...tristan, owner: ME }, slots: 1 })).toBe("You marked Willpower. You marked 1 Willpower slot.");
+  });
   it("damage and healing", () => {
     expect(they({ kind: "damage_taken", hero: tristan, slots: 2, left: 3 })).toBe("Tristan Topaz took damage. They marked 2 Hit Point slots. They have 3 left.");
     expect(text(wordsFor({ kind: "damage_taken", hero: tristan, slots: 2 }, null))).toBe("They marked **2 Hit Point slots**.");

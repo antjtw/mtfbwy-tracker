@@ -111,12 +111,12 @@ export async function logHeroEvent(who: HeroWho, fact: WithoutHero<Fact>, run: R
   await logAdventure(pool.adventureId, who.owner, "event", { key: `ev-${randomUUID()}`, step: 1, fact, hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar }, run);
 }
 
-/** A Hit Point change. Written as it happens; the feed joins a run of ticks into one event when it is read. */
-export async function logVitals(who: HeroWho, from: number, to: number, max: number, run: Run = withDatabase): Promise<void> {
+/** A Hit Point or Willpower change ticked by hand. Written as it happens; the feed joins a run of ticks into one event when it is read. */
+export async function logVitals(who: HeroWho, from: number, to: number, max: number, field: "hp_used" | "wp_used" = "hp_used", level?: string, run: Run = withDatabase): Promise<void> {
   if (from === to) return;
   const pool = await groupStore().poolForHero(who.heroId).catch(() => null);
   if (!pool?.current) return;
-  await logAdventure(pool.adventureId, who.owner, "vitals", { hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar, field: "hp_used", from, to, max }, run);
+  await logAdventure(pool.adventureId, who.owner, "vitals", { hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar, field, from, to, max, ...(level ? { level } : {}) }, run);
 }
 
 const RUN_GAP_MS = 1500;
@@ -128,12 +128,12 @@ const RUN_GAP_MS = 1500;
  */
 export function joinVitals(rows: Row[], now: number, hold: boolean): Row[] {
   const t = (r: Row) => new Date(r.at).getTime();
-  const hero = (r: Row) => (r.kind === "vitals" ? (r.data?.hero as { id?: string } | undefined)?.id : undefined);
+  const hero = (r: Row) => (r.kind === "vitals" ? `${(r.data?.hero as { id?: string } | undefined)?.id}:${r.data?.field ?? "hp_used"}` : undefined);
   const out: Row[] = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const id = hero(r);
-    if (!id) {
+    if (!id || id.startsWith("undefined")) {
       out.push(r);
       continue;
     }
@@ -146,7 +146,7 @@ export function joinVitals(rows: Row[], now: number, hold: boolean): Row[] {
       else break;
     }
     if (hold && !next && now - t(r) < RUN_GAP_MS) break;
-    out.push({ ...r, kind: "vitals-run", data: { ...r.data, from: start.data.from, to: r.data.to, firstId: Number(start.id) } });
+    out.push({ ...r, kind: "vitals-run", data: { ...r.data, from: start.data.from, to: r.data.to, firstId: Number(start.id), level: start === r ? r.data.level : undefined } });
   }
   return out;
 }
@@ -170,7 +170,12 @@ export function present(r: Row, viewer: string, names: boolean): FeedEvent | nul
     const to = Number(d.to);
     if (!Number.isFinite(from) || !Number.isFinite(to) || from === to) return null;
     const hero = { name: h?.name ?? "A Hero", owner: h?.owner ?? null };
-    const fact: Fact = to > from ? { kind: "damage_taken", hero, slots: to - from, left: Math.max(0, Number(d.max) - to) } : { kind: "healed", hero, slots: from - to };
+    const left = Math.max(0, Number(d.max) - to);
+    const level = oneOf(d.level, ["minor", "major", "severe", "massive"] as const);
+    const fact: Fact =
+      d.field === "wp_used"
+        ? to > from ? { kind: "willpower_marked", hero, slots: to - from, left } : { kind: "willpower_cleared", hero, slots: from - to }
+        : to > from ? { kind: "damage_taken", hero, slots: to - from, left, level } : { kind: "healed", hero, slots: from - to };
     const w = wordsFor(fact, viewer, { names });
     // Slots you tick by hand on your own sheet send you nothing, because you just did it. Everyone else is still told.
     return { ...base, key: `vit-${d.firstId ?? r.id}`, step: 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: !(h?.owner && h.owner === viewer) };
@@ -179,7 +184,7 @@ export function present(r: Row, viewer: string, names: boolean): FeedEvent | nul
     const h = d.hero as { name?: string; owner?: string } | undefined;
     const fact = { ...(d.fact as object), hero: { name: h?.name ?? "A Hero", owner: h?.owner ?? null } } as Fact;
     const w = wordsFor(fact, viewer, { names });
-    return { ...base, key: d.key, step: Number(d.step) || 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: true };
+    return { ...base, key: d.key, step: Number(d.step) || 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: !(h?.owner && h.owner === viewer) };
   }
   const text = typeof d.text === "string" ? (r.kind === "roll" ? `${d.name ?? "A Hero"}: ${d.text}` : d.text) : null;
   if (!text) return null;

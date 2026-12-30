@@ -34,7 +34,9 @@ Events are stored as facts, never words, in `v2.adventure_log` (the table from t
 | A condition begins or ends, and Dying begins or ends | `app/api/heroes/[id]/sheet/route.ts` |
 | Hit Points marked or cleared | `app/api/characters/[id]/route.ts` |
 
-Hit Point ticks are written as they happen and joined when the feed is read (`joinVitals` in `lib/groups/feed.ts`): ticks within 1.5 seconds of each other are one event, a tick put back is nothing, and a run that may still go on is held back, with everything after it, until it is 1.5 seconds old. The person who ticked is not told; everyone else is. Willpower and Armour slots are never logged.
+Hit Point ticks are written as they happen and joined when the feed is read (`joinVitals` in `lib/groups/feed.ts`): ticks within 1.5 seconds of each other are one event, a tick put back is nothing, and a run that may still go on is held back, with everything after it, until it is 1.5 seconds old. Willpower ticked by hand is joined the same way ("marked Willpower, marked 3 Willpower slots, 4 left"); Willpower a roll changes is part of the roll and is sent quiet. A damage level pressed on the sheet names the hit ("took severe damage"); a run of several hits shows just the slots. Armour slots are never logged.
+
+**Your own changes.** Ant, 30 December: you do not need to see your own changes after the fact. Everything you do is logged, but only other people's sheets show it. The one exception is your own roll, which shows at once from your browser ("You made an attack roll"), so you see the result of pressing the button. The tabletop feed (later) shows everything, yours included.
 
 ## Not built yet
 

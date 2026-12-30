@@ -54,10 +54,13 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
 
   const updated = await store.update(current.id, patch);
-  // Hit Points ticked on the sheet go to the adventure's feed. Willpower and Armour slots never do.
-  if (access.userId && patch.hp_used !== undefined && patch.hp_used !== current.hp_used) {
+  // Hit Points and Willpower ticked on the sheet go to the adventure's feed (Armour never does). Willpower a roll changes is part of the roll, so
+  // the roller sends it quiet. A damage level pressed on the sheet comes with its name.
+  const field = patch.hp_used !== undefined && patch.hp_used !== current.hp_used ? "hp_used" : patch.wp_used !== undefined && patch.wp_used !== current.wp_used && body.quiet !== true ? "wp_used" : null;
+  if (access.userId && field) {
     const hero = await store.hero(id).catch(() => null);
-    await logVitals({ heroId: id, owner: access.userId, name: current.name, avatar: portraitOf(hero?.identity?.portrait) }, current.hp_used, patch.hp_used, patch.hp_max ?? current.hp_max);
+    const t = field === "hp_used" ? "hp" : "wp";
+    await logVitals({ heroId: id, owner: access.userId, name: current.name, avatar: portraitOf(hero?.identity?.portrait) }, current[field], patch[field] as number, patch[`${t}_max`] ?? current[`${t}_max`], field, typeof body.level === "string" ? body.level : undefined);
   }
   return NextResponse.json(updated);
 }

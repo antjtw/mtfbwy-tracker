@@ -82,3 +82,28 @@ describe("Hit Point ticks", () => {
     expect(words(out, "acct-me")[0]).toMatchObject({ title: "You recovered", notify: false });
   });
 });
+
+describe("what the owner is told, and Willpower ticks", () => {
+  const T0 = Date.parse("2026-12-30T10:00:00Z");
+  const v = (id: number, ms: number, from: number, to: number, extra: object = {}): Row => ({ id, at: new Date(T0 + ms).toISOString(), kind: "vitals", data: { hero: { id: "h1", name: "Dago Lomek", owner: "acct-me" }, avatar: null, field: "hp_used", from, to, max: 8, ...extra } });
+  it("a damage level names the hit when it was one press", () => {
+    const [e] = joinVitals([v(1, 0, 0, 3, { level: "severe" })], T0 + 9000, true).map((r) => present(r, "x", false));
+    expect(e!.title).toBe("Dago Lomek took severe damage");
+    const two = joinVitals([v(1, 0, 0, 1, { level: "minor" }), v(2, 300, 1, 4, { level: "severe" })], T0 + 9000, true).map((r) => present(r, "x", false));
+    expect(two[0]!.title).toBe("Dago Lomek took damage");
+  });
+  it("Willpower ticks are joined apart from Hit Points", () => {
+    const rows = [v(1, 0, 0, 1), v(2, 200, 0, 1, { field: "wp_used" }), v(3, 400, 1, 2, { field: "wp_used" })];
+    const out = joinVitals(rows, T0 + 9000, true).map((r) => present(r, "x", false));
+    expect(out.map((e) => e!.title)).toEqual(["Dago Lomek took damage", "Dago Lomek marked Willpower"]);
+    expect(out[1]!.body.map((p) => p.text).join("")).toBe("They marked 2 Willpower slots. They have 6 left.");
+  });
+  it("the owner is not told afterwards about their own rolls and changes, but the log keeps them", () => {
+    const roll = { id: 7, at: "2026-12-30T10:00:00Z", kind: "roll", data: { key: "r1", step: 1, hero: { name: "Dago", owner: "acct-me" }, fact: { kind: "roll_landed", what: "attack", tone: "balance", total: 5 } } };
+    expect(present(roll, "acct-me", false)).toMatchObject({ notify: false, title: "You made an attack roll" });
+    expect(present(roll, "other", false)?.notify).toBe(true);
+    const ev = { ...roll, kind: "event", data: { key: "e1", step: 1, hero: { name: "Dago", owner: "acct-me" }, fact: { kind: "fury_begins" } } };
+    expect(present(ev, "acct-me", false)).toMatchObject({ notify: false, title: "You have entered Fury!" });
+    expect(present(ev, "other", false)?.notify).toBe(true);
+  });
+});

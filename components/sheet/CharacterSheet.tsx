@@ -106,7 +106,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     if (r.marked === 0) return setDamageMsg(ch.hp_max === 0 ? "No hit point slots are unlocked." : "No hit points left to mark.");
     buzz(true);
     setFlash((n) => n + 1);
-    patch(ch.id, { hp_used: r.used });
+    patch(ch.id, { hp_used: r.used }, { level: severity });
     setDamageMsg(`${r.marked} hit ${r.marked === 1 ? "point" : "points"} marked; ${r.remaining} remaining.`);
   };
 
@@ -372,7 +372,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
       <SyncBadge sync={sync} />
       <NotificationFeed adventureId={shared?.live ? shared.key : null} />
-      <RollerDrawer feed={shared?.live && !readOnly ? { adventureId: shared.key, name: ch.name, avatar: sheet.portrait ?? null } : undefined} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1, true)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer feed={shared?.live && !readOnly ? { adventureId: shared.key, name: ch.name, avatar: sheet.portrait ?? null } : undefined} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1, true)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n }, { quiet: true })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );

@@ -43,7 +43,9 @@ export type Fact =
   // A Hero changes
   | { kind: "fury_begins"; hero: Person; willpower?: number }
   | { kind: "fury_ends"; hero: Person; why: "hit_points" | "rest" | "chose" }
-  | { kind: "damage_taken"; hero: Person; slots: number; left?: number }
+  | { kind: "damage_taken"; hero: Person; slots: number; left?: number; level?: "minor" | "major" | "severe" | "massive" }
+  | { kind: "willpower_marked"; hero: Person; slots: number; left?: number }
+  | { kind: "willpower_cleared"; hero: Person; slots: number }
   | { kind: "healed"; hero: Person; slots: number }
   | { kind: "healed_by"; healer: Person; hero: Person; slots: number }
   | { kind: "dying"; hero: Person }
@@ -202,7 +204,16 @@ export function wordsFor(fact: Fact, viewer: string | null, opts: Options = {}):
     case "damage_taken": {
       const you = isYou(fact.hero);
       const left = fact.left === undefined ? "" : ` ${you ? "You" : "They"} have ${fact.left} left.`;
-      return w(`${you ? "You" : fact.hero.name} took damage`, `${you ? "You" : "They"} marked **${slots(fact.slots, "Hit Point")}**.${left}`);
+      return w(`${you ? "You" : fact.hero.name} took ${fact.level ? `${fact.level} ` : ""}damage`, `${you ? "You" : "They"} marked **${slots(fact.slots, "Hit Point")}**.${left}`);
+    }
+    case "willpower_marked": {
+      const you = isYou(fact.hero);
+      const left = fact.left === undefined ? "" : ` ${you ? "You" : "They"} have ${fact.left} left.`;
+      return w(`${you ? "You" : fact.hero.name} marked Willpower`, `${you ? "You" : "They"} marked **${slots(fact.slots, "Willpower")}**.${left}`);
+    }
+    case "willpower_cleared": {
+      const you = isYou(fact.hero);
+      return w(`${you ? "You" : fact.hero.name} cleared Willpower`, `${you ? "You" : "They"} cleared **${slots(fact.slots, "Willpower")}**.`);
     }
     case "healed": {
       const you = isYou(fact.hero);
