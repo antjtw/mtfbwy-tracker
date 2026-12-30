@@ -140,7 +140,9 @@ export function applyWillpower(marked: number, max: number, outcome: SettledRoll
   const w = outcome.effects.willpower;
   // One final number: the result's own change and any path die cost together. Clear 1 and mark 1 is no change; "clear all" ends at none marked.
   const own = w.op === "clear" ? (w.amount === "all" ? null : -w.amount) : w.op === "mark" ? (w.amount as number) : 0;
-  const next = own === null ? 0 : Math.max(0, Math.min(max, marked + own + extraMark));
+  // The result changes the count first (never below none), then the cost is marked on what is left
+  const first = own === null ? 0 : Math.max(0, Math.min(max, marked + own));
+  const next = own === null ? 0 : Math.max(0, Math.min(max, first + extraMark)); // clear all ends at none
   return { marked: next, exhausted: max > 0 && next >= max, changed: next !== marked };
 }
 

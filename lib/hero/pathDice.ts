@@ -126,7 +126,8 @@ export function costSentence(rows: readonly PathDieRow[], on: Record<string, boo
 
 /** The Willpower marked once the result is left, as one number: the result's own change (clear or mark) and the path cost together. "Clear all" ends at none marked. */
 export function willpowerAfter(used: number, max: number, change: { clear?: number | "all"; mark?: number }, pathCost: number): number {
-  if (change.clear === "all") return 0;
+  if (change.clear === "all") return 0; // a major critical success ends at none marked, as the rules say
   const clear = change.clear ?? 0;
-  return Math.max(0, Math.min(max, used - clear + (change.mark ?? 0) + pathCost));
+  const first = Math.max(0, Math.min(max, used - clear + (change.mark ?? 0)));
+  return Math.max(0, Math.min(max, first + pathCost));
 }
