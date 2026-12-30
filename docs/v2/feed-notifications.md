@@ -29,6 +29,7 @@ Events are stored as facts, never words, in `v2.adventure_log` (the table from t
 | Event | Where it is seen to change |
 |---|---|
 | Fury begins, Fury ends (chosen, or by a rest) | `app/api/heroes/[id]/play/route.ts` |
+| A path die's cost marked when a damage roll is finished (the damage notification gains ", marking 1 Willpower slot") | the roller |
 | A limited feature used, with the uses left (a use that belongs to a roll is sent quiet, so it is not told twice) | same |
 | A condition begins or ends, and Dying begins or ends | `app/api/heroes/[id]/sheet/route.ts` |
 | Hit Points marked or cleared | `app/api/characters/[id]/route.ts` |
@@ -43,7 +44,7 @@ Hit Point ticks are written as they happen and joined when the feed is read (`jo
 - Anything from the GM or an adversary (attacks, Despair, rests, Countdowns, maps). Adversaries do not exist on this branch. The words exist and are tested.
 - "Fury ends because the last Hit Point slot was marked": Fury only ends when the player ends it or at a rest.
 - The "hold back during a full-screen condition takeover" rule: there is no takeover on this branch.
-- A path die's cost marked on Done is not sent as its own step.
+- Despair changes by the GM: this branch only has "set the pool to a number", which the spec says is never a notification. Raised, spent and reasoned Despair need the GM dashboard from `vtt`.
 - The history screen. The feed route already goes backwards (`?before=<id>&limit=50`, one entry for each roll).
 
 ## Checks done

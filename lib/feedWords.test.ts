@@ -91,6 +91,10 @@ describe("a Hero rolls", () => {
     expect(you(f)).toBe("You made a damage roll. You rolled 8 damage with your blaster pistol.");
     expect(they({ ...f, amount: 20, crit: "major" })).toBe("Dago Lomek made a damage roll. They rolled 20 damage with their blaster pistol, on a major critical.");
   });
+  it("a path die's cost, marked on Done", () => {
+    expect(they({ kind: "damage", hero: dago, amount: 8, weapon: "Blaster pistol", willpower: 1 })).toBe("Dago Lomek made a damage roll. They rolled 8 damage with their blaster pistol, marking 1 Willpower slot.");
+    expect(you({ kind: "damage", hero: dago, amount: 20, weapon: "Blaster pistol", crit: "major", willpower: 2 })).toContain("on a major critical, marking 2 Willpower slots.");
+  });
   it("path die alone, and other dice", () => {
     expect(they({ kind: "path_die", hero: dago, name: "Sentinel", amount: 4, willpower: 1 })).toBe("Dago Lomek rolled their Sentinel die. They rolled 4, marking 1 Willpower slot.");
     expect(you({ kind: "path_die", hero: dago, name: "Sentinel", amount: 4 })).toBe("You rolled your Sentinel die. You rolled 4.");

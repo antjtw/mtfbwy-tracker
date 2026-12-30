@@ -179,6 +179,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const rollId = useRef("");
   const feedStep = useRef({ key: "", n: 0 });
   const changeRef = useRef<Change>({});
+  const lastDamage = useRef<{ key: string; amount: number; weapon: string; crit?: "minor" | "major" } | null>(null);
   const input = useRef<{ balance: number; despair: number; modifier: number; advantage: number[]; disadvantage: number[] } | null>(null);
   const defiantUsedHere = useRef(false);
   const committed = useRef<{ rows: PathDieRow[]; on: Record<string, boolean> }>({ rows: [], on: {} });
@@ -499,7 +500,10 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       setOpen(true);
       go(isDamagePanel && mode !== "die" ? "damage-result" : "total");
       if (isDie) emit((hero) => ({ kind: "path_die", hero, name: req.label.replace(/\s*die$/i, ""), amount: sum }));
-      else if (isDamagePanel) emit((hero) => ({ kind: "damage", hero, amount: sum, weapon: name, crit: dmgCrit === "none" ? undefined : dmgCrit }));
+      else if (isDamagePanel) {
+        lastDamage.current = { key: rollId.current, amount: sum, weapon: name, crit: dmgCrit === "none" ? undefined : dmgCrit };
+        emit((hero) => ({ kind: "damage", hero, amount: sum, weapon: name, crit: dmgCrit === "none" ? undefined : dmgCrit }));
+      }
       else {
         const counts = extrasChosen.reduce<Record<string, number>>((m, o) => ({ ...m, [o.key]: (m[o.key] ?? 0) + 1 }), {});
         emit((hero) => ({ kind: "other_dice", hero, dice: Object.entries(counts).map(([k, n]) => `${n}${k}`).join(" + ") || "dice", total: sum }));
@@ -621,7 +625,12 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
           setApplyError("Couldn’t mark that feature as used. Nothing was marked. Check your connection and press again.");
           return;
         }
-        if (owed > 0 && wp.current.max > 0) setWillpower(markPathCost(wp.current.used, wp.current.max, owed).used);
+        if (owed > 0 && wp.current.max > 0) {
+          const marked = markPathCost(wp.current.used, wp.current.max, owed).used;
+          setWillpower(marked);
+          const d = lastDamage.current;
+          if (d && marked > wp.current.used) emit((hero) => ({ kind: "damage", hero, amount: d.amount, weapon: d.weapon, crit: d.crit, willpower: marked - wp.current.used }), d.key);
+        }
         costDone.current = true;
         setApplyError("");
       } finally {

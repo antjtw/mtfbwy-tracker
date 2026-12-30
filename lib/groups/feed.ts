@@ -57,7 +57,7 @@ export function cleanRollFact(raw: unknown, hero: Person): Fact | null {
     case "damage": {
       const amount = int(f.amount, 0, 999);
       const weapon = str(f.weapon, 60);
-      return amount === undefined || !weapon ? null : { kind: "damage", hero, amount, weapon, crit: oneOf(f.crit, ["minor", "major"] as const) };
+      return amount === undefined || !weapon ? null : { kind: "damage", hero, amount, weapon, crit: oneOf(f.crit, ["minor", "major"] as const), willpower: int(f.willpower, 1, 12) };
     }
     case "path_die": {
       const amount = int(f.amount, 0, 99);

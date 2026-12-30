@@ -37,7 +37,7 @@ export type Fact =
   | { kind: "roll_settled"; hero: Person; what: string; tone?: Tone; total?: number; crit?: CritKind; die?: number; defiant?: boolean; success: boolean; change: Change }
   | { kind: "roll_disregarded"; hero: Person; what: string; tone?: Tone; total?: number; crit?: CritKind; die?: number; defiant?: boolean }
   | { kind: "crit_outcome"; hero: Person; roll: number }
-  | { kind: "damage"; hero: Person; amount: number; weapon: string; crit?: "minor" | "major" }
+  | { kind: "damage"; hero: Person; amount: number; weapon: string; crit?: "minor" | "major"; /** A path die's cost, marked when the player presses Done */ willpower?: number }
   | { kind: "path_die"; hero: Person; name: string; amount: number; willpower?: number }
   | { kind: "other_dice"; hero: Person; dice: string; total: number }
   // A Hero changes
@@ -179,7 +179,7 @@ export function wordsFor(fact: Fact, viewer: string | null, opts: Options = {}):
     }
     case "damage": {
       const you = isYou(fact.hero);
-      const on = fact.crit ? `, on a ${fact.crit} critical` : "";
+      const on = (fact.crit ? `, on a ${fact.crit} critical` : "") + (fact.willpower ? `, marking ${slots(fact.willpower, "Willpower")}` : "");
       return w(`${you ? "You" : fact.hero.name} made a damage roll`, `${you ? "You" : "They"} rolled **${fact.amount} damage** with ${you ? "your" : "their"} ${fact.weapon.toLowerCase()}${on}.`);
     }
     case "path_die": {
