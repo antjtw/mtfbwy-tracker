@@ -40,9 +40,9 @@ export function sanitizeWeapon(raw: unknown): Weapon | null {
   const w = raw as Record<string, unknown>;
   const trait = TRAITS.includes(w.trait as Trait) ? (w.trait as Trait) : "STR";
   const damage = str(w.damage, 40).trim();
-  // A level is a whole number from 0 to 3, or the weapon is refused; with none, proficient or not stands in for 2 or 0
-  if (w.level !== undefined && !(Number.isInteger(w.level) && (w.level as number) >= 0 && (w.level as number) <= 3)) return null;
-  const level = w.level as 0 | 1 | 2 | 3 | undefined;
+  // A level is a whole number from 0 to 4, or the weapon is refused; with none, proficient or not stands in for 2 or 0
+  if (w.level !== undefined && !(Number.isInteger(w.level) && (w.level as number) >= 0 && (w.level as number) <= 4)) return null;
+  const level = w.level as 0 | 1 | 2 | 3 | 4 | undefined;
   return { id: str(w.id, 40) || "w", name: str(w.name, 60).trim(), kind: str(w.kind, 60).trim(), trait, proficient: level !== undefined ? level >= 2 : w.proficient !== false, ...(level !== undefined ? { level } : {}), damage: damage && parseDamage(damage) ? damage : "", ...(str(w.note, 200).trim() ? { note: str(w.note, 200).trim() } : {}) };
 }
 

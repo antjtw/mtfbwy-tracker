@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { loadoutCard } from "@/lib/hero/loadoutCard";
 import { attackModifier, LOADOUT_SLOTS, parseDamage, weaponBonus } from "@/lib/hero/playData";
+import { MASTERY } from "@/lib/hero/weaponLevel";
+import { setWeaponLevel } from "@/lib/hero/weaponLevels";
 import { furyApplies } from "@/lib/hero/furyDamage";
 import { weaponLevel } from "@/lib/hero/weaponLevel";
 import { TIER_LABEL } from "./SkillTier";
@@ -15,10 +17,17 @@ import { sign } from "./parts";
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, furyDamage = 0, changeSlot, children }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void; /** Fury damage to add while the Hero is in Fury (0 when not) */ furyDamage?: number; /** Opens the list of carried weapons for a slot. The unarmed attack can't be swapped, so it has no Change link. */ changeSlot?: (slot: number) => void; /** More cards after the weapons (armour and shield) */ children?: ReactNode }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, levels = {}, onRoll, furyDamage = 0, changeSlot, children }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[], levels?: Record<string, number>) => void; /** The saved level for each list weapon */ levels?: Record<string, number>; onRoll: (ask: RollAsk) => void; /** Fury damage to add while the Hero is in Fury (0 when not) */ furyDamage?: number; /** Opens the list of carried weapons for a slot. The unarmed attack can't be swapped, so it has no Change link. */ changeSlot?: (slot: number) => void; /** More cards after the weapons (armour and shield) */ children?: ReactNode }) {
   const [editing, setEditing] = useState<number | null>(null);
 
-  const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
+  const update = (i: number, w: Weapon) => {
+    // A new level on a list weapon is the Hero's level with that weapon: every slot holding it changes, and it is saved by id
+    if (weaponLevel(w) !== weaponLevel(weapons[i])) {
+      const r = setWeaponLevel(weapons.map((x, j) => (j === i ? w : x)), levels, i, weaponLevel(w));
+      return onChange(r.loadout, r.weaponLevels);
+    }
+    onChange(weapons.map((x, j) => (j === i ? w : x)));
+  };
 
   /** What the weapon deals, if its damage can be read. Fury damage joins it while the Hero is in Fury and the weapon is one it applies to. The proficiency bonus is never part of it. */
   const damageOf = (w: Weapon, slot: number) => {
@@ -37,7 +46,9 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, f
       label: `${name} attack`,
       modifier: traits[w.trait],
       modifierLabel: `${TRAIT_NAMES[w.trait]} modifier`,
-      ...(level > 0 && amount > 0 ? { proficiency: { name: `${level === 1 ? "Trained" : level === 2 ? "Proficiency" : "Expertise"} bonus`, amount } } : {}),
+      ...(level > 0 && amount > 0 ? { proficiency: { name: `${["", "Trained", "Proficiency", "Expertise", "Mastery"][level]} bonus`, amount } } : {}),
+      // Mastery always rolls with Advantage: it starts at 1, with Mastery named as the reason
+      ...(level === MASTERY ? { advantage: ["Mastery"] } : {}),
       damage: damageOf(w, slot),
     };
   };
@@ -109,8 +120,8 @@ function WeaponForm({ w, slot, onChange }: { w: Weapon; slot: string; onChange: 
       <div className="field">
         <label htmlFor={`${w.id}-level`}>Proficiency</label>
         <p className="hint" id={`${w.id}-level-hint`}>Adds to your roll to hit, not to damage.</p>
-        <select id={`${w.id}-level`} aria-describedby={`${w.id}-level-hint`} value={weaponLevel(w)} onChange={(e) => { const level = Number(e.target.value) as 0 | 1 | 2 | 3; onChange({ ...w, level, proficient: level >= 2 }); }}>
-          {TIER_LABEL.slice(0, 4).map((l, i) => <option key={l} value={i}>{l}</option>)}
+        <select id={`${w.id}-level`} aria-describedby={`${w.id}-level-hint`} value={weaponLevel(w)} onChange={(e) => { const level = Number(e.target.value) as 0 | 1 | 2 | 3 | 4; onChange({ ...w, level, proficient: level >= 2 }); }}>
+          {TIER_LABEL.map((l, i) => <option key={l} value={i}>{l}</option>)}
         </select>
       </div>
       <div className={`field ${bad ? "error" : ""}`}>

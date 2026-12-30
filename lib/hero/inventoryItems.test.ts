@@ -67,7 +67,7 @@ describe("equipping", () => {
     const loadout = [unarmed, { ...blank(1), id: "x", name: "My own blade" }, blank(2)];
     const [e] = carriedEntries(base({ loadout }));
     expect(unequipWeapon(e, loadout, [])).toMatchObject({ ok: false });
-    expect(removeFromSlot(e, loadout)[1].name).toBe("");
+    expect(removeFromSlot(e, loadout).loadout[1].name).toBe("");
   });
   it("swaps armour: the new one is worn, the old one goes into the pack, career armour just stops counting", () => {
     const ents = carriedEntries(base({ armour: { id: "combat-suit", fixed: false }, inventory: [{ id: "m", qty: 1, name: "Hooded Jedi Mantle", note: "" }] }));

@@ -159,7 +159,7 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
 
   const carry = carrying(sheet.speciesId, sheet.careerId, sheet.gear, items, weapons);
   const proficiencies = sheet.proficiencies.weapons;
-  const entries = carriedEntries({ loadout: weapons, armour: worn, shield: wornShield, inventory: items, weaponProficiencies: proficiencies });
+  const entries = carriedEntries({ loadout: weapons, armour: worn, shield: wornShield, inventory: items, weaponProficiencies: proficiencies, weaponLevels: loadout.levels });
   const { pack, tool, toolText, kit } = sheet.gear;
   const career: ItemEntry[] = [
     ...(tool ? [{ key: "c-tool", origin: "career" as const, name: tool.name, qty: 1, note: "", category: "Tool" as const, tool, description: tool.description }] : toolText ? [{ key: "c-tooltext", origin: "career" as const, name: toolText, qty: 1, note: "", category: "Tool" as const }] : []),
@@ -182,12 +182,12 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
   const actionsFor = (e: ItemEntry): { main?: ItemSheetAction; remove?: ItemSheetAction; removeConfirm?: string } => {
     const fail = { error: "That didn’t save. Nothing has changed. Check your connection and try again." };
     if (e.origin === "inventory" && e.weapon) {
-      const plan = equipWeapon(e, weapons, items, proficiencies);
+      const plan = equipWeapon(e, weapons, items, proficiencies, loadout.levels);
       return {
         main: { label: "Equip", blocked: plan.ok ? undefined : plan.reason, run: () => {
           if (!plan.ok) return;
-          loadout.onChange(plan.loadout);
-          commit(plan.inventory);
+          carried.setItems(plan.inventory);
+          loadout.onChange(plan.loadout, plan.weaponLevels, plan.inventory);
           setOpenKey(`slot-${[1, 2].find((i) => !weapons[i]?.name.trim())}`);
           return { done: `${e.name} equipped` };
         } },
@@ -208,18 +208,19 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
       };
     }
     if (e.origin === "loadout") {
-      const plan = unequipWeapon(e, weapons, items);
+      const plan = unequipWeapon(e, weapons, items, loadout.levels);
       return {
         ...(e.weapon ? { main: { label: "Un-equip", run: () => {
           if (!plan.ok) return { error: plan.reason };
-          loadout.onChange(plan.loadout);
-          commit(plan.inventory);
+          carried.setItems(plan.inventory);
+          loadout.onChange(plan.loadout, plan.weaponLevels, plan.inventory);
           const back = plan.inventory.find((x) => x.itemId === e.weapon!.id);
           if (back) setOpenKey(back.id);
           return { done: `${e.name} un-equipped` };
         } } } : {}),
         remove: { label: "Remove", run: () => {
-          loadout.onChange(removeFromSlot(e, weapons));
+          const gone = removeFromSlot(e, weapons, loadout.levels);
+          loadout.onChange(gone.loadout, gone.weaponLevels);
           return { done: `${e.name} removed` };
         } },
       };
@@ -331,6 +332,9 @@ export interface LoadoutProps {
   weapons: Weapon[];
   traits: Record<Trait, number>;
   proficiencyBonus: number;
-  onChange: (next: Weapon[]) => void;
+  /** Levels and the carried list travel with the weapons, so the three are saved in one request */
+  onChange: (next: Weapon[], levels?: Record<string, number>, inventory?: InventoryItem[]) => void;
+  levels: Record<string, number>;
   onRoll: (ask: RollAsk) => void;
+  furyDamage?: number;
 }

@@ -118,13 +118,16 @@ export function fitEquipment(careerId: string, tier: 0 | 1 | 2 | 3, eq: Hero["eq
 }
 
 /** A catalogue weapon as it sits in a loadout slot */
-export function weaponToLoadout(w: WeaponItem, proficiencies: readonly string[] = []): Weapon {
+export function weaponToLoadout(w: WeaponItem, proficiencies: readonly string[] = [], level?: 0 | 1 | 2 | 3 | 4): Weapon {
+  const given = isProficient(w, proficiencies);
+  const lv = level !== undefined ? Math.max(level, given ? 2 : 0) as 0 | 1 | 2 | 3 | 4 : undefined;
   return {
     id: w.id,
     name: w.name,
     kind: `${w.distance}, ${w.damageType}`,
     trait: w.trait,
-    proficient: isProficient(w, proficiencies),
+    proficient: lv !== undefined ? lv >= 2 : given,
+    ...(lv !== undefined ? { level: lv } : {}),
     damage: w.damage,
     note: [...w.properties, ...(w.tier === 0 ? [] : [tierLabel(w.tier)])].join(", "),
   };

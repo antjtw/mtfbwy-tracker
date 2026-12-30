@@ -1,6 +1,7 @@
 import { ARMOUR, TOOLS, WEAPONS, tierLabel, type ArmourItem, type ToolItem, type WeaponItem } from "./data/itemSource";
 import { weaponLevel, weaponLevelName } from "./weaponLevel";
 import { weaponToLoadout } from "./equipment";
+import { levelOnEntry, levelsWhenLeaving, type WeaponLevels } from "./weaponLevels";
 import { isProficient } from "./proficiency";
 import type { InventoryItem, Weapon } from "./types";
 
@@ -61,10 +62,12 @@ export interface EntrySources {
   shield?: { id: string } | null;
   inventory: readonly InventoryItem[];
   weaponProficiencies: readonly string[];
+  /** The Hero's saved level for each list weapon, so a carried weapon shows the level it will have */
+  weaponLevels?: WeaponLevels;
 }
 
 /** Everything the Hero has on them, in the order a person reads it: weapons in hand, armour worn, then what's carried */
-export function carriedEntries({ loadout, armour, shield, inventory, weaponProficiencies }: EntrySources): ItemEntry[] {
+export function carriedEntries({ loadout, armour, shield, inventory, weaponProficiencies, weaponLevels = {} }: EntrySources): ItemEntry[] {
   const out: ItemEntry[] = [];
   loadout.forEach((w, slot) => {
     if (slot === 0 || !w.name.trim()) return;
@@ -95,7 +98,7 @@ export function carriedEntries({ loadout, armour, shield, inventory, weaponProfi
       armour: a,
       tool: t,
       ...(w || a ? { equipped: false } : {}),
-      ...(w ? { proficient: isProficient(w, weaponProficiencies), level: isProficient(w, weaponProficiencies) ? 2 : 0 } : {}),
+      ...(w ? { proficient: isProficient(w, weaponProficiencies), level: levelOnEntry(weaponLevels, w.id, weaponProficiencies) } : {}),
       description: w?.description ?? a?.description ?? t?.description,
     });
   }
@@ -133,23 +136,23 @@ const blank = (slot: number): Weapon => ({ id: `slot${slot}`, name: "", kind: ""
 const newId = () => `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** Moves a carried weapon into the first free weapon slot */
-export function equipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
+export function equipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[], levels: WeaponLevels = {}): Change<{ loadout: Weapon[]; inventory: InventoryItem[]; weaponLevels: WeaponLevels }> {
   if (!e.weapon || e.origin !== "inventory" || !e.invId) return { ok: false, reason: "This can't be equipped." };
   const slot = [1, 2].find((i) => !loadout[i]?.name.trim());
   if (!slot) return { ok: false, reason: "Both weapon slots are full. Un-equip one first." };
-  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? weaponToLoadout(e.weapon!, weaponProficiencies) : w));
+  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? weaponToLoadout(e.weapon!, weaponProficiencies, levelOnEntry(levels, e.weapon!.id, weaponProficiencies)) : w));
   // A stack gives up one weapon; the rest stay carried
   const rest = e.qty > 1 ? inventory.map((x) => (x.id === e.invId ? { ...x, qty: x.qty - 1 } : x)) : inventory.filter((x) => x.id !== e.invId);
-  return { ok: true, loadout: next, inventory: rest };
+  return { ok: true, loadout: next, inventory: rest, weaponLevels: levels };
 }
 
 /** Puts an equipped catalogue weapon back among the things carried */
-export function unequipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
+export function unequipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[], levels: WeaponLevels = {}): Change<{ loadout: Weapon[]; inventory: InventoryItem[]; weaponLevels: WeaponLevels }> {
   if (e.origin !== "loadout" || !e.slot || !e.weapon) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it by hand, or remove it." };
   const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w));
   const same = inventory.find((x) => x.itemId === e.weapon!.id);
   const back = same ? inventory.map((x) => (x === same ? { ...x, qty: x.qty + 1 } : x)) : [...inventory, { id: newId(), qty: 1, name: e.weapon.name, note: weaponNote(e.weapon), itemId: e.weapon.id }];
-  return { ok: true, loadout: next, inventory: back };
+  return { ok: true, loadout: next, inventory: back, weaponLevels: levelsWhenLeaving(levels, [loadout[e.slot]]) };
 }
 
 /**
@@ -157,11 +160,13 @@ export function unequipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventor
  * there goes back among the things carried and the new one leaves the pack, so nothing is lost or copied. A weapon the player wrote
  * has nothing to return it to, so a slot holding one is left alone and the player is told why.
  */
-export function swapWeapon(slot: 1 | 2, item: ItemEntry | null, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
+export function swapWeapon(slot: 1 | 2, item: ItemEntry | null, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[], levels: WeaponLevels = {}): Change<{ loadout: Weapon[]; inventory: InventoryItem[]; weaponLevels: WeaponLevels }> {
   const now = loadout[slot];
   const oldCard = now?.name.trim() ? findWeapon(now.name, now.id) : undefined;
   if (now?.name.trim() && !oldCard) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it by hand, or remove it." };
   if (item && (!item.weapon || item.origin !== "inventory" || !item.invId)) return { ok: false, reason: "This can't be equipped." };
+  // The weapon leaving the slot keeps its level, so it comes back with it
+  const saved = levelsWhenLeaving(levels, [now]);
   let inv = [...inventory];
   if (item) inv = item.qty > 1 ? inv.map((x) => (x.id === item.invId ? { ...x, qty: x.qty - 1 } : x)) : inv.filter((x) => x.id !== item.invId);
   if (oldCard && oldCard.id !== item?.weapon?.id) {
@@ -169,15 +174,18 @@ export function swapWeapon(slot: 1 | 2, item: ItemEntry | null, loadout: readonl
     inv = same ? inv.map((x) => (x === same ? { ...x, qty: x.qty + 1 } : x)) : [...inv, { id: newId(), qty: 1, name: oldCard.name, note: weaponNote(oldCard), itemId: oldCard.id }];
   } else if (oldCard && item?.weapon && oldCard.id === item.weapon.id) {
     // The same weapon again: nothing moves
-    return { ok: true, loadout: Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)), inventory: [...inventory] };
+    return { ok: true, loadout: Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)), inventory: [...inventory], weaponLevels: levels };
   }
-  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? (item ? weaponToLoadout(item.weapon!, weaponProficiencies) : blank(i)) : w));
-  return { ok: true, loadout: next, inventory: inv };
+  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? (item ? weaponToLoadout(item.weapon!, weaponProficiencies, levelOnEntry(saved, item.weapon!.id, weaponProficiencies)) : blank(i)) : w));
+  return { ok: true, loadout: next, inventory: inv, weaponLevels: saved };
 }
 
 /** Empties a weapon slot without keeping the weapon */
-export function removeFromSlot(e: ItemEntry, loadout: readonly Weapon[]): Weapon[] {
-  return Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w));
+export function removeFromSlot(e: ItemEntry, loadout: readonly Weapon[], levels: WeaponLevels = {}): { loadout: Weapon[]; weaponLevels: WeaponLevels } {
+  return {
+    loadout: Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w)),
+    weaponLevels: e.slot ? levelsWhenLeaving(levels, [loadout[e.slot]]) : levels,
+  };
 }
 
 /**

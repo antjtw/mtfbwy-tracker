@@ -94,7 +94,7 @@ export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loa
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const proficiencies = sheet.proficiencies.weapons;
-  const entries = carriedEntries({ loadout: loadout.weapons, armour: worn, shield: wornShield, inventory: items, weaponProficiencies: proficiencies });
+  const entries = carriedEntries({ loadout: loadout.weapons, armour: worn, shield: wornShield, inventory: items, weaponProficiencies: proficiencies, weaponLevels: loadout.levels });
   const armourEntry = entries.find((e) => e.key === "worn-armour");
   const shieldEntry = entries.find((e) => e.key === "worn-shield");
   const carriedOnly = entries.filter((e) => e.origin === "inventory");
@@ -118,12 +118,11 @@ export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loa
     setError("");
     try {
       if (slot === "primary" || slot === "secondary") {
-        const plan = swapWeapon(slot === "primary" ? 1 : 2, e, loadout.weapons, items, proficiencies);
+        const plan = swapWeapon(slot === "primary" ? 1 : 2, e, loadout.weapons, items, proficiencies, loadout.levels);
         if (!plan.ok) return setError(plan.reason);
-        loadout.onChange(plan.loadout);
         setItems(plan.inventory);
-        // One save carries both, so the weapon and the pack never disagree
-        carried.save({ loadout: plan.loadout, inventory: plan.inventory });
+        // One save carries the weapons, their levels and the pack, so they never disagree
+        loadout.onChange(plan.loadout, plan.weaponLevels, plan.inventory);
         return close();
       }
       const plan = e ? equipArmour(e, worn, items, wornShield) : armourOrShieldOff(slot === "shield" ? shieldEntry : armourEntry, items);

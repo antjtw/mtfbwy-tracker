@@ -55,9 +55,9 @@ describe("weapon levels", () => {
     expect(attackModifier(w({ proficient: true }) as never, traits, 3)).toBe(6);
     expect(attackModifier(w({ proficient: false }) as never, traits, 3)).toBe(3);
   });
-  it("keeps a saved level and proficient with it, and rejects one outside 0 to 3", () => {
+  it("keeps a saved level and proficient with it, and rejects one outside 0 to 4", () => {
     expect(sanitizeWeapon({ trait: "AGI", level: 1, proficient: true, damage: "1d6" })).toMatchObject({ level: 1, proficient: false });
     expect(sanitizeWeapon({ trait: "AGI", level: 3 })).toMatchObject({ level: 3, proficient: true });
-    for (const bad of [4, -1, 1.5, "2", null]) expect(sanitizeWeapon({ trait: "AGI", level: bad })).toBeNull();
+    for (const bad of [5, -1, 1.5, "2", null]) expect(sanitizeWeapon({ trait: "AGI", level: bad })).toBeNull();
   });
 });

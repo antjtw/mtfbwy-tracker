@@ -10,7 +10,7 @@ import { SyncBadge, usePolledCharacters } from "@/components/usePolledCharacters
 import { DAMAGE_SEVERITIES, applyDamage } from "@/lib/damage";
 import type { RuleCondition } from "@/lib/rules/conditions";
 import type { Sheet } from "@/lib/hero/sheet";
-import { TRAIT_NAMES, type ProficiencyStep, type Weapon } from "@/lib/hero/types";
+import { TRAIT_NAMES, type InventoryItem, type ProficiencyStep, type Weapon } from "@/lib/hero/types";
 import { despairPool, MAX_SLOTS, type Character } from "@/lib/types";
 import { Inventory, MovesPanel, Notes, PassivesPanel } from "./ActionTabs";
 import { HeroTabBar } from "./HeroTabBar";
@@ -60,6 +60,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const [flash, setFlash] = useState(0);
   const [damageMsg, setDamageMsg] = useState("");
   const [weapons, setWeapons] = useState<Weapon[]>(sheet.loadout);
+  const [weaponLevels, setWeaponLevels] = useState<Record<string, number>>(sheet.weaponLevels);
   const [activeConditions, setActiveConditions] = useState<string[]>(sheet.conditions);
   const [rollRequest, setRollRequest] = useState<RollRequest | null>(null);
   // Every roll button opens a configure panel, ready for that roll. Nothing rolls until Roll is pressed there.
@@ -121,7 +122,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
-  const loadoutProps = { weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next: Weapon[]) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, /** The Fury damage to add while the Hero is in Fury */ furyDamage: inFury && fury ? furyAmount(fury) : 0 };
+  const loadoutProps = { weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, levels: weaponLevels, /** Levels travel with the loadout, so a saved level and the weapons never disagree */ onChange: (next: Weapon[], levels?: Record<string, number>, inventory?: InventoryItem[]) => { if (readOnly) return; setWeapons(next); if (levels) setWeaponLevels(levels); save({ loadout: next, ...(levels ? { weaponLevels: levels } : {}), ...(inventory ? { inventory } : {}) }); }, onRoll: askRoll, /** The Fury damage to add while the Hero is in Fury */ furyDamage: inFury && fury ? furyAmount(fury) : 0 };
   /** Each tab's content is drawn once and shown or hidden by the stylesheet from data-active and data-large, so nothing jumps when the window changes size. On small screens every panel is a tab panel. On large screens only the four on the right are; Foundations and Skills are ordinary sections. */
   const right = new Set<HeroTab>(["passives", "moves", "loadout", "inventory"]);
   const panelProps = (key: HeroTab) => {

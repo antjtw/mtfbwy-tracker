@@ -158,8 +158,8 @@ export interface Weapon {
   trait: Trait;
   /** True from level 2 up. Kept as well as `level`, because other code still reads it. */
   proficient: boolean;
-  /** 0 untrained, 1 trained, 2 proficient, 3 expertise. Weapons saved before levels existed have none: proficient counts as 2, not proficient as 0. */
-  level?: 0 | 1 | 2 | 3;
+  /** 0 untrained, 1 trained, 2 proficient, 3 expertise, 4 mastery. Weapons saved before levels existed have none: proficient counts as 2, not proficient as 0. */
+  level?: 0 | 1 | 2 | 3 | 4;
   damage: string;
   /** Properties and rules text, e.g. "Reload 6, Powercell" */
   note?: string;
@@ -211,6 +211,8 @@ export interface Hero {
     notes?: string;
     /** Ids of conditions the Hero has right now (from the rules' Conditions section) */
     conditions?: string[];
+    /** The Hero's level with each item-list weapon, by id. Kept when a weapon leaves a slot, so Expertise survives a swap. */
+    weaponLevels?: Record<string, number>;
   };
 }
 
@@ -245,8 +247,8 @@ export interface LedgerRow {
   level: number;
 }
 
-export type ProficiencyStep = 0 | 1 | 2 | 3;
-export const STEP_NAMES = ["Untrained", "Trained", "Proficient", "Expertise"] as const;
+export type ProficiencyStep = 0 | 1 | 2 | 3 | 4;
+export const STEP_NAMES = ["Untrained", "Trained", "Proficient", "Expertise", "Mastery"] as const;
 
 export interface SkillState {
   skill: SkillName;

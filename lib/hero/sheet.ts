@@ -80,6 +80,8 @@ export interface Sheet {
   proficiencies: { weapons: string[]; tools: string[]; speaks: string[]; understands: string[]; other: string };
   /** Unarmed, primary, secondary: always three, in order */
   loadout: Weapon[];
+  /** The Hero's saved level for each item-list weapon, kept when it leaves a slot */
+  weaponLevels: Record<string, number>;
   inventory: InventoryItem[];
   speciesId: string;
   careerId: string;
@@ -188,6 +190,21 @@ function unarmedFeature(abilities: readonly SheetAbility[], resources: readonly 
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** A skill at Mastery always has Advantage: its row shows the A marker and a roll on it starts with one Advantage die */
+export function withMastery(mods: RollModMap, skills: { skill: string; step: number }[]): RollModMap {
+  const out: RollModMap = { skills: { ...mods.skills }, saves: mods.saves };
+  for (const s of skills) {
+    if (s.step !== 4) continue;
+    const cur = out.skills[s.skill] ?? { advantage: [], disadvantage: [], effects: [] };
+    out.skills[s.skill] = {
+      ...cur,
+      advantage: cur.advantage.includes("Mastery") ? cur.advantage : [...cur.advantage, "Mastery"],
+      effects: [...cur.effects, { kind: "advantage", source: "Mastery", text: "You always have Advantage on this roll.", conditional: false }],
+    };
+  }
+  return out;
+}
 
 /** Adds the plain notes (rerolls and the like) to the skill and saving roll lists. They never touch the Advantage or Disadvantage lists. */
 function withNotes(mods: RollModMap, notes: ReturnType<typeof noteRows>): RollModMap {
@@ -347,6 +364,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       return { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: standard?.damage ?? "", ...(standard?.from ? { note: standard.from } : {}) };
     }),
     inventory: hero.play?.inventory ?? [],
+    weaponLevels: hero.play?.weaponLevels ?? {},
     speciesId: hero.species.id,
     careerId: hero.career.id,
     gear: carriedGear(hero),
@@ -363,7 +381,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     conditions: hero.play?.conditions ?? [],
     ...protectionsOf(abilities),
     // Worn armour can carry a roll effect too (the Hooded Jedi Mantle: Advantage on Stealth rolls)
-    rollMods: withNotes(rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]), noteRows(hero, abilities)),
+    rollMods: withMastery(withNotes(rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]), noteRows(hero, abilities)), d.skills),
     resources,
     abilities,
     effects,

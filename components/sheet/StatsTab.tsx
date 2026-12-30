@@ -7,13 +7,13 @@ import type { RollRequest } from "@/components/roller/RollerDrawer";
 import { RestButtons, UseBoxes } from "./AbilitiesTab";
 
 const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-export const STEP_LABEL = ["Untrained", "Trained", "Proficient", "Expertise"] as const;
+export const STEP_LABEL = ["Untrained", "Trained", "Proficient", "Expertise", "Mastery"] as const;
 
 /** Untrained is an empty ring in the secondary colour, trained a half-filled circle, proficient a filled circle, expertise a diamond */
 export function ProfMark({ step }: { step: ProficiencyStep }) {
   return (
     <svg className={`prof-mark step-${step}`} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      {step === 3 ? (
+      {step >= 3 ? (
         <path d="M10 1.5 18.5 10 10 18.5 1.5 10z" fill="currentColor" />
       ) : (
         <>

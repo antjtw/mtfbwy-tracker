@@ -3,11 +3,12 @@ import { accessFor } from "@/lib/accounts/heroAccess";
 import { ruleConditions } from "@/lib/rules/conditions";
 import { armourById } from "@/lib/hero/data/itemSource";
 import { armourPatch } from "@/lib/hero/applyEquipment";
+import { sanitizeWeaponLevels } from "@/lib/hero/weaponLevels";
 import { sanitizeConditions, sanitizeCredits, sanitizeInventory, sanitizeLoadout, sanitizeNotes } from "@/lib/hero/playData";
 
 export const dynamic = "force-dynamic";
 
-/** Saves what a player keeps on the sheet: { loadout?, inventory?, credits?, notes?, conditions?, armourId?, shieldId? }. Only the parts sent change. armourId is the armour worn and shieldId the shield carried ("" for none). */
+/** Saves what a player keeps on the sheet: { loadout?, inventory?, weaponLevels?, credits?, notes?, conditions?, armourId?, shieldId? }. Only the parts sent change. armourId is the armour worn and shieldId the shield carried ("" for none). */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const access = await accessFor(id);
@@ -27,6 +28,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const v = sanitizeInventory(body.inventory);
     if (!v) return NextResponse.json({ error: "invalid_inventory" }, { status: 400 });
     play.inventory = v;
+    changed = true;
+  }
+  if ("weaponLevels" in body) {
+    const v = sanitizeWeaponLevels(body.weaponLevels);
+    if (!v) return NextResponse.json({ error: "invalid_weapon_levels" }, { status: 400 });
+    play.weaponLevels = v;
     changed = true;
   }
   if ("credits" in body) {
