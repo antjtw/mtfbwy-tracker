@@ -34,8 +34,8 @@ export type EffectValue = number | { trait: Trait } | { dice: string } | { resou
 
 export interface Effect {
   target: EffectTarget;
-  /** add: a number added; set: replaces the value; use_trait: swaps the trait used; advantage, disadvantage, resist: roll and damage effects */
-  op: "add" | "set" | "use_trait" | "advantage" | "disadvantage" | "resist";
+  /** add: a number added; set: replaces the value; use_trait: swaps the trait used; advantage, disadvantage, resist: roll and damage effects; note: wording shown under a skill or saving roll (a reroll, say) that never changes the roll */
+  op: "add" | "set" | "use_trait" | "advantage" | "disadvantage" | "resist" | "note";
   value?: EffectValue;
   /** What it applies to ("melee", "unarmed", "PHY damage"), where the target alone isn't enough */
   scope?: string;

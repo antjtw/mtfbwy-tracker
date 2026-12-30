@@ -296,7 +296,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                         );
                       })}
                     </ul>
-                    <ConditionBlocks all active={active} effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
+                    <ConditionBlocks all markers active={active} effects={Object.values(sheet.rollMods.saves).flatMap((m) => m?.effects ?? [])} />
                   </Panel>
 
                   <Panel title="Bonuses" id="cs-bonuses">

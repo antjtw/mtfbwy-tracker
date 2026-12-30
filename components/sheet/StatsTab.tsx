@@ -40,21 +40,9 @@ export function AdvMark({ kind, sources }: { kind: "A" | "D"; sources: string[] 
   );
 }
 
-type Mods = { advantage: string[]; disadvantage: string[]; effects?: { kind: "advantage" | "disadvantage"; source: string; text: string; conditional: boolean; state?: string }[] };
-
-/**
- * What the roller is told about a check's Advantage and Disadvantage. Only effects with no condition are added to the roll;
- * conditional ones travel as reminders, because the sheet cannot know whether the situation applies.
- */
-export function rollBonuses(mods?: Mods, active: readonly string[] = []): Pick<RollAsk, "advantage" | "disadvantage" | "maybe"> {
-  if (!mods) return {};
-  if (!mods.effects) return { advantage: mods.advantage, disadvantage: mods.disadvantage };
-  // An effect that holds "while in Fury" counts as sure once the Hero is in Fury
-  const live = (e: { conditional: boolean; state?: string }) => !e.conditional || (!!e.state && active.includes(e.state));
-  const sure = (kind: "advantage" | "disadvantage") => mods.effects!.filter((e) => e.kind === kind && live(e)).map((e) => e.source);
-  const maybe = mods.effects.filter((e) => !live(e)).map(({ kind, source, text }) => ({ kind, source, text }));
-  return { advantage: sure("advantage"), disadvantage: sure("disadvantage"), maybe };
-}
+import { rollBonuses } from "@/lib/hero/rollBonuses";
+export { rollBonuses };
+import type { Mods } from "@/lib/hero/rollBonuses";
 
 export function Marks({ mods }: { mods?: Mods }) {
   if (!mods || (!mods.advantage.length && !mods.disadvantage.length)) return null;

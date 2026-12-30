@@ -1,5 +1,5 @@
 import { halfLanguages, isHalfHuman, otherHalfOf, speciesOf, speciesFeaturesOf } from "./halfHuman";
-import { effectRows, type EffectRow } from "./effectsApply";
+import { effectRows, noteRows, type EffectRow } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import { SPECIES_LANGUAGES } from "./data/languages";
@@ -188,6 +188,16 @@ function unarmedFeature(abilities: readonly SheetAbility[], resources: readonly 
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** Adds the plain notes (rerolls and the like) to the skill and saving roll lists. They never touch the Advantage or Disadvantage lists. */
+function withNotes(mods: RollModMap, notes: ReturnType<typeof noteRows>): RollModMap {
+  for (const n of notes) {
+    const [where, key] = [n.target.slice(0, n.target.indexOf(".")), n.target.slice(n.target.indexOf(".") + 1)];
+    const slot = where === "skill" ? (mods.skills[key] ??= { advantage: [], disadvantage: [], effects: [] }) : (mods.saves[key as Trait] ??= { advantage: [], disadvantage: [], effects: [] });
+    if (!slot.effects.some((e) => e.kind === "note" && e.source === n.source)) slot.effects.push({ kind: "note", source: n.source, text: n.text, conditional: false });
+  }
+  return mods;
+}
+
 export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
   const d = computeHero(hero);
   const base = SPEED[otherHalfOf(hero.species)?.id ?? hero.species.id] ?? { metres: 9, note: "Far to Close" };
@@ -352,7 +362,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     conditions: hero.play?.conditions ?? [],
     ...protectionsOf(abilities),
     // Worn armour can carry a roll effect too (the Hooded Jedi Mantle: Advantage on Stealth rolls)
-    rollMods: rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]),
+    rollMods: withNotes(rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]), noteRows(hero, abilities)),
     resources,
     abilities,
     effects,

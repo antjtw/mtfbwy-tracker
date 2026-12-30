@@ -1331,10 +1331,14 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-roll.cs-roll-target:hover .cs-roll-face { background: var(--text-gold); border-color: var(--text-gold); color: var(--surface-navy-lighter); }
 .cs-roll.cs-roll-target:focus-visible { outline: none; }
 .cs-roll.cs-roll-target:focus-visible::after { content: ""; position: absolute; left: -2px; top: 4px; width: 52px; height: 36px; box-sizing: border-box; border: 2px solid var(--text-gold); border-radius: 10px; pointer-events: none; }
-.cs-skill-context { padding-bottom: var(--pad-xs); }
-.cs-skill-context p { margin: 0; padding: var(--pad-2xs) var(--pad-xs); background: var(--surface-navy-lighter); border-radius: var(--pad-2xs); font: 400 16px/24px var(--font-body); color: var(--text-subdued); overflow-wrap: anywhere; }
-.cs-skill-context p + p { margin-top: var(--pad-3xs); }
-.cs-skill-context b { font-weight: 700; }
+/* Condition notes (Figma "Skill conditional text"): one component, ConditionBlocks */
+.cs-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-3xs); }
+.cs-notes-skill { padding-bottom: var(--pad-xs); }
+.cs-notes-saves { padding-top: var(--pad-xs); }
+.cs-note { display: flex; align-items: flex-start; gap: var(--pad-2xs); padding: var(--pad-xs) var(--pad-sm); background: var(--surface-navy-lighter); border-radius: var(--radius-2xs); font: 400 var(--b-xs-plus)/var(--b-xs-plus-lh) var(--font-body); color: var(--text-subdued); overflow-wrap: anywhere; }
+.cs-notes.darker .cs-note { background: var(--surface-navy-darker); }
+.cs-note b { font-weight: 700; }
+.cs-note-mark { flex: none; width: 24px; height: 24px; margin-top: -2px; }
 .cs-tier-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pad-2xs) var(--pad-xs); padding: var(--pad-sm) 0; }
 .cs-tier-legend li { display: inline-flex; align-items: center; gap: var(--pad-2xs); font-size: 12px; line-height: 16px; color: var(--text-subdued); white-space: nowrap; }
 
@@ -1404,8 +1408,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-save-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pad-xs); }
 .cs-save { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: var(--pad-3xs) var(--pad-2xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
 .cs-save .roll-marks { flex: none; }
-.cs-save-context { padding: var(--pad-2xs) 0 var(--pad-xs); }
-.cs-save-context p { margin-top: 0; }
 .cs-passive-rows li { justify-content: flex-start; min-height: 44px; gap: var(--pad-xs); padding-left: var(--pad-3xs); border-top: 0 !important; }
 .cs-passive-rows .cs-skill-trait { width: 26px; }
 .cs-passive-name { font: 500 16px/24px var(--font-body); }
