@@ -59,3 +59,10 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 - Figma variables with no CSS yet are listed under `unmappedResponsive` in `tokens.json`. Colours with no CSS: Deep Space, Text Disabled Subdued, Text Sucess, Outline Disabled Sudued, Outline Success. The spellings are Figma's own.
 - **Still missing from Figma:** Balance (blue) and the Tiny (24px) token. `app/globals.css` keeps placeholders until they exist.
 - The old token note said the variables came from file `79z7LFuoylsD4m8rHeV7HP`. They now come from Luminous directly.
+| Form control (`136:4222`), Form label, Text input, Select, Text area | 6 types by 3 states | `.field`, `Field` in `components/account/parts.tsx` (new `optional` and `success` props), `.field select`, `.field textarea`. Fill `--surface-navy-darker`, 4px radius, error bar 4px with the outline kept navy | checked 30 Dec; height kept 44px (design 40px) |
+| Checkbox, Toggle (`146:205`, `146:463`) | on and off | `.check` (36px, gold fill with a navy tick when on) and `.switch` (64 x 36px, "O" and "I" marks, 30px knob), `role="switch"` on every toggle | checked 30 Dec |
+| Radio box (`2139:220`, `2139:347`) | picked and not | `RadioBoxes` in `components/account/parts.tsx`, `.radio-box` | built 30 Dec; first use is the roll result question |
+| Contextual note (`2076:24`) | Advantage, Disadvantage, none | `ConditionBlocks` in `components/sheet/SkillList.tsx`, `.cs-notes`, `.cs-note`. A and D markers are `public/sheet-icons/note-*.svg` | checked 30 Dec |
+| Dice illustrations (`2144:307`), Die (`2148:1171`) | Balance, Despair, d20, cream | `components/roller/rollerParts.tsx` (`DieFlat`, `D20Flat`, `CreamDie`), `--die-*` properties | built 30 Dec |
+| Roll dialogue (set `2137:4753`, small `2161:1855`) | 15 panels | `components/roller/RollerDrawer.tsx`, `.roller`, `.rl-*`. Large: floats 360px wide with 20px of page around it; small: a drawer from the bottom | built 30 Dec; panel fill has no outline, so it can be hard to pick out from cards behind it |
+| Icon button (`2136:4466`) | plain | `.rl-icon` (44 x 44px) | built 30 Dec |
