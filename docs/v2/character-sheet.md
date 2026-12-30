@@ -70,3 +70,10 @@ The small-screen carousel, its header and the overview are gone. The sheet has s
 - **Defiant:** offered on the result of an action roll with no matching dice, while its use is unmarked. Switching it on marks the use and rolls a d4 in the background. Its Use button is gone from the Passives list; the count and when it comes back stay.
 - **Reading someone else's sheet:** every roll still works and leads through every panel, but nothing is marked and the result says so.
 - Path dice, skills, traits and saving rolls no longer roll as soon as they are pressed; each opens its configure panel first.
+
+## Luminous spec, 30 December 2026
+
+- **Weapon levels** run 0 to 4 (Mastery adds a Mastery Advantage). A weapon's level is saved by its inventory item, so swapping a weapon keeps it.
+- **Path dice:** `pathDiceRows` (`lib/hero/pathDice.ts`) lists the rows in Add adjustments from the features in `content/effects/effects.json`. A cost is marked once, together with the result's own Willpower change; Targeted navigator marks its use at the same time.
+- **Phones:** vitals tiles use label 12/16 Medium, amount 19/28 Bold, 6px pips; the open panel sits 12px under the tiles and the damage buttons are 78px high.
+- **Armour slots** use the shared `Stepper`; message boxes use `Notification`.

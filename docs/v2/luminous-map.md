@@ -12,7 +12,7 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 |---|---|---|---|
 | Button (`141:3144`: Default, Ghost; each Default and Hover) | 2 styles x 2 states | `.btn` (Default) and `.btn.ghost` (Ghost) in `globals.css`: Bold 19/28, pill, gold hover fill, pressed fill, disabled and loading (`.loading`) states; ghost has no outline and a 30% gold hover. Height is 44px, not the design's 40px, to keep a 44px pointer target. `.btn.quiet`, `.btn.danger`, `.btn.ghost-danger` have no Figma design | checked 21 Dec: weight, radius and hover fixed |
 | Button group (`142:2957`) | none | `.actions` | to check |
-| Card (`2016:503`) | none | `.pick-row` and the species card in `components/builder/PickLists.tsx` | to check |
+| Card (`2016:503`) | none | `.card` (12 / 12 / 16 / 20 padding, 8px corners, no shadow) and `.species-card` (16px bottom padding) | done 30 Dec |
 | Status tag (`220:30`) | 3 | `.tag`, `.tag.gold` | to check (only 2 styles in code) |
 | Form control (`136:4222`), Form label (`136:2811`), Text input, Slot | 9 | `.field`, `.field input`, `.field.error`, `.field .err`; builders in `components/builder/fields.tsx` | to check |
 | Checkbox, Toggle (`146:205`, `146:463`) | 2 each | `.switch` (toggle). No checkbox class found | to check |
@@ -20,7 +20,7 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 | Tabs: Tab bar (`250:1573`), Individual tab (`250:1008`) | 3 | Hero sheet, small screens: `HeroTabBar` (`variant="icons"`) in `components/sheet/HeroTabBar.tsx`, `.cs-tabbar-icons`, `.cs-tab`, `.cs-tab-glyph` (icons are `public/sheet-icons/tab-*.svg`, coloured by CSS mask). Hero sheet, large screens and everywhere else: `.tab-bar`, `.tab-item`. The icon bar is its own class because its selected state is a darker fill with a gold icon, not solid gold | checked 29 Dec: built from the design; keyboard and sizes tested |
 | Vitals (`2103:238`) | 4 states | `components/sheet/VitalsStrip.tsx`, `.cs-vt*` (phone only; large screens keep the always-open `.cs-tile` tiles). Pressable tiles darker with an outline, read-only tiles (Evasion, Speed) lighter with none | checked 29 Dec: Evasion and Speed tiles are not drawn, built from the same padding and type |
 | Tab panels: Foundations, Skills, Passives, Moves, Loadout, Inventory (`250:1893` to `250:1888`) | 6 | `CharacterSheet.tsx` (`cs-found`, `cs-skills-tab`, `cs-panel`), `PassivesPanel` and `MovesPanel` in `ActionTabs.tsx`, `LoadoutTab.tsx`, `Inventory` in `ActionTabs.tsx` | checked 29 Dec |
-| Notification (`155:5`) | 2 | `.notice` family | to check |
+| Notification (`155:5`) | 5 (generic, error, success, warning, info) | `components/ui/Notification.tsx`, `.notification`. Used by the code page, account `Notice` and the Tracker condition notice (which keeps its slide) | done 30 Dec |
 | Advantage or disadvantage (`2069:1962`) | 4 | `RollStatus` in `components/sheet/SkillList.tsx` | checked (hexagon, green A and red D) |
 | Skill roll item (`2069:1906`) | optional advantage and contextual note | `.cs-skill`, `.cs-skill-main` in `SkillList.tsx`. Row 52 px, parts 12 px apart (tier, trait, modifier, name, status) | checked 21 Dec: spacing fixed |
 | Skill roll - Training tier (`2069:1934`) | 5 | `components/sheet/SkillTier.tsx` (Untrained to Mastery) | checked (5 tiers match) |
@@ -31,8 +31,11 @@ Tokens are separate: `design/tokens.json` is synced from the file's Colours, Res
 | Bonus (`2071:2777`) | 2 (static, dice) | `.cs-bonus-rows` in `CharacterSheet.tsx`: static value via `Plain`, dice roll via `Rollable target` | checked 21 Dec: spacing fixed |
 | Contextual note (`2076:24`) | none | `.cs-skill-context` (8 / 12 px padding, lighter surface, 8 px radius, bold lead-in) | checked 21 Dec: matches |
 | Species icon (`36:1506`) | image set | `SPECIES_IMAGE` in `lib/hero/data/pickInfo.ts` | to check |
-| Summary list item (`220:170`) | none | task list rows in `components/builder/HeroOverview.tsx` | to check |
+| Summary list item (`220:170`) | none | `.task-list`: lines `--outline-navy`, one above the first row and under each | done 30 Dec |
 | Iconography (`13:135`), Typography (`136:4265`) | n/a | icons: `public/`; type: `--h-*` and `--font-*` tokens | n/a |
+
+| Stepper | none | `components/ui/Stepper.tsx`, `.stepper-compact` (36px circles, 44px target). Armour slots and the Games Master slot controls | done 30 Dec |
+| Slot | none | `.slots` grid in `SlotGrid.tsx`: six equal columns 12px apart, 32px boxes with a 44px press area; the sheet's `.cs-tile` slots are kept | done 30 Dec |
 
 ## Patterns
 
