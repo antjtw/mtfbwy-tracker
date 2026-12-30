@@ -1,5 +1,6 @@
 "use client";
 
+import { Notification } from "@/components/ui/Notification";
 import Link from "next/link";
 import { Fragment, useId, useRef, useState, type KeyboardEvent } from "react";
 import { DespairChip, usePolledDespair } from "./Despair";
@@ -289,10 +290,9 @@ export function ConditionNotice({ ch }: { ch: Character }) {
     <>
       <div className={`notice-wrap ${condition ? "open" : ""}`} aria-hidden="true">
         <div className="notice-clip">
-          <div className="notice" key={shown.current}>
-            <strong>{c.title}</strong>
+          <Notification key={shown.current} type="error" title={c.title} role="none">
             <span>{c.body}</span>
-          </div>
+          </Notification>
         </div>
       </div>
       <p className="sr-only" role="alert">

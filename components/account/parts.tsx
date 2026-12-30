@@ -1,5 +1,6 @@
 "use client";
 
+import { Notification } from "@/components/ui/Notification";
 import { IconButton } from "@/components/ui/IconButton";
 import { useId, useState } from "react";
 
@@ -154,18 +155,12 @@ export function ShowPassword({ checked, onChange }: { checked: boolean; onChange
   );
 }
 
-/** Notification box. `tone` ok is a confirmation; error is the red one from the code page. */
+/** The message box on the account pages: `ok` is a confirmation, the rest an error. */
 export function Notice({ tone = "error", title, children, onClose }: { tone?: "ok" | "error"; title: string; children?: React.ReactNode; onClose?: () => void }) {
   return (
-    <div className={`banner ${tone === "ok" ? "ok" : ""}`} role={tone === "ok" ? "status" : "alert"}>
-      <div>
-        <strong>{title}</strong>
-        {children}
-      </div>
-      {onClose && (
-        <IconButton icon="cross" label="Dismiss" onClick={onClose} />
-      )}
-    </div>
+    <Notification type={tone === "ok" ? "success" : "error"} className="page" title={title} onClose={onClose}>
+      {children}
+    </Notification>
   );
 }
 

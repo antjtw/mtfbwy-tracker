@@ -252,10 +252,20 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 .switch-note { color: var(--text-subdued); font-size: 16px; }
 
 /* Notification (invalid code) */
-.banner { display: flex; gap: var(--pad-sm); justify-content: space-between; align-items: flex-start; background: var(--danger-bg); border: 1px solid var(--outline-error); border-radius: 8px; color: var(--text-error); padding: var(--pad-xs) var(--pad-sm); font-size: 16px; line-height: 24px; margin-bottom: var(--pad-2xl); }
-.banner strong { display: block; color: var(--text-default); }
-.banner a { color: var(--text-error); }
-.banner .icon-button { flex: none; margin: -10px -12px -10px 0; color: var(--text-error); }
+.notification { box-sizing: border-box; display: flex; gap: var(--pad-sm); justify-content: space-between; align-items: flex-start; padding: var(--pad-xs) var(--pad-xs) var(--pad-sm) var(--pad-md); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); background: var(--surface-navy-darker); color: var(--text-default); font-size: 16px; line-height: 24px; }
+.notification-text { min-width: 0; }
+.notification strong { display: block; font-weight: 700; }
+.notification a { color: var(--text-gold); }
+.notification .icon-button { margin: -10px -12px -14px 0; }
+.notification.error { background: var(--danger-bg); border-color: var(--outline-error); color: var(--text-error); }
+.notification.error a, .notification.error .icon-button { color: var(--text-error); }
+.notification.error strong { color: var(--text-default); }
+.notification.success { background: var(--surface-success); border-color: var(--outline-success); }
+.notification.warning { background: var(--surface-warning); border-color: var(--outline-warning); }
+.notification.warning strong { color: var(--text-warning); }
+.notification.info { background: var(--surface-info); border-color: var(--outline-info); }
+.notification.info strong { color: var(--text-info); }
+.notification.page { margin-bottom: var(--pad-2xl); }
 
 /* Stat groups and slots: 64x36 boxes, each with a 4px tap margin above and below (64x44 target).
    12px across, 4px between rows of targets = 12px visible both ways. 7 per row at 530 wide, 5 at 393. */
@@ -285,10 +295,9 @@ button.slot:focus-visible { outline: 2px solid var(--interaction-focus); outline
 .notice-wrap.open { grid-template-rows: 1fr; opacity: 1; }
 .notice-wrap + .sr-only + .track { margin-top: var(--pad-md); } /* heading padding above the first section, as in Figma */
 .notice-clip { min-height: 0; overflow: hidden; }
-.notice { display: flex; flex-direction: column; gap: var(--pad-3xs); background: var(--danger-bg); border: 1px solid var(--outline-error); border-radius: 8px; padding: var(--pad-xs) var(--pad-xs) var(--pad-sm) var(--pad-md); font-size: 19px; line-height: 28px; color: var(--text-error); animation: notice-in 250ms ease-out; }
-.notice strong { color: var(--text-default); font-weight: 700; }
+.notice-clip .notification { animation: notice-in 250ms ease-out; font-size: 19px; line-height: 28px; flex-direction: column; gap: var(--pad-3xs); }
 @keyframes notice-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .notice-wrap { transition: none; } .notice { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .notice-wrap { transition: none; } .notice-clip .notification { animation: none; } }
 
 /* Willpower penalty helper: the row eases open (grid 0fr -> 1fr) so content below glides down */
 .penalty-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 250ms ease-out, opacity 200ms ease-out, margin-top 250ms ease-out; }
@@ -741,8 +750,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 }
 .radio-box:has(input:checked) { box-shadow: inset 0 0 0 1px var(--interaction-selected); border-color: var(--interaction-selected); }
 .radio-box:has(input:focus-visible) { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
-.banner.ok { background: var(--surface-navy-darker); border-color: var(--outline-gold); color: var(--text-default); }
-.banner.ok a, .banner.ok button { color: var(--text-gold); }
 .actions-only { margin-top: var(--pad-2xl); }
 .sub.after { margin-top: var(--pad-md); }
 .stack .field + .field { margin-top: var(--pad-md); }
