@@ -2,7 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { loadoutCard } from "@/lib/hero/loadoutCard";
-import { attackModifier, parseDamage } from "@/lib/hero/playData";
+import { attackModifier, LOADOUT_SLOTS, parseDamage, weaponBonus } from "@/lib/hero/playData";
+import { furyApplies } from "@/lib/hero/furyDamage";
 import { weaponLevel } from "@/lib/hero/weaponLevel";
 import { TIER_LABEL } from "./SkillTier";
 import { TRAITS, TRAIT_NAMES, type Trait, type Weapon } from "@/lib/hero/types";
@@ -14,10 +15,32 @@ import { sign } from "./parts";
  * card fill. Each reads slot label, item name, an optional description, the weapon's tags, then Roll to hit and Roll damage. Each
  * slot can still be edited, from the link on the label line.
  */
-export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, changeSlot, children }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void; /** Opens the list of carried weapons for a slot. The unarmed attack can't be swapped, so it has no Change link. */ changeSlot?: (slot: number) => void; /** More cards after the weapons (armour and shield) */ children?: ReactNode }) {
+export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, furyDamage = 0, changeSlot, children }: { bare?: boolean; weapons: Weapon[]; traits: Record<Trait, number>; proficiencyBonus: number; onChange: (next: Weapon[]) => void; onRoll: (ask: RollAsk) => void; /** Fury damage to add while the Hero is in Fury (0 when not) */ furyDamage?: number; /** Opens the list of carried weapons for a slot. The unarmed attack can't be swapped, so it has no Change link. */ changeSlot?: (slot: number) => void; /** More cards after the weapons (armour and shield) */ children?: ReactNode }) {
   const [editing, setEditing] = useState<number | null>(null);
 
   const update = (i: number, w: Weapon) => onChange(weapons.map((x, j) => (j === i ? w : x)));
+
+  /** What the weapon deals, if its damage can be read. Fury damage joins it while the Hero is in Fury and the weapon is one it applies to. The proficiency bonus is never part of it. */
+  const damageOf = (w: Weapon, slot: number) => {
+    const d = parseDamage(w.damage);
+    if (!d) return undefined;
+    const label = w.name || LOADOUT_SLOTS[slot];
+    return { weapon: label, dice: d.dice, flat: d.flat, ...(furyDamage && furyApplies(w, slot) ? { bonuses: [{ name: "Fury damage", amount: furyDamage }] } : {}) };
+  };
+  /** The roll to hit: the weapon's trait on its own, then the bonus its level gives, on their own rows */
+  const attackAsk = (w: Weapon, slot: number): RollAsk => {
+    const level = weaponLevel(w);
+    const amount = weaponBonus(w, proficiencyBonus);
+    const name = w.name || LOADOUT_SLOTS[slot];
+    return {
+      kind: "attack",
+      label: `${name} attack`,
+      modifier: traits[w.trait],
+      modifierLabel: `${TRAIT_NAMES[w.trait]} modifier`,
+      ...(level > 0 && amount > 0 ? { proficiency: { name: `${level === 1 ? "Trained" : level === 2 ? "Proficiency" : "Expertise"} bonus`, amount } } : {}),
+      damage: damageOf(w, slot),
+    };
+  };
 
   return (
     <ul className="cs-lo" aria-label="Load out">
@@ -49,9 +72,9 @@ export function Loadout({ weapons, traits, proficiencyBonus, onChange, onRoll, c
             )}
             {!card.empty && (
               <div className="cs-lo-actions">
-                <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}`} onClick={() => onRoll({ kind: "attack", label: `${name} attack`, modifier: atk })}>Roll to hit</button>
+                <button type="button" className="cs-lo-btn" aria-label={`Roll ${name} to hit, ${sign(atk)}`} onClick={() => onRoll(attackAsk(w, i))}>Roll to hit</button>
                 {dmg && (
-                  <button type="button" className="cs-lo-btn ghost" aria-label={`Roll ${name} damage, ${w.damage}`} onClick={() => onRoll({ kind: "die", label: `${name} damage`, modifier: flat, dice: dmg.dice })}>Roll damage</button>
+                  <button type="button" className="cs-lo-btn ghost" aria-label={`Roll ${name} damage, ${w.damage}`} onClick={() => onRoll({ kind: "damage", label: `${name} damage`, modifier: 0, damage: damageOf(w, i) })}>Roll damage</button>
                 )}
               </div>
             )}

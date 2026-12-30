@@ -27,6 +27,7 @@ import { CharacterLockup } from "./CharacterLockup";
 import { ConditionBlocks, SkillList } from "./SkillList";
 import { SkillTier } from "./SkillTier";
 import { stateGains } from "@/lib/hero/rollModifiers";
+import { furyAmount } from "@/lib/hero/furyBonus";
 import { RestView } from "./RestView";
 import { useSmallScreen } from "./useSmallScreen";
 import { UseBoxes } from "./AbilitiesTab";
@@ -61,8 +62,8 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const [weapons, setWeapons] = useState<Weapon[]>(sheet.loadout);
   const [activeConditions, setActiveConditions] = useState<string[]>(sheet.conditions);
   const [rollRequest, setRollRequest] = useState<RollRequest | null>(null);
-  // Skill, saving and trait rolls roll as soon as they are pressed. One with a "when this applies" reminder opens the roller ready instead, so the player can add the die first.
-  const askRoll = (ask: RollAsk) => setRollRequest((r) => ({ ...ask, now: ask.now ?? (["skill", "saving", "trait"].includes(ask.kind) && !ask.maybe?.length), id: (r?.id ?? 0) + 1 }));
+  // Every roll button opens a configure panel, ready for that roll. Nothing rolls until Roll is pressed there.
+  const askRoll = (ask: RollAsk) => setRollRequest((r) => ({ ...ask, id: (r?.id ?? 0) + 1 }));
   const carried = useCarried({ characterId: initial.id, sheet, save: (b) => { if (!readOnly) save(b); } });
   const largeTab = largeTabOf(tab);
 
@@ -71,6 +72,19 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const spendable = sheet.resources.filter((r) => r.spendable && !linked.has(r.key));
   const dice = sheet.resources.filter((r) => !r.spendable);
   const fury = sheet.resources.find((r) => r.name === "Fury");
+  const pathDice = sheet.resources.filter((r) => !r.spendable).map((r) => ({ key: r.key, name: r.name, count: r.count }));
+
+  // Defiant (humans and half-humans): offered in the roll dialogue on action rolls, and marked on the same use count the Passives list shows
+  const defiantAb = sheet.abilities.find((a) => a.key === "species:defiant");
+  const defiantKey = "ability:species:defiant";
+  const defiantOffer = defiantAb
+    ? {
+        text: defiantAb.text,
+        used: (play.used[defiantKey] ?? 0) >= (defiantAb.uses ?? 1),
+        use: () => play.set(defiantKey, (play.used[defiantKey] ?? 0) + 1),
+        giveBack: () => void play.set(defiantKey, Math.max(0, (play.used[defiantKey] ?? 0) - 1)),
+      }
+    : null;
 
   const buzz = (marking: boolean) => {
     try {
@@ -107,7 +121,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const rollRow = (kind: "skill" | "saving", name: string, modifier: number, mods?: Parameters<typeof rollBonuses>[0]) => () =>
     askRoll({ kind, label: name, modifier, ...rollBonuses(mods, active) });
 
-  const loadoutProps = { weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next: Weapon[]) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll };
+  const loadoutProps = { weapons, traits: traitMods, proficiencyBonus: sheet.proficiencyBonus, onChange: (next: Weapon[]) => { if (readOnly) return; setWeapons(next); save({ loadout: next }); }, onRoll: askRoll, /** The Fury damage to add while the Hero is in Fury */ furyDamage: inFury && fury ? furyAmount(fury) : 0 };
   /** Each tab's content is drawn once and shown or hidden by the stylesheet from data-active and data-large, so nothing jumps when the window changes size. On small screens every panel is a tab panel. On large screens only the four on the right are; Foundations and Skills are ordinary sections. */
   const right = new Set<HeroTab>(["passives", "moves", "loadout", "inventory"]);
   const panelProps = (key: HeroTab) => {
@@ -315,7 +329,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                           <Rollable target value={`${r.count}d4`} label={`Roll ${sentence(r.name)}, ${r.count}d4`} onRoll={() => askRoll({ kind: "die", label: r.name, modifier: 0, dice: { d4: r.count } })} />
                         </li>
                       ))}
-                      {fury && <li className={inFury ? "cs-fury-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(Number((fury.note ?? "").match(/\d+/)?.[0] ?? 0))} /></li>}
+                      {fury && <li className={inFury ? "cs-fury-row" : undefined}><span>Fury damage bonus</span><Plain value={sign(furyAmount(fury))} /></li>}
                     </ul>
                     {spendable.map((r) => (
                       <div key={r.key} className="use-row">
@@ -359,7 +373,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
       )}
 
       <SyncBadge sync={sync} />
-      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathDice={pathDice} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );
