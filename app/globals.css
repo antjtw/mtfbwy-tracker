@@ -311,12 +311,12 @@ button.slot:focus-visible { outline: 2px solid var(--interaction-focus); outline
 .gm-track { padding-bottom: var(--pad-xs); }
 .gm-label { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-default); padding-bottom: var(--pad-xs); }
 .gm-row { display: flex; align-items: center; gap: var(--pad-2xs); }
-.stepper { flex: none; display: inline-flex; align-items: center; gap: var(--pad-2xs); padding: 0 4px; }
-.stepper button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 28px; border: 1px solid var(--outline-gold); background: transparent; color: var(--text-gold); cursor: pointer; }
-.stepper button::before { content: ""; position: absolute; inset: -5px; } /* 44px target around the 36px circle */
-.stepper button:disabled { border-color: var(--outline-navy); color: var(--outline-navy); cursor: default; }
-@media (hover: hover) { .stepper button:not(:disabled):hover { background: var(--surface-gold-darker); } }
-.stepper output { width: 24px; text-align: center; font-size: 19px; line-height: 28px; font-weight: 700; color: var(--text-default); font-variant-numeric: tabular-nums; }
+.stepper-compact { flex: none; display: inline-flex; align-items: center; gap: var(--pad-2xs); padding: 0 4px; }
+.stepper-compact button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 28px; border: 1px solid var(--outline-gold); background: transparent; color: var(--text-gold); cursor: pointer; }
+.stepper-compact button::before { content: ""; position: absolute; inset: -5px; } /* 44px target around the 36px circle */
+.stepper-compact button:disabled { border-color: var(--outline-navy); color: var(--outline-navy); cursor: default; }
+@media (hover: hover) { .stepper-compact button:not(:disabled):hover { background: var(--surface-gold-darker); } }
+.stepper-compact output { width: 24px; text-align: center; font-size: 19px; line-height: 28px; font-weight: 700; color: var(--text-default); font-variant-numeric: tabular-nums; }
 
 /* Despair (Figma "Despair tracker"): colours per level come in as custom properties from components/Despair.tsx */
 .despair { position: relative; isolation: isolate; overflow: hidden; border-radius: 6px; border: 1px solid var(--despair-border); background: var(--despair-bg); box-shadow: var(--despair-shadow); color: var(--despair-text); transition: border-color 300ms ease-out, box-shadow 300ms ease-out, color 300ms ease-out; }
@@ -1080,10 +1080,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-track-head .count { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
 .cs .slots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: var(--pad-2xs); gap: var(--pad-2xs); }
 .cs .slot { width: 100%; min-width: 0; height: 32px; font-size: 12px; margin: 0; }
-.cs-stepper { display: inline-flex; align-items: center; gap: var(--pad-2xs); }
-.cs-step { width: 32px; height: 32px; border: 1px solid var(--outline-navy); border-radius: 4px; background: transparent; color: var(--text-default); font: 700 16px/1 var(--font-body); cursor: pointer; }
-.cs-step:hover:not(:disabled) { border-color: var(--outline-gold); }
-.cs-step:disabled { color: var(--text-disabled); cursor: default; }
 .cs-damage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pad-2xs); margin-bottom: var(--pad-2xs); }
 .cs-damage .damage-card { min-width: 0; height: 88px; flex: none; }
 .cs .hint { color: var(--text-subdued); font-size: 16px; line-height: 24px; }
@@ -1738,7 +1734,7 @@ html.item-sheet-open { overflow: hidden; }
 .cs-vt-panel-head p { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-gold); }
 .cs-vt-panel .slots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--pad-2xs); margin-top: 0; }
 .cs-vt-panel .slot { width: 100%; height: 32px; margin: 6px 0; }
-.cs-vt-panel .cs-stepper { margin-top: var(--pad-xs); }
+.cs-vt-panel .stepper-compact { margin-top: var(--pad-xs); }
 .cs-vt-sub { margin: var(--pad-sm) 0 var(--pad-2xs); font: 400 16px/24px var(--font-body); color: var(--text-default); text-transform: none; letter-spacing: 0; }
 .cs-vt-damage .cs-hit { min-height: 64px; justify-content: center; }
 .cs-vitals > .cs-states { margin-top: calc(-1 * var(--pad-2xs)); }

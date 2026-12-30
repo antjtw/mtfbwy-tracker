@@ -1,5 +1,6 @@
 "use client";
 
+import { Stepper } from "@/components/ui/Stepper";
 import { useState, type ReactNode } from "react";
 import { WillpowerPenalty } from "@/components/Tracker";
 import { SlotGrid } from "@/components/SlotGrid";
@@ -87,11 +88,7 @@ export function VitalsStrip({ ch, mark, setArmourMax, thresholds, onDamage, dama
           {current.key === "ar" && (
             <>
               {ch.ar_max > 0 ? <SlotGrid onlyMax label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => mark("ar", n)} /> : <p className="cs-tile-note">No armour slots</p>}
-              <span className="cs-stepper" role="group" aria-label="Armour slots you have">
-                <button type="button" className="cs-step" aria-label="One fewer armour slot" disabled={ch.ar_max <= 0} onClick={() => setArmourMax(ch.ar_max - 1)}>−</button>
-                <span aria-hidden>{ch.ar_max}</span>
-                <button type="button" className="cs-step" aria-label="One more armour slot" disabled={ch.ar_max >= MAX_SLOTS} onClick={() => setArmourMax(ch.ar_max + 1)}>+</button>
-              </span>
+              <Stepper group="Armour slots you have" value={ch.ar_max} max={MAX_SLOTS} fewer="One fewer armour slot" more="One more armour slot" onChange={setArmourMax} />
             </>
           )}
           {current.key === "wp" && (

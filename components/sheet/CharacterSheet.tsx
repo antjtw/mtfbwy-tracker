@@ -1,5 +1,6 @@
 "use client";
 
+import { Stepper } from "@/components/ui/Stepper";
 import Link from "next/link";
 import { useState } from "react";
 import { ConditionNotice, CharacterBuild, WillpowerPenalty } from "@/components/Tracker";
@@ -248,11 +249,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
                   ) : (
                     <p className="cs-tile-note">No armour slots</p>
                   )}
-                  <span className="cs-stepper" role="group" aria-label="Armour slots you have">
-                    <button type="button" className="cs-step" aria-label="One fewer armour slot" disabled={ch.ar_max <= 0} onClick={() => patch(ch.id, { ar_max: ch.ar_max - 1, ar_used: Math.min(ch.ar_used, ch.ar_max - 1) })}>−</button>
-                    <span aria-hidden>{ch.ar_max}</span>
-                    <button type="button" className="cs-step" aria-label="One more armour slot" disabled={ch.ar_max >= MAX_SLOTS} onClick={() => patch(ch.id, { ar_max: ch.ar_max + 1 })}>+</button>
-                  </span>
+                  <Stepper group="Armour slots you have" value={ch.ar_max} max={MAX_SLOTS} fewer="One fewer armour slot" more="One more armour slot" onChange={(n) => patch(ch.id, n < ch.ar_max ? { ar_max: n, ar_used: Math.min(ch.ar_used, n) } : { ar_max: n })} />
                 </section>
 
                 <section className="cs-tile cs-hp" aria-labelledby="cs-hp-h">

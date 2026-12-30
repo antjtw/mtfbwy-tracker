@@ -1,5 +1,6 @@
 "use client";
 
+import { Stepper } from "@/components/ui/Stepper";
 import { useMemo, useState } from "react";
 import { DespairEditor, usePolledDespair } from "./Despair";
 import { PageHeading } from "./PageHeading";
@@ -82,23 +83,14 @@ export function AdminDashboard({
                   <h3 className="gm-label">{t.label.charAt(0) + t.label.slice(1).toLowerCase()}</h3>
                   <div className="gm-row">
                     <SlotGrid mini label={`${c.name} ${t.label.toLowerCase()}`} max={max} used={used} />
-                    <div className="stepper">
-                      <button
-                        aria-label={`Lock one ${t.label.toLowerCase().replace(" slots", "")} slot for ${c.name}`}
-                        disabled={max <= 0}
-                        onClick={() => set(max - 1)}
-                      >
-                        <Icon name="minus" />
-                      </button>
-                      <output aria-live="polite" aria-label={`${max} ${t.label.toLowerCase()} unlocked`}>{max}</output>
-                      <button
-                        aria-label={`Unlock one ${t.label.toLowerCase().replace(" slots", "")} slot for ${c.name}`}
-                        disabled={max >= MAX_SLOTS}
-                        onClick={() => set(max + 1)}
-                      >
-                        <Icon name="plus" />
-                      </button>
-                    </div>
+                    <Stepper
+                      value={max}
+                      max={MAX_SLOTS}
+                      onChange={set}
+                      fewer={`Lock one ${t.label.toLowerCase().replace(" slots", "")} slot for ${c.name}`}
+                      more={`Unlock one ${t.label.toLowerCase().replace(" slots", "")} slot for ${c.name}`}
+                      valueLabel={`${max} ${t.label.toLowerCase()} unlocked`}
+                    />
                   </div>
                 </section>
               );
