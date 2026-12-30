@@ -782,8 +782,8 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 /* Create your Hero: the task list (GOV.UK task list pattern, in this system's colours) */
 .task-section { margin-top: var(--pad-lg); }
 .task-heading { font-size: 19px; line-height: 24px; font-weight: 700; font-family: var(--font-body); text-transform: none; letter-spacing: 0; margin: 0 0 var(--pad-3xs); }
-.task-list { list-style: none; margin: var(--pad-sm) 0 0; padding: 0; border-top: 1px solid var(--outline-navy-subdued); }
-.task-list li { display: grid; grid-template-columns: 1fr auto; gap: var(--pad-3xs) var(--pad-sm); padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy-subdued); align-items: start; }
+.task-list { list-style: none; margin: var(--pad-sm) 0 0; padding: 0; border-top: 1px solid var(--outline-navy); }
+.task-list li { display: grid; grid-template-columns: 1fr auto; gap: var(--pad-3xs) var(--pad-sm); padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy); align-items: start; }
 .task-link { font-size: 19px; line-height: 28px; justify-self: start; }
 .task-link.plain { color: var(--text-default); }
 .task-list .tag { grid-column: 2; grid-row: 1; align-self: center; }
