@@ -621,7 +621,7 @@ select option { background: var(--surface-navy-darker); color: var(--input-value
 .roller-trigger[hidden] { display: none; }
 /* Header: Aurebesh line 16px + 4px, title 32px + 8px, introduction, then 20px. The close button takes no room. */
 .rl-close { position: absolute; top: 16px; right: 16px; }
-.rl-head { margin-bottom: var(--pad-md); }
+.rl-head { margin-bottom: calc(var(--pad-md) - 1px); } /* the first row line is the 20th pixel */
 .rl-aurebesh { margin: 0 0 var(--pad-3xs); font-family: var(--font-caption); font-size: 12px; line-height: 16px; height: 16px; white-space: nowrap; overflow: clip; overflow-clip-margin: 6px; color: var(--text-subdued); }
 .rl-head h2 { margin: 0 0 var(--pad-2xs); padding-right: 36px; font: 700 24px/32px var(--font-body); text-transform: none; }
 .rl-head h2:focus { outline: none; }
@@ -673,18 +673,23 @@ select option { background: var(--surface-navy-darker); color: var(--input-value
 .rl-die-flat { display: block; flex: none; }
 .rl-bonus { display: inline-flex; align-items: center; gap: var(--pad-3xs); }
 .rl-plus { font: 700 19px/28px var(--font-body); color: var(--text-default); }
+.rl-op { display: inline-grid; place-items: center; width: 20px; height: 20px; color: var(--text-default); }
+.rl-box > p:not(.rl-box-title) { opacity: 0.8; }
+.rl-question .radio-boxes legend { margin-bottom: var(--pad-3xs); }
 .rl-cream { display: inline-grid; place-items: center; width: 34px; height: 34px; box-sizing: border-box; border-radius: var(--radius-2xs); background: var(--die-bonus-surface); border: 2px solid var(--die-bonus-outline); color: var(--die-bonus-number); font: 700 24px/32px var(--font-body); }
-.rl-box { margin: 0 0 var(--pad-lg); padding: var(--pad-xs) var(--pad-sm); border: 1px solid; border-radius: var(--radius-xs); }
+.rl-box { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--pad-3xs); margin: 0 0 var(--pad-lg); padding: var(--pad-xs) var(--pad-sm); border: 1px solid; border-radius: var(--radius-xs); }
+.rl-box:has(+ .rl-section) { margin-bottom: var(--pad-md); }
 .rl-box p { margin: 0; font-size: 16px; line-height: 24px; }
 .rl-box .rl-box-title { font: 700 19px/28px var(--font-body); }
 .rl-box.balance { background: var(--balance-surface); border-color: var(--balance-border); color: var(--balance-text); }
 .rl-box.despair { background: var(--despair-surface); border-color: var(--despair-outline); color: var(--despair-label); }
 .rl-box.dmg { background: var(--surface-navy-darker); border-color: var(--outline-navy); color: var(--text-default); }
+.rl-box.dmg > p:not(.rl-box-title) { color: var(--text-subdued); opacity: 1; }
 .rl-crit { margin: 0 0 var(--pad-lg); }
 .rl-crit h3 { margin: 0; font: 700 16px/24px var(--font-body); }
 .rl-crit p { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
 .rl-defiant { margin: 0 0 var(--pad-sm); }
-.rl-defiant .rl-toggle { border-top: 1px solid var(--outline-navy); }
+.rl-defiant .rl-toggle { border-bottom: 0; min-height: 0; padding: 0; }
 .rl-defiant .rl-toggle { gap: var(--pad-2xs); }
 .rl-question { margin: 0 0 var(--pad-lg); }
 .rl-box:has(+ .rl-question) { margin-bottom: var(--pad-sm); }
@@ -733,11 +738,12 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .field .check input:checked, .check input:checked { background: var(--text-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M16.1668 7.62558C16.5586 7.30443 17.1376 7.32617 17.5047 7.69101C17.8962 8.08035 17.8987 8.71343 17.5096 9.10507L10.3494 16.3053C10.1617 16.4939 9.90654 16.6002 9.64043 16.6002C9.37431 16.6002 9.11912 16.4939 8.93144 16.3053L6.49101 13.8512L6.42265 13.775C6.10317 13.3813 6.12769 12.8013 6.49492 12.4361C6.86215 12.0712 7.44201 12.0501 7.83379 12.3717L7.90898 12.441L9.63945 14.1812L16.0906 7.69492L16.1668 7.62558Z' fill='%2312171c'/%3E%3C/svg%3E") no-repeat center / 36px 36px; border-color: var(--outline-gold); }
 
 /* Radio boxes: one question, each option in its own box. Native radios sit invisibly over the box so arrows, focus and screen readers work. */
-.radio-boxes { border: 0; padding: 0; min-width: 0; }
+.radio-boxes { border: 0; margin: 0; padding: 0; min-width: 0; }
 .radio-boxes legend { padding: 0; font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin-bottom: var(--pad-xs); }
 .radio-boxes .hint { margin: 0 0 var(--pad-xs); }
 .radio-box { position: relative; display: block; max-width: var(--input-max); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); padding: var(--pad-xs) var(--pad-xs) var(--pad-xs) var(--pad-sm); cursor: pointer; }
 .radio-box + .radio-box { margin-top: var(--pad-2xs); }
+.field .radio-box { margin-bottom: 0; font-size: 16px; line-height: 24px; font-weight: 400; } /* it is a label, so it must not take the form label's weight and gap */
 .radio-box input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .radio-box .rb-text { display: block; padding-right: calc(24px + var(--pad-xs)); }
 .radio-box .rb-label { display: block; font-size: 19px; line-height: 28px; color: var(--text-default); }

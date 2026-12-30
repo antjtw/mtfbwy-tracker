@@ -124,6 +124,7 @@ interface TotalResult {
   total: number;
 }
 
+const DAMAGE_INTRO = "Roll your weapon’s damage. Add anything else that applies before you roll.";
 const FREE_RIGHT = 400; // the dice settle clear of the result: 360px wide, 20px from the edge, and some air
 
 export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower, addDespair, readOnly = false, pathSheet, dying = false, spent, markUse, defiant = null }: Props) {
@@ -673,15 +674,21 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     panel === "damage" ? "Make a damage roll" :
     panel === "damage-result" ? "Damage result" :
     panel === "total" ? "Roll result" :
-    panel === "outcome" ? "Critical failure" : "Roll result";
+    "Roll result";
   const waitingRoll = waiting.current && !open;
   const critKindNow = roll && !roll.pending ? roll.kind : null;
 
   const introFor = () => {
-    if (panel === "configure") return mode === "dyad" ? (noDyad ? "Roll your extra dice" : "Roll your Dyad Dice") : mode === "damage" ? "Roll your weapon’s damage" : "Roll your die";
-    if (panel === "damage") return afterAttack ? "Your attack landed. Roll your weapon’s damage" : "Roll your weapon’s damage";
-    if (panel === "result") return roll && !roll.pending ? "Your Dyad Dice match" : "Your Dyad Dice have landed";
-    if (panel === "outcome") return "Make the change below yourself. The sheet won’t apply it for you.";
+    if (panel === "configure") return mode === "dyad" ? (noDyad ? "Roll your extra dice" : "Roll your Dyad Dice, Willpower and Despair will be automatically marked once the roll is resolved.") : mode === "damage" ? DAMAGE_INTRO : "Roll your die";
+    if (panel === "damage") return DAMAGE_INTRO;
+    if (panel === "result") {
+      if (!roll || roll.pending) return "Read your result aloud and the GM will tell you if it succeeded or failed.";
+      if (roll.kind === "major_critical_failure") return "Two 1s always fail, whatever the total. Willpower and Despair will be updated for you.";
+      if (roll.kind === "major_critical_success") return "Two 12s always succeed, whatever the total. Your Willpower will be updated for you.";
+      return "Matching dice always succeed, whatever the total. Your Willpower will be updated for you.";
+    }
+    if (panel === "damage-result") return "Read your damage aloud, and the GM will mark it against the target.";
+    if (panel === "outcome") return "Read this aloud, then make any changes on your Hero sheet. They are not made for you.";
     return "";
   };
   const modLabel = req?.modifierLabel ?? `${req?.label ?? ""} modifier`;
@@ -714,14 +721,13 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     const spec = { dice: weaponDice(), flat: req.damage.flat };
     const c = criticalDamage({ ...spec, bonuses: req.damage.bonuses }, k);
     const base = damageText(spec);
-    const flatWords = spec.flat ? ", and so is any flat bonus" : "";
     return (
       <section className="rl-crit" aria-labelledby={`${titleId}-crit`}>
         <h3 id={`${titleId}-crit`}>Critical damage</h3>
         {k === "minor" ? (
-          <p>Your weapon’s damage dice are doubled{flatWords}. {base} becomes {damageText({ dice: c.dice, flat: c.flat })}.</p>
+          <p>Your damage dice are rolled twice, and any flat bonus is doubled. {base} becomes {damageText({ dice: c.dice, flat: c.flat })}.</p>
         ) : (
-          <p>Your weapon’s damage dice are not thrown. You deal their most, doubled{flatWords}. {base} deals {c.fixed}.</p>
+          <p>Your weapon deals its highest damage, doubled. {base} deals {c.fixed}.</p>
         )}
       </section>
     );
@@ -814,7 +820,7 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
                 valueRow(sentence(req?.label ?? "Die"), Object.entries(req?.dice ?? {}).map(([k, c]) => `${c}${k}`).join("+"))
               ) : (
                 <>
-                  {valueRow(req?.damage?.weapon ?? "Weapon", damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 }))}
+                  {valueRow(req?.damage?.weapon ?? "Weapon", crit && dmgCrit !== "none" ? (crit.fixed != null ? String(crit.fixed) : damageText({ dice: crit.dice, flat: crit.flat })) : damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 }))}
                   {(req?.damage?.bonuses ?? []).filter((b) => b.amount).map((b) => valueRow(b.name, signed(b.amount)))}
                 </>
               )
@@ -872,14 +878,15 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
         <p className="sr-only">{sumWords()}</p>
         <div className="rl-dicerow" aria-hidden="true">
           <DieFlat kind="balance" value={roll.balance} />
+          <Op />
           <DieFlat kind="despair" value={roll.despair} />
-          {mod ? <span className="rl-plus">{signed(mod)}</span> : null}
-          {penalty ? <span className="rl-plus">−{penalty}</span> : null}
-          {roll.advantage.map((n, i) => <span key={`a${i}`} className="rl-bonus"><span className="rl-plus">+</span><CreamDie value={n} label="Advantage die" /></span>)}
-          {roll.disadvantage.map((n, i) => <span key={`d${i}`} className="rl-bonus"><span className="rl-plus">−</span><CreamDie value={n} label="Disadvantage die" /></span>)}
-          {pathVals.map((n, i) => <span key={`p${i}`} className="rl-bonus"><span className="rl-plus">+</span><CreamDie value={n} label="Path die" /></span>)}
-          {defiantD4 !== null ? <span className="rl-bonus"><span className="rl-plus">+</span><CreamDie value={defiantD4} label="Defiant die" /></span> : null}
-          {extraDice.map((d, i) => <span key={`e${i}`} className="rl-bonus"><span className="rl-plus">+</span><CreamDie value={d.value} label={d.key} /></span>)}
+          {mod ? <><Op minus={mod < 0} /><span className="rl-plus">{Math.abs(mod)}</span></> : null}
+          {penalty ? <><Op minus /><span className="rl-plus">{penalty}</span></> : null}
+          {roll.advantage.map((n, i) => <span key={`a${i}`} className="rl-bonus"><Op /><CreamDie value={n} label="Advantage die" /></span>)}
+          {roll.disadvantage.map((n, i) => <span key={`d${i}`} className="rl-bonus"><Op minus /><CreamDie value={n} label="Disadvantage die" /></span>)}
+          {pathVals.map((n, i) => <span key={`p${i}`} className="rl-bonus"><Op /><CreamDie value={n} label="Path die" /></span>)}
+          {defiantD4 !== null ? <span className="rl-bonus"><Op /><CreamDie value={defiantD4} label="Defiant die" /></span> : null}
+          {extraDice.map((d, i) => <span key={`e${i}`} className="rl-bonus"><Op /><CreamDie value={d.value} label={d.key} /></span>)}
         </div>
         {showDefiant && (
           <section className="rl-defiant">
@@ -889,13 +896,14 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
         )}
         <div className={`rl-box ${matching && roll.kind === "major_critical_failure" ? "despair" : tone}`} role="status">
           <p className="rl-box-title">{resultTitle()}</p>
-          <p>{matching ? (roll.kind === "major_critical_failure" ? "Both Dyad Dice show 1. You fail, and you roll on the Critical failure table." : `Both Dyad Dice show ${roll.balance}. ${roll.kind === "major_critical_success" ? "You succeed, and clear all your Willpower." : "You succeed, and clear 3 Willpower."}`) : `Your ${tone === "balance" ? "Balance" : "Despair"} die is higher than your ${tone === "balance" ? "Despair" : "Balance"} die.`}</p>
+          <p>{matching ? (roll.kind === "major_critical_failure" ? "Both dice show 1. You fail, and mark off 3 Willpower. The GM gains 3 Despair, and the Focus shifts to them." : roll.kind === "major_critical_success" ? "Both dice show 12. You succeed, and clear all of your Willpower." : "Your dice match. You succeed, and clear 3 Willpower.") : `The ${tone === "balance" ? "Balance" : "Despair"} die is higher, mark whether the roll succeeded or failed.`}</p>
           <p className="sr-only">Total {total}</p>
         </div>
         {!matching && (
           <div className="rl-question">
             <RadioBoxes
               label="Did this roll succeed or fail?"
+              hint="Any Willpower and Despair changes will be automatically applied for you."
               name={`${titleId}-answer`}
               value={answer}
               onChange={(v) => { setAnswer(v); setAnswerError(""); }}
@@ -907,6 +915,12 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
         )}
         {paid ? <p className="rl-hint rl-paid">{paid}</p> : null}
         {critBlock()}
+        {matching && roll.kind === "major_critical_failure" && (
+          <section className="rl-crit">
+            <h3>How bad is it?</h3>
+            <p>Roll a d20 on the Critical failure table to find out.</p>
+          </section>
+        )}
         {applyError && <p className="err" role="alert">{applyError}</p>}
         {buttons(
           <>
@@ -924,8 +938,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
         <>
           <p className="sr-only">{`${total.dice.map((d) => `${d.label} ${d.value}`).join(", ")}${total.plain.length ? `, plus ${total.plain.map((p) => `${p.name} ${p.amount}`).join(", ")}` : ""}. Total ${total.total}.`}</p>
           <div className="rl-dicerow" aria-hidden="true">
-            {total.dice.map((d, i) => <span key={i} className="rl-bonus">{i > 0 && <span className="rl-plus">+</span>}<CreamDie value={d.value} label={d.label} /></span>)}
-            {total.plain.map((p, i) => <span key={`p${i}`} className="rl-plus">{total.dice.length || i > 0 ? signed(p.amount) : p.amount}</span>)}
+            {total.dice.map((d, i) => <span key={i} className="rl-bonus">{i > 0 && <Op />}<CreamDie value={d.value} label={d.label} /></span>)}
+            {total.plain.map((p, i) => <span key={`p${i}`} className="rl-bonus">{total.dice.length || i > 0 ? <Op minus={p.amount < 0} /> : null}<span className="rl-plus">{Math.abs(p.amount)}</span></span>)}
           </div>
           <div className="rl-box dmg" role="status">
             <p className="rl-box-title">{kind === "damage" ? total.title : String(total.total)}</p>
@@ -958,9 +972,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const damageBody = () => (
     <>
       {crit && dmgCrit !== "none" && (
-        <div className={`rl-box balance`}>
-          <p className="rl-box-title">{dmgCrit === "minor" ? "Minor critical" : "Major critical"}</p>
-          <p>{dmgCrit === "minor" ? `Your weapon’s damage dice are doubled. ${damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 })} shows as ${damageText({ dice: crit.dice, flat: crit.flat })}.` : `Your weapon deals its most, doubled: ${crit.fixed}.`}</p>
+        <div className="rl-box balance">
+          <p className="rl-box-title">{dmgCrit === "minor" ? "Minor critical damage" : "Major critical damage"}</p>
+          <p>{dmgCrit === "minor" ? `Your damage dice are rolled twice, and the flat bonus is doubled. ${damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 })} becomes ${damageText({ dice: crit.dice, flat: crit.flat })}.` : `Your weapon deals its highest damage, doubled. ${damageText({ dice: weaponDice(), flat: req?.damage?.flat ?? 0 })} deals ${crit.fixed}.`}</p>
         </div>
       )}
       {configureBody()}
@@ -1028,6 +1042,11 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
       </aside>
     </>
   );
+}
+
+/** The plus or minus between the dice: the 20px icon from the design file */
+function Op({ minus = false }: { minus?: boolean }) {
+  return <span className="rl-op"><Icon name={minus ? "minus" : "plus"} size={20} /></span>;
 }
 
 /** A condition note inside the roll dialogue: the A or D marker, on the darker fill because the panel's own fill matches the usual one */
