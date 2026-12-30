@@ -78,7 +78,7 @@ export interface SettledRoll extends Base {
   effects: Effects;
   lines: string[];
 }
-export type RollOutcome = PendingRoll | SettledRoll;
+export type RollOutcome = (PendingRoll | SettledRoll) & { extras?: number[] };
 
 function assertDie(n: number, name: string) {
   if (!Number.isInteger(n) || n < 1 || n > 12) throw new RangeError(`${name} must be an integer 1 to 12, got ${n}`);
@@ -146,3 +146,63 @@ export function applyWillpower(marked: number, max: number, outcome: SettledRoll
 
 /** Once more than 6 Willpower slots are marked: -2 to all Dyad rolls per slot past the sixth */
 export const willpowerPenalty = (marked: number) => (marked > 6 ? (marked - 6) * 2 : 0);
+
+/*
+ * Roll dialogue additions: extra amounts on the total (a path die, Defiant's d4), the words under "This roll succeeded or failed",
+ * and the critical damage sums. Extras never touch Balance, Despair or whether the dice match.
+ */
+
+/** What the player is told each answer does. One for each kind, kept beside EFFECTS; a test fails if they drift apart. */
+export const RESULT_HELP: Record<"success_with_balance" | "failure_with_balance" | "success_with_despair" | "failure_with_despair", string> = {
+  success_with_balance: "You clear 1 Willpower. The players keep the Focus, for now.",
+  failure_with_balance: "You clear 1 Willpower, and the Focus shifts to the GM.",
+  success_with_despair: "The GM gains a Despair, and gets a free GM move. The players keep the Focus, for now.",
+  failure_with_despair: "The GM gains a Despair, and the Focus shifts to them. You mark off 1 Willpower.",
+};
+export const effectsOf = (kind: Kind): Effects => EFFECTS[kind];
+
+/** Resolves a Dyad roll with extra amounts added to the total (path dice, Defiant). Same kind, tone and criticals as without them. */
+export function resolveWithExtras(input: Parameters<typeof resolveRoll>[0], extras: number[] = []): RollOutcome {
+  const extra = sum(extras);
+  const out = resolveRoll(input);
+  return extra ? { ...out, total: out.total + extra, extras } as RollOutcome : { ...out, extras: [] } as RollOutcome;
+}
+
+/** A weapon's damage as it is entered: dice by sides, a flat bonus, and any named extra bonuses (Fury damage) */
+export interface DamageSpec {
+  dice: Record<number, number>;
+  flat: number;
+  /** Extra flat bonuses with their names. The rules double "any flat bonus" on a critical, so these double too. */
+  bonuses?: { name: string; amount: number }[];
+}
+export type CritKind = "none" | "minor" | "major";
+
+export interface CritDamage {
+  /** The weapon's dice to throw: twice as many on a minor critical, none on a major */
+  dice: Record<number, number>;
+  /** The weapon's flat bonus, doubled on either critical */
+  flat: number;
+  bonuses: { name: string; amount: number }[];
+  /** A major critical deals a fixed number: the most the weapon's dice can show, doubled, plus the doubled flat bonuses. Null otherwise. */
+  fixed: number | null;
+}
+
+/** The critical damage sums, in one place. A proficiency bonus is never part of damage, so it never comes in here. */
+export function criticalDamage(spec: DamageSpec, crit: CritKind): CritDamage {
+  const mult = crit === "none" ? 1 : 2;
+  const bonuses = (spec.bonuses ?? []).map((b) => ({ name: b.name, amount: b.amount * mult }));
+  const flat = spec.flat * mult;
+  if (crit === "major") {
+    const maxDice = Object.entries(spec.dice).reduce((n, [sides, count]) => n + Number(sides) * count, 0) * 2;
+    return { dice: {}, flat, bonuses, fixed: maxDice + flat + bonuses.reduce((n, b) => n + b.amount, 0) };
+  }
+  const dice: Record<number, number> = {};
+  for (const [sides, count] of Object.entries(spec.dice)) dice[Number(sides)] = count * mult;
+  return { dice, flat, bonuses, fixed: null };
+}
+
+/** "1d8+2" for the example under a critical, from a spec */
+export const damageText = (spec: Pick<DamageSpec, "dice" | "flat">): string => {
+  const dice = Object.entries(spec.dice).filter(([, c]) => c > 0).sort((a, b) => Number(b[0]) - Number(a[0])).map(([s, c]) => `${c}d${s}`).join("+");
+  return `${dice || ""}${spec.flat ? `${spec.flat > 0 && dice ? "+" : ""}${spec.flat}` : ""}` || "0";
+};
