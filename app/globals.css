@@ -493,7 +493,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .card-filters .field:last-of-type { grid-column: 1 / -1; }
 .card-filters .field select, .card-filters .field input { max-width: none; }
 .card-grid { display: flex; flex-direction: column; gap: var(--pad-md); margin-top: var(--pad-sm); }
-.card { padding: var(--pad-md); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 12px; }
+.card { padding: var(--pad-xs) var(--pad-xs) var(--pad-sm) var(--pad-md); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); box-shadow: none; }
 .card-head { display: flex; justify-content: space-between; gap: var(--pad-sm); font-size: 12px; line-height: 16px; color: var(--text-subdued); text-transform: uppercase; letter-spacing: 0.04em; }
 .card-tier { color: var(--text-gold); font-weight: 700; }
 .card .card-name { margin: var(--pad-2xs) 0 var(--pad-xs); font-size: 24px; line-height: 32px; }
@@ -817,7 +817,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .pick-group + .pick-group { margin-top: var(--pad-3xl); } /* a book is its own block: more space between books than between rows */
 .pick-list { list-style: none; margin: var(--pad-2xs) 0 0; padding: 0; }
 .pick-list.cards > li + li { margin-top: var(--pad-xs); }
-.species-card { background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: 8px; padding: var(--pad-xs); position: relative; }
+.species-card { background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); padding: var(--pad-xs) var(--pad-xs) var(--pad-sm); position: relative; }
 .species-card.chosen { border-color: var(--outline-gold); }
 @media (hover: hover) { .species-card:not(.chosen):hover { border-color: var(--outline-gold-subdued); } }
 .species-summary { display: flex; gap: var(--pad-sm); align-items: stretch; }
