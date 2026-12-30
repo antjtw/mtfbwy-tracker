@@ -121,8 +121,8 @@ describe("a Hero changes", () => {
   it("Dying", () => {
     expect(they({ kind: "dying", hero: tristan })).toBe("Tristan Topaz is Dying. They marked their last Hit Point slot.");
     expect(you({ kind: "dying", hero: { ...tristan, owner: ME } })).toBe("You are Dying. You marked your last Hit Point slot.");
-    expect(they({ kind: "dying_ends", hero: tristan })).toBe("Tristan Topaz is no longer Dying. They cleared 1 Hit Point slot.");
-    expect(you({ kind: "dying_ends", hero: { ...tristan, owner: ME } })).toBe("You are no longer Dying. You cleared 1 Hit Point slot.");
+    expect(they({ kind: "dying_ends", hero: tristan, slots: 1 })).toBe("Tristan Topaz is no longer Dying. They cleared 1 Hit Point slot.");
+    expect(you({ kind: "dying_ends", hero: { ...tristan, owner: ME }, slots: 1 })).toBe("You are no longer Dying. You cleared 1 Hit Point slot.");
   });
   it("conditions, every one", () => {
     for (const c of Object.keys(CONDITION_BODY)) {
@@ -134,6 +134,10 @@ describe("a Hero changes", () => {
     expect(they({ kind: "condition_ends", hero: vez, condition: "Frightened", why: "countdown" })).toBe("Vezulok Khargon is no longer Frightened. The Countdown ran out.");
     expect(they({ kind: "condition_ends", hero: vez, condition: "Frightened", why: "rest" })).toBe("Vezulok Khargon is no longer Frightened. It ended with the rest.");
     expect(they({ kind: "condition_ends", hero: vez, condition: "Frightened", why: "willpower", willpower: 1 })).toBe("Vezulok Khargon is no longer Frightened. They marked 1 Willpower slot.");
+  });
+  it("leaves out a reason or a count that is not known", () => {
+    expect(they({ kind: "condition_ends", hero: vez, condition: "Prone" })).toBe("Vezulok Khargon is no longer Prone.");
+    expect(they({ kind: "dying_ends", hero: tristan })).toBe("Tristan Topaz is no longer Dying.");
   });
   it("a feature used, and a death move", () => {
     expect(they({ kind: "feature_used", hero: vez, feature: "Evade", willpower: 1 })).toBe("Vezulok Khargon used Evade. They marked 1 Willpower slot.");

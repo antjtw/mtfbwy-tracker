@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
 import { MAX_SLOTS, type CharacterPatch } from "@/lib/types";
+import { logVitals, portraitOf } from "@/lib/groups/feed";
 
 export const dynamic = "force-dynamic";
 
@@ -53,5 +54,10 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
 
   const updated = await store.update(current.id, patch);
+  // Hit Points ticked on the sheet go to the adventure's feed. Willpower and Armour slots never do.
+  if (access.userId && patch.hp_used !== undefined && patch.hp_used !== current.hp_used) {
+    const hero = await store.hero(id).catch(() => null);
+    await logVitals({ heroId: id, owner: access.userId, name: current.name, avatar: portraitOf(hero?.identity?.portrait) }, current.hp_used, patch.hp_used, patch.hp_max ?? current.hp_max);
+  }
   return NextResponse.json(updated);
 }

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Executor } from "../migrate";
 import { withDatabase } from "../pgExecutor";
 import { groupStore } from "./store";
@@ -89,9 +90,70 @@ export async function logRollStep(heroId: string, owner: string, heroName: strin
   return true;
 }
 
+// ---------------------------------------------------------------- what the server sees change
+
+/** Who an event is about, for the log: kept as they were at the time so an old entry still reads correctly */
+export interface HeroWho {
+  heroId: string;
+  owner: string;
+  name: string;
+  avatar: string | null;
+}
+
+export const portraitOf = (portrait: unknown): string | null => (typeof portrait === "string" && /^\/portraits\/[a-z0-9-]+\.(png|jpe?g|webp)$/.test(portrait) ? portrait : null);
+
+type WithoutHero<T> = T extends { hero: Person } ? Omit<T, "hero"> : never;
+
+/** A Hero's change (Fury, a condition, a feature) for the adventure it is playing in now. Does nothing when it is in none. */
+export async function logHeroEvent(who: HeroWho, fact: WithoutHero<Fact>, run: Run = withDatabase): Promise<void> {
+  const pool = await groupStore().poolForHero(who.heroId).catch(() => null);
+  if (!pool?.current) return;
+  await logAdventure(pool.adventureId, who.owner, "event", { key: `ev-${randomUUID()}`, step: 1, fact, hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar }, run);
+}
+
+/** A Hit Point change. Written as it happens; the feed joins a run of ticks into one event when it is read. */
+export async function logVitals(who: HeroWho, from: number, to: number, max: number, run: Run = withDatabase): Promise<void> {
+  if (from === to) return;
+  const pool = await groupStore().poolForHero(who.heroId).catch(() => null);
+  if (!pool?.current) return;
+  await logAdventure(pool.adventureId, who.owner, "vitals", { hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar, field: "hp_used", from, to, max }, run);
+}
+
+const RUN_GAP_MS = 1500;
+
+/**
+ * Joins Hit Point ticks into one event: a run goes on while each tick is within 1.5 seconds of the one before. Three quick ticks are
+ * one "marked 3 Hit Point slots", and a tick put back is nothing. With `hold`, a run that may still go on (its last tick under 1.5
+ * seconds old) stops the list there, so nothing after it is sent yet and the browser's place in the feed stays before it.
+ */
+export function joinVitals(rows: Row[], now: number, hold: boolean): Row[] {
+  const t = (r: Row) => new Date(r.at).getTime();
+  const hero = (r: Row) => (r.kind === "vitals" ? (r.data?.hero as { id?: string } | undefined)?.id : undefined);
+  const out: Row[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const id = hero(r);
+    if (!id) {
+      out.push(r);
+      continue;
+    }
+    const next = rows.slice(i + 1).find((x) => hero(x) === id);
+    if (next && t(next) - t(r) < RUN_GAP_MS) continue; // the run goes on
+    let start = r;
+    for (let j = i - 1; j >= 0; j--) {
+      if (hero(rows[j]) !== id) continue;
+      if (t(start) - t(rows[j]) < RUN_GAP_MS) start = rows[j];
+      else break;
+    }
+    if (hold && !next && now - t(r) < RUN_GAP_MS) break;
+    out.push({ ...r, kind: "vitals-run", data: { ...r.data, from: start.data.from, to: r.data.to, firstId: Number(start.id) } });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- reading the feed
 
-interface Row {
+export interface Row {
   id: number | string;
   at: string | Date;
   kind: string;
@@ -102,7 +164,18 @@ interface Row {
 export function present(r: Row, viewer: string, names: boolean): FeedEvent | null {
   const d = r.data ?? {};
   const base = { id: Number(r.id), at: new Date(r.at).toISOString(), kind: r.kind };
-  if (r.kind === "roll" && d.fact && typeof d.key === "string") {
+  if (r.kind === "vitals-run") {
+    const h = d.hero as { name?: string; owner?: string };
+    const from = Number(d.from);
+    const to = Number(d.to);
+    if (!Number.isFinite(from) || !Number.isFinite(to) || from === to) return null;
+    const hero = { name: h?.name ?? "A Hero", owner: h?.owner ?? null };
+    const fact: Fact = to > from ? { kind: "damage_taken", hero, slots: to - from, left: Math.max(0, Number(d.max) - to) } : { kind: "healed", hero, slots: from - to };
+    const w = wordsFor(fact, viewer, { names });
+    // Slots you tick by hand on your own sheet send you nothing, because you just did it. Everyone else is still told.
+    return { ...base, key: `vit-${d.firstId ?? r.id}`, step: 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: !(h?.owner && h.owner === viewer) };
+  }
+  if ((r.kind === "roll" || r.kind === "event") && d.fact && typeof d.key === "string") {
     const h = d.hero as { name?: string; owner?: string } | undefined;
     const fact = { ...(d.fact as object), hero: { name: h?.name ?? "A Hero", owner: h?.owner ?? null } } as Fact;
     const w = wordsFor(fact, viewer, { names });
@@ -132,7 +205,7 @@ export async function feedAfter(adventureId: string, viewer: string, after: numb
     x.all("select id, at, kind, data from v2.adventure_log where adventure_id = $1::uuid and id > $2 order by id asc limit $3", [adventureId, after, limit]),
   );
   const names = await hasTwoHeroes(adventureId, viewer, run);
-  return (rows as unknown as Row[]).map((r) => present(r, viewer, names)).filter((e): e is FeedEvent => e !== null);
+  return joinVitals(rows as unknown as Row[], Date.now(), true).map((r) => present(r, viewer, names)).filter((e): e is FeedEvent => e !== null);
 }
 
 /** Looking back: newest first, one entry for each roll (its newest step). For a history; nothing shows it yet. */
@@ -149,5 +222,6 @@ export async function feedBefore(adventureId: string, viewer: string, before: nu
     ),
   );
   const names = await hasTwoHeroes(adventureId, viewer, run);
-  return (rows as unknown as Row[]).map((r) => present(r, viewer, names)).filter((e): e is FeedEvent => e !== null);
+  const asc = [...(rows as unknown as Row[])].reverse();
+  return joinVitals(asc, Date.now(), false).reverse().map((r) => present(r, viewer, names)).filter((e): e is FeedEvent => e !== null);
 }

@@ -6,6 +6,8 @@ import { armourPatch } from "@/lib/hero/applyEquipment";
 import { sanitizeWeaponLevels } from "@/lib/hero/weaponLevels";
 import { sanitizeConditions, sanitizeCredits, sanitizeInventory, sanitizeLoadout, sanitizeNotes } from "@/lib/hero/playData";
 
+import { logHeroEvent, portraitOf } from "@/lib/groups/feed";
+
 export const dynamic = "force-dynamic";
 
 /** Saves what a player keeps on the sheet: { loadout?, inventory?, weaponLevels?, credits?, notes?, conditions?, armourId?, shieldId? }. Only the parts sent change. armourId is the armour worn and shieldId the shield carried ("" for none). */
@@ -84,6 +86,17 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     await access.store.saveHero(id, { ...hero, play, ...(equipment ? { equipment } : {}) }, characterPatch);
   } catch {
     return NextResponse.json({ error: "save_failed" }, { status: 500 });
+  }
+  if ("conditions" in body && access.userId) {
+    const ch = await access.store.character(id).catch(() => null);
+    if (ch) {
+      const names = new Map(ruleConditions().map((c) => [c.id, c.name]));
+      const was = new Set(hero.play?.conditions ?? []);
+      const now = new Set(play.conditions ?? []);
+      const who = { heroId: id, owner: access.userId, name: ch.name, avatar: portraitOf(hero.identity?.portrait) };
+      for (const c of now) if (!was.has(c)) await logHeroEvent(who, c === "dying" ? { kind: "dying" } : { kind: "condition_begins", condition: names.get(c) ?? c });
+      for (const c of was) if (!now.has(c)) await logHeroEvent(who, c === "dying" ? { kind: "dying_ends" } : { kind: "condition_ends", condition: names.get(c) ?? c });
+    }
   }
   return NextResponse.json({ ok: true });
 }

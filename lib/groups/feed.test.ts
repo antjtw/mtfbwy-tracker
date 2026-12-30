@@ -41,3 +41,44 @@ describe("present", () => {
     expect(present({ id: 4, at: "2026-12-30T10:00:00Z", kind: "scene", data: {} }, "x", false)).toBeNull();
   });
 });
+
+import { joinVitals, type Row } from "./feed";
+
+describe("Hit Point ticks", () => {
+  const T0 = Date.parse("2026-12-30T10:00:00Z");
+  const tick = (id: number, ms: number, from: number, to: number, hero = "h1"): Row => ({
+    id,
+    at: new Date(T0 + ms).toISOString(),
+    kind: "vitals",
+    data: { hero: { id: hero, name: "Dago Lomek", owner: "acct-me" }, avatar: null, field: "hp_used", from, to, max: 8 },
+  });
+  const words = (rows: Row[], viewer = "x") => rows.map((r) => present(r, viewer, false)).filter(Boolean);
+
+  it("three quick ticks are one event for the difference", () => {
+    const out = joinVitals([tick(1, 0, 0, 1), tick(2, 500, 1, 2), tick(3, 1000, 2, 3)], T0 + 10_000, true);
+    expect(out).toHaveLength(1);
+    const [e] = words(out);
+    expect(e).toMatchObject({ key: "vit-1", title: "Dago Lomek took damage", notify: true });
+    expect(e!.body.map((p) => p.text).join("")).toBe("They marked 3 Hit Point slots. They have 5 left.");
+  });
+  it("a tick put back is nothing", () => {
+    const out = joinVitals([tick(1, 0, 2, 3), tick(2, 400, 3, 2)], T0 + 10_000, true);
+    expect(words(out)).toHaveLength(0);
+  });
+  it("a run that may still go on is held, and so is everything after it", () => {
+    const rows = [tick(1, 0, 0, 1), tick(2, 400, 1, 2)];
+    expect(joinVitals(rows, T0 + 1000, true)).toHaveLength(0);
+    expect(joinVitals(rows, T0 + 2000, true)).toHaveLength(1);
+    const withRoll: Row = { id: 3, at: new Date(T0 + 500).toISOString(), kind: "roll", data: {} };
+    expect(joinVitals([tick(1, 0, 0, 1), withRoll], T0 + 700, true)).toHaveLength(0);
+  });
+  it("ticks a while apart are separate events, and Heroes are kept apart", () => {
+    expect(joinVitals([tick(1, 0, 0, 1), tick(2, 5000, 1, 2)], T0 + 20_000, true)).toHaveLength(2);
+    expect(joinVitals([tick(1, 0, 0, 1), tick(2, 300, 0, 1, "h2")], T0 + 20_000, true)).toHaveLength(2);
+  });
+  it("healing reads as recovered, and the owner is not told about their own ticks", () => {
+    const out = joinVitals([tick(1, 0, 3, 1)], T0 + 10_000, true);
+    expect(words(out)[0]).toMatchObject({ title: "Dago Lomek recovered", notify: true });
+    expect(words(out, "acct-me")[0]).toMatchObject({ title: "You recovered", notify: false });
+  });
+});

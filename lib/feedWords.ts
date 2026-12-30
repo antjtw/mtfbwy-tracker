@@ -49,7 +49,7 @@ export type Fact =
   | { kind: "dying"; hero: Person }
   | { kind: "dying_ends"; hero: Person; slots?: number }
   | { kind: "condition_begins"; hero: Person; condition: string }
-  | { kind: "condition_ends"; hero: Person; condition: string; why: "countdown" | "rest" | "willpower"; willpower?: number }
+  | { kind: "condition_ends"; hero: Person; condition: string; why?: "countdown" | "rest" | "willpower"; willpower?: number }
   | { kind: "feature_used"; hero: Person; feature: string; willpower?: number; left?: number }
   | { kind: "death_move"; hero: Person; move: string }
   // The GM or an adversary acts
@@ -220,7 +220,7 @@ export function wordsFor(fact: Fact, viewer: string | null, opts: Options = {}):
     }
     case "dying_ends": {
       const you = isYou(fact.hero);
-      return w(you ? "You are no longer Dying" : `${fact.hero.name} is no longer Dying`, `${you ? "You" : "They"} cleared ${slots(fact.slots ?? 1, "Hit Point")}.`);
+      return w(you ? "You are no longer Dying" : `${fact.hero.name} is no longer Dying`, fact.slots ? `${you ? "You" : "They"} cleared ${slots(fact.slots, "Hit Point")}.` : "");
     }
     case "condition_begins": {
       const you = isYou(fact.hero);
@@ -228,7 +228,7 @@ export function wordsFor(fact: Fact, viewer: string | null, opts: Options = {}):
     }
     case "condition_ends": {
       const you = isYou(fact.hero);
-      const why = fact.why === "willpower" ? `${you ? "You" : "They"} marked ${slots(fact.willpower ?? 1, "Willpower")}.` : CONDITION_ENDS_WHY[fact.why];
+      const why = !fact.why ? "" : fact.why === "willpower" ? `${you ? "You" : "They"} marked ${slots(fact.willpower ?? 1, "Willpower")}.` : CONDITION_ENDS_WHY[fact.why];
       return w(you ? `You are no longer ${fact.condition}` : `${fact.hero.name} is no longer ${fact.condition}`, why);
     }
     case "feature_used": {

@@ -24,16 +24,28 @@ Events are stored as facts, never words, in `v2.adventure_log` (the table from t
 
 `lib/groups/feed.ts` is new rather than a copy of `lib/groups/dashboard.ts` from `vtt`, so the two branches do not collide. When `vtt` merges, its `feedSince` and `describe` should hand over to this file.
 
+## Also sent, from the server
+
+| Event | Where it is seen to change |
+|---|---|
+| Fury begins, Fury ends (chosen, or by a rest) | `app/api/heroes/[id]/play/route.ts` |
+| A limited feature used, with the uses left (a use that belongs to a roll is sent quiet, so it is not told twice) | same |
+| A condition begins or ends, and Dying begins or ends | `app/api/heroes/[id]/sheet/route.ts` |
+| Hit Points marked or cleared | `app/api/characters/[id]/route.ts` |
+
+Hit Point ticks are written as they happen and joined when the feed is read (`joinVitals` in `lib/groups/feed.ts`): ticks within 1.5 seconds of each other are one event, a tick put back is nothing, and a run that may still go on is held back, with everything after it, until it is 1.5 seconds old. The person who ticked is not told; everyone else is. Willpower and Armour slots are never logged.
+
 ## Not built yet
 
-Words and tests exist for every row in the spec, but nothing sends these yet:
-
-- Fury beginning or ending, damage taken, healing, Dying, conditions, features used and death moves. They need the character route to write facts when slots, conditions or Fury change (with the 1.5 second wait for ticked slots, and no notification for the viewer's own hand ticks).
-- Anything from the GM or an adversary (attacks, Despair, rests, Countdowns, maps). Adversaries do not exist on this branch.
+- A reason for a condition ending, and the Willpower marked when entering Fury or using a feature. The app does not record either, so those lines say nothing rather than guess. Dying ending does not say how many Hit Point slots were cleared, for the same reason.
+- Healing by another Hero ("[Healer] healed [Hero]"): there is no way yet for one Hero to heal another. The words exist.
+- Death moves: the app does not record which move was chosen.
+- Anything from the GM or an adversary (attacks, Despair, rests, Countdowns, maps). Adversaries do not exist on this branch. The words exist and are tested.
+- "Fury ends because the last Hit Point slot was marked": Fury only ends when the player ends it or at a rest.
 - The "hold back during a full-screen condition takeover" rule: there is no takeover on this branch.
 - A path die's cost marked on Done is not sent as its own step.
 - The history screen. The feed route already goes backwards (`?before=<id>&limit=50`, one entry for each roll).
 
 ## Checks done
 
-Typecheck, 476 tests and the build pass. In a browser at 1366 x 768 and 393 x 852: notifications arrive, a changed roll updates in place, six at once leave the newest four (two on a phone), Esc and a press send them away, they leave on their own after six seconds, hovering stops the clock, the feed sits above the dice button and drops to the corner when the roll dialogue opens. The roller's own steps were checked on a sheet with the feed forced on. Two browsers in one real adventure, drag, reduced motion and a screen reader were not run.
+Typecheck, 476 tests and the build pass. In a browser at 1366 x 768 and 393 x 852: notifications arrive, a changed roll updates in place, six at once leave the newest four (two on a phone), Esc and a press send them away, they leave on their own after six seconds, hovering stops the clock, the feed sits above the dice button and drops to the corner when the roll dialogue opens. The roller's own steps were checked on a sheet with the feed forced on. The Fury, Hit Point, feature and condition routes still answer for a Hero without an account; the lines they write need an account and a current adventure, so they are covered by tests of the facts, the words and the joining of ticks, not by a live run. Two browsers in one real adventure, drag, reduced motion and a screen reader were not run.
