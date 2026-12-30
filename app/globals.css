@@ -68,10 +68,19 @@
   --text-error: #fd6e6e;
   --danger-bg: #3f0a0a; /* spec: error surface */
   --input-value: #ffffff;
-  /* Balance has no token in the Figma file yet: these are a placeholder derived from the navy family. Replace with the real variables. */
+  /* Game colours: Balance now has Figma variables too */
   --balance-border: #4f72a8;
   --balance-surface: #172338;
   --balance-text: #9fbbe0;
+  --b-xs-plus: 14px; --b-xs-plus-lh: 20px;
+  --radius-3xs: 4px; --radius-lg: 24px;
+  --text-success: #e1dfb8; --outline-success: #e1dfb8;
+  --interaction-selected: var(--outline-gold);
+  --outline-disabled-subdued: #3f3f3f;
+  --despair-surface: #3f0a0a; --despair-outline: #ff3454; --despair-label: #ffa4aa;
+  --die-balance-surface: #1d62a0; --die-balance-outline: #6db4e6; --die-balance-number: #e5bb4d;
+  --die-despair-surface: #c8121d; --die-despair-outline: #ff6a74; --die-despair-number: #ffffff;
+  --die-bonus-surface: #efe8d6; --die-bonus-outline: #b2a98f; --die-bonus-number: #30343a;
   --surface-game-advantage: #9ad7b0; /* Luminous: Surface/Game/Advantage */
   --surface-game-disadvantage: #d09999; /* Luminous: Surface/Game/Disadvantage */
 
