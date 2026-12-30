@@ -101,6 +101,57 @@ export function noteRows(hero: Hero, held: readonly { key: string; name: string 
   return rows;
 }
 
+/** A path die the Hero's own features let them add to a roll, with what it costs (see lib/hero/pathDice.ts) */
+export interface PathDieFeature {
+  /** The feature's name on the row ("Product of Magick") */
+  name: string;
+  /** The path whose die it adds: the die's resource is `res:${pathId}` */
+  pathId: string;
+  /** The ability's key on the sheet, for a use marked once per rest */
+  abilityKey?: string;
+  /** Which rolls it covers: every Dyad roll, action rolls (not saving rolls), a saving roll, melee damage or any damage */
+  covers: "dyad" | "action" | "save.STR" | "melee-damage" | "damage";
+  cost: number;
+  costWhen: "use" | "success";
+  words: string;
+  once?: "rest";
+}
+
+const pathOf = (key: string): string => {
+  const card = key.match(/^card:([a-z]+)\./);
+  if (card) return card[1];
+  return key.match(/^archetype:([a-z]+)\//)?.[1] ?? "";
+};
+
+/** The path-die features the Hero holds, found as effectRows finds abilities (never by name alone: two species share ability names). */
+export function pathDieFeatures(hero: Hero, held: readonly { key: string; name: string }[]): PathDieFeature[] {
+  const out: PathDieFeature[] = [];
+  const keys = new Set(held.map((a) => a.key));
+  const names = new Set(held.map((a) => norm(a.name)));
+  const archPrefixes = [hero.path.id, ...hero.levelLog.map((l) => l.pathId)].filter(Boolean).flatMap((p) =>
+    [hero.path.archetypeId, ...hero.levelLog.map((l) => l.archetypeId)].filter(Boolean).map((a) => `archetype:${archetypeKey(p, a)}:`),
+  );
+  for (const e of ENTRIES) {
+    const dice = e.effects.filter((f) => f.op === "add" && f.words && typeof f.value === "object" && f.value && "resource" in f.value && f.value.resource === "path_die");
+    if (!dice.length) continue;
+    const own = e.kind === "card" ? keys.has(e.key) : archPrefixes.some((p) => e.key.startsWith(p)) && names.has(norm(e.name));
+    if (!own) continue;
+    for (const f of dice) {
+      const covers = f.target === "roll" ? (f.scope === "dyad" ? "dyad" : "action") : f.target === "save.STR" ? "save.STR" : f.scope === "melee" ? "melee-damage" : "damage";
+      out.push({
+        name: f.label ?? e.name,
+        pathId: pathOf(e.key),
+        covers,
+        cost: f.cost ?? 0,
+        costWhen: f.costWhen ?? "use",
+        words: f.words!,
+        ...(f.once ? { once: f.once, abilityKey: held.find((a) => norm(a.name) === norm(e.name))?.key } : {}),
+      });
+    }
+  }
+  return out;
+}
+
 /** What a total becomes with the given states switched on */
 export function withStates(base: number, rows: readonly EffectRow[], target: SumTarget, on: readonly string[]): number {
   return base + rows.reduce((n, r) => (r.target === target && (!r.state || on.includes(r.state)) ? n + r.amount : n), 0);

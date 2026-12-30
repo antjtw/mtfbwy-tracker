@@ -1,6 +1,6 @@
 import { halfLanguages, isHalfHuman, otherHalfOf, speciesOf, speciesFeaturesOf } from "./halfHuman";
 import { weaponLevel } from "./weaponLevel";
-import { effectRows, noteRows, type EffectRow } from "./effectsApply";
+import { effectRows, noteRows, pathDieFeatures, type EffectRow, type PathDieFeature } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import { SPECIES_LANGUAGES } from "./data/languages";
@@ -20,7 +20,8 @@ import { SKILLS, TRAITS } from "./types";
  * Everything here is computed from the Hero; the only thing kept is which uses are spent (Hero.play).
  */
 
-export type Refresh = "short" | "full" | "session" | "encounter" | "scene";
+/** "rest" is a use that comes back after either rest ("once per rest") */
+export type Refresh = "short" | "full" | "rest" | "session" | "encounter" | "scene";
 
 export interface SheetAbility {
   key: string;
@@ -82,6 +83,8 @@ export interface Sheet {
   loadout: Weapon[];
   /** The Hero's saved level for each item-list weapon, kept when it leaves a slot */
   weaponLevels: Record<string, number>;
+  /** The path-die features the Hero holds: when they may add their die, and what it costs */
+  pathFeatures: PathDieFeature[];
   inventory: InventoryItem[];
   speciesId: string;
   careerId: string;
@@ -114,7 +117,7 @@ const SPEED: Record<string, { metres: number; note: string }> = {
 };
 
 export function refreshOf(text: string): Refresh | undefined {
-  const m = text.match(/\b(?:once|(?:\d+|one|two|three) times?)\s+per\s+(short rest|full rest|session|encounter|scene)\b/i) ?? text.match(/\bper\s+(short rest|full rest)\b/i);
+  const m = text.match(/\b(?:once|(?:\d+|one|two|three) times?)\s+per\s+(short rest|full rest|rest|session|encounter|scene)\b/i) ?? text.match(/\bper\s+(short rest|full rest)\b/i);
   if (!m) return undefined;
   const w = m[1].toLowerCase();
   return w === "short rest" ? "short" : w === "full rest" ? "full" : (w as Refresh);
@@ -124,7 +127,7 @@ const COUNT_WORDS: Record<string, number> = { once: 1, one: 1, twice: 2, two: 2,
 
 /** How many uses the wording gives between resets: "Once per full rest" is 1, "twice per short rest" or "three times per session" more */
 export function usesOf(text: string): number {
-  const m = text.match(/\b(once|twice|one|two|three|four|five|\d+)(?:\s+times?)?\s+per\s+(?:short rest|full rest|session|encounter|scene)\b/i);
+  const m = text.match(/\b(once|twice|one|two|three|four|five|\d+)(?:\s+times?)?\s+per\s+(?:short rest|full rest|rest|session|encounter|scene)\b/i);
   if (!m) return 1;
   const n = COUNT_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
   return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
@@ -365,6 +368,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     }),
     inventory: hero.play?.inventory ?? [],
     weaponLevels: hero.play?.weaponLevels ?? {},
+    pathFeatures: pathDieFeatures(hero, abilities),
     speciesId: hero.species.id,
     careerId: hero.career.id,
     gear: carriedGear(hero),
@@ -391,7 +395,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
 
 /** Which keys a rest clears: a short rest clears short-rest and per-encounter or scene uses, a full rest also clears full-rest ones */
 export function keysToClear(sheet: Sheet, rest: "short" | "full"): string[] {
-  const clears = (r?: Refresh) => (r === "short" || r === "encounter" || r === "scene") || (rest === "full" && r === "full");
+  const clears = (r?: Refresh) => (r === "short" || r === "rest" || r === "encounter" || r === "scene") || (rest === "full" && r === "full");
   return [
     ...sheet.abilities.filter((a) => clears(a.per)).map((a) => `ability:${a.key}`),
     ...sheet.resources.filter((r) => r.spendable && clears(r.refresh)).map((r) => r.key),

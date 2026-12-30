@@ -16,7 +16,7 @@ import { RichText } from "@/components/RichText";
 import type { Play } from "./usePlay";
 import { SectionHeading } from "./parts";
 
-const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
+const PER_LABEL = { short: "Per short rest", full: "Per full rest", rest: "Per rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
 
 /**
  * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records

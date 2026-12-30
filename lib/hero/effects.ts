@@ -42,6 +42,15 @@ export interface Effect {
   /** Holds only in this state ("fury", "stance:target", "countdown"). Left out means it holds all the time. */
   state?: string;
   note?: string;
+  /** Path die rows (op "add", value { resource: "path_die" }): the Willpower it costs, and when it is paid */
+  cost?: number;
+  costWhen?: "use" | "success";
+  /** The words under the row after the feature's name: "mark 1 Willpower." */
+  words?: string;
+  /** Spent once per rest, and the use is marked on the ability (Targeted navigator) */
+  once?: "rest";
+  /** The name to show when the feature has a part with its own name (Siege Master's Overcharge) */
+  label?: string;
 }
 
 export type AbilityKind = "card" | "archetype" | "path" | "species" | "subspecies" | "origin" | "career";
