@@ -76,6 +76,12 @@
   --radius-3xs: 4px; --radius-lg: 24px;
   --text-success: #e1dfb8; --outline-success: #e1dfb8;
   --interaction-selected: var(--outline-gold);
+  --interaction-default: #e1dfb8; --interaction-pressed: #c8c59a;
+  --text-disabled-subdued: #848484;
+  --surface-success: #2e2a18; --surface-warning: #3a2408; --surface-info: #241d40;
+  --outline-warning: #f5b35c; --outline-info: #a794f5;
+  --text-warning: #f5b35c; --text-info: #c3b5fd;
+  --shadow-floating: 0 0 64px var(--surface-navy-darker);
   --outline-disabled-subdued: #3f3f3f;
   --despair-surface: #3f0a0a; --despair-outline: #ff3454; --despair-label: #ffa4aa;
   --die-balance-surface: #1d62a0; --die-balance-outline: #6db4e6; --die-balance-number: #e5bb4d;
