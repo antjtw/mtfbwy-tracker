@@ -397,7 +397,7 @@ button.slot:focus-visible { outline: 2px solid var(--interaction-focus); outline
 .damage-rule { flex: 1 0 100%; min-width: 0; margin: 0; font-size: 19px; line-height: 28px; color: var(--text-subdued); }
 @media (hover: hover) { .damage-card:hover { background: var(--surface-gold-darker); border-color: var(--outline-gold); } }
 .damage-card:active { background: var(--surface-gold-darker); }
-.damage-card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.damage-card:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 
 /* "Edit character" */
 .edit-link-wrap { display: flex; flex-wrap: wrap; gap: var(--pad-xs) var(--pad-lg); margin: var(--pad-2xl) 0 0; }
@@ -443,7 +443,7 @@ button.slot:focus-visible { outline: 2px solid var(--interaction-focus); outline
 .chip-button { border-color: var(--outline-gold-subdued); color: var(--text-gold); cursor: pointer; }
 @media (hover: hover) { .chip-button:hover { background: var(--surface-gold-darker); } }
 .chip-button[aria-expanded="true"] { background: var(--outline-gold); border-color: var(--outline-gold); color: var(--surface-navy-lighter); }
-.chip-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.chip-button:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 .chip-caret { transition: transform 0.15s; }
 .chip-button[aria-expanded="true"] .chip-caret { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .chip-caret { transition: none; } }
@@ -576,7 +576,7 @@ select option { background: var(--surface-navy-darker); color: var(--input-value
 .use-box { appearance: none; -webkit-appearance: none; flex: none; width: 28px; height: 28px; margin: 0; border: 2px solid var(--outline-gold); border-radius: 6px; background: transparent; cursor: pointer; display: inline-grid; place-content: center; }
 .use-box:checked { background: var(--outline-gold); }
 .use-box:checked::after { content: ""; width: 12px; height: 7px; border: solid var(--surface-navy-lighter); border-width: 0 0 3px 3px; transform: rotate(-45deg) translate(1px, -1px); }
-.use-box:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.use-box:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 .rest-buttons { display: flex; flex-wrap: wrap; gap: var(--pad-xs); margin-top: var(--pad-xs); }
 .ability-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pad-sm); }
 .ability { padding: var(--pad-sm) var(--pad-md); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; }
