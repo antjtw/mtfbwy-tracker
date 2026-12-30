@@ -207,18 +207,25 @@ h2 { font-family: var(--font-heading); font-weight: var(--weight-title); text-tr
 /* Form */
 .stack > * + * { margin-top: var(--pad-sm); }
 .stack > .actions { margin-top: var(--pad-2xl); } /* button group: 48px (Lg) / 32px (Sm) */
-.field label { display: block; font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin-bottom: var(--pad-2xs); }
-.field input { width: 100%; max-width: var(--input-max); min-height: var(--target); background: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 19px; line-height: 20px; padding: 0 var(--pad-xs); }
-.field.error { border-left: 3px solid var(--outline-error); padding-left: var(--pad-sm); }
-.field.error input { border-color: var(--outline-error); }
-.field .err { color: var(--text-error); font-size: 16px; line-height: 24px; margin-top: var(--pad-3xs); }
-.switch { display: flex; width: fit-content; max-width: 100%; align-items: flex-start; gap: var(--pad-sm); padding: calc((var(--target) - 28px) / 2) 0; cursor: pointer; line-height: 28px; }
-.switch input { appearance: none; width: 48px; height: 28px; border-radius: 20px; border: 1px solid var(--outline-navy); background: var(--surface-navy-darker); position: relative; cursor: pointer; margin: 0; flex: none; }
-.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--outline-navy); transition: transform 0.15s; }
-.switch input:checked::after { transform: translateX(20px); background: var(--text-gold); }
-.switch input:checked { border-color: var(--outline-gold); }
+.field label { display: block; font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin-bottom: var(--pad-xs); }
+.field label:has(+ .hint) { margin-bottom: var(--pad-3xs); }
+.field .optional { font-weight: 500; color: var(--text-subdued); margin-left: var(--pad-2xs); }
+.field input:not([type=checkbox]):not([type=radio]) { width: 100%; max-width: var(--input-max); min-height: var(--target); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-3xs); color: var(--input-value); font: inherit; font-size: 19px; line-height: 20px; padding: 0 var(--pad-xs); }
+.field.error, .field.success-on { border-left: 4px solid var(--outline-error); padding-left: var(--pad-sm); }
+.field.success-on { border-left-color: var(--outline-success); }
+.field.success-on input:not([type=checkbox]):not([type=radio]), .field.success-on select, .field.success-on textarea { border-color: var(--outline-success); }
+.field.success-on input:not([type=checkbox]):not([type=radio]), .field.success-on textarea { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e1dfb8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") no-repeat right 12px center / 24px 24px var(--surface-navy-darker); padding-right: 48px; }
+.field .err, .field .ok-msg { font-size: 16px; line-height: 24px; margin-top: var(--pad-2xs); }
+.field .err { color: var(--text-error); }
+.field .ok-msg { color: var(--text-success); }
+.switch { display: flex; width: fit-content; max-width: 100%; align-items: flex-start; gap: var(--pad-sm); padding: calc((var(--target) - 36px) / 2) var(--pad-3xs); cursor: pointer; line-height: 36px; }
+.switch input { appearance: none; width: 64px; height: 36px; border-radius: 18px; border: 1px solid var(--outline-navy); background: var(--surface-navy-darker) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2358697f' stroke-width='1.5'%3E%3Ccircle cx='6' cy='6' r='5'/%3E%3C/svg%3E") no-repeat right 12px center / 12px 12px; position: relative; cursor: pointer; margin: 0; flex: none; box-sizing: border-box; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 30px; height: 30px; border-radius: 50%; background: var(--outline-navy); transition: transform 0.15s; }
+.switch input:checked { background: var(--text-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='12' viewBox='0 0 2 12'%3E%3Crect width='2' height='12' fill='%23a29e89'/%3E%3C/svg%3E") no-repeat left 15px center / 2px 12px; border-color: var(--outline-gold-subdued); }
+.switch input:checked::after { transform: translateX(28px); background: var(--outline-gold-subdued); }
 .switch input:disabled, .switch input:disabled + span { opacity: 0.6; cursor: default; }
-.switch input:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
+.switch input:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .switch input::after { transition: none; } }
 .switch-note { color: var(--text-subdued); font-size: 16px; }
 
 /* Notification (invalid code) */
@@ -428,9 +435,9 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .error-summary ul { margin: var(--pad-3xs) 0 0; padding-left: 20px; }
 /* These are only focused by the page itself, so a screen reader starts in the right place; they aren't controls, so they show no focus ring */
 .error-summary:focus, h1[tabindex="-1"]:focus { outline: none; }
-.field select, .field textarea { width: 100%; max-width: var(--input-max); background-color: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
+.field select, .field textarea { width: 100%; max-width: var(--input-max); background-color: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-3xs); color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
 .field select { min-height: var(--target); }
-.field textarea { max-width: none; padding: var(--pad-xs); line-height: 28px; }
+.field textarea { max-width: none; min-height: 88px; padding: var(--pad-2xs) var(--pad-xs); line-height: 28px; resize: vertical; }
 /* Back and Continue stay in view at the bottom of the screen, so a long list (the species, say) doesn't have to be scrolled to the end first */
 .step-nav { position: sticky; bottom: 0; z-index: 20; display: flex; justify-content: space-between; gap: var(--pad-sm); margin-top: var(--pad-xs); padding: var(--pad-xs) 0 calc(var(--pad-xs) + env(safe-area-inset-bottom)); background: var(--page-bg); }
 .btn.quiet { color: var(--text-subdued); border-color: var(--outline-navy); }
@@ -439,7 +446,7 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .trait-row { display: grid; grid-template-columns: 1fr 128px 56px; grid-template-areas: "label select total" "bonus bonus bonus"; gap: var(--pad-3xs) var(--pad-sm); align-items: center; padding: var(--pad-xs); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy-subdued); border-radius: 8px; }
 .trait-row label { grid-area: label; font-size: 19px; line-height: 28px; }
 .trait-row .abbr { color: var(--text-subdued); font-size: 14px; }
-.trait-row select { grid-area: select; width: 128px; min-height: var(--target); background-color: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
+.trait-row select { grid-area: select; width: 128px; min-height: var(--target); background-color: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 19px; padding: 0 var(--pad-xs); }
 .trait-bonus { grid-area: bonus; font-size: 14px; line-height: 20px; color: var(--text-subdued); }
 .trait-total { grid-area: total; text-align: right; font: 700 24px/32px var(--font-body); color: var(--text-gold); }
 .ledger { margin-top: var(--pad-2xl); border: 1px solid var(--outline-navy); border-radius: 8px; padding: var(--pad-xs) var(--pad-md); background: var(--surface-navy-lighter); }
@@ -480,19 +487,26 @@ button.slot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 select {
   appearance: none;
   -webkit-appearance: none;
-  background-color: var(--page-bg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='%23e1dfb8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-color: var(--surface-navy-darker);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' viewBox='0 0 10 5' fill='none' stroke='%23e1dfb8' stroke-width='2'%3E%3Cpath d='M0.5 0.5L5 4l4.5-3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 20px 20px;
+  background-position: right 15px center;
+  background-size: 10px 5px;
   padding-right: 44px !important;
   text-overflow: ellipsis;
   cursor: pointer;
   line-height: 20px;
 }
-select:focus-visible { outline: 2px solid var(--outline-gold); outline-offset: 2px; }
+@media (hover: hover) {
+  select:not(:disabled):hover {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5' viewBox='0 0 10 5' fill='none' stroke='%23e1dfb8' stroke-width='2'%3E%3Cpath d='M0.5 0.5L5 4l4.5-3.5'/%3E%3C/svg%3E"), radial-gradient(circle at center, var(--interaction-hover-subtle) 13.5px, transparent 14px);
+    background-position: right 15px center, right 6px center;
+    background-size: 10px 5px, 28px 28px;
+  }
+}
+select:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 select:disabled { opacity: 0.5; cursor: default; }
-select option { background: var(--page-bg); color: var(--input-value); }
+select option { background: var(--surface-navy-darker); color: var(--input-value); }
 .trait-row select { width: 112px; }
 .trait-row { grid-template-columns: 1fr 112px 56px; }
 
@@ -659,9 +673,30 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 /* Account screens (Figma: Sign up, Log in, Forgotten password, Confirm email) */
 .field .hint { color: var(--text-subdued); font-size: 16px; line-height: 24px; margin: 0 0 var(--pad-2xs); max-width: var(--input-max); }
 .label-like { font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin: 0 0 var(--pad-3xs); }
-.field label.check, .check { display: flex; width: fit-content; margin-bottom: 0; font-weight: 400; align-items: flex-start; gap: var(--pad-sm); min-height: var(--target); padding: var(--pad-3xs) 0; font-size: 19px; line-height: 28px; cursor: pointer; }
-.field .check input, .check input { appearance: none; flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; margin: 0; border: 1px solid var(--outline-navy); border-radius: 4px; background: var(--surface-navy-darker); cursor: pointer; position: relative; }
-.field .check input:checked::after, .check input:checked::after { content: ""; position: absolute; left: 11px; top: 5px; width: 10px; height: 18px; border: solid var(--text-gold); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.field label.check, .check { display: flex; width: fit-content; margin-bottom: 0; font-weight: 400; align-items: flex-start; gap: var(--pad-sm); min-height: var(--target); padding: var(--pad-3xs) var(--pad-3xs); font-size: 19px; line-height: 28px; cursor: pointer; }
+.check + .check { margin-top: var(--pad-2xs); }
+.field .check input, .check input { appearance: none; flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; margin: 0; border: 1px solid var(--outline-navy); border-radius: var(--radius-3xs); background: var(--surface-navy-darker); cursor: pointer; position: relative; }
+.field .check input:focus-visible, .check input:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
+.field .check input:checked, .check input:checked { background: var(--text-gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='14' viewBox='0 0 17 14' fill='none' stroke='%2312171c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7.5l4.5 4.5L15 2'/%3E%3C/svg%3E") no-repeat center / 17px 14px; border-color: var(--outline-gold); }
+
+/* Radio boxes: one question, each option in its own box. Native radios sit invisibly over the box so arrows, focus and screen readers work. */
+.radio-boxes { border: 0; padding: 0; min-width: 0; }
+.radio-boxes legend { padding: 0; font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin-bottom: var(--pad-xs); }
+.radio-boxes .hint { margin: 0 0 var(--pad-xs); }
+.radio-box { position: relative; display: block; max-width: var(--input-max); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: var(--radius-2xs); padding: var(--pad-xs) var(--pad-xs) var(--pad-xs) var(--pad-sm); cursor: pointer; }
+.radio-box + .radio-box { margin-top: var(--pad-2xs); }
+.radio-box input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.radio-box .rb-text { display: block; padding-right: calc(24px + var(--pad-xs)); }
+.radio-box .rb-label { display: block; font-size: 19px; line-height: 28px; color: var(--text-default); }
+.radio-box .rb-help { display: block; font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+.radio-box::after { content: ""; position: absolute; top: var(--pad-xs); right: var(--pad-xs); width: 24px; height: 24px; margin-top: 2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2358697f' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='8.25'/%3E%3C/svg%3E") no-repeat center / 24px 24px; pointer-events: none; }
+.radio-box:has(input:checked)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e1dfb8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+@media (hover: hover) {
+  .radio-box:not(:has(input:checked)):hover { border-color: var(--outline-gold-subdued); }
+  .radio-box:not(:has(input:checked)):hover::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a29e89' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='8.25'/%3E%3C/svg%3E"); }
+}
+.radio-box:has(input:checked) { box-shadow: inset 0 0 0 2px var(--interaction-selected); border-color: var(--interaction-selected); }
+.radio-box:has(input:focus-visible) { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 .banner.ok { background: var(--surface-navy-darker); border-color: var(--outline-gold); color: var(--text-default); }
 .banner.ok a, .banner.ok button { color: var(--text-gold); }
 .actions-only { margin-top: var(--pad-2xl); }
@@ -961,7 +996,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .list li > .link-action { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .invite { display: flex; flex-direction: column; gap: var(--pad-2xs); margin-top: var(--pad-xs); }
 .invite-row { display: flex; gap: var(--pad-xs); align-items: stretch; flex-wrap: wrap; }
-.invite-row input { flex: 1; min-width: 240px; min-height: var(--target); background: var(--page-bg); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 16px; padding: 0 var(--pad-xs); }
+.invite-row input { flex: 1; min-width: 240px; min-height: var(--target); background: var(--surface-navy-darker); border: 1px solid var(--outline-navy); border-radius: 4px; color: var(--input-value); font: inherit; font-size: 16px; padding: 0 var(--pad-xs); }
 .hero-picker { margin-top: var(--pad-xs); }
 
 /* Admin: switches in a tidy list, with space before the button that saves them */
@@ -1518,8 +1553,6 @@ html.item-sheet-open { overflow: hidden; }
 .group-add { margin-top: var(--pad-lg); }
 .despair-pill { display: flex; align-items: center; justify-content: space-between; margin: 0; height: 48px; padding: var(--pad-2xs) var(--pad-sm); border-radius: 8px; background: var(--chip-bg, #89162e); color: var(--chip-text, #ff98a0); font: 700 16px/24px var(--font-body); text-transform: uppercase; letter-spacing: 0.04em; transition: background-color 300ms ease-out, color 300ms ease-out; }
 .despair-pill strong { font-size: 19px; }
-.toggle-row { display: flex; align-items: center; gap: var(--pad-xs); }
-.toggle-row input { width: 24px; height: 24px; }
 .avatar-edit { display: flex; align-items: center; gap: var(--pad-sm); flex-wrap: wrap; }
 .avatar-edit .actions { display: flex; align-items: center; gap: var(--pad-md); flex-wrap: wrap; }
 .group-avatar.mini.big { width: 64px; height: 64px; font-size: 24px; line-height: 32px; margin-left: 0; }
@@ -1671,3 +1704,11 @@ html.item-sheet-open { overflow: hidden; }
 .cs-move-section + .cs-move-section { margin-top: var(--pad-lg); }
 .cs-lo-label { display: flex; align-items: baseline; gap: var(--pad-sm); }
 .cs-change-list { margin: var(--pad-sm) 0 0; }
+
+/* Half-human picker: the standard legend, field, helper text and error */
+.field-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.field-group legend { padding: 0; font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); margin-bottom: var(--pad-3xs); }
+.field-hint { margin: 0 0 var(--pad-xs); max-width: var(--input-max); font-size: 16px; line-height: 24px; color: var(--text-subdued); }
+.field-row { display: flex; flex-direction: column; gap: var(--pad-sm); }
+label.field > span { display: block; margin-bottom: var(--pad-xs); font-size: 19px; line-height: 24px; font-weight: 500; color: var(--text-default); }
+.field-error { margin: var(--pad-2xs) 0 0; border-left: 4px solid var(--outline-error); padding-left: var(--pad-sm); font-size: 16px; line-height: 24px; color: var(--text-error); }

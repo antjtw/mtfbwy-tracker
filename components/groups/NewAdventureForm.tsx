@@ -52,8 +52,8 @@ export function NewAdventureForm({ groupId }: { groupId: string }) {
         {errors.blurb && <div className="err">{errors.blurb}</div>}
       </div>
       <div className="field">
-        <label htmlFor={activeId} className="toggle-row">
-          <input id={activeId} type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        <label htmlFor={activeId} className="switch">
+          <input id={activeId} type="checkbox" role="switch" checked={active} onChange={(e) => setActive(e.target.checked)} />
           <span>Active adventure</span>
         </label>
         <p className="hint">Active adventures show under Current. Switch this off to file it under Past adventures.</p>

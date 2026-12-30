@@ -85,7 +85,7 @@ export function CodeForm() {
             {error === "empty" && <div className="err" id="code-error">You must enter a code</div>}
           </div>
           <label className="switch">
-            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+            <input type="checkbox" role="switch" checked={show} onChange={(e) => setShow(e.target.checked)} />
             Show code
           </label>
           {!admin && (
