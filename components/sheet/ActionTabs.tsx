@@ -10,7 +10,7 @@ import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
 import type { Carried } from "./useCarried";
 import { ItemSheet, type ItemSheetAction } from "./ItemSheet";
-import { armourNote, carriedEntries, entryDescription, entryTags, equipArmour, equipWeapon, removeFromSlot, unequipArmour, unequipWeapon, weaponNote, type ItemEntry } from "@/lib/hero/inventoryItems";
+import { armourNote, carriedEntries, inventoryRows, entryDescription, entryTags, equipArmour, equipWeapon, removeFromSlot, unequipArmour, unequipWeapon, weaponNote, type ItemEntry } from "@/lib/hero/inventoryItems";
 import type { RollAsk } from "./StatsTab";
 import { RichText } from "@/components/RichText";
 import type { Play } from "./usePlay";
@@ -115,7 +115,7 @@ export function MovesPanel({ sheet, play }: { sheet: Sheet; play: Play }) {
 /** Credits, and a list of what the Hero carries */
 /** One row of the inventory: the whole row opens the item. Tags sit under the name; a count sits on the right. */
 function ItemRow({ entry, onOpen }: { entry: ItemEntry; onOpen: () => void }) {
-  const tags = entryTags(entry).filter((t) => !t.startsWith("Quantity"));
+  const tags = entryTags(entry).filter((t) => !t.startsWith("Quantity") && t !== "Not equipped");
   return (
     <li>
       <button type="button" className="inv-row" onClick={onOpen} aria-haspopup="dialog">
@@ -171,6 +171,7 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
   // One list: what's in hand and worn first, then everything else carried, whether the career gave it or the player added it
   const inHand = entries.filter((e) => e.origin !== "inventory");
   const everything = [...inHand, ...career, ...entries.filter((e) => e.origin === "inventory")];
+  const rows = inventoryRows(everything);
   const open = everything.find((e) => e.key === openKey) ?? null;
 
   const closeAndLand = () => {
@@ -284,9 +285,10 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
           }}
         />
       </div>
-      <h3 className="cs-sub" id="cs-inv-h" tabIndex={-1}>Equipment</h3>
-      <p className="cs-add-equipment"><Link className="btn quiet" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
-      {everything.length === 0 ? <p className="muted">Nothing carried yet.</p> : <ul className="inv-list">{everything.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
+      <SectionHeading title="Equipment" id="cs-inv-h" focusable />
+      <p className="cs-add-equipment"><Link className="btn" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
+      {rows.length === 0 ? <p className="muted">Nothing carried. Anything you have equipped is in Loadout.</p> : <ul className="inv-list">{rows.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
+      <div className="cs-add-forms">
       <form onSubmit={add} className="cs-add-item">
         <div className="field">
           <label htmlFor="cs-item-name">Add an item</label>
@@ -296,7 +298,7 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
           <label htmlFor="cs-item-qty">Quantity</label>
           <input id="cs-item-qty" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/[^\d]/g, ""))} />
         </div>
-        <button type="submit" className="btn quiet" disabled={!name.trim()}>Add</button>
+        <button type="submit" className="btn" disabled={!name.trim()}>Add</button>
       </form>
       <div className="cs-add-item">
         <div className="field">
@@ -308,9 +310,10 @@ export function Inventory({ characterId, sheet, save, loadout, carried }: { char
             <optgroup label="Tools">{TOOLS.map((t) => <option key={t.id} value={`t:${t.id}`}>{t.name}</option>)}</optgroup>
           </select>
         </div>
-        <button type="button" className="btn quiet" disabled={!pick || items.length >= MAX_ITEMS} onClick={addPicked}>Add</button>
+        <button type="button" className="btn" disabled={!pick || items.length >= MAX_ITEMS} onClick={addPicked}>Add</button>
       </div>
-      {open && acts && <ItemSheet key="item-sheet" title={open.name} tags={entryTags(open)} description={entryDescription(open)} main={acts.main} remove={acts.remove} removeConfirm={acts.removeConfirm} onClose={() => setOpenKey(null)} onRemoved={closeAndLand} />}
+      </div>
+      {open && acts && <ItemSheet key="item-sheet" title={open.name} tags={entryTags(open)} description={entryDescription(open)} main={acts.main} remove={acts.remove} removeConfirm={acts.removeConfirm} onClose={() => { setOpenKey(null); if (open && !rows.includes(open)) closeAndLand(); }} onRemoved={closeAndLand} />}
     </div>
   );
 }

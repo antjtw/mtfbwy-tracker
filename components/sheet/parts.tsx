@@ -5,10 +5,10 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 export const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
 
 /** A titled block with the rule that carries on beside its title, as on the printed sheet */
-export function SectionHeading({ title, id }: { title: string; id: string }) {
+export function SectionHeading({ title, id, focusable }: { title: string; id: string; /** Lets code move focus here (tabIndex -1), for when the thing that had it is gone */ focusable?: boolean }) {
   // The caps and the rule are decoration: only the label is read, and none of it can be tabbed to
   return (
-    <h2 id={id} className="cs-heading">
+    <h2 id={id} className="cs-heading" tabIndex={focusable ? -1 : undefined}>
       <span className="cs-heading-tab">
         <span className="cs-heading-cap" aria-hidden="true" />
         <span className="cs-heading-label">{title}</span>

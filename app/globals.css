@@ -1134,8 +1134,13 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-item-qty { color: var(--text-subdued); }
 .cs-add-item { display: flex; flex-wrap: wrap; gap: var(--pad-xs); align-items: flex-end; margin-top: var(--pad-sm); }
 .cs-add-item .field { margin: 0; }
-.cs-add-item .cs-qty input { width: 96px; max-width: 96px; }
-.cs-inventory .field input { max-width: 240px; }
+/* Inventory (Luminous: Inventory): one column, 24px between its parts */
+.cs-inventory { display: flex; flex-direction: column; gap: var(--pad-lg); }
+.cs-inventory > .field { margin: 0; }
+.cs-inventory .field input:not([type=checkbox]):not([type=radio]) { max-width: 240px; }
+.cs-inventory .cs-qty input:not([type=checkbox]):not([type=radio]) { width: 96px; }
+.cs-add-forms { display: flex; flex-direction: column; gap: var(--pad-sm); }
+.cs-add-forms .cs-add-item { margin-top: 0; }
 
 .cs-breakdown { display: flex; flex-direction: column; gap: var(--pad-xl); }
 .cs-ledger-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--pad-sm); }
@@ -1302,8 +1307,8 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .hero-actions { display: flex; align-items: center; gap: var(--pad-sm); flex-wrap: wrap; margin-top: var(--pad-lg); }
 .hint.block { display: block; margin-top: 2px; }
 .cs-readonly-note { margin: 0 0 var(--pad-md); }
-.cs[data-readonly] textarea, .cs[data-readonly] input:not([type="checkbox"]), .cs[data-readonly] .cs-inventory form, .cs[data-readonly] .cs-add-equipment { pointer-events: none; }
-.cs[data-readonly] .cs-inventory form, .cs[data-readonly] .cs-add-equipment { display: none; }
+.cs[data-readonly] textarea, .cs[data-readonly] input:not([type="checkbox"]), .cs[data-readonly] .cs-add-forms, .cs[data-readonly] .cs-add-equipment { pointer-events: none; }
+.cs[data-readonly] .cs-add-forms, .cs[data-readonly] .cs-add-equipment { display: none; }
 .confirm-dialog { border: 1px solid var(--outline-navy); border-radius: 12px; background: var(--surface-navy-lighter); color: var(--text-default); padding: 0; max-width: min(560px, calc(100vw - 32px)); width: 100%; }
 .confirm-dialog::backdrop { background: rgba(10, 12, 14, 0.72); }
 .confirm-body { padding: var(--pad-lg); }
@@ -1329,13 +1334,13 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .eq-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-md); }
 
 /* Carrying count */
-.cs-carry { margin: 0 0 var(--pad-md); padding: var(--pad-sm); border: 1px solid var(--outline-navy-subdued); border-radius: var(--radius-md, 8px); }
+.cs-carry { padding: var(--pad-sm); border: 1px solid var(--outline-navy-subdued); border-radius: var(--radius-2xs); }
 .cs-carry.over { border-color: var(--outline-error); }
 .cs-carry-line { margin: 0; }
 .cs-carry-detail { margin-top: var(--pad-2xs); }
-.cs-carry-detail summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; color: var(--text-link, inherit); }
-.cs-add-equipment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-sm); margin: var(--pad-2xs) 0 var(--pad-sm); }
-.cs-add-equipment .hint { margin: 0; }
+.cs-carry-detail summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; font-size: 16px; line-height: 24px; color: var(--text-link, inherit); }
+.cs-add-equipment { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-sm); margin: 0; padding-bottom: var(--pad-2xs); }
+.cs-add-equipment .hint { flex: 1 1 200px; margin: 0; }
 
 /* The Configure link on the conditions tile is a size down from body links */
 .cs-conditions-tile .link-action { font-size: 16px; line-height: 24px; }
@@ -1523,10 +1528,10 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .connected .method-detail { flex: 1 1 auto; min-width: 0; color: var(--text-subdued); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
 
 /* Inventory rows and the item sheet (Luminous: Inventory item overlay) */
-.inv-list { list-style: none; margin: 0 0 var(--pad-md); padding: 0; }
+.inv-list { list-style: none; margin: 0; padding: 0; }
 .inv-list li { border-bottom: 1px solid var(--outline-navy-subdued); }
 .inv-row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--pad-xs); width: 100%; margin: 0; padding: var(--pad-xs) var(--pad-3xs); border: 0; background: transparent; color: var(--text-default); font: inherit; text-align: left; cursor: pointer; }
-.inv-main { display: flex; flex-direction: column; gap: var(--pad-2xs); min-width: 0; }
+.inv-main { display: flex; flex-direction: column; gap: var(--pad-2xs); min-width: 0; padding-bottom: var(--pad-2xs); }
 .inv-name { font: 700 19px/28px var(--font-body); overflow-wrap: anywhere; }
 .inv-tags { display: flex; flex-wrap: wrap; gap: var(--pad-2xs); }
 .inv-tag, .item-tag { display: inline-flex; align-items: center; min-height: 25px; padding: 0 var(--pad-2xs); border-radius: var(--pad-3xs); background: var(--surface-navy-lighter); color: var(--text-subdued); font: 500 12px/16px var(--font-body); }

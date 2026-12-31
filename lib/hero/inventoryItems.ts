@@ -209,3 +209,10 @@ export function unequipArmour(e: ItemEntry, inventory: readonly InventoryItem[])
   const next = [...inventory, { id: newId(), qty: 1, name: e.armour.name, note: armourNote(e.armour), itemId: e.armour.id }];
   return e.armour.shield ? { ok: true, shieldId: "", inventory: next } : { ok: true, armourId: "", inventory: next };
 }
+
+/**
+ * What the Inventory tab lists: everything the Hero carries that is not in the Loadout. Weapons in a slot and what is worn are left out, so a
+ * second copy of an equipped weapon (an inventory entry of its own) stays. The caller keeps the full list to find an open item, so
+ * the details of something just equipped can stay open after its row has gone.
+ */
+export const inventoryRows = (everything: readonly ItemEntry[]): ItemEntry[] => everything.filter((e) => e.origin !== "loadout" && e.origin !== "worn");
