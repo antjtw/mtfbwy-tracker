@@ -3,7 +3,7 @@
 import { IconButton } from "@/components/ui/IconButton";
 import { useEffect, useId, useRef, useState } from "react";
 import { weaponById } from "@/lib/hero/data/itemSource";
-import { carriedEntries, entryDescription, entryTags, equipArmour, swapWeapon, unequipArmour, type ItemEntry } from "@/lib/hero/inventoryItems";
+import { carriedEntries, entryDescription, entryTags, equipArmour, removeFromSlot, swapWeapon, unequipArmour, type ItemEntry } from "@/lib/hero/inventoryItems";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem } from "@/lib/hero/types";
 import { Loadout } from "./Loadout";
@@ -36,7 +36,7 @@ function WornCard({ label, entry, empty, change, note }: { label: string; entry?
 }
 
 /** The bottom sheet that lists what the Hero carries that fits a slot, plus "Nothing equipped". It looks like the item sheet and behaves like it: a modal dialog. */
-function ChangeSheet({ title, options, current, onPick, onClose, inventoryHint, onInventory, pending, error }: { title: string; options: ItemEntry[]; current?: string; onPick: (e: ItemEntry | null) => void; onClose: () => void; inventoryHint: string; onInventory: () => void; pending: boolean; error: string }) {
+function ChangeSheet({ title, options, current, onPick, onClose, inventoryHint, onInventory, pending, error, onRemove, removeLabel, noNothing }: { title: string; options: ItemEntry[]; current?: string; onPick: (e: ItemEntry | null) => void; onClose: () => void; inventoryHint: string; onInventory: () => void; pending: boolean; error: string; onRemove?: () => void; removeLabel?: string; noNothing?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -72,12 +72,15 @@ function ChangeSheet({ title, options, current, onPick, onClose, inventoryHint, 
               </button>
             </li>
           ))}
-          <li>
-            <button type="button" className="inv-row" disabled={pending || !current} onClick={() => onPick(null)}>
-              <span className="inv-main"><span className="inv-name">Nothing equipped</span></span>
-            </button>
-          </li>
+          {!noNothing && (
+            <li>
+              <button type="button" className="inv-row" disabled={pending || !current} onClick={() => onPick(null)}>
+                <span className="inv-main"><span className="inv-name">Nothing equipped</span></span>
+              </button>
+            </li>
+          )}
         </ul>
+        {onRemove && <button type="button" className="btn ghost-danger cs-change-remove" disabled={pending} onClick={onRemove}>{removeLabel}</button>}
         {error && <p className="err item-note" role="alert">{error}</p>}
       </div>
     </dialog>
@@ -112,6 +115,26 @@ export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loa
   const current = (s: Slot) => (s === "primary" ? loadout.weapons[1]?.name.trim() : s === "secondary" ? loadout.weapons[2]?.name.trim() : s === "armour" ? (armourEntry && !armourEntry.fixed ? armourEntry.name : "") : shieldEntry?.name);
 
   const close = () => { setSlot(null); setError(""); };
+  // What sits in the open slot, for Remove: a weapon's entry has a slot number, armour and the shield are the worn entries
+  const inSlot = (s: Slot) => (s === "primary" ? entries.find((e) => e.origin === "loadout" && e.slot === 1) : s === "secondary" ? entries.find((e) => e.origin === "loadout" && e.slot === 2) : s === "armour" ? armourEntry : shieldEntry);
+  // Throws it away: the slot is emptied and nothing goes back to the Inventory. Career armour can't come off, and an empty slot has nothing to remove.
+  const remove = async () => {
+    const e = slot && inSlot(slot);
+    if (!slot || !e || e.fixed || pending) return;
+    setPending(true);
+    setError("");
+    try {
+      if (slot === "primary" || slot === "secondary") {
+        const gone = removeFromSlot(e, loadout.weapons, loadout.levels);
+        loadout.onChange(gone.loadout, gone.weaponLevels);
+        return close();
+      }
+      if (!(await sendWorn(slot === "shield" ? { shieldId: "" } : { armourId: "" }, [...items]))) return setError("That didn’t save. Nothing has changed. Check your connection and try again.");
+      close();
+    } finally {
+      setPending(false);
+    }
+  };
   const pick = async (e: ItemEntry | null) => {
     if (!slot || pending) return;
     setPending(true);
@@ -142,7 +165,7 @@ export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loa
         <WornCard label="Armour" entry={armourEntry} empty="No armour" change={() => setSlot("armour")} note={armourEntry?.fixed ? "Comes with your career, so it can’t be taken off." : undefined} />
         <WornCard label="Shield" entry={shieldEntry} empty="No shield" change={() => setSlot("shield")} note={shieldEntry && twoHanded ? "Your shield needs a free hand, and the weapon you carry needs both." : undefined} />
       </Loadout>
-      {slot && <ChangeSheet title={titles[slot]} options={options(slot)} current={current(slot)} onPick={pick} onClose={close} inventoryHint={hints[slot]} onInventory={() => { close(); tab("inventory"); }} pending={pending} error={error} />}
+      {slot && <ChangeSheet title={titles[slot]} options={options(slot)} current={current(slot)} onPick={pick} onClose={close} inventoryHint={hints[slot]} onInventory={() => { close(); tab("inventory"); }} pending={pending} onRemove={slot && inSlot(slot) && !inSlot(slot)?.fixed ? remove : undefined} removeLabel={`Remove ${inSlot(slot)?.name ?? ""}`} noNothing={(slot === "primary" || slot === "secondary") && !!inSlot(slot) && !inSlot(slot)?.weapon} error={error} />}
     </div>
   );
 }

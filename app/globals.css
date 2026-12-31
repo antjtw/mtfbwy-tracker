@@ -1172,6 +1172,7 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-lo-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pad-sm); width: 100%; }
 .cs-lo-slot { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-gold-subdued); }
 .cs-lo-edit { font-size: 16px; line-height: 24px; min-height: 0; padding: 10px 0; margin: -10px 0; } /* a 44px target that adds no height */
+.cs-lo-name.muted { color: var(--text-subdued); }
 .cs-lo-name { margin: 0 0 4px; font: 700 19px/28px var(--font-body); letter-spacing: 0; text-transform: none; color: var(--text-default); overflow-wrap: anywhere; }
 .cs-lo-desc { margin: 0; font: 400 16px/24px var(--font-body); color: var(--text-subdued); }
 .cs-lo-tags { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
@@ -1545,7 +1546,7 @@ html.item-sheet-open { overflow: hidden; }
 .item-head { padding: var(--pad-xs) var(--pad-3xs); padding-right: 52px; }
 .item-title { margin: 0 0 var(--pad-2xs); font: 700 19px/28px var(--font-body); text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
 .item-tags { display: flex; flex-wrap: wrap; gap: var(--pad-2xs); margin: 0; padding: 0 0 var(--pad-2xs); list-style: none; }
-.item-tag { background: var(--surface-navy-darker); }
+.item-tag, .item-sheet .inv-tag { background: var(--surface-navy-darker); }
 .item-tag.equipped { background: var(--surface-gold-darker); }
 .item-desc { margin: 0; padding: 0 var(--pad-3xs) 24px; color: var(--text-subdued); font: 400 16px/24px var(--font-body); }
 .item-close { position: absolute; top: 24px; right: 20px; }
@@ -1763,6 +1764,7 @@ html.item-sheet-open { overflow: hidden; }
 .cs-move-section + .cs-move-section { margin-top: var(--pad-lg); }
 .cs-lo-label { display: flex; align-items: baseline; gap: var(--pad-sm); }
 .cs-change-list { margin: var(--pad-sm) 0 0; }
+.cs-change-remove { align-self: flex-start; margin-top: var(--pad-sm); }
 
 /* Half-human picker: the standard legend, field, helper text and error */
 .field-group { border: 0; margin: 0; padding: 0; min-width: 0; }
