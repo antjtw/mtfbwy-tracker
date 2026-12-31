@@ -1794,12 +1794,8 @@ html[data-roller="open"] .feed-notes { bottom: 0; }
 .vitals > .cs-heading { margin: 0; }
 .vitals-gauges { display: flex; justify-content: space-between; gap: var(--pad-2xs); padding: 0 var(--pad-sm); }
 .vgroup { display: flex; flex-direction: column; align-items: center; flex: 0 1 120px; min-width: 0; }
-.vmarks { display: flex; justify-content: center; gap: var(--pad-2xs); margin-top: var(--pad-xs); }
-.vmark { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 28px; border: 1px solid var(--outline-gold); background: transparent; color: var(--text-gold); cursor: pointer; }
-.vmark::before { content: ""; position: absolute; inset: -5px; } /* a 44px target around the 36px circle */
-.vmark:disabled { border-color: var(--outline-navy); color: var(--outline-navy); cursor: default; }
-.vmark:focus-visible, .vhex:focus-visible, .vpin:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
-@media (hover: hover) { .vmark:not(:disabled):hover { background: var(--surface-gold-darker); } }
+.vmarks { display: flex; justify-content: center; margin-top: var(--pad-xs); }
+.vhex:focus-visible, .vpin:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
 .vitals-help { margin: 0; font: 400 14px/20px var(--font-body); color: var(--text-subdued); }
 
 .vitals-lower { display: flex; gap: var(--pad-lg); align-items: flex-start; }

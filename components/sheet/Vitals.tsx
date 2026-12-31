@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
+import { IconButton } from "@/components/ui/IconButton";
 import { DAMAGE_SEVERITIES, type Severity } from "@/lib/damage";
 import type { Character } from "@/lib/types";
 import { KIND_NAME, helpLine, type VitalKind } from "@/lib/vitals";
@@ -16,17 +16,13 @@ type Speed = { metres: number | string; squares: number | string; note: string }
 
 const slotWord = (kind: VitalKind) => (kind === "hp" ? "Hit Point" : kind === "ar" ? "armour" : "Willpower");
 
-/** Minus marks one slot, plus clears one. Round 36px buttons with a 44px press area. They move the number you can see, which is how many are left. */
+/** Minus marks one slot, plus clears one. The shared icon buttons: 44px to press, 24px to see. They move the number you can see, which is how many are left. */
 function MarkButtons({ kind, max, used, onMark }: { kind: VitalKind; max: number; used: number; onMark: (n: number) => void }) {
   const word = slotWord(kind);
   return (
     <div className="vmarks">
-      <button type="button" className="vmark" aria-label={`Mark 1 ${word} slot`} disabled={used >= max} onClick={() => onMark(Math.min(max, used + 1))}>
-        <Icon name="minus" />
-      </button>
-      <button type="button" className="vmark" aria-label={`Clear 1 ${word} slot`} disabled={used <= 0} onClick={() => onMark(Math.max(0, used - 1))}>
-        <Icon name="plus" />
-      </button>
+      <IconButton icon="minus" label={`Mark 1 ${word} slot`} disabled={used >= max} onClick={() => onMark(Math.min(max, used + 1))} />
+      <IconButton icon="plus" label={`Clear 1 ${word} slot`} disabled={used <= 0} onClick={() => onMark(Math.max(0, used - 1))} />
     </div>
   );
 }
