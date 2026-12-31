@@ -78,3 +78,20 @@ The small-screen carousel, its header and the overview are gone. The sheet has s
 - **Path dice:** `pathDiceRows` (`lib/hero/pathDice.ts`) lists the rows in Add adjustments from the features in `content/effects/effects.json`. A cost is marked once, together with the result's own Willpower change; Targeted navigator marks its use at the same time.
 - **Phones:** vitals tiles use label 12/16 Medium, amount 19/28 Bold, 6px pips; the open panel sits 12px under the tiles and the damage buttons are 78px high.
 - **Armour slots** use the shared `Stepper`; message boxes use `Notification`.
+
+## Vital gauges (gauges spec, draft 1)
+
+The Hero sheet's vitals are three gauges, not tiles. Built in `components/sheet/VitalGauge.tsx` (the drawing), `Vitals.tsx` (gauges, marking buttons, help line, damage levels, Movement), `VitalsPin.tsx` (the strip) and `lib/vitals.ts` (what each gauge shows, the help line, the screen reader words; tested in `lib/vitals.test.ts`).
+
+- One set of vitals and one tab bar sit outside every tab panel. Pressing a tab swaps the panel only, so the gauges are never redrawn.
+- Each piece of an outline is a slot, drawn as a dash of one path. Left is thick gold, left with a Willpower penalty is thick amber (the first `wp_max - 6` pieces), marked is thin navy, locked is faint.
+- Minus marks one slot, plus clears one, so the number you see moves the way the buttons say.
+- The strip (58px, 8px from the top, tab bar 8px under it) appears when the gauges scroll off the top. Pressing it scrolls back and focuses the "Vitals" heading. Changing tab while it shows scrolls the new panel to sit under the tab bar.
+- The armour slots stepper lives on the Armour card in the Loadout tab. The older tracker, the Games Master's view, `SlotGrid` and `Stepper` are unchanged.
+
+Decisions taken as the spec's "for now" answers: damage levels turn off at 0 Hit Points; gold means "left" on the Hero sheet only; the strip is pinned on large screens as well as phones.
+
+Choices made where the spec was silent:
+- The help line, when Willpower is past 6 marked with some left, says how many are left ("Mark 2 more and you fall Unconscious"), not always "1".
+- On someone else's sheet the damage levels drop their "Mark N" line, as nothing can be marked.
+- The Damage heading over the levels, and the "Evasion" and "Speed" row text on phones, were not named in the spec.
