@@ -1673,7 +1673,6 @@ html.item-sheet-open { overflow: hidden; }
 .cs-skills-tab { grid-column: 2; min-width: 0; }
 .cs-panel { min-width: 0; }
 .cs-vitals, .cs-tabbar-icons { display: none; }
-.cs-tabbar-text { align-self: flex-start; }
 
 @media (min-width: 769px) {
   .cs .cs-left [data-sec] { display: block; }
@@ -1724,6 +1723,14 @@ html.item-sheet-open { overflow: hidden; }
 .cs-tab[aria-selected="true"] .cs-tab-glyph { background: var(--outline-gold); }
 .cs-tab:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; z-index: 1; }
 @media (hover: hover) { .cs-tab:hover:not([aria-selected="true"]) { background: var(--interaction-pressed-subtle); } }
+
+/* Tab bar, large screens (Luminous: Tab bar, Screen=Large): the same strip and tabs with a label beside the icon. It fills its column and scrolls sideways when the tabs don't fit. */
+.cs-tabbar-text { display: flex; gap: 4px; height: 48px; min-width: 0; padding: 4px; background: var(--surface-navy-lighter); border-radius: var(--radius-sm); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+.cs-tabbar-text::-webkit-scrollbar { display: none; }
+.cs-tab-text { flex: none; gap: var(--pad-2xs); padding: var(--pad-2xs) var(--pad-sm); font: 500 19px/28px var(--font-body); color: var(--text-subdued); white-space: nowrap; }
+.cs-tab-text[aria-selected="true"] { color: var(--text-default); }
+.cs-tab-text .cs-tab-glyph { flex: none; }
+@media (max-width: 768px) { .cs-tabbar-text { display: none; } }
 
 /* Vitals (Luminous: Vitals): pressable tiles are darker with an outline, read-only tiles lighter with none */
 .cs-vitals { flex-direction: column; gap: var(--pad-sm); }
