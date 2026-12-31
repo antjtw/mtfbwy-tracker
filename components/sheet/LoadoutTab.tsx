@@ -1,7 +1,8 @@
 "use client";
 
 import { IconButton } from "@/components/ui/IconButton";
-import { useEffect, useId, useRef, useState } from "react";
+import { Stepper } from "@/components/ui/Stepper";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { weaponById } from "@/lib/hero/data/itemSource";
 import { carriedEntries, entryDescription, entryTags, equipArmour, removeFromSlot, swapWeapon, unequipArmour, type ItemEntry } from "@/lib/hero/inventoryItems";
 import type { Sheet } from "@/lib/hero/sheet";
@@ -13,7 +14,7 @@ import type { Carried } from "./useCarried";
 type Slot = "primary" | "secondary" | "armour" | "shield";
 
 /** A card for armour or a shield: the same card as a weapon, without the roll buttons */
-function WornCard({ label, entry, empty, change, note }: { label: string; entry?: ItemEntry; empty: string; change: () => void; note?: string }) {
+function WornCard({ label, entry, empty, change, note, slots }: { label: string; entry?: ItemEntry; empty: string; change: () => void; note?: string; /** The Armour card carries how many armour slots the Hero has, with a stepper 12px under the tags */ slots?: ReactNode }) {
   const tags = entry ? entryTags(entry).filter((t) => !["Armour", "Equipped", "Shield"].includes(t)) : [];
   return (
     <li className="cs-lo-card">
@@ -31,6 +32,7 @@ function WornCard({ label, entry, empty, change, note }: { label: string; entry?
           {tags.map((t, k) => <li key={`${t}-${k}`} className="cs-lo-tag">{t}</li>)}
         </ul>
       )}
+      {slots}
     </li>
   );
 }
@@ -91,7 +93,7 @@ function ChangeSheet({ title, options, current, onPick, onClose, inventoryHint, 
  * Loadout tab: five cards in this order: Unarmed attack, Primary weapon, Secondary weapon, Armour, Shield. Weapons, armour and the shield
  * each have a Change link that lists only what the Hero carries that fits. A swap is one save, and the old item goes back to the pack.
  */
-export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loadout: LoadoutProps; carried: Carried; tab: (name: "inventory") => void }) {
+export function LoadoutTab({ sheet, loadout, carried, tab, armourSlots }: { sheet: Sheet; loadout: LoadoutProps; carried: Carried; tab: (name: "inventory") => void; /** How many armour slots the Hero has. Left out on someone else's sheet. */ armourSlots?: { value: number; max: number; onChange: (n: number) => void } }) {
   const { items, worn, wornShield, sendWorn, setItems } = carried;
   const [slot, setSlot] = useState<Slot | null>(null);
   const [pending, setPending] = useState(false);
@@ -162,7 +164,8 @@ export function LoadoutTab({ sheet, loadout, carried, tab }: { sheet: Sheet; loa
     <div className="cs-loadout-tab">
       <h2 className="sr-only">Loadout</h2>
       <Loadout bare {...loadout} changeSlot={(i) => setSlot(i === 1 ? "primary" : "secondary")}>
-        <WornCard label="Armour" entry={armourEntry} empty="No armour" change={() => setSlot("armour")} note={armourEntry?.fixed ? "Comes with your career, so it can’t be taken off." : undefined} />
+        <WornCard label="Armour" entry={armourEntry} empty="No armour" change={() => setSlot("armour")} note={armourEntry?.fixed ? "Comes with your career, so it can’t be taken off." : undefined}
+          slots={armourSlots && <Stepper group="Armour slots you have" value={armourSlots.value} max={armourSlots.max} fewer="One fewer armour slot" more="One more armour slot" onChange={armourSlots.onChange} />} />
         <WornCard label="Shield" entry={shieldEntry} empty="No shield" change={() => setSlot("shield")} note={shieldEntry && twoHanded ? "Your shield needs a free hand, and the weapon you carry needs both." : undefined} />
       </Loadout>
       {slot && <ChangeSheet title={titles[slot]} options={options(slot)} current={current(slot)} onPick={pick} onClose={close} inventoryHint={hints[slot]} onInventory={() => { close(); tab("inventory"); }} pending={pending} onRemove={slot && inSlot(slot) && !inSlot(slot)?.fixed ? remove : undefined} removeLabel={`Remove ${inSlot(slot)?.name ?? ""}`} noNothing={(slot === "primary" || slot === "secondary") && !!inSlot(slot) && !inSlot(slot)?.weapon} error={error} />}

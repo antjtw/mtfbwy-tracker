@@ -154,7 +154,8 @@ export function pathDieFeatures(hero: Hero, held: readonly { key: string; name: 
 
 /** What a total becomes with the given states switched on */
 export function withStates(base: number, rows: readonly EffectRow[], target: SumTarget, on: readonly string[]): number {
-  return base + rows.reduce((n, r) => (r.target === target && (!r.state || on.includes(r.state)) ? n + r.amount : n), 0);
+  // Rows with no state are already in `base` (buildSheet adds them), so only the states switched on are added here
+  return base + rows.reduce((n, r) => (r.target === target && r.state && on.includes(r.state) ? n + r.amount : n), 0);
 }
 
 export type { Effect };

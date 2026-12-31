@@ -32,3 +32,14 @@ describe("effects on the sheet", () => {
     expect(withStates(s.evasion, s.effects, "evasion", ["fury"])).toBe(s.evasion - 2);
   });
 });
+
+describe("an ability that always applies is counted once", () => {
+  it("Untouchable is in the sheet's Evasion and the tile does not add it again", () => {
+    const s = buildSheet(guardian, cards);
+    const always = s.effects.filter((r) => r.target === "evasion" && !r.state);
+    expect(always.some((r) => r.source === "Untouchable")).toBe(true);
+    // The ledger on the Breakdown page and the tile agree
+    expect(s.ledgers.evasion.reduce((n, r) => n + r.amount, 0)).toBe(s.evasion);
+    expect(withStates(s.evasion, s.effects, "evasion", [])).toBe(s.evasion);
+  });
+});

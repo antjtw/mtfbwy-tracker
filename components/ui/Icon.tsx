@@ -5,6 +5,7 @@ const LINES = {
   minus: "M18.364 12L12 12L5.63603 12",
   "chevron-down": "M7 10.5L12 15.5L17 10.5",
   "chevron-up": "M7 14.5L12 9.5L17 14.5",
+  "chevron-right": "M10 7L15 12L10 17",
 } as const;
 
 const TICK =

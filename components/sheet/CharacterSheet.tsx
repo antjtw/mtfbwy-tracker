@@ -1,15 +1,14 @@
 "use client";
 
-import { Stepper } from "@/components/ui/Stepper";
 import Link from "next/link";
-import { useState } from "react";
-import { ConditionNotice, CharacterBuild, WillpowerPenalty } from "@/components/Tracker";
+import { useEffect, useRef, useState } from "react";
+import { ConditionNotice, CharacterBuild } from "@/components/Tracker";
 import { DespairChip, usePolledDespair } from "@/components/Despair";
 import { RollerDrawer, type RollRequest } from "@/components/roller/RollerDrawer";
 import { NotificationFeed } from "@/components/sheet/NotificationFeed";
-import { SlotGrid } from "@/components/SlotGrid";
 import { SyncBadge, usePolledCharacters } from "@/components/usePolledCharacters";
-import { DAMAGE_SEVERITIES, applyDamage } from "@/lib/damage";
+import { applyDamage, type Severity } from "@/lib/damage";
+import { gaugeSummary } from "@/lib/vitals";
 import type { RuleCondition } from "@/lib/rules/conditions";
 import type { Sheet } from "@/lib/hero/sheet";
 import { TRAIT_NAMES, type InventoryItem, type ProficiencyStep, type Weapon } from "@/lib/hero/types";
@@ -18,7 +17,8 @@ import { Inventory, MovesPanel, Notes, PassivesPanel } from "./ActionTabs";
 import { HeroTabBar } from "./HeroTabBar";
 import { HERO_TABS, largeTabOf, type HeroTab } from "./heroTabs";
 import { LoadoutTab } from "./LoadoutTab";
-import { VitalsStrip } from "./VitalsStrip";
+import { Vitals } from "./Vitals";
+import { VitalsPin, useGaugesGone, useStickyPadding } from "./VitalsPin";
 import { useCarried } from "./useCarried";
 import { Breakdown } from "./Breakdown";
 import { ConditionsTile } from "./ConditionsTile";
@@ -60,7 +60,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
   const small = useSmallScreen();
   const [notes, setNotes] = useState(sheet.notes); // kept here so a rest can write into them
   const [flash, setFlash] = useState(0);
-  const [damageMsg, setDamageMsg] = useState("");
+  const [announce, setAnnounce] = useState("");
   const [weapons, setWeapons] = useState<Weapon[]>(sheet.loadout);
   const [weaponLevels, setWeaponLevels] = useState<Record<string, number>>(sheet.weaponLevels);
   const [activeConditions, setActiveConditions] = useState<string[]>(sheet.conditions);
@@ -99,16 +99,33 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     const used = kind === "hp" ? ch.hp_used : kind === "wp" ? ch.wp_used : ch.ar_used;
     buzz(n > used);
     if (kind === "hp" && n > used) setFlash((f) => f + 1);
+    setAnnounce(gaugeSummary(kind, kind === "hp" ? ch.hp_max : kind === "wp" ? ch.wp_max : ch.ar_max, n));
     patch(ch.id, kind === "hp" ? { hp_used: n } : kind === "wp" ? { wp_used: n } : { ar_used: n });
   };
-  const takeDamage = (severity: (typeof DAMAGE_SEVERITIES)[number]["key"]) => {
+  const takeDamage = (severity: Severity) => {
     const r = applyDamage(ch.hp_used, ch.hp_max, severity);
-    if (r.marked === 0) return setDamageMsg(ch.hp_max === 0 ? "No hit point slots are unlocked." : "No hit points left to mark.");
+    if (r.marked === 0) return setAnnounce(ch.hp_max === 0 ? "No hit point slots are unlocked." : "No hit points left to mark.");
     buzz(true);
     setFlash((n) => n + 1);
     patch(ch.id, { hp_used: r.used }, { level: severity });
-    setDamageMsg(`${r.marked} hit ${r.marked === 1 ? "point" : "points"} marked; ${r.remaining} remaining.`);
+    setAnnounce(gaugeSummary("hp", ch.hp_max, r.used));
   };
+
+  // Pressing a tab swaps the panel only. While the strip is showing, the new panel then starts right under the tab bar; otherwise the page stays where it is.
+  const pinShown = useGaugesGone(view === "sheet");
+  useStickyPadding(view === "sheet");
+  const scrollAfterTab = useRef(false);
+  const changeTab = (t: HeroTab) => {
+    scrollAfterTab.current = pinShown;
+    setTab(t);
+  };
+  useEffect(() => {
+    if (!scrollAfterTab.current) return;
+    scrollAfterTab.current = false;
+    const panel = [tab, largeTab].map((k) => document.getElementById(`cs-panel-${k}`)).find((el) => el && el.offsetParent !== null);
+    panel?.scrollIntoView({ block: "start" });
+  }, [tab, largeTab]);
+  const setArmourMax = (n: number) => patch(ch.id, n < ch.ar_max ? { ar_max: n, ar_used: Math.min(ch.ar_used, n) } : { ar_max: n });
 
   const inFury = !!play.used["state:fury"];
   const active = inFury ? ["fury"] : [];
@@ -143,14 +160,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
   return (
     <div className="cs" data-readonly={readOnly || undefined} data-fury={inFury || undefined} data-active={tab} data-large={largeTab}>
-      <CharacterLockup name={ch.name} portrait={sheet.portrait} build={<CharacterBuild ch={ch} />} editHref={readOnly ? undefined : `/c/${ch.id}/edit`} />
+      <div className="cs-top">
+        <CharacterLockup name={ch.name} portrait={sheet.portrait} build={<CharacterBuild ch={ch} />} editHref={readOnly ? undefined : `/c/${ch.id}/edit`} />
+        <section className="cs-despair-solo" aria-label="Despair">
+          <h2 className="sr-only">Despair</h2>
+          <DespairChip value={values[pool] ?? 0} adventure={poolLabel} />
+        </section>
+      </div>
 
       {readOnly && <p className="note cs-readonly-note" role="note">{readerNote ?? "You are reading this sheet. You can look around and roll, but nothing you do here is saved."}</p>}
-
-      <section className="cs-despair-solo" aria-label="Despair">
-        <h2 className="sr-only">Despair</h2>
-        <DespairChip value={values[pool] ?? 0} adventure={poolLabel} />
-      </section>
 
       {inFury && (
         <div className="cs-fury" role="status">
@@ -205,74 +223,24 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
           <div className="cs-layout">
             <div className="cs-right">
-              <VitalsStrip
+              <VitalsPin ch={ch} shown={pinShown} />
+              <Vitals
                 ch={ch}
                 mark={mark}
-                setArmourMax={(n) => patch(ch.id, { ar_max: n, ar_used: Math.min(ch.ar_used, n) })}
                 thresholds={thresholds}
                 onDamage={takeDamage}
-                damageMsg={damageMsg}
+                announce={announce}
                 evasion={evasion}
                 speed={sheet.speed}
                 evasionStates={evasionStates}
+                readOnly={readOnly}
               />
-              <HeroTabBar variant="icons" value={tab} onChange={setTab} />
-
-              <div className="cs-status" aria-label="Status">
-                <section className="cs-tile cs-wp" aria-labelledby="cs-wp-h">
-                  <div className="cs-tile-head"><h2 id="cs-wp-h" className="cs-tile-title">Willpower</h2><span className="count" aria-hidden>{ch.wp_max - ch.wp_used} / {ch.wp_max}</span></div>
-                  <SlotGrid penalties label="Willpower slots" max={ch.wp_max} used={ch.wp_used} onChange={(n) => mark("wp", n)} />
-                  <WillpowerPenalty used={ch.wp_used} />
-                </section>
-
-                <ConditionsTile all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { if (readOnly) return; setActiveConditions(ids); save({ conditions: ids }); }} />
-
-                <div className="cs-stack">
-                  <section className="cs-tile cs-evasion" aria-labelledby="cs-eva-h">
-                    <h2 id="cs-eva-h" className="cs-tile-title">Evasion</h2>
-                    <p className="cs-big">{evasion}</p>
-                    {evasionStates}
-                  </section>
-
-                  <section className="cs-tile cs-speed" aria-labelledby="cs-speed-h">
-                    <h2 id="cs-speed-h" className="cs-tile-title">Speed</h2>
-                    <p className="cs-big" title={`${sheet.speed.note}. One grid square is 1.5m.`}>{sheet.speed.metres}m</p>
-                    <p className="cs-tile-note">{sheet.speed.squares} squares</p>
-                  </section>
-                </div>
-
-                <section className="cs-tile cs-armour" aria-labelledby="cs-arm-h">
-                  <h2 id="cs-arm-h" className="cs-tile-title">Armour</h2>
-                  {sheet.armour && <p className="cs-tile-note">{sheet.armour.name}{sheet.shield ? ` and ${sheet.shield.name}` : ""}</p>}
-                  {!sheet.armour && sheet.shield && <p className="cs-tile-note">{sheet.shield.name}</p>}
-                  {ch.ar_max > 0 ? (
-                    <SlotGrid onlyMax label="Armour slots" max={ch.ar_max} used={ch.ar_used} onChange={(n) => mark("ar", n)} />
-                  ) : (
-                    <p className="cs-tile-note">No armour slots</p>
-                  )}
-                  <Stepper group="Armour slots you have" value={ch.ar_max} max={MAX_SLOTS} fewer="One fewer armour slot" more="One more armour slot" onChange={(n) => patch(ch.id, n < ch.ar_max ? { ar_max: n, ar_used: Math.min(ch.ar_used, n) } : { ar_max: n })} />
-                </section>
-
-                <section className="cs-tile cs-hp" aria-labelledby="cs-hp-h">
-                  <div className="cs-tile-head"><h2 id="cs-hp-h" className="cs-tile-title">Hit points</h2><span className="count" aria-hidden>{ch.hp_max - ch.hp_used} / {ch.hp_max}</span></div>
-                  <SlotGrid label="Hit point slots" max={ch.hp_max} used={ch.hp_used} onChange={(n) => mark("hp", n)} />
-                  <div className="cs-damage">
-                    {DAMAGE_SEVERITIES.map((d) => (
-                      <button key={d.key} type="button" className="cs-hit" aria-label={`${d.label} damage, threshold ${thresholds[d.key]}. Mark ${d.cost} hit ${d.cost === 1 ? "point" : "points"}.`} onClick={() => takeDamage(d.key)}>
-                        <span>{d.label}</span>
-                        <b>{thresholds[d.key]}</b>
-                      </button>
-                    ))}
-                  </div>
-                  <p className="cs-tile-note">Press a damage level to mark its hit points. Twice your Massive threshold in one hit kills you.</p>
-                  {!small && <p className="sr-only" role="status">{damageMsg}</p>}
-                </section>
-              </div>
-
-              <HeroTabBar variant="text" value={largeTab} onChange={setTab} />
+              <ConditionsTile readOnly={readOnly} all={conditions} active={activeConditions} immunities={sheet.immunities} resistances={sheet.resistances} onChange={(ids) => { if (readOnly) return; setActiveConditions(ids); save({ conditions: ids }); }} />
+              <HeroTabBar variant="icons" value={tab} onChange={changeTab} />
+              <HeroTabBar variant="text" value={largeTab} onChange={changeTab} />
               <section className="cs-panel" {...panelProps("passives")}><PassivesPanel sheet={sheet} play={play} /></section>
               <section className="cs-panel" {...panelProps("moves")}><MovesPanel sheet={sheet} play={play} /></section>
-              <section className="cs-panel" {...panelProps("loadout")}><LoadoutTab sheet={sheet} loadout={loadoutProps} carried={carried} tab={setTab} /></section>
+              <section className="cs-panel" {...panelProps("loadout")}><LoadoutTab sheet={sheet} loadout={loadoutProps} carried={carried} tab={setTab} armourSlots={readOnly ? undefined : { value: ch.ar_max, max: MAX_SLOTS, onChange: setArmourMax }} /></section>
               <section className="cs-panel" {...panelProps("inventory")}>
                 <Inventory characterId={ch.id} sheet={{ ...sheet, notes }} save={(b) => { if (readOnly) return; save(b); }} loadout={loadoutProps} carried={carried} />
               </section>
