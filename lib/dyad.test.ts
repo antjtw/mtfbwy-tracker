@@ -87,7 +87,7 @@ describe("Dyad Dice", () => {
     expect(applyWillpower(5, 6, done(resolveRoll({ balance: 1, despair: 9, difficulty: 30 })))).toMatchObject({ marked: 6, exhausted: true });
     expect(applyWillpower(4, 6, done(resolveRoll({ balance: 12, despair: 12 })))).toMatchObject({ marked: 0, exhausted: false });
     // No unlocked slots: nothing changes and nothing is exhausted
-    expect(applyWillpower(0, 0, done(resolveRoll({ balance: 1, despair: 1 })))).toEqual({ marked: 0, exhausted: false, changed: false });
+    expect(applyWillpower(0, 0, done(resolveRoll({ balance: 1, despair: 1 })))).toEqual({ marked: 0, exhausted: false, changed: false, cleared: 0, resultMarked: 0, costMarked: 0 });
   });
 
   it("the Willpower penalty is -2 per slot past the sixth", () => {
@@ -147,5 +147,27 @@ describe("a path die cost is marked together with the result's own change", () =
     expect(applyWillpower(5, 6, out(4, 9, false), 3).marked).toBe(6);
     expect(applyWillpower(4, 6, done(resolveRoll({ balance: 12, despair: 12 })), 0).marked).toBe(0);
     expect(applyWillpower(4, 6, done(resolveRoll({ balance: 12, despair: 12 })), 2).marked).toBe(0); // clear all ends at none
+  });
+});
+
+describe("applyWillpower says what each part really did", () => {
+  const out = (b: number, d: number, ok: boolean) => settle(resolveRoll({ balance: b, despair: d }) as never, ok);
+  it("a clear cannot take more than is marked", () => {
+    expect(applyWillpower(2, 6, done(resolveRoll({ balance: 4, despair: 4 })))).toMatchObject({ cleared: 2, resultMarked: 0, costMarked: 0 });
+    expect(applyWillpower(0, 6, done(resolveRoll({ balance: 4, despair: 4 })))).toMatchObject({ cleared: 0, changed: false });
+  });
+  it("a mark cannot go past the last slot", () => {
+    expect(applyWillpower(5, 6, done(resolveRoll({ balance: 1, despair: 1 })))).toMatchObject({ cleared: 0, resultMarked: 1, marked: 6 });
+  });
+  it("the cost is told apart from the result", () => {
+    expect(applyWillpower(3, 6, out(9, 4, true), 1)).toMatchObject({ cleared: 1, resultMarked: 0, costMarked: 1, changed: false });
+    expect(applyWillpower(3, 6, out(4, 9, false), 1)).toMatchObject({ cleared: 0, resultMarked: 1, costMarked: 1, marked: 5 });
+    expect(applyWillpower(0, 6, out(9, 4, true), 1)).toMatchObject({ cleared: 0, costMarked: 1 });
+  });
+  it("a cost that does not fit marks only what fits", () => {
+    expect(applyWillpower(5, 6, out(4, 9, false), 3)).toMatchObject({ resultMarked: 1, costMarked: 0, marked: 6 });
+  });
+  it("a major critical clears everything and the cost with it", () => {
+    expect(applyWillpower(4, 6, done(resolveRoll({ balance: 12, despair: 12 })), 2)).toMatchObject({ cleared: 4, costMarked: 0, marked: 0 });
   });
 });

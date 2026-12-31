@@ -16,6 +16,8 @@ export interface FeedEvent {
   avatar: string | null;
   /** False for things that belong only in the roll feed, and for slots the viewer ticked by hand */
   notify: boolean;
+  /** The key of an earlier notification that leaves as this one arrives (what a roll did to your sheet replaces "You made a Stealth roll") */
+  replaces?: string;
 }
 
 /** The roller tells the feed about the viewer's own roll at once, from the browser */

@@ -84,6 +84,9 @@ const an = (word: string) => (/^[aeiou]/i.test(word) ? "an" : "a");
 const slots = (n: number, what: string) => `${n} ${what} slot${n === 1 ? "" : "s"}`;
 const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** "Unarmed" is the attack's name, so it needs the word after it: "with your unarmed attack" */
+const weaponWord = (weapon: string) => (/^unarmed$/i.test(weapon.trim()) ? "unarmed attack" : weapon.toLowerCase());
+
 /** The pronouns for a subject: "{They} {their} {them}" in a template */
 function say(template: string, you: boolean): string {
   return template
@@ -117,6 +120,9 @@ export const CRIT_FAILURE_TABLE: Record<number, string> = {
   2: "{They} fall Prone, mark 1 Hit Point slot and lose one feature card until {their} next rest.",
   1: "{They} mark 6 Willpower slots.",
 };
+
+/** Rolls on the Critical failure table that change the roller's own sheet, and which the app never changes for them */
+export const NOT_DONE_FOR_YOU = new Set([1, 2, 5, 7, 10, 11, 14, 15, 16]);
 
 /** What each condition does, as the notification says it */
 export const CONDITION_BODY: Record<string, string> = {
@@ -177,12 +183,14 @@ export function wordsFor(fact: Fact, viewer: string | null, opts: Options = {}):
     }
     case "crit_outcome": {
       const you = isYou(fact.hero);
-      return w(`${you ? "You" : fact.hero.name} rolled on the Critical failure table`, `${you ? "You" : "They"} rolled **${fact.roll}**. ${say(CRIT_FAILURE_TABLE[fact.roll] ?? "", you)}`.trim());
+      // The app rolls the d20 but never makes the change, so your own words say so
+      const undone = you && NOT_DONE_FOR_YOU.has(fact.roll) ? " This is not done for you." : "";
+      return w(`${you ? "You" : fact.hero.name} rolled on the Critical failure table`, `${you ? "You" : "They"} rolled **${fact.roll}**. ${say(CRIT_FAILURE_TABLE[fact.roll] ?? "", you)}${undone}`.trim());
     }
     case "damage": {
       const you = isYou(fact.hero);
       const on = (fact.crit ? `, on a ${fact.crit} critical` : "") + (fact.willpower ? `, marking ${slots(fact.willpower, "Willpower")}` : "");
-      return w(`${you ? "You" : fact.hero.name} made a damage roll`, `${you ? "You" : "They"} rolled **${fact.amount} damage** with ${you ? "your" : "their"} ${fact.weapon.toLowerCase()}${on}.`);
+      return w(`${you ? "You" : fact.hero.name} made a damage roll`, `${you ? "You" : "They"} rolled **${fact.amount} damage** with ${you ? "your" : "their"} ${weaponWord(fact.weapon)}${on}.`);
     }
     case "path_die": {
       const you = isYou(fact.hero);
@@ -275,4 +283,74 @@ export function wordsFor(fact: Fact, viewer: string | null, opts: Options = {}):
     case "new_map":
       return w("The GM opened a new map", `The group is at **${fact.place}**.`);
   }
+}
+
+/**
+ * What a roll did to the roller's own sheet (section 5, "What a roll did to your sheet"). Only the roller reads it.
+ * The numbers are what the saved change really was, from `applyWillpower`, never worked out again from the dice.
+ */
+export interface SheetChange {
+  /** The roll's name: "Stealth", "attack", "Strength saving". Left out for a path die's cost marked on its own when Done is pressed on damage. */
+  what?: string;
+  success?: boolean;
+  tone?: Tone;
+  crit?: CritKind;
+  /** What the result itself does to Willpower: clear, mark or leave alone */
+  op?: "clear" | "mark" | "none";
+  /** Slots the result really cleared, and really marked */
+  cleared?: number;
+  resultMarked?: number;
+  /** Slots the path die's cost really marked */
+  costMarked?: number;
+  /** A major critical: everything was cleared, and the cost with it */
+  all?: boolean;
+  /** Slots marked now, and the most the Hero has */
+  left: number;
+  max: number;
+  /** What the cost was for. Without a name: "your path die". */
+  feature?: string;
+  despair?: number;
+  freeMove?: boolean;
+  focusToGM?: boolean;
+}
+
+export function sheetChangeWords(c: SheetChange): Words {
+  const w = (title: string, body: string): Words => ({ title, body: parts(body) });
+  const wp = (n: number) => slots(n, "Willpower");
+  const cleared = c.cleared ?? 0;
+  const rm = c.resultMarked ?? 0;
+  const cost = c.costMarked ?? 0;
+  const count = `You have **${c.left} of ${c.max}** left.`;
+  const marking = (n: number) => (c.left === 0 ? (n === 1 ? "You marked your last Willpower slot" : `You marked your last ${n} Willpower slots`) : `You marked ${wp(n)}`);
+  const forWhat = `for ${c.feature ?? "your path die"}`;
+
+  // What the GM gains, as everyone else reads it
+  const gm: string[] = [];
+  if (c.despair) gm.push(`${c.despair} Despair`);
+  if (c.freeMove) gm.push("a free move");
+  if (c.despair && c.focusToGM) gm.push("the Focus");
+  const gmSentence = gm.length ? ` The GM gains ${gm.join(" and ")}.` : c.focusToGM ? " The Focus shifts to the GM." : "";
+
+  // A path die's cost on its own, marked when Done is pressed on a damage roll
+  if (!c.what) return w(marking(cost), `${count} That was ${forWhat}.`);
+
+  const how = c.crit === "minor" || c.crit === "major" ? `You rolled a ${c.crit} critical success!` : c.crit === "failure" ? "You rolled a critical failure" : `Your ${c.what} roll ${c.success ? "succeeded" : "failed"}`;
+  const tail = `${how}${/[!?]$/.test(how) ? "" : "."}`;
+  const rolled = c.crit ? tail : `${how} with ${c.tone === "despair" ? "Despair" : "Balance"}.`;
+
+  if (!cleared && !rm && !cost) {
+    // Never silent: the title says how the roll went, the body says why nothing changed
+    const why = c.op === "clear" ? "You had no marked Willpower slots to clear." : c.op === "mark" ? "You had no Willpower slots left to mark." : "Your Willpower has not changed.";
+    return w(how, `${why}${gmSentence}`);
+  }
+  if (c.all && cleared) return w("You cleared all your Willpower slots", `${count} ${rolled}${gmSentence}`);
+
+  if (!cost) return w(cleared ? `You cleared ${wp(cleared)}` : marking(rm), `${count} ${rolled}${gmSentence}`);
+  if (!cleared && !rm) return w(marking(cost), `${count} That was ${forWhat}. ${rolled}${gmSentence}`);
+
+  // The result and the cost both changed it. The app saves one number, so say both.
+  const net = cleared - rm - cost;
+  if (cleared && net === 0) return w(how, `You cleared ${wp(cleared)}, then marked ${cost} ${forWhat}.${gmSentence}`);
+  const both = cleared ? `You cleared ${cleared}, then marked ${cost} ${forWhat}.` : `You marked ${rm}, then ${cost} more ${forWhat}.`;
+  return w(net > 0 ? `You cleared ${wp(net)}` : marking(-net), `${count} ${both} ${rolled}${gmSentence}`);
 }

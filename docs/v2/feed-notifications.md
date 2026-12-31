@@ -62,3 +62,24 @@ A group holds adventures and an adventure holds Heroes. Notifications belong to 
 - Reading someone else's sheet (`app/c/[id]/page.tsx`) turns the feed on only when the reader is in that Hero's adventure themselves. Otherwise the sheet makes no requests for it.
 - "You" comes from the account that owns the Hero. The person who made a change is not told about it. `HeroWho.by` carries that person when it is not the owner, so when the GM can edit a Hero's slots, the Hero's player is told ("You marked 2 Hit Point slots") and the GM is not. Today only owners can change their own Heroes through the app, so `by` is unused until then.
 - Not run against a real database in this session: two accounts in two adventures of one group. The rule is covered by tests on the query's shape and on who is told.
+
+## What a roll did to your sheet (31 December 2026, draft 4 of the spec, section 5)
+
+When you press Confirm, Continue or Roll a d20, the app marks or clears your Willpower for you and the dialogue closes. You are told what changed, in a notification of your own.
+
+- **Words.** `sheetChangeWords` in `lib/feedWords.ts`, with a test for each row of the spec's tables (success and failure with Balance and Despair, minor and major critical, critical failure, "your last slot", nothing to clear, every slot already marked, the three path die rows, the cost on a damage roll, and a Hero with no Willpower to clear).
+- **Numbers.** `applyWillpower` in `lib/dyad.ts` now also returns `cleared`, `resultMarked` and `costMarked`, the amounts that really changed once the limits are applied. The words never work them out from the dice. A major critical clears everything, so its cost is 0.
+- **Roller.** `emit` is split in `components/roller/RollerDrawer.tsx`. `tell` shows a notification on your own sheet and needs no running adventure. `send` posts to the server and needs the adventure. `emit` does both, and what it sends is unchanged. The `feed` prop now carries the Hero's name and picture whenever the sheet is yours, and `adventureId` is null with no running adventure.
+- **When.** `applyRoll` keeps what changed in `sheetRef`. `mainResult` tells you once `applyRoll` succeeded and never before, so a failed Despair save shows its error and no notification. Disregarding marks nothing and tells you nothing new. A path die's cost on a damage roll is told when Done is pressed.
+- **Key.** The notification has the key `<roll id>:sheet` and `replaces: <roll id>` (new, optional, on `FeedEvent`). `NotificationFeed` sends the replaced notification away as the new one arrives, and the new one is always a separate notification, never words changed in place.
+- **Your own "succeeded" step.** Step 2 of your own roll is still sent to everyone else but is no longer shown to you (`quiet`), because this notification takes its place.
+- **Not sent to the server.** Only you get it. Everyone else still reads one notification about the roll.
+- **Critical failure outcome.** Your own words end with "This is not done for you." for rolls 1, 2, 5, 7, 10, 11, 14, 15 and 16 (`NOT_DONE_FOR_YOU`). Everyone else's words are unchanged.
+- **Two small fixes.** A damage roll with the unarmed attack now says "with your unarmed attack". A roll with no name (a custom roll) is called "custom", so it reads "You made a custom roll".
+- **Focus and the feed.** Focus returning to the floating dice button no longer clears the notifications (`NotificationFeed`). The button is covered for a moment as the dialogue closes and the feed moves up, and this made the new notification leave as it arrived whenever the roll cleared Willpower.
+
+Where the spec was silent: a failure that marks Willpower and also pays a path die cost says "You marked 1, then 1 more for Guided Actions.", and the title gives the total. Several features that cost Willpower are joined with "and". An unnamed cost says "for your path die".
+
+**Checked in a browser, with no running adventure** (1366 x 768, reduced motion, dice forced by stubbing `Math.random`): success and failure with Balance and Despair, nothing marked, minor and major critical, critical failure on 16 and on 20 with the d20 outcome, taking the last 2 slots, a failed Despair save (error shown, no notification, nothing sent to the server), and Disregard (words change in place, nothing marked). The count in each matched the Willpower tile. Nothing was posted to `/api/feed`.
+
+**Not checked.** Anything needing a running adventure and two accounts (the second browser's words, in place or as a new one), a path die that costs Willpower in the browser (only in the words tests), the 40 character name, a phone screen, a screen reader and the keyboard route. The press-over-Confirm checks rely on code this change did not touch.
