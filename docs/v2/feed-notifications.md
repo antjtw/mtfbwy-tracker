@@ -52,3 +52,13 @@ Hit Point ticks are written as they happen and joined when the feed is read (`jo
 ## Checks done
 
 Typecheck, 476 tests and the build pass. In a browser at 1366 x 768 and 393 x 852: notifications arrive, a changed roll updates in place, six at once leave the newest four (two on a phone), Esc and a press send them away, they leave on their own after six seconds, hovering stops the clock, the feed sits above the dice button and drops to the corner when the roll dialogue opens. The roller's own steps were checked on a sheet with the feed forced on. The Fury, Hit Point, feature and condition routes still answer for a Hero without an account; the lines they write need an account and a current adventure, so they are covered by tests of the facts, the words and the joining of ticks, not by a live run. Two browsers in one real adventure, drag, reduced motion and a screen reader were not run.
+
+## Who sees them: one adventure, never the group (31 December 2026)
+
+A group holds adventures and an adventure holds Heroes. Notifications belong to the adventure.
+
+- `isAdventureMember` (`lib/groups/feed.ts`) is the only gate on reading a feed, for `latest`, `after` and `before` alike. It is true for the adventure's GM (`v2.adventures.gm_id`) and for the owner of a Hero that is active in it (`v2.adventure_heroes.active`). Being in the group, owning the group, or having a Hero only in another of its adventures is not enough. Anyone else gets "not found", and the server sends nothing rather than hiding it.
+- A Hero's events are saved under the one running adventure it is active in (`poolForHero`, current only). A Hero made inactive, or in a past adventure, writes nothing and its sheet shows nothing.
+- Reading someone else's sheet (`app/c/[id]/page.tsx`) turns the feed on only when the reader is in that Hero's adventure themselves. Otherwise the sheet makes no requests for it.
+- "You" comes from the account that owns the Hero. The person who made a change is not told about it. `HeroWho.by` carries that person when it is not the owner, so when the GM can edit a Hero's slots, the Hero's player is told ("You marked 2 Hit Point slots") and the GM is not. Today only owners can change their own Heroes through the app, so `by` is unused until then.
+- Not run against a real database in this session: two accounts in two adventures of one group. The rule is covered by tests on the query's shape and on who is told.

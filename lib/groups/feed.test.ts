@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanRollFact, present } from "./feed";
+import { cleanRollFact, isAdventureMember, present } from "./feed";
 
 const hero = { name: "Dago Lomek", owner: "acct-me" };
 
@@ -105,5 +105,41 @@ describe("what the owner is told, and Willpower ticks", () => {
     const ev = { ...roll, kind: "event", data: { key: "e1", step: 1, hero: { name: "Dago", owner: "acct-me" }, fact: { kind: "fury_begins" } } };
     expect(present(ev, "acct-me", false)).toMatchObject({ notify: false, title: "You have entered Fury!" });
     expect(present(ev, "other", false)?.notify).toBe(true);
+  });
+});
+
+describe("who may read an adventure's feed", () => {
+  const ask = async (rows: unknown[]) => {
+    let sql = "";
+    let args: unknown[] = [];
+    const run = (async (f: (x: { all: (q: string, a: unknown[]) => Promise<unknown[]> }) => unknown) => f({ all: async (q, a) => { sql = q; args = a; return rows; } })) as never;
+    const ok = await isAdventureMember("adv-1", "user-1", run);
+    return { ok, sql, args };
+  };
+  it("asks about the adventure itself: its Games Master, or an active Hero of theirs in it", async () => {
+    const { ok, sql, args } = await ask([{ ok: 1 }]);
+    expect(ok).toBe(true);
+    expect(args).toEqual(["adv-1", "user-1"]);
+    expect(sql).toMatch(/a\.gm_id = \$2/);
+    expect(sql).toMatch(/adventure_heroes/);
+    expect(sql).toMatch(/ah\.active/);
+    expect(sql).toMatch(/h\.owner_id = \$2/);
+  });
+  it("never counts being in the group", async () => {
+    const { sql } = await ask([]);
+    expect(sql).not.toMatch(/group_members/);
+    expect((await ask([])).ok).toBe(false);
+  });
+});
+
+describe("a change made by someone else", () => {
+  const row = (by?: string) => ({ id: 3, at: "2026-12-31T10:00:00Z", kind: "event", data: { key: "e1", step: 1, ...(by ? { by } : {}), hero: { name: "Dago Lomek", owner: "acct-hero" }, fact: { kind: "fury_begins" } } });
+  it("is told to the Hero's owner as 'You', and not to the person who made it", () => {
+    expect(present(row("acct-gm"), "acct-hero", false)).toMatchObject({ notify: true, title: "You have entered Fury!" });
+    expect(present(row("acct-gm"), "acct-gm", false)?.notify).toBe(false);
+    expect(present(row("acct-gm"), "acct-other", false)?.notify).toBe(true);
+  });
+  it("still says nothing to the owner about their own change", () => {
+    expect(present(row(), "acct-hero", false)?.notify).toBe(false);
   });
 });

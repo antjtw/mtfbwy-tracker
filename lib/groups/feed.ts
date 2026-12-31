@@ -12,10 +12,20 @@ export async function logAdventure(adventureId: string, actor: string | null, ki
   await run((x) => x.all("insert into v2.adventure_log (adventure_id, actor, kind, data) values ($1::uuid, $2::uuid, $3, $4::jsonb)", [adventureId, actor, kind, JSON.stringify(data)])).catch(() => undefined);
 }
 
-/** True when the user belongs to the group the adventure is in */
+/**
+ * True when the user is in this adventure: its Games Master, or the owner of a Hero that is active in it. Being in the same group is not
+ * enough, and neither is owning a group or having a Hero only in another of its adventures. This is the only gate on reading a feed.
+ */
 export async function isAdventureMember(adventureId: string, user: string, run: Run = withDatabase): Promise<boolean> {
   const rows = await run((x) =>
-    x.all("select 1 as ok from v2.adventures a join v2.group_members m on m.group_id = a.group_id where a.id = $1::uuid and m.user_id = $2::uuid", [adventureId, user]),
+    x.all(
+      `select 1 as ok from v2.adventures a
+       where a.id = $1::uuid
+         and (a.gm_id = $2::uuid
+              or exists (select 1 from v2.adventure_heroes ah join v2.heroes h on h.id = ah.hero_id
+                         where ah.adventure_id = a.id and ah.active and h.owner_id = $2::uuid))`,
+      [adventureId, user],
+    ),
   );
   return rows.length > 0;
 }
@@ -95,7 +105,10 @@ export async function logRollStep(heroId: string, owner: string, heroName: strin
 /** Who an event is about, for the log: kept as they were at the time so an old entry still reads correctly */
 export interface HeroWho {
   heroId: string;
+  /** Whose Hero it is. "You" in the words comes from this, whoever made the change. */
   owner: string;
+  /** Who made the change, when it is not the owner (the GM editing slots). They are not told about it; the owner and everyone else are. */
+  by?: string;
   name: string;
   avatar: string | null;
 }
@@ -108,7 +121,7 @@ type WithoutHero<T> = T extends { hero: Person } ? Omit<T, "hero"> : never;
 export async function logHeroEvent(who: HeroWho, fact: WithoutHero<Fact>, run: Run = withDatabase): Promise<void> {
   const pool = await groupStore().poolForHero(who.heroId).catch(() => null);
   if (!pool?.current) return;
-  await logAdventure(pool.adventureId, who.owner, "event", { key: `ev-${randomUUID()}`, step: 1, fact, hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar }, run);
+  await logAdventure(pool.adventureId, who.by ?? who.owner, "event", { key: `ev-${randomUUID()}`, step: 1, ...(who.by ? { by: who.by } : {}), fact, hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar }, run);
 }
 
 /** A Hit Point or Willpower change ticked by hand. Written as it happens; the feed joins a run of ticks into one event when it is read. */
@@ -116,7 +129,7 @@ export async function logVitals(who: HeroWho, from: number, to: number, max: num
   if (from === to) return;
   const pool = await groupStore().poolForHero(who.heroId).catch(() => null);
   if (!pool?.current) return;
-  await logAdventure(pool.adventureId, who.owner, "vitals", { hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar, field, from, to, max, ...(level ? { level } : {}) }, run);
+  await logAdventure(pool.adventureId, who.by ?? who.owner, "vitals", { ...(who.by ? { by: who.by } : {}), hero: { id: who.heroId, name: who.name, owner: who.owner }, avatar: who.avatar, field, from, to, max, ...(level ? { level } : {}) }, run);
 }
 
 const RUN_GAP_MS = 1500;
@@ -160,6 +173,12 @@ export interface Row {
   data: Record<string, unknown>;
 }
 
+/** Whoever made a change is not told about it: they just did it. For a Hero's own changes that is the owner; when the GM edits slots, it is the GM, and the owner is told. */
+const notifies = (d: Record<string, unknown>, h: { owner?: string } | undefined, viewer: string) => {
+  const by = typeof d.by === "string" ? d.by : h?.owner;
+  return !(by && by === viewer);
+};
+
 /** One row, worded for this viewer. Entries from before facts were kept are plain lines, for the roll feed only. */
 export function present(r: Row, viewer: string, names: boolean): FeedEvent | null {
   const d = r.data ?? {};
@@ -178,13 +197,13 @@ export function present(r: Row, viewer: string, names: boolean): FeedEvent | nul
         : to > from ? { kind: "damage_taken", hero, slots: to - from, left, level } : { kind: "healed", hero, slots: from - to };
     const w = wordsFor(fact, viewer, { names });
     // Slots you tick by hand on your own sheet send you nothing, because you just did it. Everyone else is still told.
-    return { ...base, key: `vit-${d.firstId ?? r.id}`, step: 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: !(h?.owner && h.owner === viewer) };
+    return { ...base, key: `vit-${d.firstId ?? r.id}`, step: 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: notifies(d, h, viewer) };
   }
   if ((r.kind === "roll" || r.kind === "event") && d.fact && typeof d.key === "string") {
     const h = d.hero as { name?: string; owner?: string } | undefined;
     const fact = { ...(d.fact as object), hero: { name: h?.name ?? "A Hero", owner: h?.owner ?? null } } as Fact;
     const w = wordsFor(fact, viewer, { names });
-    return { ...base, key: d.key, step: Number(d.step) || 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: !(h?.owner && h.owner === viewer) };
+    return { ...base, key: d.key, step: Number(d.step) || 1, title: w.title, body: w.body, avatar: typeof d.avatar === "string" ? d.avatar : null, notify: notifies(d, h, viewer) };
   }
   const text = typeof d.text === "string" ? (r.kind === "roll" ? `${d.name ?? "A Hero"}: ${d.text}` : d.text) : null;
   if (!text) return null;
