@@ -1,5 +1,6 @@
 "use client";
 
+import { Notification } from "@/components/ui/Notification";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PageHeading } from "@/components/PageHeading";
@@ -42,20 +43,15 @@ export function CodeForm() {
     <main>
       <div className="col">
         {(error === "wrong" || error === "network") && (
-          <div className="banner" role="alert">
-            <div>
-              <strong>{error === "wrong" ? "Do or do not, there is no try" : "Lost in hyperspace"}</strong>
-              {error === "wrong" ? (
-                <>
-                  The code you entered is incorrect. Please try again or{" "}
-                  <a href={MESSAGE_GM_MAILTO}>contact the Games Master</a>.
-                </>
-              ) : (
-                "Couldn’t reach the server. Check your connection and try again."
-              )}
-            </div>
-            <button type="button" aria-label="Dismiss" onClick={() => setError(null)}>×</button>
-          </div>
+          <Notification type="error" className="page" title={error === "wrong" ? "Do or do not, there is no try" : "Lost in hyperspace"} onClose={() => setError(null)}>
+            {error === "wrong" ? (
+              <>
+                The code you entered is incorrect. Please try again or <a href={MESSAGE_GM_MAILTO}>contact the Games Master</a>.
+              </>
+            ) : (
+              "Couldn’t reach the server. Check your connection and try again."
+            )}
+          </Notification>
         )}
         <PageHeading title="Enter code">
           <p className="lede">{admin ? "GM code required." : "Welcome back to a galaxy far, far away…."}</p>
@@ -85,7 +81,7 @@ export function CodeForm() {
             {error === "empty" && <div className="err" id="code-error">You must enter a code</div>}
           </div>
           <label className="switch">
-            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+            <input type="checkbox" role="switch" checked={show} onChange={(e) => setShow(e.target.checked)} />
             Show code
           </label>
           {!admin && (

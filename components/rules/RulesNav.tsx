@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type NavItem, flatIds, pathTo } from "@/lib/rules/data";
 
@@ -122,7 +123,7 @@ export function RulesNav({ nav, current }: { nav: NavItem[]; /** The part this p
     <nav className="rules-nav" aria-label="Rules sections">
       <button type="button" className="rules-nav-menu" aria-expanded={menuOpen} aria-controls="rules-nav-tree" onClick={() => setMenuOpen((o) => !o)}>
         Sections
-        <span aria-hidden="true">{menuOpen ? "−" : "+"}</span>
+        <Icon name={menuOpen ? "minus" : "plus"} />
       </button>
       <div id="rules-nav-tree" className={`rules-nav-tree ${menuOpen ? "open" : ""}`}>
         <form action="/rules/search" role="search" className="rules-nav-search">

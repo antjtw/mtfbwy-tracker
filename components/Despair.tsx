@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { MAX_DESPAIR } from "@/lib/types";
 import type { SyncState } from "./usePolledCharacters";
+import { Icon } from "@/components/ui/Icon";
 
 /*
  * GM despair editor (Figma "Despair tracker / GM editable", 2088:23870).
@@ -156,22 +157,6 @@ export function DespairChip({ value, adventure }: { value: number; adventure: st
   );
 }
 
-function MinusIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 12h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M6 12h12M12 6v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** GM card: steppers plus twelve boxes; tapping a box sets despair to it, tapping the top filled box clears it */
 export function DespairEditor({
   value,
@@ -193,13 +178,13 @@ export function DespairEditor({
         </div>
         <div className="despair-stepper">
           <button aria-label={`Decrease despair for ${adventure}`} disabled={v <= 0} onClick={() => onChange(v - 1)}>
-            <MinusIcon />
+            <Icon name="minus" />
           </button>
           <output className="despair-value" aria-live="polite" aria-label={`${v} of ${MAX_DESPAIR} despair`}>
             {v} / {MAX_DESPAIR}
           </output>
           <button aria-label={`Increase despair for ${adventure}`} disabled={v >= MAX_DESPAIR} onClick={() => onChange(v + 1)}>
-            <PlusIcon />
+            <Icon name="plus" />
           </button>
         </div>
       </div>

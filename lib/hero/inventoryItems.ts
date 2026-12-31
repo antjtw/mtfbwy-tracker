@@ -1,5 +1,7 @@
 import { ARMOUR, TOOLS, WEAPONS, tierLabel, type ArmourItem, type ToolItem, type WeaponItem } from "./data/itemSource";
+import { weaponLevel, weaponLevelName } from "./weaponLevel";
 import { weaponToLoadout } from "./equipment";
+import { levelOnEntry, levelsWhenLeaving, type WeaponLevels } from "./weaponLevels";
 import { isProficient } from "./proficiency";
 import type { InventoryItem, Weapon } from "./types";
 
@@ -32,6 +34,8 @@ export interface ItemEntry {
   /** Worn armour that comes with the career: it can't be taken off */
   fixed?: boolean;
   proficient?: boolean;
+  /** The weapon's level (0 to 3): the Inventory tags it with that name */
+  level?: number;
   /** Extra facts to show as tags, e.g. the storage a starter pack adds */
   extra?: string[];
   description?: string;
@@ -54,21 +58,29 @@ export interface EntrySources {
   loadout: readonly Weapon[];
   /** The armour worn, with whether the career fixed it */
   armour: { id: string; fixed: boolean } | null;
+  /** The shield carried as well as armour */
+  shield?: { id: string } | null;
   inventory: readonly InventoryItem[];
   weaponProficiencies: readonly string[];
+  /** The Hero's saved level for each list weapon, so a carried weapon shows the level it will have */
+  weaponLevels?: WeaponLevels;
 }
 
 /** Everything the Hero has on them, in the order a person reads it: weapons in hand, armour worn, then what's carried */
-export function carriedEntries({ loadout, armour, inventory, weaponProficiencies }: EntrySources): ItemEntry[] {
+export function carriedEntries({ loadout, armour, shield, inventory, weaponProficiencies, weaponLevels = {} }: EntrySources): ItemEntry[] {
   const out: ItemEntry[] = [];
   loadout.forEach((w, slot) => {
     if (slot === 0 || !w.name.trim()) return;
     const card = findWeapon(w.name, w.id);
-    out.push({ key: `slot-${slot}`, origin: "loadout", name: w.name, qty: 1, note: w.kind, category: "Weapon", weapon: card, slot, equipped: true, proficient: w.proficient, description: card?.description });
+    out.push({ key: `slot-${slot}`, origin: "loadout", name: w.name, qty: 1, note: w.kind, category: "Weapon", weapon: card, slot, equipped: true, proficient: w.proficient, level: weaponLevel(w), description: card?.description });
   });
   if (armour) {
     const a = findArmour("", armour.id);
     if (a) out.push({ key: "worn-armour", origin: "worn", name: a.name, qty: 1, note: armourNote(a), category: "Armour", armour: a, equipped: true, fixed: armour.fixed, description: a.description });
+  }
+  if (shield) {
+    const a = findArmour("", shield.id);
+    if (a) out.push({ key: "worn-shield", origin: "worn", name: a.name, qty: 1, note: armourNote(a), category: "Armour", armour: a, equipped: true, fixed: false, description: a.description });
   }
   for (const it of inventory) {
     const w = findWeapon(it.name, it.itemId);
@@ -86,7 +98,7 @@ export function carriedEntries({ loadout, armour, inventory, weaponProficiencies
       armour: a,
       tool: t,
       ...(w || a ? { equipped: false } : {}),
-      ...(w ? { proficient: isProficient(w, weaponProficiencies) } : {}),
+      ...(w ? { proficient: isProficient(w, weaponProficiencies), level: levelOnEntry(weaponLevels, w.id, weaponProficiencies) } : {}),
       description: w?.description ?? a?.description ?? t?.description,
     });
   }
@@ -97,7 +109,8 @@ export function carriedEntries({ loadout, armour, inventory, weaponProficiencies
 export function entryTags(e: ItemEntry): string[] {
   const tags: string[] = [e.category];
   if (e.equipped !== undefined) tags.push(e.equipped ? "Equipped" : "Not equipped");
-  if (e.proficient) tags.push("Proficient");
+  const levelName = e.level !== undefined ? weaponLevelName(e.level) : e.proficient ? "Proficient" : null;
+  if (levelName) tags.push(levelName);
   if (e.weapon) {
     const w = e.weapon;
     tags.push(tierLabel(w.tier), `${w.damage} ${w.damageType}`, w.distance, w.trait, w.burden, ...w.properties);
@@ -123,42 +136,83 @@ const blank = (slot: number): Weapon => ({ id: `slot${slot}`, name: "", kind: ""
 const newId = () => `i${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 /** Moves a carried weapon into the first free weapon slot */
-export function equipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
+export function equipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[], levels: WeaponLevels = {}): Change<{ loadout: Weapon[]; inventory: InventoryItem[]; weaponLevels: WeaponLevels }> {
   if (!e.weapon || e.origin !== "inventory" || !e.invId) return { ok: false, reason: "This can't be equipped." };
   const slot = [1, 2].find((i) => !loadout[i]?.name.trim());
   if (!slot) return { ok: false, reason: "Both weapon slots are full. Un-equip one first." };
-  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? weaponToLoadout(e.weapon!, weaponProficiencies) : w));
+  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? weaponToLoadout(e.weapon!, weaponProficiencies, levelOnEntry(levels, e.weapon!.id, weaponProficiencies)) : w));
   // A stack gives up one weapon; the rest stay carried
   const rest = e.qty > 1 ? inventory.map((x) => (x.id === e.invId ? { ...x, qty: x.qty - 1 } : x)) : inventory.filter((x) => x.id !== e.invId);
-  return { ok: true, loadout: next, inventory: rest };
+  return { ok: true, loadout: next, inventory: rest, weaponLevels: levels };
 }
 
 /** Puts an equipped catalogue weapon back among the things carried */
-export function unequipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[]): Change<{ loadout: Weapon[]; inventory: InventoryItem[] }> {
-  if (e.origin !== "loadout" || !e.slot || !e.weapon) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it from Moves, or remove it." };
+export function unequipWeapon(e: ItemEntry, loadout: readonly Weapon[], inventory: readonly InventoryItem[], levels: WeaponLevels = {}): Change<{ loadout: Weapon[]; inventory: InventoryItem[]; weaponLevels: WeaponLevels }> {
+  if (e.origin !== "loadout" || !e.slot || !e.weapon) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it by hand, or remove it." };
   const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w));
   const same = inventory.find((x) => x.itemId === e.weapon!.id);
   const back = same ? inventory.map((x) => (x === same ? { ...x, qty: x.qty + 1 } : x)) : [...inventory, { id: newId(), qty: 1, name: e.weapon.name, note: weaponNote(e.weapon), itemId: e.weapon.id }];
-  return { ok: true, loadout: next, inventory: back };
+  return { ok: true, loadout: next, inventory: back, weaponLevels: levelsWhenLeaving(levels, [loadout[e.slot]]) };
+}
+
+/**
+ * Puts a carried weapon into a chosen slot (1 primary, 2 secondary), or empties the slot (item null), in one change: whatever was
+ * there goes back among the things carried and the new one leaves the pack, so nothing is lost or copied. A weapon the player wrote
+ * has nothing to return it to, so a slot holding one is left alone and the player is told why.
+ */
+export function swapWeapon(slot: 1 | 2, item: ItemEntry | null, loadout: readonly Weapon[], inventory: readonly InventoryItem[], weaponProficiencies: readonly string[], levels: WeaponLevels = {}): Change<{ loadout: Weapon[]; inventory: InventoryItem[]; weaponLevels: WeaponLevels }> {
+  const now = loadout[slot];
+  const oldCard = now?.name.trim() ? findWeapon(now.name, now.id) : undefined;
+  if (now?.name.trim() && !oldCard) return { ok: false, reason: "This weapon isn't from the item list, so it can't be put away. Edit it by hand, or remove it." };
+  if (item && (!item.weapon || item.origin !== "inventory" || !item.invId)) return { ok: false, reason: "This can't be equipped." };
+  // The weapon leaving the slot keeps its level, so it comes back with it
+  const saved = levelsWhenLeaving(levels, [now]);
+  let inv = [...inventory];
+  if (item) inv = item.qty > 1 ? inv.map((x) => (x.id === item.invId ? { ...x, qty: x.qty - 1 } : x)) : inv.filter((x) => x.id !== item.invId);
+  if (oldCard && oldCard.id !== item?.weapon?.id) {
+    const same = inv.find((x) => x.itemId === oldCard.id);
+    inv = same ? inv.map((x) => (x === same ? { ...x, qty: x.qty + 1 } : x)) : [...inv, { id: newId(), qty: 1, name: oldCard.name, note: weaponNote(oldCard), itemId: oldCard.id }];
+  } else if (oldCard && item?.weapon && oldCard.id === item.weapon.id) {
+    // The same weapon again: nothing moves
+    return { ok: true, loadout: Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)), inventory: [...inventory], weaponLevels: levels };
+  }
+  const next = Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === slot ? (item ? weaponToLoadout(item.weapon!, weaponProficiencies, levelOnEntry(saved, item.weapon!.id, weaponProficiencies)) : blank(i)) : w));
+  return { ok: true, loadout: next, inventory: inv, weaponLevels: saved };
 }
 
 /** Empties a weapon slot without keeping the weapon */
-export function removeFromSlot(e: ItemEntry, loadout: readonly Weapon[]): Weapon[] {
-  return Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w));
+export function removeFromSlot(e: ItemEntry, loadout: readonly Weapon[], levels: WeaponLevels = {}): { loadout: Weapon[]; weaponLevels: WeaponLevels } {
+  return {
+    loadout: Array.from({ length: 3 }, (_, i) => loadout[i] ?? blank(i)).map((w, i) => (i === e.slot ? blank(i) : w)),
+    weaponLevels: e.slot ? levelsWhenLeaving(levels, [loadout[e.slot]]) : levels,
+  };
 }
 
-/** Wearing carried armour: it leaves the pack, and anything chosen and worn before goes into it. Career-fixed armour just stops counting. */
-export function equipArmour(e: ItemEntry, worn: { id: string; fixed: boolean } | null, inventory: readonly InventoryItem[]): Change<{ armourId: string; inventory: InventoryItem[] }> {
+/**
+ * Wearing carried armour or a shield: it leaves the pack, and whatever was worn in that place before goes into it. Armour and a shield are
+ * worn together, so each has its own place. Career-fixed armour just stops counting. The result names only the place that changed.
+ */
+export function equipArmour(e: ItemEntry, worn: { id: string; fixed: boolean } | null, inventory: readonly InventoryItem[], wornShield: { id: string } | null = null): Change<{ armourId?: string; shieldId?: string; inventory: InventoryItem[] }> {
   if (!e.armour || e.origin !== "inventory" || !e.invId) return { ok: false, reason: "This can't be worn." };
   let rest = e.qty > 1 ? inventory.map((x) => (x.id === e.invId ? { ...x, qty: x.qty - 1 } : x)) : inventory.filter((x) => x.id !== e.invId);
-  const before = worn && !worn.fixed ? ARMOUR.find((a) => a.id === worn.id) : undefined;
+  const isShield = !!e.armour.shield;
+  const beforeId = isShield ? wornShield?.id : worn && !worn.fixed ? worn.id : undefined;
+  const before = beforeId ? ARMOUR.find((a) => a.id === beforeId) : undefined;
   if (before) rest = [...rest, { id: newId(), qty: 1, name: before.name, note: armourNote(before), itemId: before.id }];
-  return { ok: true, armourId: e.armour.id, inventory: rest };
+  return isShield ? { ok: true, shieldId: e.armour.id, inventory: rest } : { ok: true, armourId: e.armour.id, inventory: rest };
 }
 
-/** Taking chosen armour off: it goes into the pack. Career-fixed armour can't be taken off. */
-export function unequipArmour(e: ItemEntry, inventory: readonly InventoryItem[]): Change<{ armourId: string; inventory: InventoryItem[] }> {
+/** Taking chosen armour or a shield off: it goes into the pack. Career-fixed armour can't be taken off. */
+export function unequipArmour(e: ItemEntry, inventory: readonly InventoryItem[]): Change<{ armourId?: string; shieldId?: string; inventory: InventoryItem[] }> {
   if (e.origin !== "worn" || !e.armour) return { ok: false, reason: "This can't be taken off." };
   if (e.fixed) return { ok: false, reason: "This comes with your career, so it can't be taken off." };
-  return { ok: true, armourId: "", inventory: [...inventory, { id: newId(), qty: 1, name: e.armour.name, note: armourNote(e.armour), itemId: e.armour.id }] };
+  const next = [...inventory, { id: newId(), qty: 1, name: e.armour.name, note: armourNote(e.armour), itemId: e.armour.id }];
+  return e.armour.shield ? { ok: true, shieldId: "", inventory: next } : { ok: true, armourId: "", inventory: next };
 }
+
+/**
+ * What the Inventory tab lists: everything the Hero carries that is not in the Loadout. Weapons in a slot and what is worn are left out, so a
+ * second copy of an equipped weapon (an inventory entry of its own) stays. The caller keeps the full list to find an open item, so
+ * the details of something just equipped can stay open after its row has gone.
+ */
+export const inventoryRows = (everything: readonly ItemEntry[]): ItemEntry[] => everything.filter((e) => e.origin !== "loadout" && e.origin !== "worn");

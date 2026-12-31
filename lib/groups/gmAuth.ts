@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAccount } from "@/lib/accounts/session";
-import { isAdventureMember } from "@/lib/groups/dashboard";
+import { isAdventureMember } from "@/lib/groups/feed";
 import { groupStore } from "@/lib/groups/store";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -18,7 +18,7 @@ export async function requireGm(aid: string): Promise<Gate> {
   return { ok: true, userId: account.userId };
 }
 
-/** For routes any member of the adventure's group may use */
+/** For routes anyone in the adventure may use: its Games Master, or the owner of a Hero active in it (not everyone in its group) */
 export async function requireMember(aid: string): Promise<Gate> {
   const account = await getAccount();
   if (!account) return { ok: false, res: NextResponse.json({ error: "unauthorised" }, { status: 401 }) };

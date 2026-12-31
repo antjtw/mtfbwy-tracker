@@ -5,6 +5,9 @@ import { SkillTier, TIER_LABEL } from "./SkillTier";
 import type { RollAsk } from "./StatsTab";
 import { rollBonuses } from "./StatsTab";
 
+/** The design writes skill names in sentence case ("Animal handling"); the data keeps its capitals */
+const sentence = (n: string) => n.charAt(0) + n.slice(1).toLowerCase();
+
 /** The order the design lists the skills in */
 const SKILL_ORDER = ["Athletics", "Astrogation", "Animal Handling", "Coercion", "Coordination", "Deception", "History", "Insight", "Investigation", "Medicine", "Negotiation", "Perception", "Piloting", "Religion", "Skulduggery", "Stealth", "Survival", "Technology"];
 export const skillsInOrder = <T extends { skill: string }>(skills: readonly T[]) =>
@@ -14,16 +17,40 @@ export const skillsInOrder = <T extends { skill: string }>(skills: readonly T[])
     return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || a.skill.localeCompare(b.skill);
   });
 
-/** The "Ability name: condition" block shown under a roll that an ability changes only in some situations */
-export function ConditionBlocks({ effects, all, active = [] }: { effects: { kind: string; source: string; text: string; conditional: boolean; state?: string }[]; active?: readonly string[]; /** Show every effect, not only the conditional ones (saving rolls have no icon, so the card is the only place they appear) */ all?: boolean }) {
+type NoteEffect = { kind: string; source: string; text: string; conditional: boolean; state?: string };
+const NOTE_ORDER: Record<string, number> = { advantage: 0, disadvantage: 1 };
+
+/**
+ * The "Ability name: wording" notes under a skill or the saving rolls (Figma "Skill conditional text"). The only component that draws them.
+ * Advantage and Disadvantage notes carry a 24px A or D marker when `markers` is set (under the saving rolls, whose rows have none; a skill row
+ * already shows its own). Anything else, such as a reroll, has no marker. Order: Advantage, Disadvantage, the rest.
+ */
+export function ConditionBlocks({ effects, all, active = [], markers, fill = "lighter" }: { effects: NoteEffect[]; active?: readonly string[]; /** Show every effect, not only the conditional ones (saving rolls) */ all?: boolean; /** Draw the A or D marker */ markers?: boolean; /** "darker" for panels whose own fill is the usual note fill */ fill?: "lighter" | "darker" }) {
   // An effect that only holds in a state (Fury) is on the sheet only while the Hero is in it
   const here = effects.filter((e) => !e.state || active.includes(e.state));
-  const shown = all ? here : here.filter((e) => e.conditional);
+  // A plain note always shows; Advantage and Disadvantage show when they depend on the situation (or everywhere with `all`)
+  const wanted = here.filter((e) => e.kind === "note" || all || e.conditional);
+  // One ability that covers several saving rolls with the same words is listed once
+  const seen = new Set<string>();
+  const shown = wanted
+    .filter((e) => {
+      const k = `${e.kind}|${e.source}|${e.text}`;
+      return seen.has(k) ? false : (seen.add(k), true);
+    })
+    .sort((a, b) => (NOTE_ORDER[a.kind] ?? 2) - (NOTE_ORDER[b.kind] ?? 2));
   if (!shown.length) return null;
   return (
-    <div className="cs-skill-context cs-save-context">
-      {shown.map((e) => <p key={`${e.kind}-${e.source}`}><b>{e.source}:</b> {e.text}</p>)}
-    </div>
+    <ul className={`cs-notes ${markers ? "cs-notes-saves" : "cs-notes-skill"} ${fill === "darker" ? "darker" : ""}`}>
+      {shown.map((e) => (
+        <li key={`${e.kind}-${e.source}-${e.text}`} className="cs-note">
+          {markers && (e.kind === "advantage" || e.kind === "disadvantage") && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="cs-note-mark" src={`/sheet-icons/note-${e.kind}.svg`} alt="" width={24} height={24} />
+          )}
+          <span><b>{e.source}:</b> {e.text}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -51,7 +78,6 @@ export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll
           const mods = sheet.rollMods.skills[s.skill];
           const effects = (mods?.effects ?? []).filter((e) => !e.state || active.includes(e.state));
           const kinds = (["advantage", "disadvantage"] as const).filter((k) => effects.some((e) => e.kind === k));
-          const conditional = effects.filter((e) => e.conditional);
           const tier = TIER_LABEL[Math.min(s.step, TIER_LABEL.length - 1)];
           return (
             <li key={s.skill} className="cs-skill">
@@ -59,7 +85,7 @@ export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll
                 <SkillTier step={s.step} />
                 <b className="cs-skill-trait" aria-hidden="true">{s.trait}</b>
                 <Rollable target value={sign(s.modifier)} label={`Roll ${s.skill}, ${sign(s.modifier)}`} onRoll={() => onRoll({ kind: "skill", label: s.skill, modifier: s.modifier, ...rollBonuses(mods, active) })} />
-                <span className="cs-skill-label"><span className="cs-skill-name">{s.skill}</span><span className="sr-only">, {TRAIT_NAMES[s.trait]}, {tier.toLowerCase()}</span></span>
+                <span className="cs-skill-label"><span className="cs-skill-name">{sentence(s.skill)}</span><span className="sr-only">, {TRAIT_NAMES[s.trait]}, {tier.toLowerCase()}</span></span>
                 {kinds.map((k) => {
                   const of = effects.filter((e) => e.kind === k);
                   const word = k === "advantage" ? "Advantage" : "Disadvantage";
@@ -68,13 +94,7 @@ export function SkillList({ sheet, onRoll, active = [] }: { sheet: Sheet; onRoll
                   return <RollStatus key={k} kind={k} label={label} />;
                 })}
               </div>
-              {conditional.length > 0 && (
-                <div className="cs-skill-context">
-                  {conditional.map((e) => (
-                    <p key={`${e.kind}-${e.source}`}><b>{e.source}:</b> {e.text}</p>
-                  ))}
-                </div>
-              )}
+              <ConditionBlocks effects={effects} active={active} />
             </li>
           );
         })}

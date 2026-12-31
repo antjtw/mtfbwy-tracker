@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carriedEntries, entryTags, equipArmour, equipWeapon, unequipArmour, unequipWeapon, removeFromSlot, type ItemEntry } from "./inventoryItems";
+import { carriedEntries, entryTags, equipArmour, equipWeapon, unequipArmour, unequipWeapon, removeFromSlot, inventoryRows, type ItemEntry } from "./inventoryItems";
 import type { InventoryItem, Weapon } from "./types";
 
 const blank = (i: number): Weapon => ({ id: `slot${i}`, name: "", kind: "", trait: "STR", proficient: true, damage: "" });
@@ -67,7 +67,7 @@ describe("equipping", () => {
     const loadout = [unarmed, { ...blank(1), id: "x", name: "My own blade" }, blank(2)];
     const [e] = carriedEntries(base({ loadout }));
     expect(unequipWeapon(e, loadout, [])).toMatchObject({ ok: false });
-    expect(removeFromSlot(e, loadout)[1].name).toBe("");
+    expect(removeFromSlot(e, loadout).loadout[1].name).toBe("");
   });
   it("swaps armour: the new one is worn, the old one goes into the pack, career armour just stops counting", () => {
     const ents = carriedEntries(base({ armour: { id: "combat-suit", fixed: false }, inventory: [{ id: "m", qty: 1, name: "Hooded Jedi Mantle", note: "" }] }));
@@ -81,5 +81,23 @@ describe("equipping", () => {
   it("won't take off armour the career fixes", () => {
     const [w] = carriedEntries(base({ armour: { id: "jedi-robes", fixed: true } })) as ItemEntry[];
     expect(unequipArmour(w, [])).toMatchObject({ ok: false });
+  });
+});
+
+describe("what the Inventory lists", () => {
+  const saber = (id: string): InventoryItem => ({ id, qty: 1, name: "Lightsaber", note: "", itemId: "lightsaber" });
+  it("leaves out what is in the Loadout, worn armour and the shield", () => {
+    const all = carriedEntries(base({ loadout: [unarmed, { ...blank(1), id: "lightsaber", name: "Lightsaber" }, blank(2)], armour: { id: "hooded-jedi-mantle", fixed: false }, inventory: [{ id: "t", qty: 1, name: "Glowrod", note: "" }] }));
+    expect(all.map((e) => e.origin).sort()).toEqual(["inventory", "loadout", "worn"]);
+    expect(inventoryRows(all).map((e) => e.name)).toEqual(["Glowrod"]);
+  });
+  it("keeps a second copy of an equipped weapon", () => {
+    const all = carriedEntries(base({ loadout: [unarmed, { ...blank(1), id: "lightsaber", name: "Lightsaber" }, blank(2)], inventory: [saber("b")] }));
+    expect(inventoryRows(all).map((e) => e.name)).toEqual(["Lightsaber"]);
+    expect(inventoryRows(all)[0].origin).toBe("inventory");
+  });
+  it("keeps what the career hands out", () => {
+    const career: ItemEntry = { key: "c-kit", origin: "career", name: "Medpac", qty: 1, note: "", category: "Item" };
+    expect(inventoryRows([career]).map((e) => e.name)).toEqual(["Medpac"]);
   });
 });

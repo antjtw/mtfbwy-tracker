@@ -7,6 +7,7 @@ const css = readFileSync("app/globals.css", "utf8");
 const tokens = JSON.parse(readFileSync("design/tokens.json", "utf8")) as {
   colour: Record<string, { css: string | null; value: string }>;
   responsive: Record<string, { css: string | null; lg: number; sm: number }>;
+  radius: Record<string, { css: string; value: number }>;
 };
 const block = (start: string) => {
   const open = css.indexOf("{", css.indexOf(start));
@@ -35,5 +36,11 @@ describe("design tokens: responsive", () => {
       expect(read(root, t.css!)).toBe(`${t.lg}px`);
       expect(read(small, t.css!) ?? `${t.lg}px`).toBe(`${t.sm}px`);
     });
+  }
+});
+
+describe("design tokens: radius", () => {
+  for (const [figma, t] of Object.entries(tokens.radius)) {
+    it(`${figma} is ${t.value}px in ${t.css}`, () => expect(read(root, t.css)).toBe(`${t.value}px`));
   }
 });

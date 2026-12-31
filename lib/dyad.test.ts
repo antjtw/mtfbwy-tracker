@@ -128,3 +128,24 @@ describe("advantage and disadvantage d6s", () => {
     expect(() => resolveRoll({ balance: 3, despair: 8, advantage: [7] })).toThrow(RangeError);
   });
 });
+
+describe("a path die cost is marked together with the result's own change", () => {
+  const out = (b: number, d: number, ok: boolean) => settle(resolveRoll({ balance: b, despair: d }) as never, ok);
+  it("clear 1 and a cost of 1 ends where it began", () => {
+    expect(applyWillpower(3, 6, out(9, 4, true), 1)).toMatchObject({ marked: 3, changed: false });
+  });
+  it("mark 1 and a cost of 1 marks two", () => {
+    expect(applyWillpower(3, 6, out(4, 9, false), 1).marked).toBe(5);
+  });
+  it("a result with no Willpower change still marks the cost", () => {
+    expect(applyWillpower(3, 6, out(4, 9, true), 2).marked).toBe(5);
+  });
+  it("a clear with nothing to clear still lets the cost be marked", () => {
+    expect(applyWillpower(0, 6, out(9, 4, true), 1).marked).toBe(1);
+  });
+  it("never marks past the last slot, and clear all ends at none", () => {
+    expect(applyWillpower(5, 6, out(4, 9, false), 3).marked).toBe(6);
+    expect(applyWillpower(4, 6, done(resolveRoll({ balance: 12, despair: 12 })), 0).marked).toBe(0);
+    expect(applyWillpower(4, 6, done(resolveRoll({ balance: 12, despair: 12 })), 2).marked).toBe(0); // clear all ends at none
+  });
+});

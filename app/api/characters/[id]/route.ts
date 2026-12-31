@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { accessFor } from "@/lib/accounts/heroAccess";
-import { isOwnedHeroId } from "@/lib/accounts/heroStore";
-import { logForHero } from "@/lib/groups/dashboard";
 import { MAX_SLOTS, type CharacterPatch } from "@/lib/types";
+import { logVitals, portraitOf } from "@/lib/groups/feed";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +54,13 @@ export async function PATCH(req: Request, { params }: Ctx) {
   }
 
   const updated = await store.update(current.id, patch);
-  // Slots marked or cleared on an account Hero show in its adventure's feed
-  if (updated && isOwnedHeroId(id) && access.userId) {
-    for (const key of USED) if (key in patch && patch[key] !== current[key]) await logForHero(id, access.userId, "vitals", { name: current.name, field: key, from: current[key], to: patch[key] });
+  // Hit Points and Willpower ticked on the sheet go to the adventure's feed (Armour never does). Willpower a roll changes is part of the roll, so
+  // the roller sends it quiet. A damage level pressed on the sheet comes with its name.
+  const field = patch.hp_used !== undefined && patch.hp_used !== current.hp_used ? "hp_used" : patch.wp_used !== undefined && patch.wp_used !== current.wp_used && body.quiet !== true ? "wp_used" : null;
+  if (access.userId && field) {
+    const hero = await store.hero(id).catch(() => null);
+    const t = field === "hp_used" ? "hp" : "wp";
+    await logVitals({ heroId: id, owner: access.userId, name: current.name, avatar: portraitOf(hero?.identity?.portrait) }, current[field], patch[field] as number, patch[`${t}_max`] ?? current[`${t}_max`], field, typeof body.level === "string" ? body.level : undefined);
   }
   return NextResponse.json(updated);
 }

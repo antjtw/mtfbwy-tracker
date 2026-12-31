@@ -1,5 +1,7 @@
 "use client";
 
+import { Notification } from "@/components/ui/Notification";
+import { IconButton } from "@/components/ui/IconButton";
 import { useId, useState } from "react";
 
 /** A labelled field with optional hint and error, as in the Figma form controls */
@@ -14,6 +16,8 @@ export function Field({
   autoComplete,
   autoFocus,
   inputMode,
+  optional,
+  success,
 }: {
   label: string;
   hint?: string;
@@ -25,12 +29,20 @@ export function Field({
   autoComplete?: string;
   autoFocus?: boolean;
   inputMode?: "text" | "email";
+  /** Adds the quiet "(Optional)" tag after the label */
+  optional?: boolean;
+  /** The success state: a green-gold outline and tick, and this message under the control. Never shown with an error. */
+  success?: string | null;
 }) {
   const id = useId();
-  const descIds = [hint ? `${id}-hint` : "", error ? `${id}-err` : ""].filter(Boolean).join(" ") || undefined;
+  const ok = !error && success ? success : null;
+  const descIds = [hint ? `${id}-hint` : "", error ? `${id}-err` : "", ok ? `${id}-ok` : ""].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={`field ${error ? "error" : ""}`}>
-      <label htmlFor={id}>{label}</label>
+    <div className={`field ${error ? "error" : ""} ${ok ? "success-on" : ""}`}>
+      <label htmlFor={id}>
+        {label}
+        {optional && <span className="optional">(Optional)</span>}
+      </label>
       {hint && (
         <p className="hint" id={`${id}-hint`}>
           {hint}
@@ -55,33 +67,100 @@ export function Field({
           {error}
         </div>
       )}
+      {ok && (
+        <div className="ok-msg" id={`${id}-ok`}>
+          {ok}
+        </div>
+      )}
     </div>
+  );
+}
+
+/**
+ * One question with each option in its own box (Figma "Radio box"). Native radios share a name inside a fieldset whose
+ * legend is the label, so the arrow keys move between boxes and screen readers say which one is picked.
+ */
+export function RadioBoxes<V extends string>({
+  label,
+  name,
+  value,
+  onChange,
+  options,
+  hint,
+  error,
+  optional,
+  invalidRef,
+}: {
+  label: string;
+  name: string;
+  value: V | null;
+  onChange: (v: V) => void;
+  options: { value: V; label: string; help?: string }[];
+  hint?: string;
+  error?: string | null;
+  optional?: boolean;
+  /** Set on the first box, so a failed submit can move focus to it */
+  invalidRef?: React.Ref<HTMLInputElement>;
+}) {
+  const id = useId();
+  const group = [hint ? `${id}-hint` : "", error ? `${id}-err` : ""].filter(Boolean).join(" ") || undefined;
+  return (
+    <fieldset className={`field radio-boxes ${error ? "error" : ""}`} aria-describedby={group}>
+      <legend>
+        {label}
+        {optional && <span className="optional">(Optional)</span>}
+      </legend>
+      {hint && (
+        <p className="hint" id={`${id}-hint`}>
+          {hint}
+        </p>
+      )}
+      {options.map((o, i) => (
+        <label key={o.value} className="radio-box">
+          <input
+            ref={i === 0 ? invalidRef : undefined}
+            type="radio"
+            name={name}
+            value={o.value}
+            checked={value === o.value}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={o.help ? `${id}-${i}-help` : undefined}
+            onChange={() => onChange(o.value)}
+          />
+          <span className="rb-text">
+            <span className="rb-label">{o.label}</span>
+            {o.help && (
+              <span className="rb-help" id={`${id}-${i}-help`}>
+                {o.help}
+              </span>
+            )}
+          </span>
+        </label>
+      ))}
+      {error && (
+        <div className="err" id={`${id}-err`}>
+          {error}
+        </div>
+      )}
+    </fieldset>
   );
 }
 
 export function ShowPassword({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="switch">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       Show password
     </label>
   );
 }
 
-/** Notification box. `tone` ok is a confirmation; error is the red one from the code page. */
+/** The message box on the account pages: `ok` is a confirmation, the rest an error. */
 export function Notice({ tone = "error", title, children, onClose }: { tone?: "ok" | "error"; title: string; children?: React.ReactNode; onClose?: () => void }) {
   return (
-    <div className={`banner ${tone === "ok" ? "ok" : ""}`} role={tone === "ok" ? "status" : "alert"}>
-      <div>
-        <strong>{title}</strong>
-        {children}
-      </div>
-      {onClose && (
-        <button type="button" aria-label="Dismiss" onClick={onClose}>
-          ×
-        </button>
-      )}
-    </div>
+    <Notification type={tone === "ok" ? "success" : "error"} className="page" title={title} onClose={onClose}>
+      {children}
+    </Notification>
   );
 }
 

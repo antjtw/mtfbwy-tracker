@@ -1,5 +1,6 @@
 import { halfHumanProblems, speciesOf } from "./halfHuman";
 import { ancestryOf } from "./ancestry";
+import { stepBonus } from "./weaponLevel";
 import { equippedArmour } from "./equipment";
 import { tierOf } from "./tier";
 import { ARCHETYPE_FEATURES, archetypeKey, BRANCH_FROM_LEVEL, CAREER_BY_ID, ORIGIN_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
@@ -332,10 +333,10 @@ function build(hero: Hero, log: readonly LevelEntry[]): Built {
     const cur = steps.get(s) ?? { step: 0 as ProficiencyStep, sources: [] };
     steps.set(s, { step: Math.min(3, cur.step + 1) as ProficiencyStep, sources: [...cur.sources, "Skill tier increase"] });
   }
-  const stepBonus = (step: ProficiencyStep) => [0, Math.floor(proficiencyBonus / 2), proficiencyBonus, proficiencyBonus * 2][step];
+  const bonusFor = (step: ProficiencyStep) => stepBonus(step, proficiencyBonus);
   const skills = SKILLS.map(({ name, trait }) => {
     const st = steps.get(name) ?? { step: 0 as ProficiencyStep, sources: [] };
-    return { skill: name, trait, step: st.step, modifier: traits[trait] + stepBonus(st.step), sources: st.sources };
+    return { skill: name, trait, step: st.step, modifier: traits[trait] + bonusFor(st.step), sources: st.sources };
   });
 
   // ---- Saves: the Path you began with (R-SK-5); a Multi-path never adds saves

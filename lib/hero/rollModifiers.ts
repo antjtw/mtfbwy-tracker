@@ -8,7 +8,8 @@ import { SKILLS, TRAITS, TRAIT_NAMES, type Trait } from "./types";
 
 /** One ability's effect on a roll, with its wording kept so the sheet can say when it applies */
 export interface RollEffect {
-  kind: "advantage" | "disadvantage";
+  /** "note" is plain wording with no Advantage or Disadvantage (a reroll): it never changes a roll and puts no marker on a row */
+  kind: "advantage" | "disadvantage" | "note";
   source: string;
   /** The condition, in the ability's own words, with the leading "You have" taken off */
   text: string;

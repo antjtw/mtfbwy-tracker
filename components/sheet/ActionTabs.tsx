@@ -1,29 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER, type AbilityKind } from "@/lib/hero/abilityKind";
+import { BASIC_ACTIONS, KIND_LABEL, type AbilityKind } from "@/lib/hero/abilityKind";
 import { ARMOUR, TOOLS, WEAPONS, tierLabel } from "@/lib/hero/data/itemSource";
 import { carrying } from "@/lib/hero/carrying";
 import { MAX_ITEMS } from "@/lib/hero/playData";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { InventoryItem, Trait, Weapon } from "@/lib/hero/types";
-import { Loadout } from "./Loadout";
+import type { Carried } from "./useCarried";
 import { ItemSheet, type ItemSheetAction } from "./ItemSheet";
-import { armourNote, carriedEntries, entryDescription, entryTags, equipArmour, equipWeapon, removeFromSlot, unequipArmour, unequipWeapon, weaponNote, type ItemEntry } from "@/lib/hero/inventoryItems";
+import { armourNote, carriedEntries, inventoryRows, entryDescription, entryTags, equipArmour, equipWeapon, removeFromSlot, unequipArmour, unequipWeapon, weaponNote, type ItemEntry } from "@/lib/hero/inventoryItems";
 import type { RollAsk } from "./StatsTab";
 import { RichText } from "@/components/RichText";
 import type { Play } from "./usePlay";
-import { Tabs } from "./parts";
+import { SectionHeading } from "./parts";
 
-const PER_LABEL = { short: "Per short rest", full: "Per full rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
+const PER_LABEL = { short: "Per short rest", full: "Per full rest", rest: "Per rest", session: "Per session", encounter: "Per encounter", scene: "Per scene" } as const;
 
 /**
  * A feature with limited uses: a small Use button on the left, "n of N used" and when it resets on the right. One press records
  * one use. The button waits while the save is in flight and stops at the limit; a failed save leaves the confirmed count as it was.
  */
-function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean; /** Reading someone else's sheet: nothing can be spent */ locked?: boolean }) {
+function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked, noButton }: { name: string; max: number; used: number; per: keyof typeof PER_LABEL; onUse: () => Promise<boolean>; /** The button's words: "Enter Fury" for Fury */ label?: string; /** Keeps the button off while something else is true (already in Fury) */ hold?: boolean; /** Reading someone else's sheet: nothing can be spent */ locked?: boolean ; /** Defiant is used from the roll dialogue, so its Use button is not drawn: only the count and when it comes back */ noButton?: boolean}) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const spent = used >= max;
@@ -37,66 +36,86 @@ function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked }: { 
   };
   return (
     <div className="ability-uses">
-      <button type="button" className="ability-use-btn" disabled={pending || spent || hold || locked} onClick={press} aria-label={`${label}: ${name}`}>{label}</button>
+      {!noButton && <button type="button" className="ability-use-btn" disabled={pending || spent || hold || locked} onClick={press} aria-label={`${label}: ${name}`}>{label}</button>}
       <p className="ability-count" role="status">{Math.min(used, max)} of {max} used · {PER_LABEL[per]}</p>
       {failed && <p className="ability-count err-text" role="alert">Couldn’t save that use. Try again.</p>}
     </div>
   );
 }
 
-/** Everything the Hero can do, by how it is used: passives, manoeuvres, moves, trigger moves and rituals */
-function TakingAction({ sheet, play, loadout, carousel }: { sheet: Sheet; play: Play; loadout: LoadoutProps; carousel?: boolean }) {
-  const hasCasting = sheet.casting.length > 0;
-  const tabs = KIND_ORDER.map((k) => ({ key: k, label: KIND_LABEL[k] }));
+/** One ability as a card-less row: where it came from, its name, its text and, when it has limited uses, a Use button */
+function AbilityItem({ a, sheet, play }: { a: Sheet["abilities"][number]; sheet: Sheet; play: Play }) {
   return (
-    <>
-      <Tabs tabs={tabs} initial="move" label="How you act" small>
-        {(kind: AbilityKind) => {
-          const mine = sheet.abilities.filter((a) => a.kind === kind);
-          const chips = kind === "move" && hasCasting ? ["Attack", "Cast a power", ...BASIC_ACTIONS.move.slice(1)] : [...BASIC_ACTIONS[kind]];
-          return (
-            <div className="cs-abilities">
-              {kind === "move" && <Loadout bare {...loadout} />}
-              {chips.length > 0 && (
-                <ul className="chips basic-chips" aria-label={`${KIND_LABEL[kind]} everyone has`}>
-                  {chips.map((c) => <li key={c} className="chip">{c}</li>)}
-                </ul>
-              )}
-              {mine.length === 0 && chips.length === 0 && <p className="muted">Nothing here yet.</p>}
-              <ul className="ability-list">
-                {mine.map((a) => (
-                  <li key={a.key} className="ability">
-                    <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
-                    <h3>{a.name}</h3>
-                    <div className="ability-text"><RichText text={a.text} /></div>
-                    {a.per && (() => {
-                      const key = a.resourceKey ?? `ability:${a.key}`;
-                      const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
-                      const used = play.used[key] ?? 0;
-                      // Entering Fury spends a use and puts the Hero in the Fury state, which the sheet shows until they end it
-                      const onUse = async () => {
-                        const ok = await play.set(key, used + 1);
-                        if (ok && fury) await play.set("state:fury", 1);
-                        return ok;
-                      };
-                      return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} hold={fury && !!play.used["state:fury"]} locked={play.readOnly} />;
-                    })()}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        }}
-      </Tabs>
+    <li className="ability">
+      <p className="ability-source">{a.source}{a.cost && a.cost.toLowerCase() !== "none" ? ` · Willpower ${a.cost}` : ""}</p>
+      <h3>{a.name}</h3>
+      <div className="ability-text"><RichText text={a.text} /></div>
+      {a.per && (() => {
+        const key = a.resourceKey ?? `ability:${a.key}`;
+        const fury = !!a.resourceKey && sheet.resources.find((r) => r.key === a.resourceKey)?.name === "Fury";
+        const used = play.used[key] ?? 0;
+        // Entering Fury spends a use and puts the Hero in the Fury state, which the sheet shows until they end it
+        const onUse = async () => {
+          const ok = await play.set(key, used + 1);
+          if (ok && fury) await play.set("state:fury", 1);
+          return ok;
+        };
+        return <UseRow name={a.name} max={a.uses ?? 1} used={used} per={a.per!} onUse={onUse} label={fury ? "Enter Fury" : "Use"} hold={fury && !!play.used["state:fury"]} locked={play.readOnly} noButton={a.key === "species:defiant"} />;
+      })()}
+    </li>
+  );
+}
+
+/** Passives tab: everything that is always on, whether a species, origin, career, path or archetype gave it. One list, no groups. */
+export function PassivesPanel({ sheet, play }: { sheet: Sheet; play: Play }) {
+  const mine = sheet.abilities.filter((a) => a.kind === "passive");
+  return (
+    <div className="cs-abilities">
+      <h2 className="sr-only">Passives</h2>
+      {mine.length === 0 ? <p className="muted">No passives yet.</p> : <ul className="ability-list">{mine.map((a) => <AbilityItem key={a.key} a={a} sheet={sheet} play={play} />)}</ul>}
       {play.error && <p className="err-text" role="alert">{play.error}</p>}
-    </>
+    </div>
+  );
+}
+
+/** The sections of the Moves tab, in order */
+const MOVE_KINDS = ["manoeuvre", "move", "trigger", "ritual"] as const satisfies readonly AbilityKind[];
+
+/**
+ * Moves tab: everything the Hero chooses to do, in four sections (Manoeuvres, Moves, Trigger moves, Rituals). Each starts with the
+ * basic actions everyone has, then the Hero's own. A section with nothing in it is left out.
+ */
+export function MovesPanel({ sheet, play }: { sheet: Sheet; play: Play }) {
+  const hasCasting = sheet.casting.length > 0;
+  const sections = MOVE_KINDS.map((kind) => {
+    const mine = sheet.abilities.filter((a) => a.kind === kind);
+    const chips = kind === "move" && hasCasting ? ["Attack", "Cast a power", ...BASIC_ACTIONS.move.slice(1)] : [...BASIC_ACTIONS[kind]];
+    return { kind, mine, chips };
+  }).filter((s) => s.mine.length > 0 || s.chips.length > 0);
+  return (
+    <div className="cs-abilities">
+      <h2 className="sr-only">Moves</h2>
+      {sections.length === 0 && <p className="muted">Nothing here yet.</p>}
+      {sections.map(({ kind, mine, chips }) => (
+        <section key={kind} className="cs-move-section" aria-labelledby={`cs-moves-${kind}`}>
+          <SectionHeading title={KIND_LABEL[kind]} id={`cs-moves-${kind}`} />
+          {chips.length > 0 && (
+            <ul className="chips basic-chips" aria-label={`${KIND_LABEL[kind]} everyone has`}>
+              {chips.map((c) => <li key={c} className="chip">{c}</li>)}
+            </ul>
+          )}
+          {mine.length > 0 && <ul className="ability-list">{mine.map((a) => <AbilityItem key={a.key} a={a} sheet={sheet} play={play} />)}</ul>}
+        </section>
+      ))}
+      {play.error && <p className="err-text" role="alert">{play.error}</p>}
+    </div>
   );
 }
 
 /** Credits, and a list of what the Hero carries */
 /** One row of the inventory: the whole row opens the item. Tags sit under the name; a count sits on the right. */
 function ItemRow({ entry, onOpen }: { entry: ItemEntry; onOpen: () => void }) {
-  const tags = entryTags(entry).filter((t) => !t.startsWith("Quantity"));
+  const tags = entryTags(entry).filter((t) => !t.startsWith("Quantity") && t !== "Not equipped");
   return (
     <li>
       <button type="button" className="inv-row" onClick={onOpen} aria-haspopup="dialog">
@@ -110,23 +129,15 @@ function ItemRow({ entry, onOpen }: { entry: ItemEntry; onOpen: () => void }) {
   );
 }
 
-type Worn = { id: string; fixed: boolean } | null;
-
-function Inventory({ characterId, sheet, save, loadout }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps }) {
-  const router = useRouter();
+export function Inventory({ characterId, sheet, save, loadout, carried }: { characterId: string; sheet: Sheet; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; carried: Carried }) {
   const weapons = loadout.weapons;
   const [credits, setCredits] = useState(String(sheet.credits));
-  const [items, setItems] = useState<InventoryItem[]>(sheet.inventory);
-  const [worn, setWorn] = useState<Worn>(sheet.armour ? { id: sheet.armour.id, fixed: sheet.armour.fixed } : null);
+  const { items, worn, wornShield, commit, sendWorn } = carried;
   const [name, setName] = useState("");
   const [qty, setQty] = useState("1");
   const [pick, setPick] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
 
-  const commit = (next: InventoryItem[]) => {
-    setItems(next);
-    save({ inventory: next });
-  };
   const addPicked = () => {
     const [kind, id] = [pick.slice(0, 1), pick.slice(2)];
     const w = kind === "w" ? WEAPONS.find((x) => x.id === id) : undefined;
@@ -148,7 +159,7 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
 
   const carry = carrying(sheet.speciesId, sheet.careerId, sheet.gear, items, weapons);
   const proficiencies = sheet.proficiencies.weapons;
-  const entries = carriedEntries({ loadout: weapons, armour: worn, inventory: items, weaponProficiencies: proficiencies });
+  const entries = carriedEntries({ loadout: weapons, armour: worn, shield: wornShield, inventory: items, weaponProficiencies: proficiencies, weaponLevels: loadout.levels });
   const { pack, tool, toolText, kit } = sheet.gear;
   const career: ItemEntry[] = [
     ...(tool ? [{ key: "c-tool", origin: "career" as const, name: tool.name, qty: 1, note: "", category: "Tool" as const, tool, description: tool.description }] : toolText ? [{ key: "c-tooltext", origin: "career" as const, name: toolText, qty: 1, note: "", category: "Tool" as const }] : []),
@@ -160,6 +171,7 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
   // One list: what's in hand and worn first, then everything else carried, whether the career gave it or the player added it
   const inHand = entries.filter((e) => e.origin !== "inventory");
   const everything = [...inHand, ...career, ...entries.filter((e) => e.origin === "inventory")];
+  const rows = inventoryRows(everything);
   const open = everything.find((e) => e.key === openKey) ?? null;
 
   const closeAndLand = () => {
@@ -168,24 +180,15 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
     setTimeout(() => document.getElementById("cs-inv-h")?.focus(), 0);
   };
 
-  const sendArmour = async (armourId: string, nextItems: InventoryItem[]) => {
-    const res = await fetch(`/api/heroes/${characterId}/sheet`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ armourId, inventory: nextItems }) });
-    if (!res.ok) return false;
-    setItems(nextItems);
-    setWorn(armourId ? { id: armourId, fixed: false } : null);
-    router.refresh();
-    return true;
-  };
-
   const actionsFor = (e: ItemEntry): { main?: ItemSheetAction; remove?: ItemSheetAction; removeConfirm?: string } => {
     const fail = { error: "That didn’t save. Nothing has changed. Check your connection and try again." };
     if (e.origin === "inventory" && e.weapon) {
-      const plan = equipWeapon(e, weapons, items, proficiencies);
+      const plan = equipWeapon(e, weapons, items, proficiencies, loadout.levels);
       return {
         main: { label: "Equip", blocked: plan.ok ? undefined : plan.reason, run: () => {
           if (!plan.ok) return;
-          loadout.onChange(plan.loadout);
-          commit(plan.inventory);
+          carried.setItems(plan.inventory);
+          loadout.onChange(plan.loadout, plan.weaponLevels, plan.inventory);
           setOpenKey(`slot-${[1, 2].find((i) => !weapons[i]?.name.trim())}`);
           return { done: `${e.name} equipped` };
         } },
@@ -193,30 +196,32 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
       };
     }
     if (e.origin === "inventory" && e.armour) {
-      const plan = equipArmour(e, worn, items);
+      const plan = equipArmour(e, worn, items, wornShield);
       return {
         main: { label: "Equip", blocked: plan.ok ? undefined : plan.reason, run: async () => {
           if (!plan.ok) return;
-          if (!(await sendArmour(plan.armourId, plan.inventory))) return fail;
-          setOpenKey("worn-armour");
+          const { inventory, ...change } = plan;
+          if (!(await sendWorn(change, inventory))) return fail;
+          setOpenKey(e.armour?.shield ? "worn-shield" : "worn-armour");
           return { done: `${e.name} equipped` };
         } },
         ...removeEntry(e),
       };
     }
     if (e.origin === "loadout") {
-      const plan = unequipWeapon(e, weapons, items);
+      const plan = unequipWeapon(e, weapons, items, loadout.levels);
       return {
         ...(e.weapon ? { main: { label: "Un-equip", run: () => {
           if (!plan.ok) return { error: plan.reason };
-          loadout.onChange(plan.loadout);
-          commit(plan.inventory);
+          carried.setItems(plan.inventory);
+          loadout.onChange(plan.loadout, plan.weaponLevels, plan.inventory);
           const back = plan.inventory.find((x) => x.itemId === e.weapon!.id);
           if (back) setOpenKey(back.id);
           return { done: `${e.name} un-equipped` };
         } } } : {}),
         remove: { label: "Remove", run: () => {
-          loadout.onChange(removeFromSlot(e, weapons));
+          const gone = removeFromSlot(e, weapons, loadout.levels);
+          loadout.onChange(gone.loadout, gone.weaponLevels);
           return { done: `${e.name} removed` };
         } },
       };
@@ -226,13 +231,14 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
       return {
         main: { label: "Un-equip", run: async () => {
           if (!plan.ok) return { error: plan.reason };
-          if (!(await sendArmour(plan.armourId, plan.inventory))) return fail;
+          const { inventory, ...change } = plan;
+          if (!(await sendWorn(change, inventory))) return fail;
           const back = plan.inventory[plan.inventory.length - 1];
           setOpenKey(back.id);
           return { done: `${e.name} taken off` };
         } },
         remove: { label: "Remove", run: async () => {
-          if (!(await sendArmour("", items))) return fail;
+          if (!(await sendWorn(e.armour?.shield ? { shieldId: "" } : { armourId: "" }, items))) return fail;
           return { done: `${e.name} removed` };
         } },
       };
@@ -253,6 +259,7 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
 
   return (
     <div className="cs-inventory">
+      <h2 className="sr-only">Inventory</h2>
       <div className={`cs-carry${carry.over ? " over" : ""}`} role="status">
         <p className="cs-carry-line"><strong>Carrying {carry.used} of {carry.capacity} slots</strong></p>
         {carry.over > 0 && <p className="hint">{carry.over} over. Carrying beyond your slots costs 1 Willpower for each slot over, paid when you first go over and again each time it grows. Your Games Master rules on it.</p>}
@@ -278,9 +285,10 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
           }}
         />
       </div>
-      <h3 className="cs-sub" id="cs-inv-h" tabIndex={-1}>Inventory</h3>
-      <p className="cs-add-equipment"><Link className="btn quiet" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
-      {everything.length === 0 ? <p className="muted">Nothing carried yet.</p> : <ul className="inv-list">{everything.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
+      <SectionHeading title="Equipment" id="cs-inv-h" focusable />
+      <p className="cs-add-equipment"><Link className="btn" href={`/c/${characterId}/equipment`}>Add equipment</Link><span className="hint">Choose a weapon and armour for your career and tier</span></p>
+      {rows.length === 0 ? <p className="muted">Nothing carried. Anything you have equipped is in Loadout.</p> : <ul className="inv-list">{rows.map((e) => <ItemRow key={e.key} entry={e} onOpen={() => setOpenKey(e.key)} />)}</ul>}
+      <div className="cs-add-forms">
       <form onSubmit={add} className="cs-add-item">
         <div className="field">
           <label htmlFor="cs-item-name">Add an item</label>
@@ -290,7 +298,7 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
           <label htmlFor="cs-item-qty">Quantity</label>
           <input id="cs-item-qty" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/[^\d]/g, ""))} />
         </div>
-        <button type="submit" className="btn quiet" disabled={!name.trim()}>Add</button>
+        <button type="submit" className="btn" disabled={!name.trim()}>Add</button>
       </form>
       <div className="cs-add-item">
         <div className="field">
@@ -302,16 +310,17 @@ function Inventory({ characterId, sheet, save, loadout }: { characterId: string;
             <optgroup label="Tools">{TOOLS.map((t) => <option key={t.id} value={`t:${t.id}`}>{t.name}</option>)}</optgroup>
           </select>
         </div>
-        <button type="button" className="btn quiet" disabled={!pick || items.length >= MAX_ITEMS} onClick={addPicked}>Add</button>
+        <button type="button" className="btn" disabled={!pick || items.length >= MAX_ITEMS} onClick={addPicked}>Add</button>
       </div>
-      {open && acts && <ItemSheet key="item-sheet" title={open.name} tags={entryTags(open)} description={entryDescription(open)} main={acts.main} remove={acts.remove} removeConfirm={acts.removeConfirm} onClose={() => setOpenKey(null)} onRemoved={closeAndLand} />}
+      </div>
+      {open && acts && <ItemSheet key="item-sheet" title={open.name} tags={entryTags(open)} description={entryDescription(open)} main={acts.main} remove={acts.remove} removeConfirm={acts.removeConfirm} onClose={() => { setOpenKey(null); if (open && !rows.includes(open)) closeAndLand(); }} onRemoved={closeAndLand} />}
     </div>
   );
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "");
 
-function Notes({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown>) => void }) {
+export function Notes({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown>) => void }) {
   const [text, setText] = useState(sheet.notes);
   return (
     <div className="field">
@@ -322,34 +331,13 @@ function Notes({ sheet, save }: { sheet: Sheet; save: (b: Record<string, unknown
   );
 }
 
-const TOP = [
-  { key: "action", label: "Taking action" },
-  { key: "inventory", label: "Inventory" },
-  { key: "notes", label: "Background" },
-] as const;
-
 export interface LoadoutProps {
   weapons: Weapon[];
   traits: Record<Trait, number>;
   proficiencyBonus: number;
-  onChange: (next: Weapon[]) => void;
+  /** Levels and the carried list travel with the weapons, so the three are saved in one request */
+  onChange: (next: Weapon[], levels?: Record<string, number>, inventory?: InventoryItem[]) => void;
+  levels: Record<string, number>;
   onRoll: (ask: RollAsk) => void;
-}
-
-const TOP_OF = { abilities: "action", inventory: "inventory", notes: "notes" } as const;
-
-/**
- * Everything under the status tiles. On large screens it is three tabs; on small screens the carousel chooses the tab
- * (`section`), the tab bar is hidden and the weapons move under Moves.
- */
-export function ActionTabs({ characterId, sheet, play, save, loadout, section, carousel }: { characterId: string; sheet: Sheet; play: Play; save: (b: Record<string, unknown>) => void; loadout: LoadoutProps; section?: "abilities" | "inventory" | "notes"; carousel?: boolean }) {
-  return (
-    <div className="cs-details" data-sec={section ?? "none"}>
-      <Tabs tabs={TOP} initial="action" label="Hero details" value={carousel && section ? TOP_OF[section] : undefined} hideBar={carousel}>
-        {(key) =>
-          key === "action" ? <TakingAction sheet={sheet} play={play} loadout={loadout} carousel={carousel} /> : key === "inventory" ? <Inventory characterId={characterId} sheet={sheet} save={save} loadout={loadout} /> : <Notes sheet={sheet} save={save} />
-        }
-      </Tabs>
-    </div>
-  );
+  furyDamage?: number;
 }

@@ -5,7 +5,8 @@ import { ancestryOf } from "./ancestry";
 import { grantTags } from "./describe";
 import { choiceKey, computeHero, pathKey, TIER0_KEY } from "./engine";
 import { firstOpenPart } from "./parts";
-import { armourById, weaponById } from "./data/itemSource";
+import { weaponById } from "./data/itemSource";
+import { chosenGear } from "./equipment";
 import { type StepKey, stepProblems } from "./steps";
 import type { Grant, Hero } from "./types";
 
@@ -61,8 +62,10 @@ function progressRow(hero: Hero): Task {
 /** Equipment is optional: it reads "Not started" until a weapon or armour is picked, and never blocks creating the Hero */
 function equipmentRow(hero: Hero): Task {
   const w = hero.equipment?.weaponId ? weaponById(hero.equipment.weaponId) : undefined;
-  const a = hero.equipment?.armourId ? armourById(hero.equipment.armourId) : undefined;
-  if (w || a) return { step: "equipment", state: "done", title: "Equipment", titleIsLink: false, summary: [w?.name, a?.name].filter(Boolean).join(", "), linkText: "Change equipment", tag: "Complete" };
+  const worn = chosenGear(hero.equipment);
+  const a = worn.armour;
+  const sh = worn.shield;
+  if (w || a || sh) return { step: "equipment", state: "done", title: "Equipment", titleIsLink: false, summary: [w?.name, a?.name, sh?.name].filter(Boolean).join(", "), linkText: "Change equipment", tag: "Complete" };
   return { step: "equipment", state: "none", title: "Select equipment", titleIsLink: true, summary: "Your starter pack and tool come with your career. Pick a weapon and armour.", linkText: "", tag: "Not started" };
 }
 

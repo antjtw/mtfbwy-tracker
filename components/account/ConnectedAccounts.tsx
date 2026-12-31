@@ -34,12 +34,12 @@ export function ConnectedAccounts({ methods, available, flash }: { methods: Sign
       <ul className="connected">
         {methods.map((m) => (
           <li key={m.provider}>
-            <div className="who">
-              <p className="who-name">{m.label}</p>
-              {m.detail && <p className="who-detail">{m.detail}</p>}
+            <div className="method">
+              <p className="method-name">{m.label}</p>
+              {m.detail && <p className="method-detail">{m.detail}</p>}
             </div>
             {methods.length > 1 && m.provider in PROVIDERS && (
-              <button type="button" className="btn quiet" disabled={busy === m.provider} onClick={() => disconnect(m.provider)} aria-label={`Disconnect ${m.label}`}>
+              <button type="button" className="link-action" disabled={busy === m.provider} onClick={() => disconnect(m.provider)} aria-label={`Disconnect ${m.label}`}>
                 {busy === m.provider ? "Disconnecting…" : "Disconnect"}
               </button>
             )}

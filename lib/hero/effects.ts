@@ -34,14 +34,23 @@ export type EffectValue = number | { trait: Trait } | { dice: string } | { resou
 
 export interface Effect {
   target: EffectTarget;
-  /** add: a number added; set: replaces the value; use_trait: swaps the trait used; advantage, disadvantage, resist: roll and damage effects */
-  op: "add" | "set" | "use_trait" | "advantage" | "disadvantage" | "resist";
+  /** add: a number added; set: replaces the value; use_trait: swaps the trait used; advantage, disadvantage, resist: roll and damage effects; note: wording shown under a skill or saving roll (a reroll, say) that never changes the roll */
+  op: "add" | "set" | "use_trait" | "advantage" | "disadvantage" | "resist" | "note";
   value?: EffectValue;
   /** What it applies to ("melee", "unarmed", "PHY damage"), where the target alone isn't enough */
   scope?: string;
   /** Holds only in this state ("fury", "stance:target", "countdown"). Left out means it holds all the time. */
   state?: string;
   note?: string;
+  /** Path die rows (op "add", value { resource: "path_die" }): the Willpower it costs, and when it is paid */
+  cost?: number;
+  costWhen?: "use" | "success";
+  /** The words under the row after the feature's name: "mark 1 Willpower." */
+  words?: string;
+  /** Spent once per rest, and the use is marked on the ability (Targeted navigator) */
+  once?: "rest";
+  /** The name to show when the feature has a part with its own name (Siege Master's Overcharge) */
+  label?: string;
 }
 
 export type AbilityKind = "card" | "archetype" | "path" | "species" | "subspecies" | "origin" | "career";

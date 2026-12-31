@@ -88,19 +88,19 @@ export function UserEditor({ user, packs }: { user: U; packs: P[] }) {
         <Field label="Email address" name="email" type="email" inputMode="email" value={email} onChange={setEmail} error={errors.email} autoComplete="off" />
         <div className={`field ${errors.status ? "error" : ""}`}>
           <label htmlFor="status">Status</label>
-          <select id="status" value={status} onChange={(e) => setStatus(e.target.value as U["status"])}>
+          <select id="status" aria-invalid={errors.status ? true : undefined} aria-describedby={errors.status ? "status-err" : undefined} value={status} onChange={(e) => setStatus(e.target.value as U["status"])}>
             <option value="active">Active</option>
             <option value="suspended">Suspended (can’t log in)</option>
           </select>
-          {errors.status && <div className="err">{errors.status}</div>}
+          {errors.status && <div className="err" id="status-err">{errors.status}</div>}
         </div>
         <div className={`switch-group ${errors.isAdmin ? "error" : ""}`}>
           <label className="switch">
-            <input type="checkbox" role="switch" checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} disabled={user.envAdmin} />
+            <input type="checkbox" role="switch" aria-invalid={errors.isAdmin ? true : undefined} aria-describedby={[user.envAdmin ? "isadmin-hint" : "", errors.isAdmin ? "isadmin-err" : ""].filter(Boolean).join(" ") || undefined} checked={isAdmin} onChange={(e) => setIsAdmin(e.target.checked)} disabled={user.envAdmin} />
             <span>Admin access</span>
           </label>
-          {user.envAdmin && <p className="hint">Set in the server settings, so it can’t be changed here.</p>}
-          {errors.isAdmin && <div className="err">{errors.isAdmin}</div>}
+          {user.envAdmin && <p className="hint" id="isadmin-hint">Set in the server settings, so it can’t be changed here.</p>}
+          {errors.isAdmin && <div className="err" id="isadmin-err">{errors.isAdmin}</div>}
         </div>
         <div className="section-actions">
           <button className="btn" type="submit" disabled={details.busy}>{details.busy ? "Saving…" : "Save details"}</button>

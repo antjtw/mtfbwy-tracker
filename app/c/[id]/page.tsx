@@ -6,6 +6,7 @@ import { isOwnedHeroId, ownedHeroStore, readableHero } from "@/lib/accounts/hero
 import { getAccount } from "@/lib/accounts/session";
 import { getStore } from "@/lib/store";
 import { groupStore } from "@/lib/groups/store";
+import { isAdventureMember } from "@/lib/groups/feed";
 import { Tracker } from "@/components/Tracker";
 import { CharacterSheet } from "@/components/sheet/CharacterSheet";
 import { buildSheet } from "@/lib/hero/sheet";
@@ -34,13 +35,15 @@ export default async function TrackerPage({
       if (why && theirs && theirs.character.tracked) {
         const base = getStore();
         const [despair, cards, pool] = await Promise.all([base.despair(), base.cards(), groupStore().poolForHero(id).catch(() => null)]);
+        // Notifications only when the reader is in that Hero's adventure themselves: its GM, or someone with an active Hero in it. Being in the group is not enough.
+        const inAdventure = pool ? await isAdventureMember(pool.adventureId, account.userId).catch(() => false) : false;
         return (
           <main id="main">
             <div className="col wide cs-page">
               <CharacterSheet
                 initial={theirs.character}
                 despair={despair}
-                pool={pool ? { key: pool.adventureId, label: pool.title } : undefined}
+                pool={pool ? { key: pool.adventureId, label: pool.title, live: pool.current && inAdventure } : undefined}
                 playerName={theirs.ownerName}
                 sheet={buildSheet(theirs.hero, cards)}
                 conditions={ruleConditions()}
@@ -72,7 +75,7 @@ export default async function TrackerPage({
     return (
       <main id="main">
         <div className="col wide cs-page">
-          <CharacterSheet initial={ch} despair={despair} pool={pool ? { key: pool.adventureId, label: pool.title } : undefined} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
+          <CharacterSheet initial={ch} despair={despair} pool={pool ? { key: pool.adventureId, label: pool.title, live: pool.current } : undefined} playerName={playerName} sheet={sheet} conditions={ruleConditions()} />
           {back}
         </div>
       </main>

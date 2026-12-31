@@ -2,12 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-interface Entry {
-  id: number;
-  at: string;
-  kind: string;
-  text: string;
-}
+import { plain } from "@/lib/feedWords";
+import type { FeedEvent } from "@/lib/feedEvent";
+
+/** One line for each roll or change. A roll told in steps keeps one line, and the newest step replaces the older words. */
+type Entry = Pick<FeedEvent, "id" | "key" | "at" | "kind" | "title" | "body">;
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
@@ -21,15 +20,26 @@ export function RollFeed({ adventureId, defaultOpen = true }: { adventureId: str
 
   const load = useCallback(async () => {
     try {
-      const url = `/api/adventures/${adventureId}/feed${last.current === null ? "" : `?after=${last.current}`}`;
+      // The first time: the newest 50, newest first, so turn them round. After that: what is newer, oldest first.
+      const first = last.current === null;
+      const url = `/api/adventures/${adventureId}/feed?${first ? "before=9007199254740991&limit=50" : `after=${last.current}`}`;
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
-      const { entries: more } = (await res.json()) as { entries: Entry[] };
+      const { events } = (await res.json()) as { events: Entry[] };
+      const more = first ? [...events].reverse() : events;
       setOffline(false);
       if (more.length) {
-        last.current = more[more.length - 1].id;
-        setEntries((e) => [...e, ...more].slice(-200));
-      } else if (last.current === null) last.current = 0;
+        last.current = Math.max(...more.map((m) => m.id), last.current ?? 0);
+        setEntries((old) => {
+          const next = [...old];
+          for (const m of more) {
+            const i = next.findIndex((x) => x.key === m.key);
+            if (i >= 0) next[i] = { ...m, id: next[i].id, at: next[i].at };
+            else next.push(m);
+          }
+          return next.slice(-200);
+        });
+      } else if (first) last.current = 0;
     } catch {
       setOffline(true);
     }
@@ -66,7 +76,7 @@ export function RollFeed({ adventureId, defaultOpen = true }: { adventureId: str
         <ul className="roll-feed-list">
           {entries.map((e) => (
             <li key={e.id} className={`roll-feed-item kind-${e.kind}`}>
-              <span>{e.text}</span>
+              <span>{plain({ title: e.title, body: e.body })}</span>
               <time dateTime={e.at}>{time(e.at)}</time>
             </li>
           ))}

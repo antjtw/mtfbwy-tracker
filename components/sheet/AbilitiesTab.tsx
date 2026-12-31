@@ -4,7 +4,7 @@ import { BASIC_ACTIONS, KIND_LABEL, KIND_ORDER } from "@/lib/hero/abilityKind";
 import type { Sheet } from "@/lib/hero/sheet";
 import type { Play } from "./usePlay";
 
-const PER_LABEL = { short: "once per short rest", full: "once per full rest", session: "once per session", encounter: "once per encounter", scene: "once per scene" } as const;
+const PER_LABEL = { short: "once per short rest", full: "once per full rest", rest: "once per rest", session: "once per session", encounter: "once per encounter", scene: "once per scene" } as const;
 
 /** A row of native checkboxes: tick one to mark a use spent */
 export function UseBoxes({ label, count, used, onChange }: { label: string; count: number; used: number; onChange: (used: number) => void }) {
@@ -70,7 +70,7 @@ export function AbilitiesTab({ sheet, play }: { sheet: Sheet; play: Play }) {
                         </label>
                       )}
                     </div>
-                    <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
+                    <p className="ability-source">{a.source}{a.cost && a.cost.toLowerCase() !== "none" ? ` · Willpower ${a.cost}` : ""}</p>
                     <p>{a.text}</p>
                   </li>
                 );

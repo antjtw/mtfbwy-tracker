@@ -7,13 +7,13 @@ import type { RollRequest } from "@/components/roller/RollerDrawer";
 import { RestButtons, UseBoxes } from "./AbilitiesTab";
 
 const sign = (n: number) => (n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
-export const STEP_LABEL = ["Untrained", "Trained", "Proficient", "Expertise"] as const;
+export const STEP_LABEL = ["Untrained", "Trained", "Proficient", "Expertise", "Mastery"] as const;
 
 /** Untrained is an empty ring in the secondary colour, trained a half-filled circle, proficient a filled circle, expertise a diamond */
 export function ProfMark({ step }: { step: ProficiencyStep }) {
   return (
     <svg className={`prof-mark step-${step}`} width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-      {step === 3 ? (
+      {step >= 3 ? (
         <path d="M10 1.5 18.5 10 10 18.5 1.5 10z" fill="currentColor" />
       ) : (
         <>
@@ -40,21 +40,9 @@ export function AdvMark({ kind, sources }: { kind: "A" | "D"; sources: string[] 
   );
 }
 
-type Mods = { advantage: string[]; disadvantage: string[]; effects?: { kind: "advantage" | "disadvantage"; source: string; text: string; conditional: boolean; state?: string }[] };
-
-/**
- * What the roller is told about a check's Advantage and Disadvantage. Only effects with no condition are added to the roll;
- * conditional ones travel as reminders, because the sheet cannot know whether the situation applies.
- */
-export function rollBonuses(mods?: Mods, active: readonly string[] = []): Pick<RollAsk, "advantage" | "disadvantage" | "maybe"> {
-  if (!mods) return {};
-  if (!mods.effects) return { advantage: mods.advantage, disadvantage: mods.disadvantage };
-  // An effect that holds "while in Fury" counts as sure once the Hero is in Fury
-  const live = (e: { conditional: boolean; state?: string }) => !e.conditional || (!!e.state && active.includes(e.state));
-  const sure = (kind: "advantage" | "disadvantage") => mods.effects!.filter((e) => e.kind === kind && live(e)).map((e) => e.source);
-  const maybe = mods.effects.filter((e) => !live(e)).map(({ kind, source, text }) => ({ kind, source, text }));
-  return { advantage: sure("advantage"), disadvantage: sure("disadvantage"), maybe };
-}
+import { rollBonuses } from "@/lib/hero/rollBonuses";
+export { rollBonuses };
+import type { Mods } from "@/lib/hero/rollBonuses";
 
 export function Marks({ mods }: { mods?: Mods }) {
   if (!mods || (!mods.advantage.length && !mods.disadvantage.length)) return null;
@@ -196,18 +184,6 @@ export function StatsTab({ sheet, play, characterId, onRoll }: { sheet: Sheet; p
         </ul>
       </section>
 
-      <section className="track" aria-labelledby="stats-passives">
-        <h2 id="stats-passives">Passive skills</h2>
-        <ul className="prof-list">
-          {sheet.passives.map((p) => (
-            <li key={p.name}>
-              <span className="prof-trait" aria-hidden="true">{p.trait}</span>
-              <span className="prof-name">{p.name}<span className="sr-only">, passive</span></span>
-              <b className="mod-chip">{p.value}</b>
-            </li>
-          ))}
-        </ul>
-      </section>
       {play.error && <p className="err-text" role="alert">{play.error}</p>}
     </div>
   );

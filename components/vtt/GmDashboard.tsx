@@ -5,7 +5,9 @@ import { InScene } from "@/components/vtt/InScene";
 import { ScenesManager } from "@/components/vtt/ScenesManager";
 import { VitalsTable } from "@/components/vtt/VitalsTable";
 import { inScene, listAdversaries } from "@/lib/groups/adversaries";
-import { despairHistory, feedSince, logAdventure, vitalsFor } from "@/lib/groups/dashboard";
+import { despairHistory, logAdventure, vitalsFor } from "@/lib/groups/dashboard";
+import { feedRecent } from "@/lib/groups/feed";
+import { plain } from "@/lib/feedWords";
 import { listScenes } from "@/lib/groups/scenes";
 import type { loadAdventure } from "@/lib/groups/loadAdventure";
 import { getStore } from "@/lib/store";
@@ -38,7 +40,7 @@ export async function GmDashboard({ id, aid, view, adventure, group, userId }: {
     despair = { ...despair, [aid]: start };
   }
   const history = current.id === "log" ? await despairHistory(aid) : [];
-  const feed = current.id === "log" ? (await feedSince(aid, null, 100).catch(() => [])).reverse() : [];
+  const feed = current.id === "log" ? await feedRecent(aid, userId, 100).catch(() => []) : [];
   const scenes = current.id === "scenes" ? await listScenes(aid).catch(() => []) : [];
   const library = current.id === "adversaries" || current.id === "environments" || current.id === "inscene" ? await listAdversaries(aid, current.id === "adversaries" ? "adversary" : current.id === "environments" ? "environment" : undefined).catch(() => []) : [];
   const live = current.id === "inscene" ? await listScenes(aid).then((all) => all.find((s) => s.live) ?? all[0] ?? null).catch(() => null) : null;
@@ -69,7 +71,7 @@ export async function GmDashboard({ id, aid, view, adventure, group, userId }: {
               <ul className="dash-history">
                 {feed.map((e) => (
                   <li key={e.id}>
-                    <span>{e.text}</span>
+                    <span>{plain({ title: e.title, body: e.body })}</span>
                     <time dateTime={e.at}>{new Date(e.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</time>
                   </li>
                 ))}

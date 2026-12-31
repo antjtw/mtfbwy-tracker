@@ -51,6 +51,7 @@ export function sanitizeHero(raw: unknown): Hero | null {
     const kept: NonNullable<Hero["equipment"]> = {};
     if (eq.weaponId && !equipmentProblem(h.career.id, tier, { weaponId: eq.weaponId })) kept.weaponId = eq.weaponId;
     if (eq.armourId && !equipmentProblem(h.career.id, tier, { armourId: eq.armourId })) kept.armourId = eq.armourId;
+    if (eq.shieldId && !equipmentProblem(h.career.id, tier, { shieldId: eq.shieldId })) kept.shieldId = eq.shieldId;
     h.equipment = kept;
   }
   return h;

@@ -1,5 +1,6 @@
 import { halfLanguages, isHalfHuman, otherHalfOf, speciesOf, speciesFeaturesOf } from "./halfHuman";
-import { effectRows, type EffectRow } from "./effectsApply";
+import { weaponLevel } from "./weaponLevel";
+import { effectRows, noteRows, pathDieFeatures, type EffectRow, type PathDieFeature } from "./effectsApply";
 import { ancestryOf, ORIGIN_LANGUAGES } from "./ancestry";
 import { ARCHETYPE_FEATURES, archetypeKey, CAREER_BY_ID, PATH_BY_ID, progressionFor, SPECIES_BY_ID } from "./data";
 import { SPECIES_LANGUAGES } from "./data/languages";
@@ -8,7 +9,7 @@ import { abilityKind, type AbilityKind } from "./abilityKind";
 import { computeHero, TIER0_KEY } from "./engine";
 import { rollModifiers, type RollModMap } from "./rollModifiers";
 import { weaponById } from "./data/itemSource";
-import { careerGear, equippedArmour, type CareerGear } from "./equipment";
+import { careerGear, chosenGear, equippedArmour, equippedShield, type CareerGear } from "./equipment";
 import { isProficient } from "./proficiency";
 import { LOADOUT_SLOTS, parseDamage } from "./playData";
 import type { Card, Hero, InventoryItem, LedgerRow, ProficiencyStep, Trait, Weapon } from "./types";
@@ -19,7 +20,8 @@ import { SKILLS, TRAITS } from "./types";
  * Everything here is computed from the Hero; the only thing kept is which uses are spent (Hero.play).
  */
 
-export type Refresh = "short" | "full" | "session" | "encounter" | "scene";
+/** "rest" is a use that comes back after either rest ("once per rest") */
+export type Refresh = "short" | "full" | "rest" | "session" | "encounter" | "scene";
 
 export interface SheetAbility {
   key: string;
@@ -59,7 +61,6 @@ export interface Sheet {
   traits: { trait: Trait; modifier: number }[];
   saves: { trait: Trait; modifier: number; proficient: boolean }[];
   skills: { skill: string; trait: Trait; modifier: number; step: ProficiencyStep; sources: string[] }[];
-  passives: { name: string; trait: Trait; value: number }[];
   proficiencyBonus: number;
   evasion: number;
   /** Metres, and the same distance in 1.5m grid squares */
@@ -80,6 +81,10 @@ export interface Sheet {
   proficiencies: { weapons: string[]; tools: string[]; speaks: string[]; understands: string[]; other: string };
   /** Unarmed, primary, secondary: always three, in order */
   loadout: Weapon[];
+  /** The Hero's saved level for each item-list weapon, kept when it leaves a slot */
+  weaponLevels: Record<string, number>;
+  /** The path-die features the Hero holds: when they may add their die, and what it costs */
+  pathFeatures: PathDieFeature[];
   inventory: InventoryItem[];
   speciesId: string;
   careerId: string;
@@ -87,6 +92,8 @@ export interface Sheet {
   gear: CareerGear;
   /** The armour worn (chosen, or fixed by the career), with what it does */
   armour: { id: string; name: string; protection: number; evasion: number; /** Comes with the career, so it can't be taken off */ fixed: boolean } | null;
+  /** A shield carried as well as armour. Its armour score adds to the armour slots. */
+  shield: { id: string; name: string; protection: number; evasion: number } | null;
   credits: number;
   notes: string;
   /** Ids of the conditions the Hero has right now */
@@ -110,7 +117,7 @@ const SPEED: Record<string, { metres: number; note: string }> = {
 };
 
 export function refreshOf(text: string): Refresh | undefined {
-  const m = text.match(/\b(?:once|(?:\d+|one|two|three) times?)\s+per\s+(short rest|full rest|session|encounter|scene)\b/i) ?? text.match(/\bper\s+(short rest|full rest)\b/i);
+  const m = text.match(/\b(?:once|(?:\d+|one|two|three) times?)\s+per\s+(short rest|full rest|rest|session|encounter|scene)\b/i) ?? text.match(/\bper\s+(short rest|full rest)\b/i);
   if (!m) return undefined;
   const w = m[1].toLowerCase();
   return w === "short rest" ? "short" : w === "full rest" ? "full" : (w as Refresh);
@@ -120,7 +127,7 @@ const COUNT_WORDS: Record<string, number> = { once: 1, one: 1, twice: 2, two: 2,
 
 /** How many uses the wording gives between resets: "Once per full rest" is 1, "twice per short rest" or "three times per session" more */
 export function usesOf(text: string): number {
-  const m = text.match(/\b(once|twice|one|two|three|four|five|\d+)(?:\s+times?)?\s+per\s+(?:short rest|full rest|session|encounter|scene)\b/i);
+  const m = text.match(/\b(once|twice|one|two|three|four|five|\d+)(?:\s+times?)?\s+per\s+(?:short rest|full rest|rest|session|encounter|scene)\b/i);
   if (!m) return 1;
   const n = COUNT_WORDS[m[1].toLowerCase()] ?? Number(m[1]);
   return Number.isInteger(n) && n >= 1 && n <= 12 ? n : 1;
@@ -160,12 +167,12 @@ export function protectionsOf(abilities: readonly { text: string }[]): { immunit
 }
 
 /** An unarmed attack the species gives ("Tusks ... 1d6 PHY damage") sets the unarmed damage; otherwise it is 1 */
-function unarmedDefault(abilities: SheetAbility[]): string {
+function unarmedDefault(abilities: SheetAbility[]): { damage: string; from?: string } {
   for (const a of abilities) {
     const m = a.text.match(/unarmed attack[^.]*?(\d+d\d+)/i);
-    if (m && parseDamage(m[1])) return m[1];
+    if (m && parseDamage(m[1])) return { damage: m[1], from: a.name };
   }
-  return "1";
+  return { damage: "1" };
 }
 
 /**
@@ -186,6 +193,31 @@ function unarmedFeature(abilities: readonly SheetAbility[], resources: readonly 
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** A skill at Mastery always has Advantage: its row shows the A marker and a roll on it starts with one Advantage die */
+export function withMastery(mods: RollModMap, skills: { skill: string; step: number }[]): RollModMap {
+  const out: RollModMap = { skills: { ...mods.skills }, saves: mods.saves };
+  for (const s of skills) {
+    if (s.step !== 4) continue;
+    const cur = out.skills[s.skill] ?? { advantage: [], disadvantage: [], effects: [] };
+    out.skills[s.skill] = {
+      ...cur,
+      advantage: cur.advantage.includes("Mastery") ? cur.advantage : [...cur.advantage, "Mastery"],
+      effects: [...cur.effects, { kind: "advantage", source: "Mastery", text: "You always have Advantage on this roll.", conditional: false }],
+    };
+  }
+  return out;
+}
+
+/** Adds the plain notes (rerolls and the like) to the skill and saving roll lists. They never touch the Advantage or Disadvantage lists. */
+function withNotes(mods: RollModMap, notes: ReturnType<typeof noteRows>): RollModMap {
+  for (const n of notes) {
+    const [where, key] = [n.target.slice(0, n.target.indexOf(".")), n.target.slice(n.target.indexOf(".") + 1)];
+    const slot = where === "skill" ? (mods.skills[key] ??= { advantage: [], disadvantage: [], effects: [] }) : (mods.saves[key as Trait] ??= { advantage: [], disadvantage: [], effects: [] });
+    if (!slot.effects.some((e) => e.kind === "note" && e.source === n.source)) slot.effects.push({ kind: "note", source: n.source, text: n.text, conditional: false });
+  }
+  return mods;
+}
 
 export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
   const d = computeHero(hero);
@@ -294,11 +326,6 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
     traits: TRAITS.map((trait) => ({ trait, modifier: mod(trait) })),
     saves: d.saves,
     skills: SKILLS.map(({ name }) => d.skills.find((s) => s.skill === name)!).map((s) => ({ skill: s.skill, trait: s.trait, modifier: s.modifier, step: s.step, sources: s.sources })),
-    passives: [
-      { name: "Insight", trait: "PRE", value: 12 + (d.skills.find((s) => s.skill === "Insight")?.modifier ?? 0) },
-      { name: "Force", trait: "FOR", value: 12 + mod("FOR") },
-      { name: "Perception", trait: "PRE", value: 12 + (d.skills.find((s) => s.skill === "Perception")?.modifier ?? 0) },
-    ],
     proficiencyBonus: d.proficiencyBonus,
     evasion: d.evasion + sum(always("evasion")),
     speed,
@@ -328,29 +355,37 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
       const saved = hero.play?.loadout?.[i];
       const card = saved ? weaponById(saved.id) : undefined;
       // A weapon from the item list becomes proficient when the Hero gains the proficiency; a player's own tick is kept
-      if (saved && card && !saved.proficient && isProficient(card, d.weaponProficiencies)) return { ...saved, proficient: true };
+      if (saved && card && weaponLevel(saved) < 2 && isProficient(card, d.weaponProficiencies)) return { ...saved, proficient: true, level: 2 };
       if (i === 0) {
         // Features that change the unarmed attack (Shon-Ju, Living Weapon) apply while the player hasn't edited it
         const untouched = !saved || (saved.id === "slot0" && saved.name === "Unarmed" && saved.trait === "STR" && ["", "1"].includes(saved.damage));
         const own = untouched ? unarmedFeature(abilities, resources, d.traits) : null;
         if (own) return { ...(saved ?? { id: "slot0", name: "Unarmed", kind: "Close, PHY", proficient: true }), ...own };
       }
-      return saved ?? { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: i === 0 ? unarmedDefault(abilities) : "" };
+      if (saved) return saved;
+      const standard = i === 0 ? unarmedDefault(abilities) : null;
+      return { id: `slot${i}`, name: i === 0 ? "Unarmed" : "", kind: i === 0 ? "Close, PHY" : "", trait: "STR" as Trait, proficient: true, damage: standard?.damage ?? "", ...(standard?.from ? { note: standard.from } : {}) };
     }),
     inventory: hero.play?.inventory ?? [],
+    weaponLevels: hero.play?.weaponLevels ?? {},
+    pathFeatures: pathDieFeatures(hero, abilities),
     speciesId: hero.species.id,
     careerId: hero.career.id,
     gear: carriedGear(hero),
     armour: (() => {
       const a = equippedArmour(hero);
-      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion, fixed: !hero.equipment?.armourId } : null;
+      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion, fixed: !chosenGear(hero.equipment).armour } : null;
+    })(),
+    shield: (() => {
+      const a = equippedShield(hero);
+      return a ? { id: a.id, name: a.name, protection: a.protection, evasion: a.evasion } : null;
     })(),
     credits: hero.play?.credits ?? 0,
     notes: hero.play?.notes ?? "",
     conditions: hero.play?.conditions ?? [],
     ...protectionsOf(abilities),
     // Worn armour can carry a roll effect too (the Hooded Jedi Mantle: Advantage on Stealth rolls)
-    rollMods: rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]),
+    rollMods: withMastery(withNotes(rollModifiers([...abilities, ...(equippedArmour(hero)?.description ? [{ name: equippedArmour(hero)!.name, text: equippedArmour(hero)!.description }] : [])]), noteRows(hero, abilities)), d.skills),
     resources,
     abilities,
     effects,
@@ -360,7 +395,7 @@ export function buildSheet(hero: Hero, cards: readonly Card[] = []): Sheet {
 
 /** Which keys a rest clears: a short rest clears short-rest and per-encounter or scene uses, a full rest also clears full-rest ones */
 export function keysToClear(sheet: Sheet, rest: "short" | "full"): string[] {
-  const clears = (r?: Refresh) => (r === "short" || r === "encounter" || r === "scene") || (rest === "full" && r === "full");
+  const clears = (r?: Refresh) => (r === "short" || r === "rest" || r === "encounter" || r === "scene") || (rest === "full" && r === "full");
   return [
     ...sheet.abilities.filter((a) => clears(a.per)).map((a) => `ability:${a.key}`),
     ...sheet.resources.filter((r) => r.spendable && clears(r.refresh)).map((r) => r.key),

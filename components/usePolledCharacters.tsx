@@ -46,7 +46,7 @@ export function usePolledCharacters(initial: Character[], url: string, intervalM
   }, [refresh, intervalMs]);
 
   const patch = useCallback(
-    async (id: string, p: CharacterPatch) => {
+    async (id: string, p: CharacterPatch, note?: { level?: string; quiet?: boolean }) => {
       if (readOnly) return; // someone reading another player's sheet changes nothing
       let failed = false;
       lastEdit.current = Date.now();
@@ -57,7 +57,7 @@ export function usePolledCharacters(initial: Character[], url: string, intervalM
         const res = await fetch(`/api/characters/${id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(p),
+          body: JSON.stringify(note ? { ...p, ...note } : p),
         });
         if (!res.ok) throw new Error(String(res.status));
         const saved: Character = await res.json();

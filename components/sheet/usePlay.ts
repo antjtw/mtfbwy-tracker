@@ -30,8 +30,8 @@ export function usePlay(characterId: string, initial: Record<string, number>, re
   );
 
   const set = useCallback(
-    (key: string, value: number) =>
-      send({ key, value }, (u) => {
+    (key: string, value: number, quiet = false) =>
+      send({ key, value, ...(quiet ? { quiet: true } : {}) }, (u) => {
         const n = { ...u };
         if (value <= 0) delete n[key];
         else n[key] = value;
