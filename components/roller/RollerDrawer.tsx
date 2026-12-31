@@ -10,7 +10,7 @@ import { costSentence, markPathCost, pathCostOwed, pathDiceRows, type PathDieRow
 import { TRAITS, TRAIT_NAMES } from "@/lib/hero/types";
 import type { DiceStage, DieSpec } from "./diceStage";
 import { sendLocalFeedEvent } from "@/lib/feedEvent";
-import { wordsFor, type Change, type Fact } from "@/lib/feedWords";
+import { sheetChangeWords, wordsFor, type Change, type Fact, type SheetChange } from "@/lib/feedWords";
 import { CreamDie, D20Flat, DieFlat, IconStepper } from "./rollerParts";
 
 /*
@@ -88,8 +88,8 @@ interface Props {
   /** Marks a once-per-rest use on the ability (Targeted navigator). Resolves false if it couldn't be saved. */
   markUse?: (abilityKey: string) => Promise<boolean>;
   defiant?: DefiantOffer | null;
-  /** The Hero is in a current adventure: its rolls are told to the feed. Left out, nothing is sent. */
-  feed?: { adventureId: string; name: string; avatar: string | null };
+  /** Whose sheet this is, so its own notifications can say who. Left out on a sheet someone else is reading. `adventureId` is the running adventure the Hero is in, if any: rolls are sent to the server only then. */
+  feed?: { adventureId: string | null; name: string; avatar: string | null };
 }
 
 const sign = (n: number) => (n >= 0 ? `+ ${n}` : `− ${Math.abs(n)}`);
@@ -179,6 +179,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const rollId = useRef("");
   const feedStep = useRef({ key: "", n: 0 });
   const changeRef = useRef<Change>({});
+  /** What the roll did to this sheet, kept until the player is told */
+  const sheetRef = useRef<SheetChange | null>(null);
   const lastDamage = useRef<{ key: string; amount: number; weapon: string; crit?: "minor" | "major" } | null>(null);
   const input = useRef<{ balance: number; despair: number; modifier: number; advantage: number[]; disadvantage: number[] } | null>(null);
   const defiantUsedHere = useRef(false);
@@ -431,23 +433,51 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
   const crit = dmgSpec ? criticalDamage(dmgSpec, dmgCrit) : null;
 
   /** The Roll button on a configure or damage panel */
-  /** Tells the feed about this roll: at once here, and to everyone else through the server. Each call for one roll is the next step. */
-  function emit(make: (hero: { name: string; owner: string }) => Fact, key = rollId.current) {
-    if (!feed || readOnly || !key) return;
+  /** Tells the player about their own roll, at once, on their own sheet. This does not need a running adventure. Each call for one roll is the next step. */
+  function tell(make: (hero: { name: string; owner: string }) => Fact, key = rollId.current, quiet = false): { fact: Fact; step: number } | null {
+    if (!feed || readOnly || !key) return null;
     const st = feedStep.current;
     if (st.key !== key) feedStep.current = { key, n: 0 };
     const step = ++feedStep.current.n;
     const fact = make({ name: feed.name, owner: "self" });
     const w = wordsFor(fact, "self");
-    sendLocalFeedEvent({ key, step, title: w.title, body: w.body, avatar: feed.avatar });
+    // `quiet`: still a step of the roll for everyone else, but not shown to the roller (see "What a roll did to your sheet")
+    if (!quiet) sendLocalFeedEvent({ key, step, title: w.title, body: w.body, avatar: feed.avatar });
+    return { fact, step };
+  }
+
+  /** Tells everyone else in the adventure, through the server. Needs the running adventure. What it sends is the same as ever. */
+  function send(fact: Fact, key: string, step: number) {
+    if (!feed?.adventureId || readOnly) return;
     void fetch("/api/feed", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ characterId, key, step, fact: JSON.parse(JSON.stringify(fact, (k, v) => (k === "owner" ? undefined : v))) }), keepalive: true }).catch(() => undefined);
   }
+
+  /** Tells the feed about this roll: at once here, and to everyone else through the server */
+  function emit(make: (hero: { name: string; owner: string }) => Fact, key = rollId.current, quiet = false) {
+    const told = tell(make, key, quiet);
+    if (told) send(told.fact, key, told.step);
+  }
+
+  /**
+   * What the roll did to your own sheet, as a new notification once the change is made (never before, and never when it failed).
+   * The first notification for the roll, if it is still showing, leaves as this one arrives. Only you get it: nothing is sent to the server.
+   */
+  function tellSheet(change: SheetChange, key = rollId.current) {
+    if (!feed || readOnly || !key) return;
+    const w = sheetChangeWords(change);
+    sendLocalFeedEvent({ key: `${key}:sheet`, step: 1, title: w.title, body: w.body, avatar: feed.avatar, replaces: key });
+  }
+  /** The names of the features whose cost was marked, as the notification says them */
+  const costFeature = () => {
+    const names = chosenRows().filter((r) => r.feature && r.cost > 0).map((r) => r.feature as string);
+    return names.length ? names.join(" and ") : undefined;
+  };
   const whatOf = () => {
     const r = req;
     if (!r) return "custom";
     if (r.kind === "attack") return "attack";
     if (r.kind === "saving") return `${r.label.replace(/\s*saving( throw)?s?$/i, "")} saving`;
-    return r.label.replace(/\s*modifier$/i, "");
+    return r.label.replace(/\s*modifier$/i, "") || "custom";
   };
   const critOf = (o: RollOutcome) => (o.pending ? undefined : o.kind === "major_critical_failure" ? ("failure" as const) : o.kind === "minor_critical_success" ? ("minor" as const) : o.kind === "major_critical_success" ? ("major" as const) : undefined);
   const landedFact = (o: RollOutcome, defiantOn = false) => (hero: { name: string; owner: string }): Fact => ({ kind: "roll_landed", hero, what: whatOf(), tone: o.tone, total: o.total, crit: critOf(o), die: o.balance, defiant: defiantOn || undefined });
@@ -606,6 +636,8 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     const paid = costSentence(chosenRows(), committed.current.on, out.success);
     if (despairNote) notes.push(despairNote);
     if (w.exhausted && w.changed) notes.push("Every Willpower slot is marked.");
+    // What really changed, from the same numbers that were just saved
+    sheetRef.current = { what: whatOf(), success: out.success, tone: out.tone, crit: critOf(out), op: out.effects.willpower.op, cleared: w.cleared, resultMarked: w.resultMarked, costMarked: w.costMarked, all: out.effects.willpower.op === "clear" && out.effects.willpower.amount === "all", left: wp.current.max - w.marked, max: wp.current.max, feature: costFeature(), despair: out.effects.gmDespair || undefined, freeMove: out.effects.gmFreeMove || undefined, focusToGM: out.effects.focusToGM || undefined };
     appliedRef.current = true;
     waiting.current = false;
     setApplyError("");
@@ -629,7 +661,10 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
           const marked = markPathCost(wp.current.used, wp.current.max, owed).used;
           setWillpower(marked);
           const d = lastDamage.current;
-          if (d && marked > wp.current.used) emit((hero) => ({ kind: "damage", hero, amount: d.amount, weapon: d.weapon, crit: d.crit, willpower: marked - wp.current.used }), d.key);
+          if (d && marked > wp.current.used) {
+            emit((hero) => ({ kind: "damage", hero, amount: d.amount, weapon: d.weapon, crit: d.crit, willpower: marked - wp.current.used }), d.key);
+            tellSheet({ costMarked: marked - wp.current.used, left: wp.current.max - marked, max: wp.current.max, feature: costFeature() }, d.key);
+          }
         }
         costDone.current = true;
         setApplyError("");
@@ -659,7 +694,9 @@ export function RollerDrawer({ characterId, wpUsed, wpMax, request, setWillpower
     try {
       const ok = await applyRoll(settled);
       if (!ok) return;
-      emit((hero) => ({ kind: "roll_settled", hero, what: whatOf(), tone: settled.tone, total: settled.total, crit: critOf(settled), die: settled.balance, defiant: defiantUsedHere.current || undefined, success: settled.success, change: changeRef.current }));
+      if (sheetRef.current) tellSheet(sheetRef.current);
+      sheetRef.current = null;
+      emit((hero) => ({ kind: "roll_settled", hero, what: whatOf(), tone: settled.tone, total: settled.total, crit: critOf(settled), die: settled.balance, defiant: defiantUsedHere.current || undefined, success: settled.success, change: changeRef.current }), rollId.current, true);
       if (settled.kind === "major_critical_failure") {
         const v = await throwThese([{ type: "d20", look: "cream" } as DieSpec], [20]);
         setD20(v[0]);

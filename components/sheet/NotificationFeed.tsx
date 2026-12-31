@@ -57,6 +57,12 @@ export function NotificationFeed({ adventureId }: { adventureId: string | null }
 
   const add = useCallback(
     (e: FeedEvent) => {
+      // This one stands in for an earlier one, which leaves as this arrives. It is always a new notification, never words changed in place.
+      const old = e.replaces ? itemsRef.current.find((i) => i.key === e.replaces && i.phase !== "leave") : null;
+      if (old) {
+        left.current.delete(old.uid);
+        leave([old.uid]);
+      }
       const same = itemsRef.current.find((i) => i.key === e.key && i.phase !== "leave");
       if (same) {
         // The roll changed after it was sent: change the words in place and start its time again
@@ -118,6 +124,8 @@ export function NotificationFeed({ adventureId }: { adventureId: string | null }
     const onFocus = (e: FocusEvent) => {
       const el = e.target as HTMLElement | null;
       if (!el?.getBoundingClientRect || !root.current || root.current.contains(el)) return;
+      // The feed sits above the floating dice button by design. When the dialogue closes, focus goes back to that button while the feed is still moving up, and it must not clear what has just arrived.
+      if (el.closest?.(".roller-trigger")) return;
       const r = el.getBoundingClientRect();
       const covered = [...root.current.querySelectorAll(".feed-note")].some((n) => {
         const b = n.getBoundingClientRect();

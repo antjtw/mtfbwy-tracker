@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CRIT_FAILURE_TABLE, CONDITION_BODY, plain, wordsFor, type Fact, type Words } from "./feedWords";
+import { CRIT_FAILURE_TABLE, CONDITION_BODY, NOT_DONE_FOR_YOU, plain, sheetChangeWords, wordsFor, type Fact, type Words } from "./feedWords";
 
 const ME = "acct-me";
 const dago = { name: "Dago Lomek", owner: ME };
@@ -75,13 +75,19 @@ describe("a Hero rolls", () => {
   });
   it("critical failure outcome, as they and as you, for every roll", () => {
     expect(they({ kind: "crit_outcome", hero: dago, roll: 16 })).toBe("Dago Lomek rolled on the Critical failure table. They rolled 16. Their armour is compromised, and they mark 2 Armour slots.");
-    expect(you({ kind: "crit_outcome", hero: dago, roll: 16 })).toBe("You rolled on the Critical failure table. You rolled 16. Your armour is compromised, and you mark 2 Armour slots.");
+    expect(you({ kind: "crit_outcome", hero: dago, roll: 16 })).toBe("You rolled on the Critical failure table. You rolled 16. Your armour is compromised, and you mark 2 Armour slots. This is not done for you.");
     for (let n = 1; n <= 20; n++) {
       expect(CRIT_FAILURE_TABLE[n], `row ${n}`).toBeTruthy();
       const t = text(wordsFor({ kind: "crit_outcome", hero: dago, roll: n }, ME));
       expect(t, `you ${n}`).not.toMatch(/\b(They|they|Their|their|them)\b/);
       expect(text(wordsFor({ kind: "crit_outcome", hero: dago, roll: n }, null)), `they ${n}`).not.toMatch(/\b(You|you|Your|your)\b/);
     }
+    // Only the rolls that change your own sheet end by saying the app did not do it. Everyone else never reads it.
+    for (let n = 1; n <= 20; n++) {
+      expect(text(wordsFor({ kind: "crit_outcome", hero: dago, roll: n }, ME)).endsWith("This is not done for you."), `you ${n}`).toBe([1, 2, 5, 7, 10, 11, 14, 15, 16].includes(n));
+      expect(text(wordsFor({ kind: "crit_outcome", hero: dago, roll: n }, null)), `they ${n}`).not.toContain("not done");
+    }
+    expect([...NOT_DONE_FOR_YOU].sort((a, b) => a - b)).toEqual([1, 2, 5, 7, 10, 11, 14, 15, 16]);
     expect(text(wordsFor({ kind: "crit_outcome", hero: dago, roll: 9 }, ME))).toBe("You rolled **9**. An adversary in range makes a free attack against you before the GM makes a move.");
     expect(text(wordsFor({ kind: "crit_outcome", hero: dago, roll: 7 }, null))).toContain("If they are not Force-sensitive, they gain the Frightened condition.");
   });
@@ -90,6 +96,10 @@ describe("a Hero rolls", () => {
     expect(they(f)).toBe("Dago Lomek made a damage roll. They rolled 8 damage with their blaster pistol.");
     expect(you(f)).toBe("You made a damage roll. You rolled 8 damage with your blaster pistol.");
     expect(they({ ...f, amount: 20, crit: "major" })).toBe("Dago Lomek made a damage roll. They rolled 20 damage with their blaster pistol, on a major critical.");
+  });
+  it("an unarmed attack is called one", () => {
+    expect(they({ kind: "damage", hero: dago, amount: 3, weapon: "Unarmed" })).toBe("Dago Lomek made a damage roll. They rolled 3 damage with their unarmed attack.");
+    expect(you({ kind: "damage", hero: dago, amount: 3, weapon: "Unarmed" })).toBe("You made a damage roll. You rolled 3 damage with your unarmed attack.");
   });
   it("a path die's cost, marked on Done", () => {
     expect(they({ kind: "damage", hero: dago, amount: 8, weapon: "Blaster pistol", willpower: 1 })).toBe("Dago Lomek made a damage roll. They rolled 8 damage with their blaster pistol, marking 1 Willpower slot.");
@@ -185,5 +195,107 @@ describe("names", () => {
   it("a long name stays whole", () => {
     const long = "Vezulok Khargon of the Seventeen Burning Moons";
     expect(wordsFor({ kind: "dying", hero: { name: long } }, null).title).toBe(`${long} is Dying`);
+  });
+});
+
+describe("what a roll did to your sheet", () => {
+  const say = (c: Parameters<typeof sheetChangeWords>[0]) => {
+    const w = sheetChangeWords(c);
+    return `${w.title} | ${text(w)}`;
+  };
+  const base = { what: "Stealth", max: 6 } as const;
+
+  it("success with Balance", () => {
+    expect(say({ ...base, success: true, tone: "balance", op: "clear", cleared: 1, left: 5 })).toBe("You cleared 1 Willpower slot | You have **5 of 6** left. Your Stealth roll succeeded with Balance.");
+  });
+  it("success with Despair: nothing changed, and it says so", () => {
+    expect(say({ ...base, success: true, tone: "despair", op: "none", left: 4, despair: 1, freeMove: true })).toBe("Your Stealth roll succeeded | Your Willpower has not changed. The GM gains 1 Despair and a free move.");
+  });
+  it("failure with Balance", () => {
+    expect(say({ ...base, what: "Strength saving", success: false, tone: "balance", op: "clear", cleared: 1, left: 5, focusToGM: true })).toBe(
+      "You cleared 1 Willpower slot | You have **5 of 6** left. Your Strength saving roll failed with Balance. The Focus shifts to the GM.",
+    );
+  });
+  it("failure with Despair", () => {
+    expect(say({ ...base, what: "Force push", success: false, tone: "despair", op: "mark", resultMarked: 1, left: 3, despair: 1, focusToGM: true })).toBe(
+      "You marked 1 Willpower slot | You have **3 of 6** left. Your Force push roll failed with Despair. The GM gains 1 Despair and the Focus.",
+    );
+  });
+  it("minor critical", () => {
+    expect(say({ ...base, crit: "minor", success: true, op: "clear", cleared: 3, left: 5 })).toBe("You cleared 3 Willpower slots | You have **5 of 6** left. You rolled a minor critical success!");
+  });
+  it("minor critical clears the number that really changed", () => {
+    expect(say({ ...base, crit: "minor", success: true, op: "clear", cleared: 2, left: 0 })).toBe("You cleared 2 Willpower slots | You have **0 of 6** left. You rolled a minor critical success!");
+  });
+  it("major critical", () => {
+    expect(say({ ...base, crit: "major", success: true, op: "clear", all: true, cleared: 4, left: 6 })).toBe("You cleared all your Willpower slots | You have **6 of 6** left. You rolled a major critical success!");
+  });
+  it("critical failure", () => {
+    expect(say({ ...base, crit: "failure", success: false, op: "mark", resultMarked: 3, left: 1, despair: 3, focusToGM: true })).toBe(
+      "You marked 3 Willpower slots | You have **1 of 6** left. You rolled a critical failure. The GM gains 3 Despair and the Focus.",
+    );
+  });
+  it("it took your last slot", () => {
+    expect(say({ ...base, success: false, tone: "despair", op: "mark", resultMarked: 1, left: 0, despair: 1, focusToGM: true })).toBe(
+      "You marked your last Willpower slot | You have **0 of 6** left. Your Stealth roll failed with Despair. The GM gains 1 Despair and the Focus.",
+    );
+  });
+  it("it took your last few", () => {
+    expect(say({ ...base, crit: "failure", success: false, op: "mark", resultMarked: 3, left: 0, despair: 3, focusToGM: true })).toBe(
+      "You marked your last 3 Willpower slots | You have **0 of 6** left. You rolled a critical failure. The GM gains 3 Despair and the Focus.",
+    );
+  });
+  it("nothing was marked, so nothing to clear", () => {
+    expect(say({ ...base, success: true, tone: "balance", op: "clear", cleared: 0, left: 0 })).toBe("Your Stealth roll succeeded | You had no marked Willpower slots to clear.");
+    expect(say({ ...base, success: false, tone: "balance", op: "clear", cleared: 0, left: 0, focusToGM: true })).toBe("Your Stealth roll failed | You had no marked Willpower slots to clear. The Focus shifts to the GM.");
+  });
+  it("every slot was already marked", () => {
+    expect(say({ ...base, success: false, tone: "despair", op: "mark", resultMarked: 0, left: 6, despair: 1, focusToGM: true })).toBe(
+      "Your Stealth roll failed | You had no Willpower slots left to mark. The GM gains 1 Despair and the Focus.",
+    );
+  });
+  it("a critical with nothing to clear or mark keeps its own title", () => {
+    expect(say({ ...base, crit: "minor", success: true, op: "clear", cleared: 0, left: 0 })).toBe("You rolled a minor critical success! | You had no marked Willpower slots to clear.");
+    expect(say({ ...base, crit: "failure", success: false, op: "mark", resultMarked: 0, left: 6, despair: 3, focusToGM: true })).toBe(
+      "You rolled a critical failure | You had no Willpower slots left to mark. The GM gains 3 Despair and the Focus.",
+    );
+  });
+  it("a path die: cleared and marked, and they cancel out", () => {
+    expect(say({ ...base, what: "attack", success: true, tone: "balance", op: "clear", cleared: 1, costMarked: 1, left: 3, feature: "Guided Actions" })).toBe(
+      "Your attack roll succeeded | You cleared 1 Willpower slot, then marked 1 for Guided Actions.",
+    );
+  });
+  it("a path die: cleared and marked, and they do not", () => {
+    expect(say({ ...base, max: 9, crit: "minor", success: true, op: "clear", cleared: 3, costMarked: 1, left: 5, feature: "Guided Actions" })).toBe(
+      "You cleared 2 Willpower slots | You have **5 of 9** left. You cleared 3, then marked 1 for Guided Actions. You rolled a minor critical success!",
+    );
+  });
+  it("a path die: only the cost", () => {
+    expect(say({ ...base, max: 9, what: "attack", success: true, tone: "balance", op: "clear", cleared: 0, costMarked: 1, left: 5, feature: "Guided Actions" })).toBe(
+      "You marked 1 Willpower slot | You have **5 of 9** left. That was for Guided Actions. Your attack roll succeeded with Balance.",
+    );
+  });
+  it("a path die with no feature name says 'your path die'", () => {
+    expect(say({ ...base, success: true, tone: "despair", op: "none", costMarked: 1, left: 3 })).toBe("You marked 1 Willpower slot | You have **3 of 6** left. That was for your path die. Your Stealth roll succeeded with Despair.");
+  });
+  it("a path die: a failure marked the result and the cost", () => {
+    expect(say({ ...base, success: false, tone: "despair", op: "mark", resultMarked: 1, costMarked: 1, left: 3, feature: "Guided Actions", despair: 1, focusToGM: true })).toBe(
+      "You marked 2 Willpower slots | You have **3 of 6** left. You marked 1, then 1 more for Guided Actions. Your Stealth roll failed with Despair. The GM gains 1 Despair and the Focus.",
+    );
+  });
+  it("a major critical leaves the cost out", () => {
+    expect(say({ ...base, crit: "major", success: true, op: "clear", all: true, cleared: 4, costMarked: 0, left: 6, feature: "Guided Actions" })).toBe(
+      "You cleared all your Willpower slots | You have **6 of 6** left. You rolled a major critical success!",
+    );
+  });
+  it("the cost on a damage roll, when Done is pressed", () => {
+    expect(say({ costMarked: 1, left: 3, max: 6, feature: "Precise Strike" })).toBe("You marked 1 Willpower slot | You have **3 of 6** left. That was for Precise Strike.");
+    expect(say({ costMarked: 1, left: 0, max: 6 })).toBe("You marked your last Willpower slot | You have **0 of 6** left. That was for your path die.");
+  });
+  it("a Hero with no Willpower to clear is still told", () => {
+    expect(say({ ...base, max: 0, success: true, tone: "balance", op: "clear", cleared: 0, left: 0 })).toBe("Your Stealth roll succeeded | You had no marked Willpower slots to clear.");
+  });
+  it("the count is bold and everything else is plain", () => {
+    expect(sheetChangeWords({ ...base, success: true, tone: "balance", op: "clear", cleared: 1, left: 5 }).body.filter((p) => p.strong).map((p) => p.text)).toEqual(["5 of 6"]);
   });
 });

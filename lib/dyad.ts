@@ -136,14 +136,20 @@ export function settle(outcome: RollOutcome, succeeded: boolean): SettledRoll {
 }
 
 /** Applies an outcome's Willpower change to a count of marked slots, clamped to 0..max */
-export function applyWillpower(marked: number, max: number, outcome: SettledRoll, extraMark = 0): { marked: number; exhausted: boolean; changed: boolean } {
+export function applyWillpower(
+  marked: number,
+  max: number,
+  outcome: SettledRoll,
+  extraMark = 0,
+): { marked: number; exhausted: boolean; changed: boolean; /** Slots the result really cleared */ cleared: number; /** Slots the result really marked */ resultMarked: number; /** Slots the path die's cost really marked */ costMarked: number } {
   const w = outcome.effects.willpower;
   // One final number: the result's own change and any path die cost together. Clear 1 and mark 1 is no change; "clear all" ends at none marked.
   const own = w.op === "clear" ? (w.amount === "all" ? null : -w.amount) : w.op === "mark" ? (w.amount as number) : 0;
   // The result changes the count first (never below none), then the cost is marked on what is left
   const first = own === null ? 0 : Math.max(0, Math.min(max, marked + own));
   const next = own === null ? 0 : Math.max(0, Math.min(max, first + extraMark)); // clear all ends at none
-  return { marked: next, exhausted: max > 0 && next >= max, changed: next !== marked };
+  // What each really did, once the limits are taken into account. A major critical clears everything, and the cost with it.
+  return { marked: next, exhausted: max > 0 && next >= max, changed: next !== marked, cleared: Math.max(0, marked - first), resultMarked: Math.max(0, first - marked), costMarked: own === null ? 0 : next - first };
 }
 
 /** Once more than 6 Willpower slots are marked: -2 to all Dyad rolls per slot past the sixth */

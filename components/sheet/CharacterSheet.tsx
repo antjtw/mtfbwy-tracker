@@ -372,7 +372,7 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
       <SyncBadge sync={sync} />
       <NotificationFeed adventureId={shared?.live ? shared.key : null} />
-      <RollerDrawer feed={shared?.live && !readOnly ? { adventureId: shared.key, name: ch.name, avatar: sheet.portrait ?? null } : undefined} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1, true)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n }, { quiet: true })} addDespair={(body) => addDespair(body, pool)} />
+      <RollerDrawer feed={!readOnly ? { adventureId: shared?.live ? shared.key : null, name: ch.name, avatar: sheet.portrait ?? null } : undefined} characterId={ch.id} wpUsed={ch.wp_used} wpMax={ch.wp_max} request={rollRequest} readOnly={readOnly} pathSheet={sheet} dying={activeConditions.includes("dying")} spent={play.used} markUse={(k) => play.set(`ability:${k}`, 1, true)} defiant={defiantOffer} setWillpower={(n) => patch(ch.id, { wp_used: n }, { quiet: true })} addDespair={(body) => addDespair(body, pool)} />
       {flash > 0 && <div className="mark-flash" key={flash} aria-hidden="true" />}
     </div>
   );
