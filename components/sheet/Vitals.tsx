@@ -108,7 +108,9 @@ export function Vitals({ ch, mark, thresholds, onDamage, announce, evasion, spee
   readOnly: boolean;
 }) {
   const [preview, setPreview] = useState(0);
+  // With no Hit Points left, damage marks Willpower instead, so the levels only turn off when both are gone
   const noHp = ch.hp_used >= ch.hp_max;
+  const off = noHp && ch.wp_used >= ch.wp_max;
   const gauges: { kind: VitalKind; max: number; used: number }[] = [
     { kind: "hp", max: ch.hp_max, used: ch.hp_used },
     { kind: "ar", max: ch.ar_max, used: ch.ar_used },
@@ -123,7 +125,7 @@ export function Vitals({ ch, mark, thresholds, onDamage, announce, evasion, spee
       <div className="vitals-gauges" id="vitals-gauges">
         {gauges.map((g) => (
           <div key={g.kind} className="vgroup" role="group" aria-label={KIND_NAME[g.kind]}>
-            <VitalGauge kind={g.kind} max={g.max} used={g.used} preview={g.kind === "hp" ? preview : 0} />
+            <VitalGauge kind={g.kind} max={g.max} used={g.used} preview={g.kind === (noHp ? "wp" : "hp") ? preview : 0} />
             {!readOnly && <MarkButtons kind={g.kind} max={g.max} used={g.used} onMark={(n) => mark(g.kind, n)} />}
           </div>
         ))}
@@ -136,7 +138,7 @@ export function Vitals({ ch, mark, thresholds, onDamage, announce, evasion, spee
           <SectionHeading title="Damage" id="vitals-damage-h" />
           <div className="vitals-hexes">
             {DAMAGE_SEVERITIES.map((d) => (
-              <DamageHex key={d.key} level={d} least={thresholds[d.key]} off={noHp} readOnly={readOnly} onPress={() => onDamage(d.key)} onPreview={(on) => setPreview(on ? d.cost : 0)} />
+              <DamageHex key={d.key} level={d} least={thresholds[d.key]} off={off} readOnly={readOnly} onPress={() => onDamage(d.key)} onPreview={(on) => setPreview(on ? d.cost : 0)} />
             ))}
           </div>
           <p className="vitals-death">{thresholds.massive * 2} or more in one hit is instant death.</p>
