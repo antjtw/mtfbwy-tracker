@@ -160,14 +160,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
 
   return (
     <div className="cs" data-readonly={readOnly || undefined} data-fury={inFury || undefined} data-active={tab} data-large={largeTab}>
-      <CharacterLockup name={ch.name} portrait={sheet.portrait} build={<CharacterBuild ch={ch} />} editHref={readOnly ? undefined : `/c/${ch.id}/edit`} />
+      <div className="cs-top">
+        <CharacterLockup name={ch.name} portrait={sheet.portrait} build={<CharacterBuild ch={ch} />} editHref={readOnly ? undefined : `/c/${ch.id}/edit`} />
+        <section className="cs-despair-solo" aria-label="Despair">
+          <h2 className="sr-only">Despair</h2>
+          <DespairChip value={values[pool] ?? 0} adventure={poolLabel} />
+        </section>
+      </div>
 
       {readOnly && <p className="note cs-readonly-note" role="note">{readerNote ?? "You are reading this sheet. You can look around and roll, but nothing you do here is saved."}</p>}
-
-      <section className="cs-despair-solo" aria-label="Despair">
-        <h2 className="sr-only">Despair</h2>
-        <DespairChip value={values[pool] ?? 0} adventure={poolLabel} />
-      </section>
 
       {inFury && (
         <div className="cs-fury" role="status">

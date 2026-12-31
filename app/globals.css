@@ -1316,7 +1316,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-add-equipment .hint { flex: 1 1 200px; margin: 0; }
 
 /* The Configure link on the conditions tile is a size down from body links */
-.cs-conditions-tile .link-action { font-size: 16px; line-height: 24px; }
 
 /* Skip link: first thing a keyboard user reaches, hidden until it has focus */
 .skip-link { position: absolute; left: var(--pad-sm); top: 0; z-index: 100; padding: var(--pad-xs) var(--pad-sm); background: var(--surface-gold-darker, #3a3220); color: var(--text-gold); border: 1px solid var(--outline-gold); border-radius: 0 0 8px 8px; transform: translateY(-120%); }
@@ -1378,9 +1377,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 }
 
 /* Despair stands on its own under the lockup, with no card around it */
-.cs-despair-solo { display: flex; align-items: center; gap: var(--pad-xs); margin-top: var(--pad-sm); }
-.cs-despair-solo .cs-tile-title { flex: none; }
-.cs-despair-solo .despair-chip { flex: 1 1 0; min-width: 0; max-width: 360px; }
 .cs-lockup-links { display: flex; flex-wrap: wrap; gap: 0 var(--pad-md); margin: 0; }
 .cs-lockup-breakdown { background: none; border: 0; cursor: pointer; font-family: inherit; }
 .cs-back { margin: var(--pad-sm) 0; }
@@ -1431,9 +1427,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-rest-result p { margin: 0; }
 
 /* Hero sheet as designed: compact Despair chip, two-up saving rolls, passive senses with the value beside the name */
-.cs-despair-solo { justify-content: flex-end; }
-.cs-despair-solo .despair-chip { flex: none; width: 96px; min-width: 96px; max-width: none; }
-@media (min-width: 769px) { .cs-despair-solo { width: calc(50% - var(--pad-lg) / 2); margin-left: auto; } }
 .cs-more-links { display: flex; flex-wrap: wrap; gap: var(--pad-2xs) var(--pad-md); margin: var(--pad-lg) 0 0; }
 .cs-save-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pad-xs); }
 .cs-save { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: var(--pad-3xs) var(--pad-2xs); box-shadow: inset 0 -1px 0 var(--outline-navy-subdued); }
@@ -1876,3 +1869,25 @@ html[data-roller="open"] .feed-notes { bottom: 0; }
 /* Stuck under the strip with the same page colour round it so nothing shows through the gaps */
 .cs-tabbar-icons, .cs-tabbar-text { position: sticky; top: 74px; z-index: 40; box-shadow: 0 -8px 0 var(--page-bg), 0 8px 0 var(--page-bg); }
 .cs-lo-card .stepper-compact { margin-top: var(--pad-xs); }
+
+/* Hero header: the name, with Despair at the right edge (large) or full width under it (small) */
+.cs-top { display: flex; align-items: center; gap: var(--pad-lg); }
+.cs-top > .cs-lockup { flex: 1 1 0; min-width: 0; }
+.cs-despair-solo { flex: none; }
+.cs-despair-solo .despair-chip { width: 96px; }
+@media (max-width: 768px) {
+  .cs-top { flex-direction: column; align-items: stretch; gap: var(--pad-sm); }
+  .cs-top > .cs-lockup { flex: none; }
+  .cs-despair-solo .despair-chip { width: 100%; padding-inline: 13px; }
+  .cs-despair-solo .despair-chip-label, .cs-despair-solo .despair-chip-value { width: auto; }
+  /* 16px between blocks. The closed condition message is 0px high but still took a gap */
+  .cs > .notice-wrap { margin-top: calc(var(--pad-sm) - var(--pad-lg)); }
+  .cs > .notice-wrap:not(.open) { margin-top: calc(-1 * var(--pad-lg)); }
+  .cs > .cs-layout { margin-top: calc(var(--pad-sm) - var(--pad-lg)); }
+}
+
+/* Conditions: names on the left, a chevron on the right, the same box at every size */
+.cs-conditions-tile { flex-direction: row; align-items: center; gap: var(--pad-xs); }
+.cs-conditions-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); }
+/* the 24px icon sits 12px from the edge, and the 44px press area adds no height */
+.cs-conditions-tile > .icon-button { margin: -10px -10px -10px 0; }

@@ -11,11 +11,13 @@ export function ConditionsTile({ all, active, immunities, resistances, onChange,
   const names = all.filter((c) => active.includes(c.id)).map((c) => c.name);
   return (
     <section className="cs-tile cs-conditions-tile" aria-labelledby="cs-cond-h">
-      <h2 id="cs-cond-h" className="cs-tile-title">Conditions</h2>
-      <p className="cs-tile-text">{names.length ? names.join(", ") : "None"}</p>
-      {immunities.length > 0 && <p className="cs-tile-note"><b>Immune:</b> {immunities.join("; ")}</p>}
-      {resistances.length > 0 && <p className="cs-tile-note"><b>Resists:</b> {resistances.join("; ")}</p>}
-      {!readOnly && <button type="button" className="link-action" onClick={() => dialog.current?.showModal()}>Configure<span className="sr-only"> conditions</span></button>}
+      <div className="cs-conditions-words">
+        <h2 id="cs-cond-h" className="cs-tile-title">Conditions</h2>
+        <p className="cs-tile-text">{names.length ? names.join(", ") : "None"}</p>
+        {immunities.length > 0 && <p className="cs-tile-note"><b>Immune:</b> {immunities.join("; ")}</p>}
+        {resistances.length > 0 && <p className="cs-tile-note"><b>Resists:</b> {resistances.join("; ")}</p>}
+      </div>
+      {!readOnly && <IconButton icon="chevron-right" label="Configure conditions" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()} />}
       {!readOnly && <dialog ref={dialog} className="cs-overlay" aria-labelledby="cs-overlay-h" onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}>
         <div className="cs-overlay-body">
           <div className="cs-overlay-head">
