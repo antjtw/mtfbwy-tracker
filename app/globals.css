@@ -2180,3 +2180,31 @@ html[data-roller="open"] .feed-notes { bottom: 0; }
 .cs-conditions-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--pad-2xs); }
 /* the 24px icon sits 12px from the edge, and the 44px press area adds no height */
 .cs-conditions-tile > .icon-button { margin: -10px -10px -10px 0; }
+
+/* GM dashboard: Heroes' vitals on the left, the feed on a quarter of the page on the right */
+.group-gmd { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-xs); padding: var(--pad-xs) var(--pad-sm); background: var(--surface-navy-lighter); border: 1px solid var(--outline-gold); border-radius: var(--radius-xs); color: var(--text-gold); font: 600 16px/24px var(--font-body); text-decoration: none; }
+.group-gmd:focus-visible { outline: 2px solid var(--interaction-focus); outline-offset: 2px; }
+@media (hover: hover) { .group-gmd:hover { background: var(--surface-gold-darker); } }
+.gmd { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: var(--pad-lg); align-items: start; }
+.gmd-main { display: flex; flex-direction: column; gap: var(--pad-lg); min-width: 0; }
+.gmd-top { display: flex; align-items: center; justify-content: space-between; gap: var(--pad-sm); flex-wrap: wrap; }
+.gmd-top h1 { margin: 0; }
+.gmd-h { margin: 0 0 var(--pad-xs); font: 700 12px/16px var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-subdued); }
+.gmd-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--pad-sm); }
+.gmd-card { display: flex; flex-direction: column; gap: var(--pad-xs); padding: var(--pad-sm); background: var(--surface-navy-lighter); border: 1px solid var(--outline-navy); border-radius: var(--radius-xs); min-width: 0; }
+.gmd-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--pad-xs); }
+.gmd-card-head h3 { margin: 0; font: 700 19px/28px var(--font-body); }
+.gmd-card-head a { color: var(--text-gold); }
+.gmd-player { color: var(--text-subdued); font: 400 14px/20px var(--font-body); }
+.gmd-gauges { display: flex; justify-content: space-between; gap: var(--pad-2xs); }
+.gmd-g { flex: 0 1 88px; min-width: 0; }
+.gmd-facts { margin: 0; display: flex; flex-direction: column; gap: var(--pad-3xs); }
+.gmd-facts div { display: flex; gap: var(--pad-xs); }
+.gmd-facts dt { flex: none; width: 88px; color: var(--text-subdued); font: 500 14px/20px var(--font-body); }
+.gmd-facts dd { margin: 0; font: 400 14px/20px var(--font-body); color: var(--text-default); }
+.gmd-feed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.gmd-feed-list li { padding: var(--pad-xs) 0; border-bottom: 1px solid var(--outline-navy-subdued); }
+.gmd-feed-title { margin: 0; font: 600 16px/24px var(--font-body); }
+.gmd-feed-body { margin: 0; color: var(--text-subdued); font: 400 14px/20px var(--font-body); }
+.gmd-feed-time { color: var(--text-subdued); font: 400 12px/16px var(--font-body); }
+@media (max-width: 900px) { .gmd { grid-template-columns: minmax(0, 1fr); } }

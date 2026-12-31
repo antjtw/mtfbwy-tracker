@@ -24,3 +24,13 @@ A sidebar in the VTT showing a running thread of rolls, spends, attacks and miss
 
 - Which of the five parts ship first. Suggested: Despair view, then vitals.
 - Whether the Games Master can see Hero sheets read-only from the dashboard (they can already open them from the adventure page).
+
+## Lightweight dashboard (built first)
+
+The adventure page shows the Games Master an "Open GM dashboard" link with a chevron. It opens one page, `/adventure-groups/[id]/adventures/[aid]/gm`, only for that adventure's GM (everyone else gets a not found).
+
+- **Left, about three quarters:** the adventure's GM Despair, then every active Hero A to Z as a card. Each card reuses the sheet's gauges (Hit Points, Armour, Willpower) read only, with Evasion and Conditions underneath. The name opens the Hero's sheet.
+- **Right, about a quarter:** the adventure's feed, newest first: everyone's rolls (the GM's too), damage, Despair gained or spent, conditions. It polls every 3 seconds, as do the vitals (`GET /api/adventures/[aid]/dashboard`, GM only).
+- On a phone it stacks, vitals first.
+
+Nothing on it changes anything yet: no Despair controls, history or adversaries. The VTT is parked until this has had a few sessions at the table.

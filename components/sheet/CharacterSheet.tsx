@@ -7,7 +7,8 @@ import { DespairChip, usePolledDespair } from "@/components/Despair";
 import { RollerDrawer, type RollRequest } from "@/components/roller/RollerDrawer";
 import { NotificationFeed } from "@/components/sheet/NotificationFeed";
 import { SyncBadge, usePolledCharacters } from "@/components/usePolledCharacters";
-import { applyDamage, type Severity } from "@/lib/damage";
+import type { Severity } from "@/lib/damage";
+import { conditionsToGain, damageLands } from "@/lib/hero/vitalConditions";
 import { gaugeSummary } from "@/lib/vitals";
 import type { RuleCondition } from "@/lib/rules/conditions";
 import type { Sheet } from "@/lib/hero/sheet";
@@ -102,13 +103,15 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     setAnnounce(gaugeSummary(kind, kind === "hp" ? ch.hp_max : kind === "wp" ? ch.wp_max : ch.ar_max, n));
     patch(ch.id, kind === "hp" ? { hp_used: n } : kind === "wp" ? { wp_used: n } : { ar_used: n });
   };
+  // Damage marks Hit Points; with none left (Dying) it marks Willpower instead, the same number of slots (rulebook: Conditions, Dying)
   const takeDamage = (severity: Severity) => {
-    const r = applyDamage(ch.hp_used, ch.hp_max, severity);
-    if (r.marked === 0) return setAnnounce(ch.hp_max === 0 ? "No hit point slots are unlocked." : "No hit points left to mark.");
+    const r = damageLands({ used: ch.hp_used, max: ch.hp_max }, { used: ch.wp_used, max: ch.wp_max }, severity);
+    const onWp = r.field === "wp_used";
+    if (r.marked === 0) return setAnnounce(ch.hp_max === 0 ? "No hit point slots are unlocked." : onWp ? "No Willpower left to mark." : "No hit points left to mark.");
     buzz(true);
     setFlash((n) => n + 1);
-    patch(ch.id, { hp_used: r.used }, { level: severity });
-    setAnnounce(gaugeSummary("hp", ch.hp_max, r.used));
+    patch(ch.id, onWp ? { wp_used: r.used } : { hp_used: r.used }, { level: severity });
+    setAnnounce(gaugeSummary(onWp ? "wp" : "hp", onWp ? ch.wp_max : ch.hp_max, r.used));
   };
 
   // Pressing a tab swaps the panel only. While the strip is showing, the new panel then starts right under the tab bar; otherwise the page stays where it is.
@@ -126,6 +129,19 @@ export function CharacterSheet({ initial, despair, sheet, conditions, readOnly =
     panel?.scrollIntoView({ block: "start" });
   }, [tab, largeTab]);
   const setArmourMax = (n: number) => patch(ch.id, n < ch.ar_max ? { ar_max: n, ar_used: Math.min(ch.ar_used, n) } : { ar_max: n });
+
+  // Running out of Hit Points gives Dying and running out of Willpower gives Unconscious, whatever caused it: the buttons, a roll or another device.
+  // They are only ever added here. The player clears them.
+  const seen = useRef({ hpUsed: ch.hp_used, hpMax: ch.hp_max, wpUsed: ch.wp_used, wpMax: ch.wp_max });
+  useEffect(() => {
+    const now = { hpUsed: ch.hp_used, hpMax: ch.hp_max, wpUsed: ch.wp_used, wpMax: ch.wp_max };
+    const gain = readOnly ? [] : conditionsToGain(seen.current, now, activeConditions);
+    seen.current = now;
+    if (gain.length === 0) return;
+    const ids = [...activeConditions, ...gain];
+    setActiveConditions(ids);
+    save({ conditions: ids });
+  }, [ch.hp_used, ch.hp_max, ch.wp_used, ch.wp_max]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inFury = !!play.used["state:fury"];
   const active = inFury ? ["fury"] : [];

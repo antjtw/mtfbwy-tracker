@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/ui/Icon";
 import { AdventureDespair } from "@/components/groups/AdventureDespair";
 import { HeroPicker } from "@/components/groups/HeroPicker";
 import { formatYear } from "@/lib/groups/rules";
@@ -82,6 +83,12 @@ export function AdventureView({ group, adventure, userId, heroes, despair }: { g
               <span className="group-avatar mini" aria-hidden="true">{adventure.gmAvatar ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={adventure.gmAvatar} alt="" /> : <span>{adventure.gmName.trim().charAt(0).toUpperCase()}</span>}</span>
               <span className="member-who"><span className="member-name">{adventure.gmName}</span><span className="member-meta">Games Master</span></span>
             </p>
+            {isGm && (
+              <Link className="group-gmd" href={`/adventure-groups/${group.id}/adventures/${adventure.id}/gm`}>
+                <span>Open GM dashboard</span>
+                <Icon name="chevron-right" />
+              </Link>
+            )}
             <a className="group-launch" href={`/adventure-groups/${group.id}/adventures/${adventure.id}/play`} target="_blank" rel="noopener noreferrer">
               <span>Launch game</span>
               <span className="group-launch-sub">VTT <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 13 13 7M8 7h5v5" /></svg></span>
