@@ -47,7 +47,7 @@ function UseRow({ name, max, used, per, onUse, label = "Use", hold, locked, noBu
 function AbilityItem({ a, sheet, play }: { a: Sheet["abilities"][number]; sheet: Sheet; play: Play }) {
   return (
     <li className="ability">
-      <p className="ability-source">{a.source}{a.cost ? ` · Willpower ${a.cost}` : ""}</p>
+      <p className="ability-source">{a.source}{a.cost && a.cost.toLowerCase() !== "none" ? ` · Willpower ${a.cost}` : ""}</p>
       <h3>{a.name}</h3>
       <div className="ability-text"><RichText text={a.text} /></div>
       {a.per && (() => {

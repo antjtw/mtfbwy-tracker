@@ -584,8 +584,7 @@ select option { background: var(--surface-navy-darker); color: var(--input-value
 .ability h3 { margin: 0; font-size: 19px; line-height: 28px; color: var(--text-gold); }
 .ability p { margin: var(--pad-3xs) 0 0; font-size: 16px; line-height: 24px; color: var(--text-default); }
 .ability-use { display: inline-flex; align-items: center; gap: var(--pad-xs); font-size: 16px; line-height: 24px; cursor: pointer; }
-.basic-chips { margin: 0 0 var(--pad-sm); }
-.basic-chips .chip { border-color: var(--outline-navy-subdued); color: var(--text-subdued); font-size: 14px; line-height: 20px; padding: 2px 10px; }
+.basic-chips { margin: 0; }
 .ability-source { margin: 0 !important; font-size: 14px !important; line-height: 20px !important; color: var(--text-subdued) !important; }
 .roll-marks { display: inline-flex; gap: var(--pad-3xs); align-items: center; }
 .roll-mark { display: inline-flex; line-height: 0; }
@@ -1127,7 +1126,6 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 .cs-tabs { margin-top: var(--pad-lg); }
 .cs-tabs .tab-bar { margin-bottom: var(--pad-sm); }
 .cs-subtabs { flex-wrap: wrap; }
-.cs-abilities .ability-list { margin-top: var(--pad-sm); }
 .cs-rests { margin-top: var(--pad-lg); }
 .cs-sub { margin: var(--pad-lg) 0 var(--pad-2xs); font: 850 16px/24px var(--font-heading); text-transform: uppercase; letter-spacing: 0.04em; }
 .cs-items { list-style: none; margin: 0; padding: 0; }
@@ -1410,13 +1408,13 @@ button.danger-link { background: none; border: 0; font-family: inherit; cursor: 
 
 
 /* Abilities: a flat list, five tabs, no horizontal scroll */
-.cs-abilities .ability-list { gap: 0; margin-top: var(--pad-md); }
-.cs-abilities .ability { padding: 0 0 var(--pad-md); margin-bottom: var(--pad-md); background: none; border: 0; border-bottom: 1px solid var(--outline-navy-subdued); border-radius: 0; }
-.cs-abilities .ability:last-child { border-bottom: 0; margin-bottom: 0; }
+.cs-abilities .ability-list { gap: 0; margin-top: 0; }
+.cs-abilities .ability { padding: var(--pad-sm) 0; background: none; border: 0; border-bottom: 1px solid var(--outline-navy-subdued); border-radius: 0; }
+.cs-abilities .ability:last-child { border-bottom: 0; }
 .cs-abilities .ability-source { color: var(--text-gold-subdued) !important; font-size: 16px !important; line-height: 24px !important; }
 .cs-abilities .ability h3 { margin: 0; font-size: 19px; line-height: 28px; font-weight: 700; color: var(--text-default); }
-.cs-abilities .ability-text { margin-top: var(--pad-3xs); }
-.ability-uses { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs) var(--pad-sm); margin-top: var(--pad-sm); }
+.cs-abilities .ability-text { margin-top: var(--pad-3xs); padding-bottom: var(--pad-xs); }
+.ability-uses { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pad-2xs) var(--pad-xs); padding: var(--pad-2xs) 0 var(--pad-xs); }
 .ability-use-btn { min-width: 64px; min-height: 44px; padding: 0 var(--pad-sm); background: transparent; color: var(--text-gold); border: 1px solid var(--outline-gold-subdued); border-radius: 8px; font: 700 19px/28px var(--font-body); cursor: pointer; }
 .ability-use-btn:hover:not(:disabled) { background: var(--surface-gold-darker); border-color: var(--outline-gold); }
 .ability-use-btn:disabled { color: var(--text-subdued); border-color: var(--outline-navy-subdued); cursor: default; }
